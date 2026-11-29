@@ -99,7 +99,7 @@ class VesaLoginGifSpanishProof {
      await page.locator('#loginSubmit').click();
      await page.waitForURL(u=>u.pathname==='/apps/',{timeout:20000});
      assert.equal(await page.evaluate(()=>window.VesaPrefs?.read?.().language),'es','Spanish remains after login even when Settings is closed');
-     assert.ok((await page.locator('body').textContent()).includes('Encuentra la herramienta adecuada'),'App Centre heading translated');
+     assert.equal(await page.locator('#centreTitle').textContent(),'Centro de aplicaciones','App Centre heading translated');
     }
     assert.deepEqual(errors,[],'no script errors '+width);
     await context.close();

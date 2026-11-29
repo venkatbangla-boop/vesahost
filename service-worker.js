@@ -2,7 +2,7 @@
 // Keep legacy rollback acceptance marker vesa-v116-rollback20-cache-refresh; login GIF rollout advances the cache.
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
-const CACHE='vesa-v131-home-globe-gap';
+const CACHE='vesa-v132-app-centre-task-first';
 const ASSETS=[
   './',
   './index.html',
@@ -172,6 +172,7 @@ const ASSETS=[
   './css/style.css',
   './css/style.css?v=20261129-home-globe',
   './css/vesa-app-centre.css?v=20261018-u02',
+  './css/vesa-app-centre.css?v=20261130-task-first',
   './css/vesa-workspace.css?v=20261013-platform-g09',
   './css/vesa-workspace.css',
   './js/main.js',
@@ -181,6 +182,7 @@ const ASSETS=[
   './js/vesa-workspace-shell.js?v=20261013-platform-g09',
   './js/vesa-workspace-shell.js',
   './js/vesa-app-centre.js?v=20261018-u03',
+  './js/vesa-app-centre.js?v=20261130-task-first',
   './js/vesa-app-centre.js?v=20261018-egenva-v2',
   './js/vesa-app-centre.js?v=20261018-egenva-v2&rollback=20261019-20',
   './js/app-catalogue.js',

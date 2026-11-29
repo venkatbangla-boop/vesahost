@@ -82,7 +82,7 @@ async function authenticatedProbe(browser,base,width,route,id){
           firstGroupBottom:groups[0].getBoundingClientRect().bottom,
           nextGroupTop:groups[1].getBoundingClientRect().top,
           actionHeight:firstAction.getBoundingClientRect().height,
-          actions:[...catalogue.querySelectorAll('.app-tile-open span:first-child')].map(x=>x.textContent.trim()),
+          tasks:[...catalogue.querySelectorAll('.app-tile-open h3')].map(x=>x.textContent.trim()),
           homepageCss:[...document.querySelectorAll('link[rel=stylesheet]')].some(x=>x.href.includes('/css/style.css'))
         };
       });
@@ -91,11 +91,19 @@ async function authenticatedProbe(browser,base,width,route,id){
       assert.ok(view.nextGroupTop>=view.firstGroupBottom,'desktop groups must not share a row');
       assert.ok(view.actionHeight>=44,'desktop app action remains clickable');
       assert.equal(view.homepageCss,false,'App Centre must not inherit public website CSS');
-      assert.ok(view.actions.every(x=>x.startsWith('Open ')),'desktop app actions use one readable label');
+      assert.equal(view.tasks[0],'Inspect garments','first task uses plain action text');
+      assert.equal(new Set(view.tasks).size,20,'each tool has one distinct task label');
     }
     assert.equal(await page.locator('#appCatalogue h3').evaluateAll(nodes=>
       nodes.every(n=>!/^VESA\s/i.test(n.textContent.trim()))),true,
       'one logo in header; no repeated VESA prefix on visible card names');
+    const first=page.getByRole('link',{name:'Inspect garments AQL',exact:true});
+    assert.equal(await first.getAttribute('href'),'/apps/aql/','entire first tile is one named route link');
+    if(width<=390){
+      const box=await first.boundingBox();
+      assert.ok(box&&box.y+box.height<844,'first app is usable within the initial phone screen');
+    }
+    assert.equal(await page.locator('#appCategories').getAttribute('open'),null,'category choices are optional by default');
     await page.locator('#appSearch').fill('claims-disputes');
     assert.equal(await page.locator('.app-tile').count(),1,'app search finds exact route');
     assert.equal(await page.locator('[data-app-id="claims-disputes"]').count(),1,'claim app discovered');
@@ -103,11 +111,19 @@ async function authenticatedProbe(browser,base,width,route,id){
     assert.equal(await page.locator('.app-tile').count(),0,'no false search matches');
     await page.locator('#appClear').click();
     assert.equal(await page.locator('.app-tile').count(),20,'clear restores the catalogue');
-    await page.locator('[data-app-group="orders"]').click();
+    await page.locator('#appCategoryLabel').click();
+    const orders=page.locator('[data-app-group="orders"]');
+    await orders.focus();
+    await page.keyboard.press('Enter');
     assert.equal(await page.locator('.app-tile').count(),4,'orders group has four apps');
-    assert.equal(await page.locator('[data-app-group="orders"]').getAttribute('aria-pressed'),'true','active filter announced');
-    await page.locator('[data-app-group="all"]').click();
+    assert.equal(await orders.getAttribute('aria-pressed'),'true','active filter announced');
+    assert.equal(await orders.evaluate(n=>document.activeElement===n),true,'selecting a category retains keyboard focus');
+    await page.locator('#appSearch').fill('inspect garments');
+    assert.equal(await page.locator('[data-app-id="aql"]').count(),1,'task search finds an app outside the prior category');
+    assert.equal(await page.locator('#appSearch').evaluate(n=>document.activeElement===n),true,'search retains focus');
+    await page.locator('#appClear').click();
     assert.equal(await page.locator('.app-tile').count(),20,'all group restores all apps');
+    await page.locator('#appCategoryLabel').click();
   }
   if(id==='admin'){
     assert.equal(await page.locator('.admin-grid').count(),1,'admin content retained');
@@ -200,7 +216,7 @@ async function themeProbe(browser,base,theme,route,id,authenticated){
   await page.goto(`${base}${route}`,{waitUntil:'domcontentloaded'});
   const evidence=await page.evaluate(({id})=>{
     const root=getComputedStyle(document.documentElement);
-    const card=document.querySelector(id==='login'?'.auth-card':id==='apps'?'.app-tile':'.admin-panel');
+    const card=document.querySelector(id==='login'?'.auth-card':id==='apps'?'.app-tile-open':'.admin-panel');
     const shell=document.querySelector('.vesa-workspace');
     const visible=node=>{const style=getComputedStyle(node);return style.display!=='none'&&style.visibility!=='hidden'&&node.getClientRects().length};
     const controls=[...document.querySelectorAll('.app-centre-page :is(button,.btn,.input,select)')].filter(visible).map(node=>node.getBoundingClientRect().height);

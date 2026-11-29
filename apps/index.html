@@ -6,36 +6,33 @@
   <title>App Centre | VESA Enterprise Inc</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="/css/vesa-app-centre.css?v=20261018-u02">
+  <link rel="stylesheet" href="/css/vesa-app-centre.css?v=20261130-task-first">
   <script src="/js/preferences.js?v=20261015-costing-demo"></script>
   <script src="/js/auth.js"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
   <script src="/js/app-catalogue.js?v=20261018-egenva-v2&rollback=20261019-20"></script>
-  <script src="/js/vesa-app-centre.js?v=20261018-egenva-v2&rollback=20261019-20"></script>
+  <script src="/js/vesa-app-centre.js?v=20261130-task-first"></script>
 </head>
 <body class="app-centre-page">
   <script>VesaAuth.requireAuth();</script>
   <main class="app-centre-shell" id="appCentreMain">
     <section class="app-centre-hero" aria-labelledby="centreTitle">
-      <div>
-        <span class="app-centre-eyebrow" data-centre-copy="eyebrow">YOUR WORKSPACES</span>
-        <h1 id="centreTitle" data-centre-copy="title">Find the right tool for the job</h1>
-        <p class="app-centre-lead" data-centre-copy="intro">Planning, production, sourcing and reports in one organised place.</p>
-      </div>
-      <div class="app-centre-total">
-        <strong id="appCount">20</strong>
-        <span data-centre-copy="available">Available applications</span>
-      </div>
+      <h1 id="centreTitle" data-centre-copy="title">App Centre</h1>
+      <p class="app-centre-lead" data-centre-copy="intro">Choose what you need to do.</p>
+      <span id="appCount" hidden>20</span>
     </section>
-    <section class="app-centre-tools" aria-label="Find applications">
+    <div class="app-centre-tools">
       <div class="app-centre-search">
-        <label for="appSearch" data-centre-copy="search">Find an application</label>
-        <input id="appSearch" type="search" placeholder="Search by app, task or report…" autocomplete="off" spellcheck="false">
+        <label for="appSearch" data-centre-copy="search">Find an app</label>
+        <div class="app-search-row">
+          <input id="appSearch" type="search" placeholder="Search by app, task or report…" autocomplete="off" spellcheck="false">
+          <button id="appClear" class="app-clear" data-centre-copy="clear" type="button" hidden>Clear</button>
+        </div>
       </div>
-      <button id="appClear" class="app-clear" data-centre-copy="clear" type="button" hidden>Clear search</button>
-    </section>
-    <div class="app-centre-toolbar">
-      <div id="appFilters" class="app-filters" role="group" aria-label="Filter applications"></div>
+      <details class="app-centre-categories" id="appCategories">
+        <summary id="appCategoryLabel">Browse by category</summary>
+        <div id="appFilters" class="app-filters" role="group" aria-label="Filter applications"></div>
+      </details>
       <p id="appResults" class="app-results" role="status" aria-live="polite"></p>
     </div>
     <section class="app-catalogue" aria-label="Applications" id="appCatalogue" tabindex="-1">
@@ -46,7 +43,7 @@
     const pageSession=VesaAuth.session();
     const pageShell=new VesaWorkspaceShell.VesaWorkspaceShell({
       root:document.body,
-      descriptor:{id:'app-centre',name:'Workspaces',route:'/apps/',savedState:'Local browser only',userLabel:pageSession?.name||pageSession?.email||'',userRole:pageSession?.role||''},
+      descriptor:{id:'app-centre',name:'App Centre',route:'/apps/',savedState:'Local browser only',userLabel:pageSession?.name||pageSession?.email||'',userRole:pageSession?.role||''},
       callbacks:{
         menu(name){
           if(name==='Edit')return pageShell.openSettings();
@@ -63,7 +60,8 @@
       search:document.getElementById('appSearch'),
       clear:document.getElementById('appClear'),
       status:document.getElementById('appResults'),
-      count:document.getElementById('appCount')
+      count:document.getElementById('appCount'),
+      categoryLabel:document.getElementById('appCategoryLabel')
     });
     explorer.mount();
   </script>

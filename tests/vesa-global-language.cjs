@@ -155,7 +155,7 @@ class VesaGlobalLanguageProof {
     await page.locator('#loginSubmit').click();
     await page.waitForURL(u=>u.pathname==='/apps/',{timeout:25000});
     await page.locator('#centreTitle').waitFor();
-    assert.match(await page.locator('#centreTitle').textContent(),/Encuentra/i,
+    assert.match(await page.locator('#centreTitle').textContent(),/^Centro de aplicaciones$/i,
       'App Centre translated into Spanish');
     let total=0;
     for(const app of this.APPS){

@@ -18,65 +18,73 @@ const GROUPS=Object.freeze([
 ]);
 const COPY=Object.freeze({
  en:{
-  eyebrow:'YOUR WORKSPACES',title:'Find the right tool for the job',
-  intro:'Planning, production, sourcing and reports in one organised place.',
-  available:'Available applications',search:'Find an application',
-  placeholder:'Search by app, task or report…',
+  title:'App Centre',intro:'Choose what you need to do.',search:'Find an app',
+  placeholder:'Search by app, task or report…',categories:'Browse by category',
   all:'All apps',showing:'Showing {shown} of {total} apps',
-  clear:'Clear search',emptyTitle:'No applications found',
-  emptyText:'Try another keyword or show all applications.',
-  reset:'Show all apps',open:'Open workspace',
+  clear:'Clear',emptyTitle:'No apps found',emptyText:'Try a different word.',
+  reset:'Show all apps',
   groups:{planning:'Planning & quality',orders:'Orders & finance',
-   product:'Product & sourcing',shipping:'Shipping & claims',partners:'Buyer & factory',games:'Games'}
+   product:'Product & sourcing',shipping:'Shipping & claims',partners:'Buyers & factories',games:'Games'}
  },
  es:{
-  eyebrow:'TUS ESPACIOS DE TRABAJO',title:'Encuentra la herramienta adecuada',
-  intro:'Planificación, producción, abastecimiento e informes en un solo lugar.',
-  available:'Aplicaciones disponibles',search:'Buscar una aplicación',
-  placeholder:'Buscar aplicación, tarea o informe…',
+  title:'Centro de aplicaciones',intro:'Elige lo que necesitas hacer.',search:'Buscar una aplicación',
+  placeholder:'Buscar aplicación, tarea o informe…',categories:'Explorar por categoría',
   all:'Todas las aplicaciones',showing:'Mostrando {shown} de {total} aplicaciones',
-  clear:'Borrar búsqueda',emptyTitle:'No se encontraron aplicaciones',
-  emptyText:'Prueba otra palabra o muestra todas las aplicaciones.',
-  reset:'Mostrar todas',open:'Abrir espacio de trabajo',
+  clear:'Borrar',emptyTitle:'No se encontraron aplicaciones',emptyText:'Prueba con otra palabra.',
+  reset:'Mostrar todas',
   groups:{planning:'Planificación y calidad',orders:'Pedidos y finanzas',
    product:'Producto y abastecimiento',shipping:'Envíos y reclamaciones',partners:'Clientes y fábricas',games:'Juegos'}
  },
  bn:{
-  eyebrow:'আপনার ওয়ার্কস্পেস',title:'কাজের জন্য সঠিক অ্যাপ বেছে নিন',
-  intro:'পরিকল্পনা, উৎপাদন, সোর্সিং ও রিপোর্ট এক জায়গায়।',
-  available:'উপলব্ধ অ্যাপ',search:'অ্যাপ খুঁজুন',
-  placeholder:'অ্যাপ, কাজ বা রিপোর্ট খুঁজুন…',
+  title:'অ্যাপ সেন্টার',intro:'আপনি যে কাজটি করতে চান সেটি বেছে নিন।',search:'অ্যাপ খুঁজুন',
+  placeholder:'অ্যাপ, কাজ বা রিপোর্ট খুঁজুন…',categories:'বিভাগ অনুযায়ী দেখুন',
   all:'সব অ্যাপ',showing:'{total}টির মধ্যে {shown}টি অ্যাপ দেখা যাচ্ছে',
-  clear:'খোঁজা মুছুন',emptyTitle:'কোনো অ্যাপ পাওয়া যায়নি',
-  emptyText:'অন্য শব্দ দিয়ে খুঁজুন অথবা সব অ্যাপ দেখুন।',
-  reset:'সব অ্যাপ দেখুন',open:'অ্যাপ খুলুন',
+  clear:'মুছুন',emptyTitle:'কোনো অ্যাপ পাওয়া যায়নি',emptyText:'অন্য শব্দ দিয়ে খুঁজুন।',
+  reset:'সব অ্যাপ দেখুন',
   groups:{planning:'পরিকল্পনা ও মান',orders:'অর্ডার ও হিসাব',
    product:'পণ্য ও সোর্সিং',shipping:'শিপমেন্ট ও দাবি',partners:'বায়ার ও ফ্যাক্টরি',games:'গেমস'}
  },
  hi:{
-  eyebrow:'आपके वर्कस्पेस',title:'अपने काम के लिए सही ऐप चुनें',
-  intro:'प्लानिंग, प्रोडक्शन, सोर्सिंग और रिपोर्ट एक जगह।',
-  available:'उपलब्ध ऐप',search:'ऐप खोजें',
-  placeholder:'ऐप, काम या रिपोर्ट खोजें…',
+  title:'ऐप सेंटर',intro:'वह काम चुनें जो आपको करना है।',search:'ऐप खोजें',
+  placeholder:'ऐप, काम या रिपोर्ट खोजें…',categories:'श्रेणी के अनुसार देखें',
   all:'सभी ऐप',showing:'{total} में से {shown} ऐप दिख रहे हैं',
-  clear:'खोज साफ करें',emptyTitle:'कोई ऐप नहीं मिला',
-  emptyText:'दूसरे शब्द से खोजें या सभी ऐप दिखाएँ।',
-  reset:'सभी ऐप दिखाएँ',open:'ऐप खोलें',
+  clear:'साफ करें',emptyTitle:'कोई ऐप नहीं मिला',emptyText:'दूसरे शब्द से खोजें।',
+  reset:'सभी ऐप दिखाएँ',
   groups:{planning:'प्लानिंग और गुणवत्ता',orders:'ऑर्डर और वित्त',
    product:'प्रोडक्ट और सोर्सिंग',shipping:'शिपमेंट और क्लेम',partners:'बायर और फैक्ट्री',games:'गेम्स'}
  },
  ta:{
-  eyebrow:'உங்கள் வேலைப்பகுதி',title:'உங்கள் வேலைக்கான சரியான App-ஐத் தேர்ந்தெடுக்கவும்',
-  intro:'Planning, production, sourcing, reports — எல்லாம் ஒரே இடத்தில்.',
-  available:'கிடைக்கும் Apps',search:'App-ஐத் தேடுங்கள்',
-  placeholder:'App, வேலை அல்லது report-ஐத் தேடுங்கள்…',
-  all:'எல்லா Apps',showing:'மொத்தம் {total} Apps-ல் {shown} காட்டப்படுகின்றன',
-  clear:'தேடலை நீக்கவும்',emptyTitle:'App கிடைக்கவில்லை',
-  emptyText:'வேறு வார்த்தையில் தேடவும் அல்லது எல்லா Apps-ஐயும் பார்க்கவும்.',
-  reset:'எல்லா Apps-ஐயும் பார்க்கவும்',open:'App திறக்கவும்',
-  groups:{planning:'Planning & Quality',orders:'Orders & Finance',
-   product:'Product & Sourcing',shipping:'Shipping & Claims',partners:'Buyer & Factory',games:'Games'}
+  title:'ஆப் சென்டர்',intro:'நீங்க செய்ய வேண்டிய வேலையைத் தேர்வு செய்யுங்க.',search:'ஆப் தேடுங்க',
+  placeholder:'ஆப், வேலை அல்லது ரிப்போர்ட்டைத் தேடுங்க…',categories:'பிரிவு வாரியாக பார்க்க',
+  all:'எல்லா ஆப்ஸும்',showing:'மொத்தம் {total} ஆப்ஸில் {shown} காட்டப்படுகின்றன',
+  clear:'அழி',emptyTitle:'ஆப் கிடைக்கவில்லை',emptyText:'வேறொரு வார்த்தையைத் தேடிப் பாருங்க.',
+  reset:'எல்லா ஆப்ஸையும் பார்க்க',
+  groups:{planning:'திட்டமிடல் & தரம்',orders:'ஆர்டர் & கணக்கு',
+   product:'தயாரிப்பு & சோர்சிங்',shipping:'ஷிப்பிங் & கிளெய்ம்',partners:'பையர் & ஃபேக்டரி',games:'விளையாட்டு'}
  }
+});
+/** Task labels for catalogue discovery only, in ORDER. Registered app names and routes are not changed. */
+const TASKS=Object.freeze({
+ aql:['Inspect garments','পোশাক পরিদর্শন করুন','गारमेंट की जाँच करें','கார்மெண்ட் தரத்தைச் சோதிக்க','Inspeccionar prendas'],
+ ppm:['Check production readiness','উৎপাদনের প্রস্তুতি দেখুন','उत्पादन की तैयारी जाँचें','உற்பத்திக்கான தயார் நிலையைப் பார்க்க','Revisar preparación de producción'],
+ tna:['Plan order dates','অর্ডারের তারিখ ঠিক করুন','ऑर्डर की तारीखें तय करें','ஆர்டர் தேதிகளைத் திட்டமிட','Planificar fechas de pedido'],
+ 'production-tracker':['Track daily production','দৈনিক উৎপাদন দেখুন','दैनिक उत्पादन देखें','தினசரி உற்பத்தியைப் பார்க்க','Seguir la producción diaria'],
+ costing:['Calculate garment cost','পোশাকের খরচ হিসাব করুন','गारमेंट की लागत निकालें','கார்மெண்ட் செலவைக் கணக்கிட','Calcular el costo de prendas'],
+ 'purchase-order':['Review purchase orders','ক্রয়াদেশ দেখুন','खरीद ऑर्डर देखें','கொள்முதல் ஆர்டரைப் பார்க்க','Revisar órdenes de compra'],
+ 'order-commission':['Track commission','কমিশনের হিসাব দেখুন','कमीशन का हिसाब देखें','கமிஷன் கணக்கைப் பார்க்க','Controlar comisiones'],
+ 'lc-payment':['Track LC and payments','এলসি ও পেমেন্ট দেখুন','एलसी और भुगतान देखें','LC, பேமெண்ட் நிலையைப் பார்க்க','Seguir cartas de crédito y pagos'],
+ 'product-development':['Develop new styles','নতুন স্টাইল তৈরি করুন','नए स्टाइल बनाएँ','புதிய ஸ்டைல் உருவாக்க','Desarrollar nuevos estilos'],
+ 'tech-pack-spec':['Build a tech pack','টেক প্যাক তৈরি করুন','टेक पैक बनाएँ','டெக் பேக் தயாரிக்க','Crear una ficha técnica'],
+ 'sampling-approval':['Track sample approvals','স্যাম্পল অনুমোদন দেখুন','सैंपल की मंज़ूरी देखें','சாம்பிள் அப்ரூவலைப் பார்க்க','Seguir aprobaciones de muestras'],
+ 'fabric-trims':['Track fabric and trims','কাপড় ও ট্রিমের হিসাব রাখুন','कपड़े और ट्रिम का हिसाब रखें','ஃபேப்ரிக், டிரிம்ஸ் கணக்கைப் பார்க்க','Controlar telas y accesorios'],
+ 'label-artwork-approval':['Review labels and artwork','লেবেল ও আর্টওয়ার্ক দেখুন','लेबल और आर्टवर्क देखें','லேபிள், ஆர்ட்வொர்க் பார்க்க','Revisar etiquetas y diseños'],
+ 'fabric-supplier-comparison':['Compare fabric suppliers','কাপড়ের সরবরাহকারী তুলনা করুন','कपड़े के सप्लायर की तुलना करें','ஃபேப்ரிக் சப்ளையர்களை ஒப்பிட','Comparar proveedores de telas'],
+ 'packing-container':['Plan cartons and containers','কার্টন ও কনটেইনার পরিকল্পনা করুন','कार्टन और कंटेनर की योजना बनाएँ','கார்ட்டன், கன்டெய்னர் திட்டமிட','Planificar cajas y contenedores'],
+ 'shipment-documentation':['Prepare shipping documents','শিপিং নথি তৈরি করুন','शिपिंग दस्तावेज़ बनाएँ','ஷிப்பிங் டாக்குமென்ட் தயாரிக்க','Preparar documentos de envío'],
+ 'claims-disputes':['Follow up claims','দাবির ফলো-আপ করুন','क्लेम का फ़ॉलो-अप करें','கிளெய்ம் நிலையைப் பார்க்க','Dar seguimiento a reclamaciones'],
+ 'buyer-crm':['Manage buyer follow-ups','বায়ারের ফলো-আপ করুন','बायर का फ़ॉलो-अप करें','பையர் ஃபாலோ-அப் பார்க்க','Gestionar el seguimiento a clientes'],
+ 'factory-vendor':['Review factories and vendors','ফ্যাক্টরি ও ভেন্ডর দেখুন','फैक्ट्री और वेंडर देखें','ஃபேக்டரி, வெண்டர் விவரம் பார்க்க','Revisar fábricas y proveedores'],
+ 'chess-360':['Play chess','দাবা খেলুন','शतरंज खेलें','செஸ் விளையாட','Jugar al ajedrez']
 });
 /* Short user-facing actions only. Neither task names nor translations create business approval. */
 const SUMMARIES=Object.freeze({
@@ -101,16 +109,26 @@ const SUMMARIES=Object.freeze({
  'chess-360':['Play chess offline with a built-in engine. Powered by EGENVA.','অফলাইনে চেস খেলুন। Powered by EGENVA.','ऑफलाइन शतरंज खेलें। Powered by EGENVA.','Offline Chess விளையாடுங்கள். Powered by EGENVA.',"Juega ajedrez sin conexión con motor integrado. Desarrollado por EGENVA."],
  'factory-vendor':['Review factory sites, declared capacities and documents.','ফ্যাক্টরি সাইট, ঘোষিত সক্ষমতা ও নথি দেখুন।','फैक्ट्री साइट, घोषित क्षमता और दस्तावेज देखें।','Factory sites, declared capacity, documents பார்க்கவும்.',"Consulta fábricas, capacidades declaradas y documentos de proveedores."]
 });
+/**
+ * Owns App Centre discovery and temporary filters. Mount once per page after
+ * auth and the shared shell. Reads the catalogue and current preferences;
+ * changes only local DOM and in-memory search state, never app records.
+ */
 class VesaAppCentreExplorer {
  constructor(options){
-  if(!options || !options.catalogue || !options.filters || !options.search ||
-     !options.clear || !options.status || !options.count)throw new TypeError('App Centre controls are required.');
-  this.catalogue=options.catalogue;this.filters=options.filters;
-  this.search=options.search;this.clear=options.clear;
-  this.status=options.status;this.count=options.count;
+  if(!options?.catalogue || !options.filters || !options.search ||
+     !options.clear || !options.status || !options.count || !options.categoryLabel){
+   throw new TypeError('App Centre controls are required.');
+  }
+  Object.assign(this,options);
   this.apps=(global.VesaAppCatalogue?.enabled?.()||[]).slice();
-  this.active='all';this.term='';
-  this.onInput=()=>{this.term=this.search.value.trim().toLocaleLowerCase();this.render();};
+  this.active='all';this.term='';this.renderedLocale=null;
+  this.onInput=()=>{
+   // Typing a new search always checks all tools, including ones outside the last category.
+   this.term=this.search.value.trim();
+   this.active='all';
+   this.render();
+  };
   this.onFilter=event=>{
    const button=event.target.closest?.('[data-app-group],[data-app-reset]');
    if(!button)return;
@@ -124,7 +142,7 @@ class VesaAppCentreExplorer {
   this.onClear=()=>this.reset();
  }
  static escape(value){
-  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;',"'":'&#39;'}[char]));
+  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  }
  static groupOf(id){
   return GROUPS.find(item=>item.members.includes(id))?.id||'other';
@@ -136,6 +154,10 @@ class VesaAppCentreExplorer {
  summary(app,code){
   const values=SUMMARIES[app.id];
   return values?.[ORDER.indexOf(code)]||values?.[0]||app.description||'';
+ }
+ task(app,code){
+  const labels=TASKS[app.id];
+  return labels?.[ORDER.indexOf(code)]||labels?.[0]||app.name;
  }
  reset(){
   this.active='all';this.term='';this.search.value='';
@@ -150,6 +172,32 @@ class VesaAppCentreExplorer {
   this.render();
   return this;
  }
+ /**
+  * Update category labels on language change and keep button identity stable
+  * when filtering so keyboard and assistive-technology focus do not vanish.
+  */
+ renderFilters(code,copy){
+  if(this.renderedLocale!==code){
+   const escape=VesaAppCentreExplorer.escape;
+   this.filters.innerHTML=[{id:'all'},...GROUPS].map(({id})=>{
+    const caption=id==='all'?copy.all:copy.groups[id];
+    return '<button type="button" class="app-filter" data-app-group="'+escape(id)+
+     '" aria-pressed="false">'+escape(caption)+'</button>';
+   }).join('');
+   this.renderedLocale=code;
+  }
+  this.filters.querySelectorAll('[data-app-group]').forEach(button=>{
+   const active=button.dataset.appGroup===this.active;
+   button.classList.toggle('is-current',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
+  this.categoryLabel.textContent=this.active==='all'?copy.categories:copy.categories+': '+copy.groups[this.active];
+  this.filters.setAttribute('aria-label',copy.categories);
+ }
+ /**
+  * Refresh view only. Search all named fields within the transient category;
+  * then render exactly one native destination link per matched registered app.
+  */
  render(){
   const code=this.locale(),copy=COPY[code],escape=VesaAppCentreExplorer.escape;
   document.querySelectorAll('[data-centre-copy]').forEach(node=>{
@@ -157,37 +205,29 @@ class VesaAppCentreExplorer {
    if(typeof copy[key]==='string')node.textContent=copy[key];
   });
   this.search.placeholder=copy.placeholder;
-  this.search.setAttribute('aria-label',copy.search);
   this.count.textContent=String(this.apps.length);
+  const terms=this.term.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const matched=this.apps.filter(app=>{
    const group=VesaAppCentreExplorer.groupOf(app.id);
-   const groupMatch=this.active==='all'||this.active===group;
-   const haystack=[app.name,app.shortName,app.id,app.description,
+   if(this.active!=='all'&&this.active!==group)return false;
+   const text=[app.name,app.shortName,app.id,app.description,this.task(app,code),this.task(app,'en'),
     this.summary(app,code),COPY.en.groups[group],copy.groups[group]].join(' ').toLocaleLowerCase();
-   return groupMatch&&(!this.term||haystack.includes(this.term));
+   return terms.every(term=>text.includes(term));
   });
-  this.filters.innerHTML=[{id:'all',members:this.apps},...GROUPS].map(group=>{
-   const name=group.id==='all'?copy.all:copy.groups[group.id],count=group.id==='all'?this.apps.length:
-    this.apps.filter(app=>VesaAppCentreExplorer.groupOf(app.id)===group.id).length;
-   return '<button type="button" class="app-filter'+(this.active===group.id?' is-current':'')+
-    '" data-app-group="'+escape(group.id)+'" aria-pressed="'+String(this.active===group.id)+'">'+
-    escape(name)+' <span aria-hidden="true">'+count+'</span></button>';
-  }).join('');
+  this.renderFilters(code,copy);
   const sections=GROUPS.map(group=>{
    const chosen=matched.filter(app=>VesaAppCentreExplorer.groupOf(app.id)===group.id);
    if(!chosen.length)return '';
    const heading=copy.groups[group.id];
    return '<section class="app-group" aria-labelledby="app-group-'+escape(group.id)+'">'+
-    '<div class="app-group-heading"><h2 id="app-group-'+escape(group.id)+'">'+escape(heading)+
-    '</h2><span>'+chosen.length+'</span></div><div class="app-grid">'+chosen.map(app=>{
-     const name=app.name.replace(/^VESA\s+/i,'');
-     const open=global.VesaPrefs?.label?.(app.openLabelKey)||copy.open;
-     return '<article class="app-tile" data-app-id="'+escape(app.id)+'">'+
-      '<div class="app-tile-head"><span class="app-tile-short">'+escape(app.shortName)+'</span></div>'+
-      '<h3 title="'+escape(app.name)+'">'+escape(name)+'</h3>'+
-      '<p>'+escape(this.summary(app,code))+'</p>'+
-      '<a class="app-tile-open" href="'+escape(app.route)+'" aria-label="'+escape(open)+' — '+escape(name)+'">'+
-      '<span>'+escape(open)+'</span><span aria-hidden="true">↗</span></a></article>';
+    '<h2 id="app-group-'+escape(group.id)+'">'+escape(heading)+'</h2><div class="app-grid">'+chosen.map(app=>{
+     const id=escape(app.id);
+     return '<article class="app-tile" data-app-id="'+id+'">'+
+      '<a class="app-tile-open" href="'+escape(app.route)+'" aria-labelledby="app-task-'+id+' app-name-'+id+'">'+
+      '<div class="app-tile-content"><h3 id="app-task-'+id+'">'+escape(this.task(app,code))+'</h3>'+
+      '<span class="app-tile-name" id="app-name-'+id+'">'+escape(app.shortName)+'</span>'+
+      '<p>'+escape(this.summary(app,code))+'</p></div>'+
+      '<span class="app-tile-arrow" aria-hidden="true">›</span></a></article>';
     }).join('')+'</div></section>';
   }).join('');
   this.catalogue.innerHTML=sections||(
