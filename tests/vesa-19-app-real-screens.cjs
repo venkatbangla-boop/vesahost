@@ -51,6 +51,36 @@ class VesaNineteenScreenAudit {
   }
   return null;
  }
+ /**
+  * Begin at the same App Centre the person uses, then test one real New
+  * command with touch events. No form is submitted; a new page load returns
+  * to Home for the separate practice and section checks below.
+  */
+ async openFromCentre(page,id,width){
+  const route='/apps/'+id+'/';
+  await page.goto(this.base+'/apps/',{waitUntil:'domcontentloaded',timeout:60000});
+  const entry=page.locator('#appCatalogue [data-app-id="'+id+'"] a[href="'+route+'"]');
+  await entry.waitFor({state:'visible',timeout:8000});
+  if(await entry.count()!==1)throw Error('Expected exactly one App Centre route for '+id);
+  const result=page.waitForResponse(r=>r.url()===this.base+route&&r.request().isNavigationRequest());
+  await entry.tap({timeout:8000});const response=await result;
+  const main=page.locator(id==='aql'?'#workspace':'main');
+  const start=main.locator('[data-action="new"],[data-command="new"],[data-cmd="new"]').filter({visible:true}).first();
+  await start.waitFor({state:'visible',timeout:15000});
+  const bounds=await start.boundingBox();
+  if(!bounds||bounds.y<0||bounds.y+bounds.height>860||bounds.height<43)
+   throw Error('New work is not a full touch target in the first screen for '+id+' at '+width);
+  await start.tap({timeout:8000});
+  await page.waitForFunction(id=>{
+   if(id==='costing')return !!document.querySelector('[data-style="styleNo"]')?.getClientRects().length;
+   if(id==='ppm')return !document.body.classList.contains('at-home')&&
+    !!document.querySelector('#sectionsRoot > .section-card')?.getClientRects().length;
+   return [...document.querySelectorAll('dialog[open] input, [role="dialog"]:not([hidden]) input')]
+    .some(node=>node.type!=='hidden'&&node.getClientRects().length);
+  },id,{timeout:8000});
+  await page.reload({waitUntil:'domcontentloaded'});
+  return response;
+ }
  async inspect(id,width){
   const mobile=width<=390;
   const context=await this.browser.newContext({viewport:{width,height:860},
@@ -66,7 +96,9 @@ class VesaNineteenScreenAudit {
   const report={id,width,touch:mobile,shots:[],opened:'none',tabs:[],issues:errors};
   page.on('pageerror',e=>errors.push('runtime: '+String(e.message).slice(0,220)));
   try{
-   const res=await page.goto(this.base+'/apps/'+id+'/',{waitUntil:'domcontentloaded',timeout:60000});
+   const res=mobile?await this.openFromCentre(page,id,width):
+     await page.goto(this.base+'/apps/'+id+'/',{waitUntil:'domcontentloaded',timeout:60000});
+   if(mobile)report.startFromCentre='passed';
    report.status=res?.status();
    await page.locator('.vesa-workspace').first().waitFor({state:'visible',timeout:18000});
    report.shell=await page.locator('.vesa-workspace').count();
@@ -147,7 +179,7 @@ class VesaNineteenScreenAudit {
    this.cases.push(report);
    console.log('SCREEN_AUDIT '+JSON.stringify({
     id,width,status:report.status,shell:report.shell,menus:report.menus,
-    opened:report.opened,tabs:report.tabs,screens:report.shots.length,
+    opened:report.opened,startFromCentre:report.startFromCentre,tabs:report.tabs,screens:report.shots.length,
     issues:errors.slice(0,3)}));
    await context.close();
   }
@@ -164,6 +196,7 @@ class VesaNineteenScreenAudit {
    if(this.cases.length!==38||this.blockers.length)
     throw Error('19 app opened route blocker '+JSON.stringify(this.blockers).slice(0,1600));
    console.log('SCREEN_AUDIT_DONE '+JSON.stringify({routes:19,cases:38,touchEmulated:19,
+    startFromCentre:this.cases.filter(v=>v.startFromCentre==='passed').length,
     screenshots:this.cases.reduce((n,v)=>n+v.shots.length,0),
     issueSessions:this.cases.filter(v=>v.issues.length).length}));
   }finally{

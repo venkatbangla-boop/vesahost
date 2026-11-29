@@ -43,7 +43,7 @@
     const pageSession=VesaAuth.session();
     const pageShell=new VesaWorkspaceShell.VesaWorkspaceShell({
       root:document.body,
-      descriptor:{id:'app-centre',name:'App Centre',route:'/apps/',savedState:'Local browser only',userLabel:pageSession?.name||pageSession?.email||'',userRole:pageSession?.role||''},
+      descriptor:{id:'app-centre',name:'Workspaces',route:'/apps/',savedState:'Local browser only',userLabel:pageSession?.name||pageSession?.email||'',userRole:pageSession?.role||''},
       callbacks:{
         menu(name){
           if(name==='Edit')return pageShell.openSettings();
