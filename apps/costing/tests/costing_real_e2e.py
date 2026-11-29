@@ -132,6 +132,19 @@ def main():
         page.wait_for_url('**/apps/costing/', timeout=18000)
         require(page.locator('.vesa-workspace').count()==1 and page.locator('.app-user-bar').count()==0, 'App Centre -> Costing keeps one global shell')
 
+        # A newly opened phone screen must expose the actual start and recover
+        # commands, not repeat title cards that push the buttons below the fold.
+        for width in (320, 390):
+            page.set_viewport_size({'width': width, 'height': 850})
+            actions = page.locator('.costing-start-actions [data-cmd]')
+            require(actions.evaluate_all('(xs)=>xs.map(x=>x.dataset.cmd)') ==
+                    ['new','resume','open','practice','copy','template'],
+                    f'{width}px keeps six original Costing home commands')
+            boxes = actions.evaluate_all('(xs)=>xs.map(x=>{const b=x.getBoundingClientRect();return [b.height,b.bottom]})')
+            require(all(height >= 44 and bottom <= 850 for height, bottom in boxes),
+                    f'{width}px fits all six Costing actions in the first screen at 44px or taller')
+        page.set_viewport_size({'width': 1280, 'height': 850})
+
         page.locator('button[data-cmd="practice"]').click()
         require('1.655200' in page.locator('#costingCurrentSummary').inner_text(), 'Synthetic garment FOB fixtures preserve tested arithmetic')
         page.locator('button[data-cmd="save"]').click()
