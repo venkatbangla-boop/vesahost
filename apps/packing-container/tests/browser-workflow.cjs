@@ -136,7 +136,7 @@ class PackingBrowserProof{
    await page.setViewportSize({width:768,height:1024});
    assert((await page.evaluate(()=>document.documentElement.scrollWidth))<=769);
    await page.setViewportSize({width:1280,height:900});
-   for(const [lang,label] of [['en','Packing Configurations'],['bn','প্যাকিং কনফিগারেশন'],['hi','पैकिंग कॉन्फ़िगरेशन'],['ta','Packing வகைகள்']]){
+   for(const [lang,label] of [['en','Packing Configurations'],['bn','প্যাকিং কনফিগারেশন'],['hi','पैकिंग कॉन्फ़िगरेशन'],['ta','Packing வகைகள்'],['es','Configuraciones de embalaje']]){
     const snap=JSON.stringify(await stored());
     await page.locator('[data-vesa-user]').click();
     const setting=page.locator('[data-vesa-settings]');await setting.locator('[data-pref-language]').selectOption(lang);
@@ -144,11 +144,22 @@ class PackingBrowserProof{
     await page.keyboard.press('Escape');await setting.waitFor({state:'hidden'});
     await act('packs');assert.match(await page.locator('.pack-tabs').innerText(),new RegExp(label));
     assert.equal(JSON.stringify(await stored()),snap,'Language cannot change data.');
+    if(lang==='es'){
+      await act('order');await act('add-line');
+      assert.match(await page.locator('#packDialog label').filter({has:page.locator('input[name="qty"]')}).textContent(),/Cantidad \(piezas\)/);
+      await page.keyboard.press('Escape');
+      await act('containers');await act('add-scene');
+      const form=page.locator('#packDialog form');
+      assert.match(await form.innerText(),/Carga útil verificada/);
+      assert.match(await form.innerText(),/Margen de espacio aprobado/);
+      await page.keyboard.press('Escape');
+      assert.equal(JSON.stringify(await stored()),snap,'Reading Spanish field labels cannot mutate packing evidence.');
+    }
    }
    await page.reload({waitUntil:'domcontentloaded'});await act('continue');p=await stored();
    assert.equal(p.packConfigs[0].cartonStart,'0001');assert.equal(p.loadEntries[0].cartonCount,1);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-   console.log('APP-01 CHROMIUM PASS: shared shell, PO, mixed cartons, immutable freeze, real PDF, reload, source scenarios, manual loading, typed XLSX, portable restore, corrupt-copy rejection, 320/390/768 and four languages, no network.');
+   console.log('APP-01 CHROMIUM PASS: shared shell, PO, mixed cartons, immutable freeze, real PDF, reload, source scenarios, manual loading, typed XLSX, portable restore, corrupt-copy rejection, 320/390/768 and five languages, no network.');
   }finally{await ctx.close();await browser.close();await new Promise(resolve=>server.close(resolve));}
  }
 }

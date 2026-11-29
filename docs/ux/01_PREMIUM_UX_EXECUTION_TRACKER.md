@@ -177,3 +177,7 @@ In any new chat, the user may write only **Continue**. Fetch actual GitHub branc
 ### AC-03 Costing entry (separate feature candidate)
 
 At 390px, the baseline repeated each command as both a card heading and button and repeated storage explanatory copy before several core actions. Direct inspection traced Home rendering and its existing 6 dispatcher actions in `apps/costing/index.html`. The isolated replacement uses a compact 6-button start group, keeps New primary, and preserves saved records, the demo/approval warnings, route, all command IDs, calculations, reports, storage and active editor. `apps/costing/tests/costing_real_e2e.py` proved all 6 existing actions on the first 320/390px screen at 44px minimum, plus the full existing synthetic workflow (calculation parity, reports, Save/Resume/Restore, language, and offline Excel and app navigation). No root/public route change and no production merge. Rollback just AC-03.
+
+### AC-04 Packing: correct misleading Spanish form labels
+
+The quantity input is a count of pieces, but the Spanish UI said `Cantidad (pies)` (feet). Container payload and approved space margin were similarly mistranslated. Corrected only Spanish presentation in `apps/packing-container/index.html` and expanded the existing Chromium workflow to assert those labels on actual PO and container forms. Five-language, CBM, loading, leading-zero carton IDs, print/Excel, immutable revisions and saved-copy browser regressions passed; domain and record behavior unchanged. Branch only, no release. Rollback just AC-04.
