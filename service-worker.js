@@ -2,7 +2,7 @@
 // Keep legacy rollback acceptance marker vesa-v116-rollback20-cache-refresh; login GIF rollout advances the cache.
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
-const CACHE='vesa-v130-showcase-nozoom';
+const CACHE='vesa-v131-home-globe-gap';
 const ASSETS=[
   './',
   './index.html',
@@ -170,6 +170,7 @@ const ASSETS=[
   './admin/index.html',
   './llms.txt',
   './css/style.css',
+  './css/style.css?v=20261129-home-globe',
   './css/vesa-app-centre.css?v=20261018-u02',
   './css/vesa-workspace.css?v=20261013-platform-g09',
   './css/vesa-workspace.css',
@@ -197,8 +198,8 @@ const ASSETS=[
   './css/vesa-home-intro.css?v=3',
   './js/vesa-home-intro.js?v=4',
   './assets/hero-video-poster.jpg',
-  './assets/hero-background-loop.mp4',
-  './assets/hero-background-loop.webm',
+  './assets/hero-background-globe-360.mp4',
+  './assets/hero-background-globe-360.webm',
   './assets/hero-cinematic.jpg',
   './assets/vesa-logo.png',
   './assets/vesa-logo-black.png',
@@ -235,6 +236,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
+  // Let the origin serve byte ranges for the homepage video; CacheStorage has full files only.
+  if ((path === '/assets/hero-background-globe-360.mp4' ||
+       path === '/assets/hero-background-globe-360.webm') && event.request.headers.has('Range')) return;
   // The original garment applications keep their own offline/caching behavior.
   if (path.startsWith('/apps/ppm') || path.startsWith('/apps/aql') || path.startsWith('/apps/tna')) return;
   if (ROLLBACK_DISCOVERY_PATHS.has(path)) {

@@ -1505,11 +1505,11 @@ body[data-version="v32-premium-editorial-sourcing"] h3{
 body[data-version="v32-premium-editorial-sourcing"] p{
   color:#2e3d50;
 }
-body[data-version="v32-premium-editorial-sourcing"] .section{
-  padding:86px 0;
+body[data-version="v32-premium-editorial-sourcing"] #top > .section{
+  padding:56px 0;
 }
-body[data-version="v32-premium-editorial-sourcing"] .section.tight{
-  padding:66px 0;
+body[data-version="v32-premium-editorial-sourcing"] #top > .section.tight{
+  padding:44px 0;
 }
 body[data-version="v32-premium-editorial-sourcing"] .kicker{
   color:#9b7131;
@@ -1757,7 +1757,9 @@ body[data-version="v32-premium-editorial-sourcing"] .buyer-step:hover{
 body[data-version="v32-premium-editorial-sourcing"] .egenva-section-v30{
   background:
     linear-gradient(180deg,#06172f 0%,#0b2548 100%)!important;
-  padding:92px 0!important;
+}
+body[data-version="v32-premium-editorial-sourcing"] #top > .egenva-section-v30{
+  padding:60px 0!important;
 }
 body[data-version="v32-premium-editorial-sourcing"] .egenva-section-v30::before{
   background:
@@ -1915,11 +1917,11 @@ body.cursor-suppressed .cursor-ring{
   body[data-version="v32-premium-editorial-sourcing"] .cursor-ring{
     display:none!important;
   }
-  body[data-version="v32-premium-editorial-sourcing"] .section{
-    padding:56px 0;
+  body[data-version="v32-premium-editorial-sourcing"] #top > .section{
+    padding:40px 0;
   }
-  body[data-version="v32-premium-editorial-sourcing"] .section.tight{
-    padding:46px 0;
+  body[data-version="v32-premium-editorial-sourcing"] #top > .section.tight{
+    padding:32px 0;
   }
   body[data-version="v32-premium-editorial-sourcing"] .site-header .brand img,
   body[data-version="v32-premium-editorial-sourcing"].header-scrolled .site-header .brand img{
@@ -2019,8 +2021,8 @@ body.cursor-suppressed .cursor-ring{
     flex:1 1 auto;
     justify-content:center;
   }
-  body[data-version="v32-premium-editorial-sourcing"] .egenva-section-v30{
-    padding:62px 0!important;
+  body[data-version="v32-premium-editorial-sourcing"] #top > .egenva-section-v30{
+    padding:44px 0!important;
   }
   body[data-version="v32-premium-editorial-sourcing"] .egenva-operating-rail article{
     grid-template-columns:48px 1fr;
