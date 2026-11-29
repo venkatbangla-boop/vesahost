@@ -1018,3 +1018,10 @@ Known blocked external prerequisites:
 Data backup & rollback method:
 Next safe action or final acceptance verdict:
 ```
+
+### 2026-11-30 — App Centre rework / TNA home task visibility
+
+- Branch candidate only. Baseline AC-01 is based on main `9b79fba599473b9db99f785c7d70c6f35b7539d9`. On the baseline 390px opened Home, New TNA was pushed below the mobile viewport by two introductory blocks.
+- Exact app-owned patch: `apps/tna/assets/tna.css` compacts Home-only guidance and makes existing actions readable with 44px minimum targets. Disabled Save/Download stop taking up first-run space; active work, File actions, privacy text, Continue, Open, Practice, local backup and All Orders remain. No change to `src/bootstrap.js`, active order, calendar, scheduling, records, report or shared shell bytes. `index.html` and the app worker only version the exact static bundle. The two G16 offline tests now verify that bundle and prove the first Home tap opens the original wizard.
+- Verified: G16 static manifest (27 dependencies) and real Chromium disconnected reload, local Save/Open, seven sheet/garment rows, offline XLSX, sourced date revisions, unchanged other app caches, no external requests. This is not a customer or Android device signoff. No production release. Roll back AC-02 only.
+- Next: check other app entry actions without rewriting any calculation or storage engine. Existing TNA deeper release and human-UAT requirements above remain unchanged.

@@ -234,3 +234,44 @@ body.tna-has-active-order .tna-action-card p{display:none}
     scroll-margin-top:76px;
   }
 }
+
+/*
+ * TNA Home only: make the first order action reachable before scrolling.
+ * Keep local-use guidance and existing command ownership intact; active
+ * orders and print output continue to use the G3 sheet-first rules.
+ */
+@media screen {
+ body.tna-page:not(.tna-has-active-order) .tna-hero {
+  margin:6px 0 12px;gap:10px
+ }
+ body.tna-page:not(.tna-has-active-order) :is(.tna-hero-card,.tna-status-card) {
+  padding:14px 16px
+ }
+ body.tna-page:not(.tna-has-active-order) .tna-hero h1 {
+  margin:5px 0 7px;font-size:clamp(1.45rem,2.6vw,2.1rem);line-height:1.16;letter-spacing:-.02em
+ }
+ body.tna-page:not(.tna-has-active-order) .tna-hero :is(.tna-lead,.tna-muted,.tna-note) {
+  margin:6px 0 0;font-size:.85rem;line-height:1.4
+ }
+ body.tna-page:not(.tna-has-active-order) .tna-grid {gap:8px}
+ body.tna-page:not(.tna-has-active-order) .tna-action-card {
+  min-height:0;gap:7px;padding:10px;box-shadow:none
+ }
+ body.tna-page:not(.tna-has-active-order) .tna-action-card h2 {display:none}
+ body.tna-page:not(.tna-has-active-order) .tna-action-card p {
+  order:1;margin:0;font-size:.8rem;line-height:1.4
+ }
+ body.tna-page:not(.tna-has-active-order) .tna-action-card button {
+  width:100%;min-height:44px;height:auto;padding:7px 9px;border-radius:9px;
+  white-space:normal;line-height:1.25
+ }
+ /* Save and download require an active order and remain on the File menu. */
+ body.tna-page:not(.tna-has-active-order) .tna-action-card:has(button:is([data-action="save"],[data-action="download"]):disabled) {
+  display:none
+ }
+}
+@media screen and (max-width:540px) {
+ body.tna-page:not(.tna-has-active-order) .tna-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+}

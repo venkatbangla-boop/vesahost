@@ -50,6 +50,13 @@ class TnaOfflineChromiumProof {
       fs.mkdirSync(this.output,{recursive:true});
       await page.goto(base+'/apps/tna/',{waitUntil:'load'});
       await page.waitForFunction(()=>!!window.VesaTnaStorage&&!!window.VesaTnaDomain);
+      const start=page.locator('#tnaMain [data-action="new"]');
+      const entry=await start.boundingBox();
+      assert(entry&&entry.height>=44&&entry.y+entry.height<=844,
+        'New TNA is touchable without scrolling on entry at 390px');
+      await start.click();
+      assert(await page.locator('#tnaWizard').isVisible(),'New TNA still opens actual wizard');
+      await page.locator('#tnaDialog .tna-dialog-head button').click();
       const ready=await page.evaluate(async()=>{
         const reg=await navigator.serviceWorker.ready;
         return {scope:reg.scope,active:reg.active?.scriptURL||''};
@@ -68,12 +75,12 @@ class TnaOfflineChromiumProof {
         await aql.put('/synthetic-tna-worker-aql-preservation',new Response('aql preserved'));
       });
       const pre=await page.evaluate(async()=>{
-        const cache=await caches.open('vesa-tna-20261018-g3-sheet-first-v1');
+        const cache=await caches.open('vesa-tna-20261130-task-first');
         return (await cache.keys()).map(request=>request.url);
       });
       assert(pre.length>=25,'Install must precache complete bundle before claiming clients');
       assert(pre.some(x=>x.includes('/apps/tna/src/merchandising-sheet.js?v=0.3.1-merch-g17')));
-      assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.12.2-g3-sheet-first')),
+      assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.12.3-task-first')),
         'G3 active-workbench CSS must be installed in the NEW app cache');
       // Represent an existing visitor's old named cache, without installing
       // a legacy worker or altering any record. New HTML must not use this CSS.
@@ -115,7 +122,7 @@ class TnaOfflineChromiumProof {
         rail:[...document.querySelectorAll('#tnaMain > .tna-grid [data-action]')]
           .map(el=>Math.round(el.getBoundingClientRect().height))
       }));
-      assert.equal(newAppearance.css,'./assets/tna.css?v=0.12.2-g3-sheet-first',
+      assert.equal(newAppearance.css,'./assets/tna.css?v=0.12.3-task-first',
         'New offline HTML must reference the versioned G3 CSS');
       assert.equal(newAppearance.hero,'none',
         'An old installed CSS cache must not hide the premium sheet-first layout');
