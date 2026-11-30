@@ -36,9 +36,11 @@
 @media print{
  #laMain>.la-card:not(.la-print-card),#laMain>.la-tabs{display:none!important}
  .la-print-card{display:block!important;border:0!important}
- .la-report-section{break-inside:avoid}
+ body{background:#fff;color:#17263d;--muted:#40536b;--paper:#fff;--look-surface:#eef3f9;--line:#ccd6e3}
+ .la-report-section h3{break-after:avoid}
  .la-scroll{overflow:visible;border:0}
- .la-table{min-width:0;width:100%;table-layout:fixed;font-size:8px}
+ .la-table{min-width:0;width:100%;table-layout:auto}
  .la-table th,.la-table td{white-space:normal;overflow-wrap:anywhere}
+ .la-table tr{break-inside:avoid}
  @page{size:A4 landscape;margin:12mm}
 }

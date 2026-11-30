@@ -35,13 +35,16 @@ async function run(){
   await page.waitForFunction(()=>typeof app!=='undefined'&&document.body.classList.contains('at-home'),null,{timeout:30000});
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL?.endsWith('/apps/ppm/service-worker.js'),null,{timeout:30000});
   const ready=await page.evaluate(async()=>{
-   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-9-fast');
+   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-10-report-audit');
    return {all,urls:(await cache.keys()).map(request=>request.url)};
   });
-  assert(ready.all.includes('vesa-ppm-5.1.5-shell-9-fast'),'new scoped bundle installed');
+  assert(ready.all.includes('vesa-ppm-5.1.5-shell-10-report-audit'),'new scoped bundle installed');
   assert(ready.urls.some(s=>s.includes('workspace.css?v=5.1.5-g3-focus')),'new CSS precached');
   assert(ready.urls.some(s=>s.endsWith('section-focus.js?v=5.1.5-g3-fast')),'focus controller precached');
   assert(ready.urls.some(s=>s.endsWith('core.js?v=5.1.5-g3-fast')),'matching Fast controller precached');
+  assert(ready.urls.some(s=>s.endsWith('report-service.js?v=5.1.5-report-audit')),'matching audited report renderer precached');
+  assert(ready.urls.some(s=>s.endsWith('languages.js?v=5.1.5-report-audit')),'matching report translations precached');
+  assert(ready.urls.some(s=>s.endsWith('workspace.js?v=5.1.5-report-audit')),'matching report dialog precached');
   // An old visitor can retain older caches. A legacy stylesheet may NEVER
   // override the new focused-section workflow after the new worker activates.
   await page.evaluate(async()=>{

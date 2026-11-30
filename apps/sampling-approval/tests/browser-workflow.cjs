@@ -27,6 +27,7 @@ class SamplingBrowserProof{
    userKey:'synthetic-sampling-vesaent-com',loginAt:'2026-10-17T00:00:00Z',
    expiresAt:'2099-01-01T00:00:00Z'})));
   const page=await context.newPage(),errors=[],external=[];
+  await page.addInitScript(()=>{window.__vesaTestPrintCalls=0;window.print=()=>{window.__vesaTestPrintCalls++;};});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',request=>{if(!request.url().startsWith(host))external.push(request.url());});
   const action=async(name,id)=>page.locator('[data-action="'+name+'"]'+(id?'[data-id="'+id+'"]':'')).first().click();
@@ -197,7 +198,25 @@ class SamplingBrowserProof{
    assert.equal(workbook.Sheets['Submission Tracker'].F2.t,'n');
    assert.equal(workbook.Sheets['Submission Tracker'].F2.v,2);
    const pdfPath=path.join(out,'sampling-app04-report.pdf');
+   // A phone-width operator reopens the actual saved record and requests native print.
+   await action('save');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await action('continue');
+   await page.setViewportSize({width:390,height:844});
+   await action('reports');
+   const nativePrintBefore=await page.evaluate(()=>window.__vesaTestPrintCalls);
+   await page.locator('#saMain [data-action="print"]:visible').click();
+   assert.equal(await page.evaluate(()=>window.__vesaTestPrintCalls),nativePrintBefore+1);
+   await page.emulateMedia({media:'print'});
+   assert.equal(await page.locator('#saMain > :visible').count(),1,'Only the report panel is printable');
+   assert(await page.locator('.sa-print').isVisible(),'The actual report article is visible in print');
+   assert.match(await page.locator('.sa-print').innerText(),/Receipt and Source Revisions/);
+   assert.match(await page.locator('.sa-print').innerText(),/SYNTHETIC ARTWORK SOURCE/);
+   assert.match(await page.locator('.sa-print').innerText(),/stale-review/);
+   assert.match(await page.locator('.sa-print').innerText(),/NOT PPM GO/);
    await page.pdf({path:pdfPath,printBackground:true,landscape:true,preferCSSPageSize:true});
+   await page.emulateMedia({media:'screen'});
+   await page.setViewportSize({width:1280,height:900});
    assert(fs.statSync(pdfPath).size>3500);
    const copyEvent=page.waitForEvent('download');await action('download');
    const portable=path.join(out,'sampling-app04-synthetic.vesasampling');

@@ -380,9 +380,32 @@
   function printMerchSheet(){
     if(!state.currentPlan||state.currentPlan.mode==='practice')
       return openDialog('Master Sheet PDF','<p>Open a local non-practice TNA before printing.</p>');
+    const sheet=document.getElementById('tnaMerchSheet');
+    const sizes=sheet?.querySelector('.tna-merch-sizes');
+    const table=sheet?.querySelector('.tna-merch-scroll');
+    const note=table?.nextElementSibling;
+    const warning=note?.nextElementSibling;
+    const hasPrintNotes=note?.classList.contains('tna-note')&&warning?.classList.contains('tna-merch-warning');
+    const wasOpen=sizes?.open, noteWasHidden=note?.hidden;
+    if(sizes)sizes.open=true;
+    // Put the draft scope up front instead of devoting an orphan page to it.
+    if(hasPrintNotes){
+      sheet.querySelector('.tna-merch-header')?.after(warning);
+      note.hidden=true; // Editor instructions have no action in a paper report.
+    }
     document.body.classList.add('tna-printing-merch-sheet');
-    const clear=()=>document.body.classList.remove('tna-printing-merch-sheet');
-    window.addEventListener('afterprint',clear,{once:true});setTimeout(clear,2000);
+    const clear=()=>{
+      clearTimeout(fallback);
+      window.removeEventListener('afterprint',clear);
+      document.body.classList.remove('tna-printing-merch-sheet');
+      if(sizes)sizes.open=wasOpen;
+      if(hasPrintNotes){
+        note.hidden=noteWasHidden;
+        table.after(note,warning);
+      }
+    };
+    window.addEventListener('afterprint',clear,{once:true});
+    const fallback=setTimeout(clear,2000);
     window.print();
   }
   /*

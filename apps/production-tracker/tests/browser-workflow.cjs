@@ -17,6 +17,7 @@ async function run(){
  const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
  await context.addInitScript(()=>localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify({email:'synthetic-prodn@vesaent.com',name:'SYNTHETIC PRODUCTION',role:'admin',userKey:'synthetic-prodn-vesaent-com',loginAt:'2026-10-17T00:00:00Z',expiresAt:'2099-01-01T00:00:00Z'})));
  const page=await context.newPage(),errors=[],outside=[];
+  await page.addInitScript(()=>{window.__vesaTestPrintCalls=0;window.print=()=>{window.__vesaTestPrintCalls++;};});
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(host))outside.push(r.url());});
  const act=async name=>page.locator('[data-action="'+name+'"]').first().click();
  const fill=async fields=>{for(const [key,val] of Object.entries(fields)){
@@ -210,7 +211,27 @@ async function run(){
   assert(excel.names.includes('Manual Read-Only Sources'));
   assert.equal(excel.good.t,'n');assert.equal(excel.good.v,15);
   assert.equal(excel.wip.v,9);assert.equal(excel.remaining.v,35);
-  const pdf=await page.pdf({printBackground:true,landscape:true,format:'A4'});
+   // A phone-width operator reopens the actual saved record and requests native print.
+   await act('save');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await act('continue');
+   await page.setViewportSize({width:390,height:844});
+   await act('reports');
+   const nativePrintBefore=await page.evaluate(()=>window.__vesaTestPrintCalls);
+   await page.locator('#ptMain [data-action="print"]:visible').click();
+   assert.equal(await page.evaluate(()=>window.__vesaTestPrintCalls),nativePrintBefore+1);
+   await page.emulateMedia({media:'print'});
+   assert.equal(await page.locator('#ptMain > :visible').count(),1,'Only the report panel is printable');
+   assert(await page.locator('.pt-report').isVisible(),'The actual report article is visible in print');
+   assert.match(await page.locator('.pt-report').innerText(),/Document production correction/);
+   const correction=page.locator('.pt-report-section').filter({hasText:'Daily Output Correction Details'});
+   assert.deepEqual((await correction.locator('tbody td').allTextContents()).slice(-4),
+    ['20','15','SYN corrected count','SYN revised tally']);
+   assert.match(await page.locator('.pt-report').innerText(),/Target vs Actual Trend/);
+   assert.match(await page.locator('.pt-report').innerText(),/DRAFT \/ SOURCE-REVIEW ONLY/);
+  const pdf=await page.pdf({printBackground:true,preferCSSPageSize:true});
+   await page.emulateMedia({media:'screen'});
+   await page.setViewportSize({width:1280,height:900});
   assert(pdf.subarray(0,4).toString()==='%PDF'&&pdf.length>10000,'Chromium print-to-PDF must be valid');
   fs.writeFileSync(path.join(out,'prod-app09-synthetic-report.pdf'),pdf);
   // The imported reviewed PO source remains in portable backup across reload.

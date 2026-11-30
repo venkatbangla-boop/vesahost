@@ -46,11 +46,14 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 @media print{
  .fs-card:not(.fs-print-card),#fsMain>.fs-tabs{display:none!important}
  .fs-print-card{display:block!important;border:0!important}
- .fs-report-section{break-inside:avoid}
+ .fs-report-section{break-inside:auto}
  .fs-scroll{overflow:visible;border:0}
  .fs-table{min-width:0;width:100%;table-layout:fixed;font-size:8px}
  .fs-table td,.fs-table th{white-space:normal;overflow-wrap:anywhere}
- @page{size:A4 landscape;margin:12mm}
+ @page{
+  size:A4 landscape;margin:12mm;
+  @bottom-right{content:"Draft · Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#526176}
+ }
 }
 
 /* G4 app-owned task discovery: one shared shell, inline real-domain sections only. */
@@ -63,3 +66,24 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 @media(max-width:900px){.fs-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.fs-journey{grid-template-columns:1fr}}
 @media print{.fs-journey{display:none!important}}
+
+/* Printed reports use neutral paper colors, not the user's screen theme. */
+@media print{
+ html,body{background:#fff!important;color:#17263d!important;--paper:#fff;--ink:#17263d;--muted:#354661;--line:#c6d0de;--look-surface:#eef3f9}
+ #fsMain,.fs-print-card{min-height:0!important;background:#fff!important}
+ .fs-report .fs-table th,.fs-report .fs-table td{font-size:11px;line-height:1.25;padding:4px 5px}
+ .fs-report .fs-table tr{break-inside:avoid}
+ .fs-report-section h3{break-after:avoid}
+}
+
+/* The wide quote/scenario matrices remain tables on screen; paper shows label/value pairs. */
+.fs-print-fields{display:none}
+@media print{
+ .fs-report-screen-table{display:none}
+ .fs-print-fields{display:block}
+ .fs-report-section.fs-report-wide{break-inside:auto}
+ .fs-print-fields .fs-table{margin:0 0 10px;break-inside:avoid}
+ .fs-print-fields .fs-table col:nth-child(odd){width:18%}
+ .fs-print-fields .fs-table col:nth-child(even){width:32%}
+ .fs-print-fields .fs-table caption{text-align:left;font-size:12px;font-weight:700;padding:5px 0;break-after:avoid}
+}

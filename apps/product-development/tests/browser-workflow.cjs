@@ -221,6 +221,10 @@ async function run(){
   assert.match(await page.locator('#pdDialogBody').innerText(),/must match this concept ID/);
   await page.locator('#pdDialogClose').click();
   assert.equal(JSON.stringify(await records()),snapshot,'Wrong typed Tech Pack source cannot modify records');
+  const finalConcept=JSON.stringify((await records()).find(record=>record.id===conceptId));
+  await action('save');await page.reload({waitUntil:'domcontentloaded'});await action('continue');
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.VesaProduct360.current)),finalConcept,
+   'Final attached image and source reference reopen byte-for-byte before PDF');
   await action('reports');
   const report=await page.locator('.pd-report').innerText();
   assert.match(report,/DRAFT BUYER PROPOSAL ONLY/);
@@ -233,7 +237,18 @@ async function run(){
   const excelPath=path.join(out,'product-app15-line-sheet-draft.xlsx');await dl.saveAs(excelPath);
   assert.equal(fs.readFileSync(excelPath).subarray(0,2).toString(),'PK');
   assert(fs.statSync(excelPath).size>2500);
+  // Headless Chromium has no system print dialog. Exercise the real app action, then capture its selected report.
+  await page.evaluate(()=>{window.__printCalls=0;window.print=()=>{window.__printCalls++;};});
+  await page.locator('.pd-print-card [data-action="print"]').click();
+  assert.equal(await page.evaluate(()=>window.__printCalls),1,'Print/Save PDF reaches the browser print entry');
+  const printReport=page.locator('.pd-report');
+  await printReport.waitFor({state:'visible'});
+  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})));});
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('body').evaluate(body=>getComputedStyle(body).backgroundColor),'rgb(255, 255, 255)');
+  assert.equal(await printReport.locator('td').first().evaluate(cell=>getComputedStyle(cell).fontSize),'11px');
   const pdf=await page.pdf({format:'A4',printBackground:true,landscape:true});
+  await page.emulateMedia({media:'screen'});
   assert.equal(pdf.subarray(0,4).toString(),'%PDF');
   fs.writeFileSync(path.join(out,'product-app15-board-draft.pdf'),pdf);
   await action('history');

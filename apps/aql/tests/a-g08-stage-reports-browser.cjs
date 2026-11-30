@@ -152,6 +152,8 @@ async function run() {
     const printText = await popup.locator('body').innerText();
     for (const expected of ['A-G08-LOADING-PREVIEW', 'CONT-A-G08-001', 'VESA report verification token']) assert.ok(printText.includes(expected), `print window is missing ${expected}`);
     assert.equal(await popup.locator('script').count(), 0, 'standalone print document contains a script node');
+    assert.match(printText,/VESA:A-G08-LOADING-PREV:R3:/,'Stage verification token must identify the actual report and revision');
+    assert.match(await popup.locator('style').first().textContent(),/@page\{size:A4;margin:10mm 12mm 12mm/,'Stage print has explicit safe paper margins');
     const printGeometry = await popup.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,

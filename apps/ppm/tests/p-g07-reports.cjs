@@ -25,7 +25,7 @@ async function run(){
     await page.waitForFunction(()=>typeof app!=='undefined'&&app.record&&document.querySelector('.vesa-workspace'));
     const baseline=await page.evaluate(async()=>{
       await app.newRecord();
-      Object.assign(app.record.meta,{style:'PG07-STYLE-অপরিবর্তিত-अपरिवर्तित-மாறாதது',po:'PO-PG07',buyer:'Buyer বাংলা हिन्दी தமிழ்',factory:'Factory বাংলা हिन्दी தமிழ்',meetingDate:'2026-10-11'});
+      Object.assign(app.record.meta,{style:'PG07-STYLE-অপরিবর্তিত-अपरिवर्तित-மாறாதது',po:'PO-PG07',buyer:'Buyer বাংলা हिन्दी தமிழ்',factory:'Factory বাংলা हिन्दी தமிழ்',ppmDate:'2026-10-11'});
       const role=Object.keys(app.record.participants)[0];app.record.participants[role]={present:true,name:'Attendee বাংলা हिन्दी தமிழ்'};
       app.record.customCheckpoints=[{id:'CUST-PG07',section:'order',label:'User label বাংলা हिन्दी தமிழ்',hint:'User guidance বাংলা हिन्दी தமிழ்',critical:true}];
       app.record.statuses['CUST-PG07']='ACTION';app.record.remarks['CUST-PG07']='User evidence বাংলা हिन्दी தமிழ்';
@@ -38,6 +38,29 @@ async function run(){
       app.planning.changes.review(app.record,'QA User','Synthetic controlled baseline.');app.record.meta.bomRev='BOM-PG07-R2';
       app.renderAll();await app.save(true);return JSON.stringify(app.record);
     });
+    const reportAudit=await page.evaluate(async()=>{
+      const original=CanvasRenderingContext2D.prototype.fillText,drawn=[];
+      CanvasRenderingContext2D.prototype.fillText=function(text,...args){drawn.push(String(text));return original.call(this,text,...args)};
+      try{
+        const fixture=U.clone(app.record);
+        Object.assign(fixture.meta,{orderQty:'2400',deliveryDate:'2026-11-30',specialInstruction:'Long buyer requirement. '.repeat(100)});
+        fixture.release.notes='Hold pending written evidence. '.repeat(150);
+        fixture.approvals.push({...ApprovalRegister.create('Sealed sample without signer'),status:'Approved'});
+        for(let i=0;i<12;i++)fixture.actions.push({...fixture.actions[0],action:'Unresolved action with a long description. '.repeat(17)});
+        await app.reports.build(fixture,'summary');const summary={pages:app.reports.pageTitles.slice(),text:drawn.splice(0).join('\n')};
+        await app.reports.build(fixture,'blockers');const blockers={pages:app.reports.pageTitles.slice(),text:drawn.splice(0).join('\n')};
+        await app.reports.build(fixture,'minutes');const minutes=drawn.join('\n');
+        return {summary,blockers,minutes,record:JSON.stringify(app.record)};
+      }finally{CanvasRenderingContext2D.prototype.fillText=original}
+    });
+    assert.equal(reportAudit.record,baseline);
+    assert.deepEqual(reportAudit.summary.pages,['One-Page Buyer Summary']);
+    for(const sentinel of ['2026-10-11','2400','2026-11-30','HOLD','Required approval gaps: 2','Sealed sample without signer','See the full report for complete details.'])
+      assert.ok(reportAudit.summary.text.includes(sentinel),`buyer summary missing ${sentinel}`);
+    assert.ok(reportAudit.blockers.pages.length>=3);
+    assert.ok(reportAudit.blockers.pages.slice(1).every(title=>title==='Management Blocker Summary · continued'));
+    assert.match(reportAudit.blockers.text,/Chest: Outside tolerance/);
+    assert.match(reportAudit.minutes,/2026-10-11/);
     const expected={PR01:['Executive summary','Production Release Decision','Attendance & Minutes','Custom Checkpoint & Evidence'],PR02:['One-Page Buyer Summary'],PR03:['Factory Action List'],PR04:['Approvals'],PR05:['Measurement check'],PR06:['What changed?'],PR07:['Production Release Decision'],PR08:['Management Blocker Summary'],PR09:['Attendance & Minutes'],PR10:['Custom Checkpoint & Evidence']};
     const languages={en:null,bn:/[\u0980-\u09ff]/,hi:/[\u0900-\u097f]/,ta:/[\u0b80-\u0bff]/},proofs={};
     for(const language of Object.keys(languages)){
@@ -115,6 +138,19 @@ async function run(){
       assert.equal(new Set(printHashes[language]).size,1,`${language} printable output changed with the UI theme`);
     }
     await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{document.documentElement.style.zoom='1';window.scrollTo(0,0);app.changeLanguage('ta');app.exportMenu()});await page.waitForFunction(()=>document.activeElement?.id==='modalClose');await page.screenshot({path:path.join(output,'ppm-p-g07-report-catalogue-390.png')});
+    await page.keyboard.press('Escape');
+    await page.evaluate(()=>app.changeLanguage('en'));
+    await page.locator('#printBtn').click();
+    await page.locator('#reportMode').selectOption('summary');
+    await page.locator('#makePdf').click();
+    await page.locator('#downloadPdf').waitFor();
+    await page.locator('#reportMode').selectOption('actions');
+    assert.equal(await page.locator('#downloadPdf,#sharePdf').count(),0,'old report must be unavailable after choosing another report');
+    assert.equal(await page.evaluate(()=>app.pdfFile),null);
+    await page.locator('#makePdf').click();
+    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#downloadPdf').click()]);
+    assert.match(download.suggestedFilename(),/\.actions\.pdf$/);
+    assert.equal(await page.evaluate(()=>JSON.stringify(app.record)),baseline);
     assert.deepEqual(errors,[]);
     console.log('PPM P-G07 report coverage passed: 40 PDFs; 12 language/theme checks at 320px and 200% zoom; dialog focus/name/return; local Indic fonts; logo/watermark/footer/page markers; theme-independent print canvases; immutable multilingual values; zero page errors');
   }finally{await context.close();await browser.close();await new Promise(resolve=>server.close(resolve))}

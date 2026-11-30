@@ -27,6 +27,7 @@ class FabricBrowserTest {
    userKey:'synthetic-fabric-vesaent-com',loginAt:'2026-10-17T00:00:00Z',
    expiresAt:'2099-01-01T00:00:00Z'})));
   const page=await context.newPage(),errors=[],remote=[];
+  await page.addInitScript(()=>{window.__vesaTestPrintCalls=0;window.print=()=>{window.__vesaTestPrintCalls++;};});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',req=>{if(!req.url().startsWith(host))remote.push(req.url());});
   const act=async key=>page.locator('[data-action="'+key+'"]').first().click();
@@ -211,7 +212,25 @@ class FabricBrowserTest {
    assert.equal(book.Sheets['BOM Requirements'].E2.t,'n');
    assert.equal(book.Sheets['BOM Requirements'].E2.v,560);
    const pdf=path.join(out,'fabric-app06-synthetic.pdf');
+   // A phone-width operator reopens the actual saved record and requests native print.
+   await act('save');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await act('continue');
+   await page.setViewportSize({width:390,height:844});
+   await act('reports');
+   const nativePrintBefore=await page.evaluate(()=>window.__vesaTestPrintCalls);
+   await page.locator('#ftMain [data-action="print"]:visible').click();
+   assert.equal(await page.evaluate(()=>window.__vesaTestPrintCalls),nativePrintBefore+1);
+   await page.emulateMedia({media:'print'});
+   assert.equal(await page.locator('#ftMain > :visible').count(),1,'Only the report panel is printable');
+   assert(await page.locator('.ft-report').isVisible(),'The actual report article is visible in print');
+   assert.match(await page.locator('.ft-report').innerText(),/390\.0000/);
+   assert.match(await page.locator('.ft-report').innerText(),/260\.0000/);
+   assert.match(await page.locator('.ft-report').innerText(),/10\.0000/);
+   assert.match(await page.locator('.ft-report').innerText(),/DRAFT/);
    await page.pdf({path:pdf,printBackground:true,landscape:true,preferCSSPageSize:true});
+   await page.emulateMedia({media:'screen'});
+   await page.setViewportSize({width:1280,height:900});
    assert(fs.statSync(pdf).size>3500);
    const copyEvent=page.waitForEvent('download');await act('download');
    const portable=path.join(out,'fabric-app06-synthetic.vesafabric');

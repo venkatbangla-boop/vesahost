@@ -92,6 +92,19 @@ class TechPackBrowserProof {
    const evidence=page.locator('.sp-evidence');
    assert.match(await evidence.innerText(),/SYNTHETIC TECH PACK.*NO PRIVATE ART/s);
    assert.match(await page.locator('#specSampleEvidence + p').innerText(),/No sample file is attached or buyer-approved/);
+   await page.locator('[href="#specPomsCorrection"]').tap();
+   await page.waitForFunction(()=>{
+    const box=document.getElementById('specPomsCorrection').getBoundingClientRect();
+    return box.top>=0&&box.top<innerHeight;
+   });
+   const editMeasurement=page.locator('#specMain [data-action="edit-pom"]');
+   assert(await editMeasurement.evaluate(el=>el.getBoundingClientRect().right<=el.closest('.sp-scroll').getBoundingClientRect().right),
+    'Measurement correction control should start inside the visible area');
+   await editMeasurement.tap();
+   assert.equal(await page.locator('#specDialog [name=code]').inputValue(),'CHEST');
+   assert.equal(await page.locator('#specDialog [name=baseValue]').inputValue(),'50.0000');
+   await page.keyboard.press('Escape');
+   await page.locator('#specDialog[open]').waitFor({state:'hidden'});
    await page.setViewportSize({width:1280,height:900});
    await click('bom');await click('add-bom');
    await enter({kind:'construction',description:'SYNTHETIC SEAM INSTRUCTION',
@@ -122,7 +135,19 @@ class TechPackBrowserProof {
    assert.equal(workbook.Sheets['Measurement Specification'].E2.t,'n');
    assert.equal(workbook.Sheets['Measurement Specification'].E2.v,48);
    const pdfPath=path.join(output,'techspec-app03-synthetic.pdf');
-   await page.pdf({path:pdfPath,printBackground:true,landscape:true,preferCSSPageSize:true});
+  // Use the production print command; capture the headless browser buffer instead of an OS dialog.
+  await page.evaluate(()=>{window.qaPrintCount=0;window.print=()=>{window.qaPrintCount++;};});
+  await click('print');
+  assert.equal(await page.evaluate(()=>window.qaPrintCount),1,'App must invoke print exactly once');
+  const report=await page.locator('.sp-report').innerText();
+  assert.match(report,/Description: SYNTHETIC SEAM INSTRUCTION/);
+  assert.match(report,/Description: SYNTHETIC NEW SEAM NOTE/);
+  assert(!report.includes('\"description\":'),'Readable revisions should not expose raw JSON');
+  await page.emulateMedia({media:'print'});
+  assert(await page.locator('.sp-report').isVisible());
+  assert.equal(await page.locator('#specMain h1:visible').count(),0,'Do not print application chrome');
+  await page.emulateMedia({media:null});
+   await page.pdf({path:pdfPath,printBackground:true,format:'A4',landscape:true,preferCSSPageSize:true});
    assert(fs.statSync(pdfPath).size>3500);
    const copyEvent=page.waitForEvent('download');await click('download');
    const portable=path.join(output,'techspec-app03-synthetic.vesaspec');

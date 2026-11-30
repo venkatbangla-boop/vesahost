@@ -51,7 +51,10 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
  .pd-table th,.pd-table td{padding:5px;white-space:normal;overflow-wrap:anywhere}
  .pd-report-section{break-inside:avoid}
  .pd-image{max-height:150mm}
- @page{size:A4 landscape;margin:12mm}
+ @page{
+  size:A4 landscape;margin:12mm;
+  @bottom-right{content:"Draft · Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#526176}
+ }
 }
 
 /* G4 app-owned discovery. One shared shell owns all global header and navigation. */
@@ -64,3 +67,12 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 @media(max-width:900px){.pd-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:470px){.pd-journey{grid-template-columns:1fr}}
 @media print{.pd-journey{display:none!important}}
+
+/* Printed reports use neutral paper colors, not the user's screen theme. */
+@media print{
+ html,body{background:#fff!important;color:#17263d!important;--paper:#fff;--ink:#17263d;--muted:#354661;--line:#c6d0de;--look-surface:#eef3f9}
+ #pdMain,.pd-print-card{min-height:0!important;background:#fff!important}
+ .pd-report .pd-table th,.pd-report .pd-table td{font-size:11px;line-height:1.25;padding:4px 5px}
+ .pd-report .pd-table tr{break-inside:avoid}
+ .pd-report-section h3{break-after:avoid}
+}

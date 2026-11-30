@@ -12,13 +12,13 @@
  * This is an offline personal synthetic demo, not server-side authentication.
  */
 class TnaOfflineBundle {
-  static VERSION='20261130-task-first';
+  static VERSION='20261130-assortment-print';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',
     './index.html',
     './service-worker.js',
-    './assets/tna.css?v=0.12.3-task-first',
+    './assets/tna.css?v=0.12.4-assortment-print',
     './src/domain.js?v=1.1.2-merch-g16',
     './src/scheduling.js?v=0.3.0',
     './src/operations.js?v=0.4.0',
@@ -31,7 +31,7 @@ class TnaOfflineBundle {
     './src/reports.js?v=0.7.2',
     './src/scenarios.js?v=0.8.0',
     './src/remote-api.js?v=0.11.0',
-    './src/bootstrap.js?v=0.12.1-merch-g17',
+    './src/bootstrap.js?v=0.12.2-print-assortment',
     './src/offline-register.js?v=0.1.0-merch-g16',
     '../../favicon.ico',
     '../../assets/vesa-logo-black.png',

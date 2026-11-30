@@ -50,11 +50,14 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 @media print{
  .clm-card:not(.clm-print-card),#clmMain>.clm-tabs{display:none!important}
  .clm-print-card{display:block!important;border:0!important}
- .clm-report-section{break-inside:avoid}
+ .clm-report-section{break-inside:auto}
  .clm-scroll{overflow:visible;border:0}
  .clm-table{min-width:0;width:100%;table-layout:fixed;font-size:8px}
  .clm-table th,.clm-table td{white-space:normal;overflow-wrap:anywhere}
- @page{size:A4 landscape;margin:12mm}
+ @page{
+  size:A4 landscape;margin:12mm;
+  @bottom-right{content:"Draft · Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#526176}
+ }
 }
 
 /* G4 original case-panel discovery only; global VESA header stays with shared shell. */
@@ -67,3 +70,13 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 @media(max-width:900px){.clm-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.clm-journey{grid-template-columns:1fr}}
 @media print{.clm-journey{display:none!important}}
+
+/* Printed reports use neutral paper colors, not the user's screen theme. */
+@media print{
+ html,body{background:#fff!important;color:#17263d!important;--paper:#fff;--ink:#17263d;--muted:#354661;--line:#c6d0de;--look-surface:#eef3f9}
+ #clmMain,.clm-print-card{min-height:0!important;background:#fff!important}
+ .clm-report .clm-table th,.clm-report .clm-table td{font-size:11px;line-height:1.25;padding:4px 5px}
+ .clm-report .clm-table tr{break-inside:avoid}
+ .clm-report-section:last-child .clm-table th,.clm-report-section:last-child .clm-table td{padding-block:2px}
+ .clm-report-section h3{break-after:avoid}
+}

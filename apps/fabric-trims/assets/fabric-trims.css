@@ -48,3 +48,24 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
  #ftMain{width:100%;padding:0}.ft-card{border:0;padding:0}.ft-table{font-size:10px}.ft-table td,.ft-table th{padding:5px 6px}
  @page{size:A4 landscape;margin:12mm}
 }
+
+
+/* A report is independently printable. Remove only its non-report workspace
+   siblings here; table wrappers must fragment across pages instead of scroll. */
+@media print{
+  body:has(.ft-report){background:#fff!important;color:#182232}
+  #ftMain:has(.ft-report)>:not(:has(.ft-report)){display:none!important}
+  #ftMain:has(.ft-report){max-width:none;margin:0}
+  .ft-card:has(.ft-report){margin:0;box-shadow:none;background:#fff}
+  .ft-report{color:#182232;background:#fff;line-height:1.25}
+  .ft-report>h2{margin:0 0 6px;break-after:avoid}
+  .ft-report>p{margin:0 0 12px}
+  .ft-report .ft-report-section{margin:10px 0;break-inside:auto}
+  .ft-report .ft-report-section>h2,.ft-report .ft-report-section>h3{margin:0 0 4px;break-after:avoid}
+  .ft-report .ft-scroll{overflow:visible;max-width:none;border:0;border-radius:0}
+  .ft-report .ft-table{table-layout:auto;min-width:0;width:100%;font-size:11px;line-height:1.2;border-collapse:collapse}
+  .ft-report .ft-table thead{display:table-header-group}
+  .ft-report .ft-table tr{break-inside:avoid}
+  .ft-report .ft-table th,.ft-report .ft-table td{white-space:normal;overflow-wrap:anywhere;padding:4px 5px;border:1px solid #cbd6e4}
+  .ft-report .ft-table th{background:#edf2f8;color:#182232}
+}

@@ -73,7 +73,7 @@ class FabricReports {
  }
  static html(p,x){
   const e=this.htmlSafe,sheets=this.sheets(p,x);
-  return '<article class="ft-report"><h2>VESA Fabric & Trims 360 — Source-Based Report</h2>'+
+  return '<article class="ft-report"><h2>VESA Fabric & Trims 360 — DRAFT / SOURCE-BASED REPORT</h2>'+
    '<p>PERSONAL NON-COMMERCIAL SYNTHETIC DEMO. Quantities depend on entered BOM and QA sources; no factory/PPM/TNA release is inferred.</p>'+
    Object.entries(sheets).map(([name,rows])=>
     '<section class="ft-report-section"><h3>'+e(name)+'</h3><div class="ft-scroll"><table class="ft-table">'+

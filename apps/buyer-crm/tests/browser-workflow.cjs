@@ -140,6 +140,10 @@ async function run(){
   const xlsxPath=path.join(output,'crm-app11-draft-report.xlsx');await xlsx.saveAs(xlsxPath);
   assert.equal(fs.readFileSync(xlsxPath).subarray(0,2).toString(),'PK','Real XLSX workbook must be zipped');
   assert(fs.statSync(xlsxPath).size>2500);
+  // Capture the same live document the actual Print button passes to the browser.
+  await page.evaluate(()=>{window.print=()=>window.__printedCurrentReport=Boolean(document.querySelector('.crm-report'));});
+  await act('print');
+  assert.equal(await page.evaluate(()=>window.__printedCurrentReport),true);
   const pdf=await page.pdf({printBackground:true,format:'A4',landscape:true});
   assert(pdf.subarray(0,4).toString()==='%PDF'&&pdf.length>8000);fs.writeFileSync(path.join(output,'crm-app11-workspace-draft.pdf'),pdf);
   for(const width of [320,360,390,640,768,1024,1280,1440]){

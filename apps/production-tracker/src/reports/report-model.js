@@ -37,8 +37,26 @@ class ProductionReportModel {
    'Manual Read-Only Sources':[['Owner','Source App','Record ID','Source version','Local reviewer','Local review date','Local-only boundary'],...(record.manualReferences||[]).map(r=>[r.kind,r.source.sourceApp,r.source.recordId,r.source.revisionId,r.localReviewer,r.localReviewDate,'READ-ONLY COPY; NOT APPROVAL'])]
   };
  }
+ /**
+  * Make a corrected quantity explainable on paper without rewriting the daily
+  * output or audit ledger. Compare each append-only correction with its stored
+  * predecessor and display the already-approved source fields verbatim. If the
+  * predecessor is unavailable, its value stays Needs Information.
+  */
+ static correctionDetails(record){
+  const byId=new Map(record.observations.map(row=>[row.id,row]));
+  return [['Date','Stage','Line / lot','Shift','Previous good','Corrected good','Reason','Correction source'],
+   ...record.observations.filter(row=>row.supersedes).map(row=>[
+    row.date,row.stage,row.line+' / '+row.lot,row.shift,byId.get(row.supersedes)?.good??'Needs Information',
+    row.good,row.correctionReason,row.correctionSource])];
+ }
  static html(record,analysis){
-  return '<article class="pt-report"><h2>Production Tracker 360 — DRAFT / SOURCE-REVIEW ONLY</h2><p>PERSONAL NON-COMMERCIAL SYNTHETIC DEMO. Local records are not buyer/PPM/AQL/TNA approval, certified output, shipment readiness or a factory-signed document.</p>'+Object.entries(this.rows(record,analysis)).map(([name,table])=>'<section class="pt-report-section"><h3>'+this.escape(name)+'</h3><div class="pt-scroll"><table class="pt-table"><thead><tr>'+table[0].map(v=>'<th>'+this.escape(v)+'</th>').join('')+'</tr></thead><tbody>'+table.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+this.escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join('')+'</article>';
+  const tables=Object.entries(this.rows(record,analysis)).flatMap(([name,table])=>{
+   if(name!=='Revision & Corrections')return [[name,table]];
+   const details=this.correctionDetails(record);
+   return details.length>1?[[name,table],['Daily Output Correction Details',details]]:[[name,table]];
+  });
+  return '<article class="pt-report"><h2>Production Tracker 360 — DRAFT / SOURCE-REVIEW ONLY</h2><p>PERSONAL NON-COMMERCIAL SYNTHETIC DEMO. Local records are not buyer/PPM/AQL/TNA approval, certified output, shipment readiness or a factory-signed document.</p>'+tables.map(([name,table])=>'<section class="pt-report-section"><h3>'+this.escape(name)+'</h3><div class="pt-scroll"><table class="pt-table"><thead><tr>'+table[0].map(v=>'<th>'+this.escape(v)+'</th>').join('')+'</tr></thead><tbody>'+table.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+this.escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join('')+'</article>';
  }
  static numericColumn(name,j){return {'Source & Status':new Set(), 'Daily Good by Stage':new Set([7,8]),'Stage WIP & Balance':new Set([4,5,6,7,8,9,10,11]),'Target vs Actual Trend':new Set([6,7,8,9]),'Source Targets':new Set([4]),'Revision & Corrections':new Set([0]),'Manual Read-Only Sources':new Set()}[name]?.has(j)??false;}
  static excelRows(name,rows){return rows.map((row,i)=>row.map((v,j)=>{

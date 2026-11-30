@@ -47,7 +47,26 @@
 .lc-report section{margin:15px 0;break-inside:avoid}
 @media(max-width:720px){.lc-grid,.lc-journey{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-card{padding:12px}}
 @media(max-width:470px){.lc-grid,.lc-journey,.lc-form{grid-template-columns:1fr}.lc-form .wide,.lc-form label.wide{grid-column:1}.lc-actions>.lc-btn{flex:1 1 auto}}
-@media print{.vesa-workspace,.app-user-bar,.lc-tabs,.lc-actions,.lc-dialog{display:none!important}#lcMain{width:100%;padding:0}.lc-card{border:0;padding:0}.lc-table{font-size:10px}.lc-table td,.lc-table th{padding:5px 6px}@page{size:A4 landscape;margin:12mm}}
+@media print{
+ html,body{background:#fff!important;color:#17263d!important;min-height:0}
+ .vesa-workspace,.app-user-bar,.lc-tabs,.lc-actions,.lc-dialog,#lcMain:has(>.lc-print-card)>.lc-card:not(.lc-print-card){display:none!important}
+ #lcMain{width:100%;padding:0}
+ .lc-print-card{padding:0;border:0;background:#fff;color:#17263d}
+ .lc-report h2{margin:0 0 5px}
+ .lc-report h3{break-after:avoid-page;margin:0 0 4px}
+ .lc-report section{break-inside:auto;margin:9px 0}
+ .lc-report .lc-scroll{width:100%;overflow:visible;border:0}
+ .lc-report .lc-table{min-width:0;width:100%;font-size:10px;line-height:1.35}
+ .lc-report thead{display:table-header-group}
+ .lc-report tr{break-inside:avoid-page}
+ .lc-report th,.lc-report td{padding:3px 6px;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #cbd6e4}
+ .lc-report th{color:#17263d;background:#ebf0f6}
+ .lc-report [data-lc-sheet="Manual PO Reference"] :is(th,td){padding-block:2px}
+ .lc-report [data-lc-sheet="Document Checklist"] :is(th,td):nth-child(2),
+ .lc-report [data-lc-sheet="Document Amendments"] :is(th,td):nth-child(4){white-space:nowrap}
+ .lc-note{color:#45546b}
+ @page{size:A4 landscape;margin:12mm}
+}
 </style></head><body>
 <main id="lcMain" tabindex="-1"><p role="status">Opening VESA LC &amp; Payment 360…</p></main>
 <dialog id="lcDialog" class="lc-dialog" aria-labelledby="lcDialogTitle"><div class="lc-dialog-head">
@@ -407,13 +426,50 @@ class LCReport{
        [key,typeof value==='object'?JSON.stringify(value):value])]
   };
  }
+ /**
+  * Present sourced reference values as readable label/value rows for HTML
+  * and print only. The workbook still receives the original JSON snapshot.
+  */
+ static referenceRows(reference){
+  const rows=[['Field','Source value']];
+  if(!reference)return [...rows,['Source','Needs Information']];
+  const labels={sourceApp:'Source application',recordType:'Record type',recordId:'Source record ID',
+   revisionId:'Source revision',sourceDate:'Source date',verifiedBy:'Reviewer',verifiedAt:'Review date',
+   displaySnapshot:'PO snapshot',localReview:'Local review',poNo:'PO number',totalPieces:'Total pieces',
+   totalAmount:'Total amount',sourceLines:'Source lines',sourceRef:'Written source',unitFob:'Unit FOB'};
+  const fieldLabel=key=>Object.hasOwn(labels,key)?labels[key]:
+   key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,m=>m.toUpperCase());
+  const stack=[['',reference,false]];
+  while(stack.length){
+   const [path,value,sourceLine]=stack.pop();
+   if(value===null||typeof value!=='object'){rows.push([path,value]);continue;}
+   const entries=Object.entries(value);
+   if(!entries.length){rows.push([path,Array.isArray(value)?'No entries':'No values']);continue;}
+   // Keep a normal source line together on paper; nested values still receive
+   // their own rows rather than being silently omitted or flattened to JSON.
+   if(sourceLine&&!Array.isArray(value)&&entries.every(([,v])=>v===null||typeof v!=='object')){
+    rows.push([path,entries.map(([key,v])=>fieldLabel(key)+': '+(v??'Needs Information')).join(' · ')]);
+    continue;
+   }
+   const sourceLines=Array.isArray(value)&&path==='PO snapshot / Source lines';
+   for(const [key,child] of entries.reverse()){
+    const label=Array.isArray(value)?(sourceLines?'Line ':'Item ')+(Number(key)+1):fieldLabel(key);
+    stack.push([path?path+' / '+label:label,child,sourceLines]);
+   }
+  }
+  return rows;
+ }
  static html(p,calc){
   const sheets=this.sheets(p,calc);
+  sheets['Manual PO Reference']=this.referenceRows(p.header.poReference);
   return '<article class="lc-report"><h2>VESA LC & Payment 360 — DRAFT / LOCAL PROJECTION</h2>'+
    '<p class="lc-note">'+safe(NOTICE)+'</p>'+Object.entries(sheets).map(([name,rows])=>
-    '<section><h3>'+safe(name)+'</h3><div class="lc-scroll"><table class="lc-table"><thead><tr>'+
+    '<section data-lc-sheet="'+safe(name)+'"><h3>'+safe(name)+'</h3>'+
+    (name==='Overdue and Forecast'&&rows.length===1
+      ?'<p class="lc-note">'+(calc.asOf?'No overdue local obligations as of '+safe(calc.asOf)+'.':'Overdue date not available.')+'</p>':'')+
+    '<div class="lc-scroll"><table class="lc-table"><thead><tr>'+
     rows[0].map(x=>'<th>'+safe(x)+'</th>').join('')+'</tr></thead><tbody>'+
-    rows.slice(1,1501).map(row=>'<tr>'+row.map(x=>'<td>'+safe(x??'Needs Information')+'</td>').join('')+
+    rows.slice(1,name==='Manual PO Reference'?rows.length:1501).map(row=>'<tr>'+row.map(x=>'<td>'+safe(x??'Needs Information')+'</td>').join('')+
     '</tr>').join('')+'</tbody></table></div></section>').join('')+'</article>';
  }
  static excelRows(name,rows){
@@ -790,7 +846,7 @@ class LCWorkspace{
     '<p class="lc-note">'+t('chargeNote')+'</p>'+
     table(['Amount','Currency','Date','Bank reference','Evidence'],
       p.bankCharges.map(c=>[c.amount,c.currency,c.date,c.reference,c.sourceRef]))+'</section>';
-  if(section==='reports')return '<section class="lc-card"><div class="lc-actions">'+
+  if(section==='reports')return '<section class="lc-card lc-print-card"><div class="lc-actions">'+
     '<button class="lc-btn primary" data-action="excel">'+t('excel')+'</button>'+
     '<button class="lc-btn" data-action="print">'+t('print')+'</button></div>'+LCReport.html(p,x)+'</section>';
   return '<section class="lc-card">'+t('none')+'</section>';

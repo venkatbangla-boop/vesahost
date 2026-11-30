@@ -48,3 +48,24 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
  #saMain{width:100%;padding:0}.sa-card{border:0;padding:0}.sa-table{font-size:10px}.sa-table td,.sa-table th{padding:5px 6px}
  @page{size:A4 landscape;margin:12mm}
 }
+
+
+/* A report is independently printable. Remove only its non-report workspace
+   siblings here; table wrappers must fragment across pages instead of scroll. */
+@media print{
+  body:has(.sa-print){background:#fff!important;color:#182232}
+  #saMain:has(.sa-print)>:not(:has(.sa-print)){display:none!important}
+  #saMain:has(.sa-print){max-width:none;margin:0}
+  .sa-card:has(.sa-print){margin:0;box-shadow:none;background:#fff}
+  .sa-print{color:#182232;background:#fff;line-height:1.25}
+  .sa-print>h2{margin:0 0 6px;break-after:avoid}
+  .sa-print>p{margin:0 0 12px}
+  .sa-print .sa-report-section{margin:7px 0;break-inside:auto}
+  .sa-print .sa-report-section>h2,.sa-print .sa-report-section>h3{margin:0 0 4px;break-after:avoid}
+  .sa-print .sa-scroll{overflow:visible;max-width:none;border:0;border-radius:0}
+  .sa-print .sa-table{table-layout:auto;min-width:0;width:100%;font-size:11px;line-height:1.2;border-collapse:collapse}
+  .sa-print .sa-table thead{display:table-header-group}
+  .sa-print .sa-table tr{break-inside:avoid}
+  .sa-print .sa-table th,.sa-print .sa-table td{white-space:normal;overflow-wrap:anywhere;padding:3px 5px;border:1px solid #cbd6e4}
+  .sa-print .sa-table th{background:#edf2f8;color:#182232}
+}

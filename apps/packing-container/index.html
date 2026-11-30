@@ -98,6 +98,27 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   .pack-explore-label{font-size:12px}
 }
 @media print{.pack-explorer{display:none!important}}
+
+/* A report is independently printable. Remove only its non-report workspace
+   siblings here; table wrappers must fragment across pages instead of scroll. */
+@media print{
+  body:has(.pack-report){background:#fff!important;color:#182232}
+  #packingMain:has(.pack-report)>:not(:has(.pack-report)){display:none!important}
+  #packingMain:has(.pack-report){max-width:none;margin:0}
+  .pack-card:has(.pack-report){margin:0;box-shadow:none;background:#fff}
+  .pack-report{color:#182232;background:#fff;line-height:1.25}
+  .pack-report>h2{margin:0 0 6px;break-after:avoid}
+  .pack-report>p{margin:0 0 12px}
+  .pack-report section{margin:5px 0;break-inside:auto}
+  .pack-report section>h2,.pack-report section>h3{margin:0 0 4px;break-after:avoid}
+  .pack-report .pack-table-wrap{overflow:visible;max-width:none;border:0;border-radius:0}
+  .pack-report .pack-table{table-layout:auto;min-width:0;width:100%;font-size:11px;line-height:1.2;border-collapse:collapse}
+  .pack-report .pack-table thead{display:table-header-group}
+  .pack-report .pack-table tr{break-inside:avoid}
+  .pack-report .pack-table th,.pack-report .pack-table td{white-space:normal;overflow-wrap:anywhere;padding:2px 5px;border:1px solid #cbd6e4}
+  .pack-report .pack-table th{background:#edf2f8;color:#182232}
+}
+
 </style>
 </head>
 <body>
@@ -402,12 +423,28 @@ class PackingReport {
    return spreadsheet(v);
  }
  static csvContent(rows){return rows.map(row=>row.map(cell=>'"'+String(this.csvSafe(cell)).replace(/"/g,'""')+'"').join(',')).join('\r\n');}
+ /**
+  * Compute the paper report's net weight from the existing declared full-carton
+  * records. There is no stored net measurement for the partial-carton form:
+  * if any partial is present, the total is unknown rather than guessed.
+  * This presentation-only total does not affect loading checks or workbook schema.
+  */
+ static printableNetWeight(p,calc){
+   if(calc.errors.length||!calc.packs.length||calc.packs.some(c=>c.partialPieces>0))return 'Needs Information';
+   const net=calc.packs.reduce((total,c)=>{
+     const spec=p.cartonSpecs.find(x=>x.id===c.specId);
+     return total+c.count*PackingMath.kg(spec?.netWeight,spec?.weightUnit);
+   },0);
+   return Number.isFinite(net)?net:'Needs Information';
+ }
  static html(p,calc){
    const sheets=this.rows(p,calc);
+   sheets['CBM & Weight'].splice(-1,0,['Net weight (kg)',this.printableNetWeight(p,calc),
+     'From declared full-carton net weights; partial-carton net is not recorded']);
    return '<article class="pack-report"><h2>VESA Packing & Container 360 · DRAFT</h2>'+
       '<p class="pack-note">'+safe(SCENE)+'</p><p><b>PO:</b> '+safe(p.meta.po)+
       ' · <b>Style:</b> '+safe(p.meta.style)+' · <b>Buyer:</b> '+safe(p.meta.buyer)+
-      ' · <b>Source:</b> '+safe(p.meta.sourceRef)+'</p>'+
+      ' · <b>Factory:</b> '+safe(p.meta.factory)+' · <b>Source:</b> '+safe(p.meta.sourceRef)+'</p>'+
       Object.entries(sheets).map(([name,rows])=>'<section><h2>'+safe(name)+'</h2>'+
         '<div class="pack-table-wrap"><table class="pack-table"><thead><tr>'+
         rows[0].map(cell=>'<th>'+safe(cell)+'</th>').join('')+'</tr></thead><tbody>'+

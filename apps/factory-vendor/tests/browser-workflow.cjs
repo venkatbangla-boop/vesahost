@@ -93,11 +93,15 @@ async function run(){
   assert.equal((await rows()).length,0,'Escaped incomplete vendor must not create local records');
   await act('new');await fill({vendorName:'SYNTHETIC VENDOR LTD',country:'BD',sourceRef:'SYNTHETIC DECLARATION DOC'});await submit();
   assert.equal((await rows()).length,1);assert.equal((await rows())[0].status,'INTERNAL DRAFT — NOT CERTIFIED');
-  await act('add-site');
+  await act('documents');
+  assert.match(await page.locator('#fvMain').innerText(),/Add a factory site before you record a certificate document/);
+  assert.equal(await page.locator('#fvMain [data-action="add-certificate"]').count(),0);
+  await page.locator('#fvMain [data-action="add-site"]').tap();
   assert.equal(await page.evaluate(()=>document.activeElement?.name),'siteName','Site form focuses site identity');
   await fill({siteName:'SYNTHETIC SITE A',country:'BD',process:'Knit garment manufacturing',sourceRef:'SYN SITE DOCUMENT'});await submit();
   assert.equal((await rows())[0].sites.length,1);
   const site=(await rows())[0].sites[0];
+  await act('summary');
   await act('add-site');await fill({siteName:'SYNTHETIC SITE A',country:'BD',process:'Knit garment manufacturing',sourceRef:'SYN DUPLICATE SITE'});
   await page.locator('#fvDialog form button[type=submit]').click();
   assert.match(await page.locator('#fvDialog [role=alert]').innerText(),/Duplicate factory site/);
@@ -178,7 +182,19 @@ async function run(){
   const xlsxPath=path.join(out,'factory-app08-draft-report.xlsx');await xlsx.saveAs(xlsxPath);
   assert(fs.readFileSync(xlsxPath).subarray(0,2).toString()==='PK','Excel workbook must be a ZIP-based xlsx');
   assert(fs.statSync(xlsxPath).size>2500,'Excel workbook must contain data');
-  const pdf=await page.pdf({printBackground:true,format:'A4',landscape:true});
+  // Use the production print command; capture the headless browser buffer instead of an OS dialog.
+  await page.evaluate(()=>{window.qaPrintCount=0;window.print=()=>{window.qaPrintCount++;};});
+  await act('print');
+  assert.equal(await page.evaluate(()=>window.qaPrintCount),1,'App must invoke print exactly once');
+  const report=await page.locator('.fv-report').innerText();
+  assert.match(report,/Capacity Source Evidence/);
+  assert.match(report,/SYN SIGNED CAPACITY STATEMENT/);
+  assert.match(report,/expired-by-dates/);
+  await page.emulateMedia({media:'print'});
+  assert(await page.locator('.fv-report').isVisible());
+  assert.equal(await page.locator('#fvMain h1:visible').count(),0,'Do not print application chrome');
+  await page.emulateMedia({media:null});
+  const pdf=await page.pdf({printBackground:true,format:'A4',landscape:true,preferCSSPageSize:true});
   assert(pdf.subarray(0,4).toString()==='%PDF'&&pdf.length>10000);
   fs.writeFileSync(path.join(out,'factory-app08-workspace-draft.pdf'),pdf);
   const tested=await rows();

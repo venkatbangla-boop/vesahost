@@ -27,6 +27,7 @@ class ShipmentBrowserProof{
     role:'admin',userKey:'synthetic-shipping-vesaent-com',
     loginAt:'2026-10-17T00:00:00Z',expiresAt:'2099-01-01T00:00:00Z'})));
   const page=await context.newPage(),errors=[],external=[];
+  await page.addInitScript(()=>{window.__vesaTestPrintCalls=0;window.print=()=>{window.__vesaTestPrintCalls++;};});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',req=>{if(!req.url().startsWith(host))external.push(req.url());});
   const act=async action=>page.locator('[data-action="'+action+'"]').first().click();
@@ -226,7 +227,25 @@ class ShipmentBrowserProof{
    assert.equal(book.Sheets['Commercial Invoice Draft'].G2.v,2.5);
    assert.equal(book.Sheets['Commercial Invoice Draft'].H2.v,125);
    const pdfPath=path.join(out,'ship-app07-synthetic.pdf');
+   // A phone-width operator reopens the actual saved record and requests native print.
+   await act('save');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await act('continue');
+   await page.setViewportSize({width:390,height:844});
+   await act('reports');
+   const nativePrintBefore=await page.evaluate(()=>window.__vesaTestPrintCalls);
+   await page.locator('#sdMain [data-action="print"]:visible').click();
+   assert.equal(await page.evaluate(()=>window.__vesaTestPrintCalls),nativePrintBefore+1);
+   await page.emulateMedia({media:'print'});
+   assert.equal(await page.locator('#sdMain > :visible').count(),1,'Only the report panel is printable');
+   assert(await page.locator('.sd-report').isVisible(),'The actual report article is visible in print');
+   assert.match(await page.locator('.sd-report').innerText(),/Reviewed Carton Details/);
+   assert.match(await page.locator('.sd-report').innerText(),/SYN-CTN-002/);
+   assert.match(await page.locator('.sd-report').innerText(),/125\.00/);
+   assert.match(await page.locator('.sd-report').innerText(),/DRAFT ONLY/);
    await page.pdf({path:pdfPath,printBackground:true,landscape:true,preferCSSPageSize:true});
+   await page.emulateMedia({media:'screen'});
+   await page.setViewportSize({width:1280,height:900});
    assert(fs.statSync(pdfPath).size>3500);
    const copyEvent=page.waitForEvent('download');await act('download');
    const portable=path.join(out,'ship-app07-synthetic.vesaship');

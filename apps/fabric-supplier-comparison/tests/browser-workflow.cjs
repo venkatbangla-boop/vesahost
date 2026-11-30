@@ -113,6 +113,12 @@ async function run(){
   assert.match(await page.locator('.fs-table').first().innerText(),/MISMATCH: gsm/);
   const blocker=gaps.locator('li').filter({hasText:'MISMATCH: gsm'}).last();
   assert.match(await gaps.innerText(),/SYN CHEAP DIFFERENT GSM/);
+  const originalQuotes=JSON.stringify((await records())[0].offers);
+  await gaps.locator('[data-action="add-offer"]').tap();
+  assert.equal(await page.evaluate(()=>document.activeElement?.name),'supplier','A quote mismatch links to the sourced offer form');
+  await page.keyboard.press('Escape');
+  await page.locator('#fsDialog[open]').waitFor({state:'hidden'});
+  assert.equal(JSON.stringify((await records())[0].offers),originalQuotes,'Opening correction preserves original quotes');
   assert(await blocker.evaluate(node=>node.getBoundingClientRect().right<=innerWidth),
    '390px quote blocker readable without horizontal scrolling');
   await gaps.locator('[data-action="add-scenario"]').tap();
@@ -211,7 +217,31 @@ async function run(){
   const xlPath=path.join(out,'supplier-app12-comparison.xlsx');await xl.saveAs(xlPath);
   assert.equal(fs.readFileSync(xlPath).subarray(0,2).toString(),'PK','Real Excel workbook requires ZIP format');
   assert(fs.statSync(xlPath).size>2500);
+  // Headless Chromium has no system print dialog. Exercise the real app action, then capture its selected report.
+  await page.evaluate(()=>{window.__printCalls=0;window.print=()=>{window.__printCalls++;};});
+  await page.locator('.fs-print-card [data-action="print"]').click();
+  assert.equal(await page.evaluate(()=>window.__printCalls),1,'Print/Save PDF reaches the browser print entry');
+  const printReport=page.locator('.fs-report');
+  await printReport.waitFor({state:'visible'});
+  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})));});
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('body').evaluate(body=>getComputedStyle(body).backgroundColor),'rgb(255, 255, 255)');
+  assert.equal(await printReport.locator('td').first().evaluate(cell=>getComputedStyle(cell).fontSize),'11px');
+  assert.equal(await printReport.locator('.fs-print-fields table:visible').count(),4,'Each wide quote/scenario prints as one readable detail table');
+  assert.equal(await printReport.locator('.fs-report-screen-table:visible').count(),0,'Do not also print the overly wide tables');
+  for(const section of await printReport.locator('.fs-report-wide').all()){
+   const exactParity=await section.evaluate(el=>{
+    const labels=[...el.querySelectorAll('.fs-report-screen-table th')].map(cell=>cell.textContent);
+    const sourceRows=[...el.querySelectorAll('.fs-report-screen-table tbody tr')].map(tr=>
+     [...tr.cells].map((cell,i)=>[labels[i],cell.textContent]));
+    const paperRows=[...el.querySelectorAll('.fs-print-fields table')].map(table=>
+     [...table.querySelectorAll('th[scope="row"]')].map(cell=>[cell.textContent,cell.nextElementSibling.textContent]));
+    return JSON.stringify(sourceRows)===JSON.stringify(paperRows);
+   });
+   assert(exactParity,'Every wide matrix heading/value pair is preserved in printable order');
+  }
   const pdf=await page.pdf({printBackground:true,format:'A4',landscape:true});
+  await page.emulateMedia({media:'screen'});
   assert(pdf.subarray(0,4).toString()==='%PDF'&&pdf.length>6500);
   fs.writeFileSync(path.join(out,'supplier-app12-workspace-draft.pdf'),pdf);
   for(const width of [320,360,390,640,768,1024,1280,1440]){

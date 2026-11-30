@@ -20,6 +20,7 @@ class PackingBrowserProof{
     email:'qa@vesaent.com',name:'Synthetic QA',role:'admin',userKey:'qa-vesaent-com',
     loginAt:'2026-10-16T00:00:00.000Z',expiresAt:'2099-01-01T00:00:00.000Z'})));
   const page=await ctx.newPage(),errors=[],external=[];
+  await page.addInitScript(()=>{window.__vesaTestPrintCalls=0;window.print=()=>{window.__vesaTestPrintCalls++;};});
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',req=>{if(!req.url().startsWith(host))external.push(req.url());});
   const f=async values=>{for(const [k,v] of Object.entries(values)){const el=page.locator('#packDialog [name="'+k+'"]');
@@ -100,7 +101,25 @@ class PackingBrowserProof{
    // Real printable artifact (the shared app header is intentionally absent
    // from print). This verifies browser print CSS rather than a static mock.
    const pdfPath=path.join(output,'packing-app01-print.pdf');
+   // A phone-width operator reopens the actual saved record and requests native print.
+   await act('save');
+   await page.reload({waitUntil:'domcontentloaded'});
+   await act('continue');
+   await page.setViewportSize({width:390,height:844});
+   await act('reports');
+   const nativePrintBefore=await page.evaluate(()=>window.__vesaTestPrintCalls);
+   await page.locator('#packingMain [data-action="print"]:visible').click();
+   assert.equal(await page.evaluate(()=>window.__vesaTestPrintCalls),nativePrintBefore+1);
+   await page.emulateMedia({media:'print'});
+   assert.equal(await page.locator('#packingMain > :visible').count(),1,'Only the report panel is printable');
+   assert(await page.locator('.pack-report').isVisible(),'The actual report article is visible in print');
+   assert.match(await page.locator('.pack-report').innerText(),/0001/);
+   assert.match(await page.locator('.pack-report').innerText(),/0\.144/);
+   assert.match(await page.locator('.pack-report tr').filter({hasText:'Net weight (kg)'}).innerText(),/\b18\b/);
+   assert.match(await page.locator('.pack-report').innerText(),/NOT a physical loadability/);
    await page.pdf({path:pdfPath,printBackground:true,landscape:true,preferCSSPageSize:true});
+   await page.emulateMedia({media:'screen'});
+   await page.setViewportSize({width:1280,height:900});
    assert(fs.statSync(pdfPath).size>3500,'Draft report PDF was not generated.');
    const copyEvent=page.waitForEvent('download');await act('download');
    const copy=await copyEvent,copyPath=path.join(output,'packing-app01-test.vesapack');

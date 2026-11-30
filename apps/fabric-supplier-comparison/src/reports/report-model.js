@@ -62,12 +62,33 @@ class VesaSupplierReportModel{
     ...p.audit.map(a=>[a.revision,a.at,a.action,a.recordId||null])]
   };
  }
+ /**
+  * Lay out one wide source record as paired label/value rows for print.
+  * Reads the same model cells as on-screen tables and XLSX; no fields, values,
+  * units, or approval flags are inferred, transformed, or persisted.
+  */
+ static printFields(data){
+  const fields=data[0],supplier=fields.indexOf('Supplier');
+  return '<div class="fs-print-fields">'+data.slice(1).map(row=>{
+   const cells=fields.map((label,i)=>'<th scope="row">'+this.escape(label)+'</th><td>'+this.escape(row[i])+'</td>');
+   const paired=[];
+   for(let i=0;i<cells.length;i+=2)paired.push('<tr>'+cells[i]+(cells[i+1]||'<td colspan="2"></td>')+'</tr>');
+   return '<table class="fs-table"><caption>'+this.escape(row[supplier]||row[0])+'</caption><colgroup><col><col><col><col></colgroup><tbody>'+
+    paired.join('')+'</tbody></table>';
+  }).join('')+'</div>';
+ }
  static html(p,asOf){
   const rows=this.rows(p,asOf);
   return '<article class="fs-report"><h2>Fabric &amp; Supplier Comparison 360 — DRAFT / SOURCE REVIEW ONLY</h2>'+
    '<p>PERSONAL NON-COMMERCIAL SYNTHETIC DEMO. Quoted prices, source-entered FX, conversion factors, tax, freight and LC charges are NOT externally verified. Fabric GSM, width and construction mismatches are NOT COMPARABLE. A conditional low-cost rank is NOT supplier certification, a purchase authorization, approved buyer BOM, physical material booking, or final garment FOB.</p>'+
-   Object.entries(rows).map(([name,data])=>'<section class="fs-report-section"><h3>'+this.escape(name)+'</h3><div class="fs-scroll"><table class="fs-table"><thead><tr>'+data[0].map(k=>'<th>'+this.escape(k)+'</th>').join('')+'</tr></thead><tbody>'+
-    data.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+this.escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join('')+
+   Object.entries(rows).map(([name,data])=>{
+    const wide=data[0].length>12&&data.length>1;
+    return '<section class="fs-report-section'+(wide?' fs-report-wide':'')+'"><h3>'+this.escape(name)+
+     '</h3><div class="fs-scroll'+(wide?' fs-report-screen-table':'')+'"><table class="fs-table"><thead><tr>'+
+     data[0].map(k=>'<th>'+this.escape(k)+'</th>').join('')+'</tr></thead><tbody>'+
+     data.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+this.escape(v)+'</td>').join('')+'</tr>').join('')+
+     '</tbody></table></div>'+(wide?this.printFields(data):'')+'</section>';
+   }).join('')+
    '</article>';
  }
  static numeric(name,column){

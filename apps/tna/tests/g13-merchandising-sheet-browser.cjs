@@ -24,8 +24,10 @@ async function run(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
   headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
  const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
- await context.addInitScript(value=>localStorage.setItem('vesa.appcentre.session.v1',
-  JSON.stringify(value)),session);
+ await context.addInitScript(value=>{
+  localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify(value));
+  window.print=()=>document.documentElement.dataset.tnaTestPrint='called';
+ },session);
  const page=await context.newPage(),errors=[],external=[];
  page.on('pageerror',err=>errors.push(err.message));
  page.on('request',req=>{if(!req.url().startsWith(base))external.push(req.url());});
@@ -145,8 +147,15 @@ async function run(){
   const revisions=XLSX.utils.sheet_to_json(book.Sheets['Planning Revisions'],{header:1,raw:true});
   assert.equal(revisions.length,4,'All dated before/after human revisions appear');
   const localBeforePrint=JSON.stringify(await stored());
+  const breakdown=sheet.locator('.tna-merch-sizes');
+  assert.equal(await breakdown.evaluate(el=>el.open),false);
+  await sheet.locator('[data-tna-merch-print]').click();
+  await page.waitForFunction(()=>document.documentElement.dataset.tnaTestPrint==='called');
+  assert.equal(await breakdown.evaluate(el=>el.open),true,'Print opens the stored assortment for the paper copy');
+  assert.match(await breakdown.innerText(),/Navy \/ M/);
+  assert.match(await breakdown.innerText(),/Black \/ L/);
+  assert.equal(await sheet.locator('.tna-merch-header + .tna-merch-warning').count(),1,'Print puts the draft warning before the order and activities');
   await page.emulateMedia({media:'print'});
-  await page.evaluate(()=>document.body.classList.add('tna-printing-merch-sheet'));
   const paper=await page.evaluate(()=>{
    const visible=el=>!!el&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
    const target=document.getElementById('tnaMerchSheet');
@@ -162,13 +171,17 @@ async function run(){
   assert.equal(paper.oldReport,false,'Older R01–R12 previews must not mix with sheet');
   assert.equal(paper.rows,total,'All garment activities remain printable');
   assert.equal(paper.controls,false,'Download/Print controls hidden in PDF');
+  assert.equal(await sheet.locator('.tna-merch-table thead th:last-child').isVisible(),false,
+    'Print must not dedicate a column to editing controls');
   assert(paper.tableRight<=paper.pageRight+2,'Printed activity table must fit the local document width');
   const pdf=await page.pdf({format:'A4',landscape:true,printBackground:true});
   assert.equal(pdf.subarray(0,4).toString(),'%PDF');
   assert(pdf.length>7000,'A4 PDF must be nonempty');
   fs.writeFileSync(path.join(out,'tna-g13-merch-sheet-draft.pdf'),pdf);
-  await page.evaluate(()=>document.body.classList.remove('tna-printing-merch-sheet'));
+  await page.waitForFunction(()=>!document.body.classList.contains('tna-printing-merch-sheet'));
   await page.emulateMedia({media:'screen'});
+  assert.equal(await breakdown.evaluate(el=>el.open),false,'Print restores the original collapsed disclosure');
+  assert.equal(await sheet.locator('.tna-merch-scroll + .tna-note + .tna-merch-warning').count(),1,'Print restores the ordinary screen placement');
   assert.equal(JSON.stringify(await stored()),localBeforePrint,'Export/print never mutate plan');
   for(const width of [320,360,390,768,1024,1280,1440]){
    await page.setViewportSize({width,height:880});

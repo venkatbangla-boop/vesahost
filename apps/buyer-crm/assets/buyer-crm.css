@@ -29,6 +29,10 @@
 .crm-form .crm-confirm{display:flex;align-items:center;gap:10px;font-weight:500}
 .crm-form .crm-confirm input[type="checkbox"]{width:20px;min-width:20px;height:20px;min-height:20px;flex:0 0 20px}
 @media print{
+ html,body{background:#fff!important;color:#17263d!important;min-height:0}
+ .crm-print-card{background:#fff;color:#17263d}
+ .crm-report .crm-note{color:#45546b}
+ .crm-report .crm-table th{background:#ebf0f6;color:#17263d}
  .crm-card:not(.crm-print-card),#crmMain>.crm-tabs{display:none!important}
  .crm-print-card{display:block!important;border:0!important}
  .crm-report-section{break-inside:avoid}

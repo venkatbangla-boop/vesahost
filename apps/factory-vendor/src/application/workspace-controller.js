@@ -170,7 +170,14 @@ class FactoryVendorWorkspace{
    [['sites',p.sites.length],['capabilities',p.capabilities.length],['documents',p.certificates.length],['onboarding',p.reviews.length],['performance',p.performance.length]].map(([k,v])=>'<div class="fv-stat"><strong>'+e(v)+'</strong><small>'+e(t(k))+'</small></div>').join('')+'</div><p class="fv-warning">'+e(t('warning'))+'</p></section>';
   if(this.section==='sites')return '<section class="fv-card">'+head('sites','add-site','addSite')+this.table([t('siteName'),t('country'),t('process'),t('sourceRef')],p.sites.map(x=>[x.siteName,x.country,x.process,x.sourceRef]))+'</section>';
   if(this.section==='capabilities')return '<section class="fv-card">'+head('capabilities','add-capability','addCapability')+this.table([t('siteId'),t('category'),t('declaredMonthlyCapacity'),t('unit'),t('asOfDate'),t('capacitySourceRef')],p.capabilities.map(x=>[p.sites.find(s=>s.id===x.siteId)?.siteName,x.category,x.declaredMonthlyCapacity,x.unit,x.asOfDate,x.capacitySourceRef]))+'<p class="fv-warning">'+e(t('notCert'))+'</p></section>';
-  if(this.section==='documents')return '<section class="fv-card">'+head('documents','add-certificate','addCertificate')+this.certificatePanel(p)+'</section>';
+  if(this.section==='documents'){
+   // Offer the prerequisite in context rather than opening a form that cannot proceed.
+   const firstSite=!p.sites.length&&!practice;
+   return '<section class="fv-card">'+
+    (firstSite?head('documents','add-site','addSite')+'<p class="fv-note">'+e(t('certStartSite'))+'</p>':
+     head('documents','add-certificate','addCertificate'))+
+    this.certificatePanel(p)+'</section>';
+  }
   if(this.section==='onboarding')return '<section class="fv-card">'+head('onboarding','add-review','addReview')+this.table([t('siteId'),t('reviewer'),t('reviewDate'),t('checklistRef'),t('internalOutcome')],p.reviews.map(x=>[p.sites.find(s=>s.id===x.siteId)?.siteName,x.reviewer,x.reviewDate,x.checklistRef,x.internalOutcome]))+'</section>';
   if(this.section==='performance')return '<section class="fv-card">'+head('performance','add-performance','addPerformance')+this.table([t('siteId'),t('metric'),t('periodFrom'),t('periodTo'),t('numerator'),t('denominator'),t('sourceRef')],p.performance.map(x=>[p.sites.find(s=>s.id===x.siteId)?.siteName,x.metric,x.periodFrom,x.periodTo,x.numerator,x.denominator,x.sourceRef]))+'</section>';
   if(this.section==='references')return '<section class="fv-card">'+head('references','reference-select','referenceSelect')+

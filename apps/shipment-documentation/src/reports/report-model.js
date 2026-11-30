@@ -77,17 +77,42 @@ class ShipmentReports {
       .map(([owner,v])=>[owner,v?JSON.stringify(v):'Needs Information'])]
   };
  }
+ /**
+  * Build the screen/print display of reviewed cartons from the immutable snapshots.
+  * The worksheet still carries the complete original snapshot JSON for downstream audit;
+  * a bounded human-readable table avoids one potentially page-high JSON table cell.
+  * Reads snapshots only and never reclassifies a reviewed record as release approval.
+  */
+ static packingRevisionTables(p,rows){
+  const detailLimit=2500,detail=[['Review revision','Carton','Carton record ID','PO line ID','Pieces','Net kg','Gross kg','CBM m³','Packing source']];
+  let total=0;
+  for(const snapshot of p.packingSnapshots){
+   total+=snapshot.cartons.length;
+   for(const carton of snapshot.cartons){
+    if(detail.length>detailLimit)break;
+    detail.push([snapshot.revisionId,carton.cartonId,carton.id,carton.lineId,
+     carton.pieces,carton.netKg,carton.grossKg,carton.cbm,carton.sourceRef]);
+   }
+  }
+  return [
+   ['Packing Revision History',rows.map(row=>row.slice(0,-1))],
+   ['Reviewed Carton Details',detail,total>detailLimit?
+    'The report displays the first 2,500 reviewed carton rows. The Excel workbook retains the complete stored snapshots.':'']
+  ];
+ }
  static html(p,analysis){
-  const escape=this.safe;
+  const escape=this.safe,sections=Object.entries(this.sheets(p,analysis)).flatMap(([name,rows])=>
+   name==='Packing Revision History'?this.packingRevisionTables(p,rows):[[name,rows]]);
   return '<article class="sd-report"><h2>Shipment & Documentation 360 — DRAFT ONLY</h2>'+
    '<p>PERSONAL NON-COMMERCIAL SYNTHETIC DEMO. This is not a signed customs/bank invoice, B/L, AQL release or carrier acknowledgment.</p>'+
-   Object.entries(this.sheets(p,analysis)).map(([name,rows])=>
+   sections.map(([name,rows,note])=>
     '<section class="sd-report-section"><h3>'+escape(name)+'</h3>'+
      '<div class="sd-scroll"><table class="sd-table"><thead><tr>'+
      rows[0].map(x=>'<th>'+escape(x)+'</th>').join('')+'</tr></thead><tbody>'+
      rows.slice(1,2501).map(row=>'<tr>'+row.map(value=>
-      '<td>'+escape(value??'Needs Information')+'</td>').join('')+'</tr>').join('')+
-     '</tbody></table></div></section>').join('')+'</article>';
+      '<td'+(/^[-+]?\d+(?:\.\d+)?$/.test(String(value))?' class="sd-print-number"':'')+
+       '>'+escape(value??'Needs Information')+'</td>').join('')+'</tr>').join('')+
+     '</tbody></table></div>'+(note?'<p>'+escape(note)+'</p>':'')+'</section>').join('')+'</article>';
  }
  static excelRows(name,rows){
   const numeric={

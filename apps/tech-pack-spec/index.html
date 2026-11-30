@@ -35,7 +35,7 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 .sp-table tr:last-child td{border-bottom:0}
 .sp-flow-link{display:inline-flex;align-items:center;text-decoration:none}
 .sp-target-mobile{display:none}
-#specTargetMeasurements,#specSampleEvidence{scroll-margin-top:6rem}
+#specTargetMeasurements,#specSampleEvidence,#specPomsCorrection{scroll-margin-top:6rem}
 .sp-evidence{margin:10px 0;display:grid;gap:4px;overflow-wrap:anywhere}
 .sp-evidence dt{font-weight:700}
 .sp-evidence dd{margin:0 0 6px}
@@ -104,7 +104,17 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 @media(max-width:400px){.sp-lab{padding:14px 12px}.sp-lab-chart{padding:10px}
  .sp-lab-actions{grid-template-columns:minmax(0,1fr)}
  .sp-lab-action{min-height:45px}}
-@media print{.sp-lab,.sp-local-info{display:none!important}}
+.sp-report td{white-space:pre-wrap}
+@media print{
+ body{background:#fff;color:#17263d;--muted:#40536b;--paper:#fff;--look-surface:#eef3f9;--line:#ccd6e3}
+ #specMain>.sp-card:not(.sp-print-card){display:none!important}
+ .sp-report section{break-inside:auto}
+ .sp-report h3{break-after:avoid}
+ .sp-report .sp-scroll{overflow:visible;border:0}
+ .sp-report .sp-table{min-width:0}
+ .sp-report .sp-table th{white-space:normal}
+ .sp-report tr{break-inside:avoid}
+}
 </style></head><body>
 <main id="specMain" tabindex="-1"><p role="status">Opening VESA Tech Pack &amp; Spec 360…</p></main>
 <dialog id="specDialog" class="sp-dialog" aria-labelledby="specDialogTitle">
@@ -360,7 +370,24 @@ class TechSpecStore{
 }
 /** Export projection; any untrusted spreadsheet-leading character is escaped. */
 class TechSpecReport{
- static sheets(p,calculated,changes){
+ /**
+  * Format nested comparison snapshot values as labeled text for the human report.
+  * Preserve all supplied values, including false and zero; the XLSX projection
+  * still receives the original serialized representation.
+  */
+ static explain(value){
+  if(value===null||value===undefined||value==='')return 'Needs Information';
+  if(Array.isArray(value)){
+   if(!value.length)return 'None recorded';
+   return value.some(x=>x&&typeof x==='object')?
+    value.map((x,i)=>(i+1)+'.\n'+this.explain(x)).join('\n\n'):value.map(x=>this.explain(x)).join(', ');
+  }
+  if(typeof value==='object')return Object.entries(value).map(([key,v])=>
+   key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase())+': '+this.explain(v)).join('\n');
+  if(typeof value==='boolean')return value?'Yes':'No';
+  return String(value);
+ }
+ static sheets(p,calculated,changes,{humanReadable=false}={}){
   const findPom=id=>p.poms.find(x=>x.id===id)||{};
   return {
    'Measurement Specification':[['POM','Name','Location','Size','Target','Minus bound','Plus bound','Unit','Basis','Source / issue'],
@@ -374,16 +401,17 @@ class TechSpecReport{
    'BOM Construction':[['Kind','Description','Source','Note','Reference image path'],
     ...p.bom.map(x=>[x.kind,x.description,x.sourceRef,x.note,x.photoRef])],
    'Revision Comparison':[['Field','Older confirmed revision','Current draft'],
-    ...changes.map(x=>[x.field,JSON.stringify(x.before),JSON.stringify(x.after)])],
+    ...changes.map(x=>[x.field,humanReadable?this.explain(x.before):JSON.stringify(x.before),
+     humanReadable?this.explain(x.after):JSON.stringify(x.after)])],
    'Revision History':[['Revision','Recorded at','Actor','Evidence','Effective','Local status'],
     ...p.revisions.map(x=>[x.recordRevision,x.recordedAt,x.approver,x.evidenceRef,x.effectiveDate,
       'Source declared — authenticity not independently verified'])],
    'Order Source':[['Field','Value'],...Object.entries(p.meta).map(([k,v])=>[k,
-      typeof v==='object'?JSON.stringify(v):v])]
+      humanReadable?this.explain(v):typeof v==='object'?JSON.stringify(v):v])]
   };
  }
  static html(p,calc,changes){
-  const sheets=this.sheets(p,calc,changes);
+  const sheets=this.sheets(p,calc,changes,{humanReadable:true});
   return '<article class="sp-report"><h2>VESA Tech Pack & Spec 360 · DRAFT</h2><p class="sp-note">'+
    escape(DISCLAIMER)+'</p>'+Object.entries(sheets).map(([name,rows])=>
    '<section><h3>'+escape(name)+'</h3><div class="sp-scroll"><table class="sp-table"><thead><tr>'+
@@ -495,11 +523,11 @@ const I18N={
 /* Non-record G4 preview labels only; all chart numeric data comes from GarmentSpecEngine.project. */
 /* Copy for measurement review only; references are names/IDs, not an approved sample. */
 const TECH_ACTIVE_FLOW=Object.freeze({
- en:['Sample and source references','Source references only. No sample file is attached or buyer-approved here.','Source reviewed'],
- bn:['নমুনা ও উৎস রেফারেন্স','শুধু উৎসের রেফারেন্স। এখানে নমুনা ফাইল সংযুক্ত নয় এবং ক্রেতার অনুমোদন নেই।','উৎস পর্যালোচিত'],
- hi:['नमूना और स्रोत संदर्भ','केवल स्रोत संदर्भ। यहाँ नमूना फ़ाइल संलग्न नहीं है और खरीदार की मंज़ूरी नहीं है।','स्रोत की समीक्षा हो चुकी है'],
- ta:['சாம்பிள் மற்றும் ஆதாரக் குறிப்புகள்','ஆதாரக் குறிப்புகள் மட்டும். இங்கே சாம்பிள் கோப்பு இணைக்கப்படவில்லை; Buyer ஒப்புதல் வழங்கப்படவில்லை.','ஆதாரம் சரிபார்க்கப்பட்டது'],
- es:['Referencias de muestra y fuentes','Solo referencias de fuentes. Aquí no se adjunta ni se aprueba ninguna muestra.','Fuente revisada']
+ en:['Sample and source references','Source references only. No sample file is attached or buyer-approved here.','Source reviewed','Edit measurement points'],
+ bn:['নমুনা ও উৎস রেফারেন্স','শুধু উৎসের রেফারেন্স। এখানে নমুনা ফাইল সংযুক্ত নয় এবং ক্রেতার অনুমোদন নেই।','উৎস পর্যালোচিত','মাপের পয়েন্ট সম্পাদনা'],
+ hi:['नमूना और स्रोत संदर्भ','केवल स्रोत संदर्भ। यहाँ नमूना फ़ाइल संलग्न नहीं है और खरीदार की मंज़ूरी नहीं है।','स्रोत की समीक्षा हो चुकी है','माप बिंदु संपादित करें'],
+ ta:['சாம்பிள் மற்றும் ஆதாரக் குறிப்புகள்','ஆதாரக் குறிப்புகள் மட்டும். இங்கே சாம்பிள் கோப்பு இணைக்கப்படவில்லை; Buyer ஒப்புதல் வழங்கப்படவில்லை.','ஆதாரம் சரிபார்க்கப்பட்டது','அளவுப் புள்ளிகளைத் திருத்து'],
+ es:['Referencias de muestra y fuentes','Solo referencias de fuentes. Aquí no se adjunta ni se aprueba ninguna muestra.','Fuente revisada','Editar puntos de medición']
 });
 const TECH_LAB_COPY={
  en:{info:'About local data',kicker:'MEASUREMENT WORKBENCH',title:'See the size chart in action',
@@ -724,15 +752,17 @@ class TechSpecWorkspace{
    return '<section class="sp-card"><div class="sp-actions"><h2>'+t('poms')+'</h2>'+
     btn('add-pom',null,'add')+'</div><div class="sp-actions">'+
     '<a class="sp-btn sp-flow-link" href="#specTargetMeasurements">'+t('bounds')+'</a>'+
-    '<a class="sp-btn sp-flow-link" href="#specSampleEvidence">'+escape(flow[0])+'</a></div>'+
+    '<a class="sp-btn sp-flow-link" href="#specSampleEvidence">'+escape(flow[0])+'</a>'+
+    '<a class="sp-btn sp-flow-link" href="#specPomsCorrection">'+escape(flow[3])+'</a></div>'+
     '<h3 id="specTargetMeasurements" tabindex="-1">'+t('target')+' · '+t('bounds')+'</h3>'+
     table(['POM','Size','Target','Min','Max','Unit','Basis','Source status'],chart,'sp-target-table')+
     '<h3 id="specSampleEvidence" tabindex="-1">'+escape(flow[0])+'</h3><p class="sp-note">'+escape(flow[1])+'</p>'+
     '<dl class="sp-evidence">'+evidence.map(([k,v])=>'<dt>'+escape(k)+'</dt><dd>'+escape(v||this.tr('missing'))+'</dd>').join('')+'</dl>'+
-    '<h3>'+t('poms')+'</h3>'+table(['Code','Description / location','Base value','Basis','Tolerance -/+','Reviewed source','Action'],
-     p.poms.map(x=>[escape(x.code),escape(x.name+' / '+x.location),escape(x.baseValue+' '+x.unit),escape(x.basis),
+    '<h3 id="specPomsCorrection" tabindex="-1">'+escape(flow[3])+'</h3>'+table([this.tr('code'),'Description / location','Base value','Basis','Tolerance -/+','Reviewed source'],
+     p.poms.map(x=>['<b>'+escape(x.code)+'</b><div>'+btn('edit-pom',x.id)+' '+btn('delete-pom',x.id,'remove')+'</div>',
+      escape(x.name+' / '+x.location),escape(x.baseValue+' '+x.unit),escape(x.basis),
       escape((x.toleranceMinus||'Needs Information')+' / '+(x.tolerancePlus||'Needs Information')),
-      escape(x.baseReviewed?'Source-reviewed':'Needs Information'),btn('edit-pom',x.id)+' '+btn('delete-pom',x.id,'remove')]))+'</section>';
+      escape(x.baseReviewed?'Source-reviewed':'Needs Information')]))+'</section>';
   }
   if(tab==='grades')return '<section class="sp-card"><div class="sp-actions"><h2>'+t('grades')+'</h2>'+
    btn('add-grade',null,'add')+'</div><p class="sp-note">'+t('noDefaults')+'</p>'+
@@ -756,7 +786,7 @@ class TechSpecWorkspace{
   }
   if(tab==='reports'){
    const last=p.revisions.at(-1),change=GarmentSpecEngine.compare(p,last);
-   return '<section class="sp-card"><div class="sp-actions">'+
+   return '<section class="sp-card sp-print-card"><div class="sp-actions">'+
     '<button class="sp-btn primary" data-action="excel">'+t('excel')+'</button>'+
     '<button class="sp-btn" data-action="print">'+t('print')+'</button></div>'+
     TechSpecReport.html(p,projection,change)+'</section>';

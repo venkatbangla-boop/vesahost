@@ -39,11 +39,22 @@ class FactoryVendorReportModel{
    'Revision History':[['Revision','At','Action','Evidence ID'],...record.audit.map(a=>[a.revision,a.at,a.action,a.recordId||''])]
   };
  }
+ /**
+  * Keep the workbook's complete register intact. In the human report split
+  * wide capacity and certificate grids at their existing source keys.
+  */
  static html(record,asOf){
-  const content=this.rows(record,asOf);
+  const content=Object.entries(this.rows(record,asOf)).flatMap(([name,grid])=>{
+   const pick=columns=>grid.map(row=>columns.map(index=>row[index]));
+   if(name==='Declared Capacity')return [[name,pick([0,1,2,3,4,9,10,12])],
+    ['Capacity Source Evidence',pick([0,1,4,5,6,7,8,11])]];
+   if(name==='Certificate Date Register')return [[name,pick([0,1,3,5,6,7,8])],
+    ['Certificate Source and Authority',pick([0,1,3,2,4,9,10])]];
+   return [[name,grid]];
+  });
   return '<article class="fv-report"><h2>Factory &amp; Vendor 360 — DRAFT / INTERNAL REVIEW ONLY</h2>'+
    '<p>PERSONAL NON-COMMERCIAL SYNTHETIC DEMO. Declared capacity is not guaranteed production. Dates/issuer/received certificate documents DO NOT establish BSCI, WRAP, ISO, buyer or independent compliance approval. Internal onboarding cannot approve a factory.</p>'+
-   Object.entries(content).map(([label,table])=>'<section class="fv-report-section"><h3>'+this.escape(label)+'</h3><div class="fv-scroll"><table class="fv-table"><thead><tr>'+table[0].map(h=>'<th>'+this.escape(h)+'</th>').join('')+'</tr></thead><tbody>'+
+   content.map(([label,table])=>'<section class="fv-report-section"><h3>'+this.escape(label)+'</h3><div class="fv-scroll"><table class="fv-table"><thead><tr>'+table[0].map(h=>'<th>'+this.escape(h)+'</th>').join('')+'</tr></thead><tbody>'+
     table.slice(1).map(row=>'<tr>'+row.map(val=>'<td>'+this.escape(val)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join('')+
    '</article>';
  }

@@ -193,6 +193,12 @@ class PurchaseOrderBrowserProof{
     assert.equal(book.Sheets['Style Colour Size'].F2.v,2.5);
     assert.equal(book.Sheets['Style Colour Size'].G2.v,100);
     const pdfPath=path.join(output,'po-app04-print.pdf');
+    // Capture the same live document the actual Print button passes to the browser.
+    await page.evaluate(()=>{window.print=()=>window.__printedCurrentReport=Boolean(document.querySelector('.po-report'));});
+    await act('print');
+    assert.equal(await page.evaluate(()=>window.__printedCurrentReport),true);
+    assert.match(await page.locator('.po-report').innerText(),/Unshipped total: 48/);
+    assert.match(await page.locator('.po-report').innerText(),/Packing instruction: SYNTHETIC REVISED PACK REF/);
     await page.pdf({path:pdfPath,printBackground:true,landscape:true,preferCSSPageSize:true});
     assert(fs.statSync(pdfPath).size>3500);
     const copyEvent=page.waitForEvent('download');await act('download');

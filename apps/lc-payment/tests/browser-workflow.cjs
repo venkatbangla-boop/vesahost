@@ -153,7 +153,8 @@ class LCBrowserProof{
      recordId:'SYN-PO-ID',revisionId:'SYN-PO-REV-1',sourceDate:'2026-10-17',
      verifiedBy:'SYNTHETIC PO REVIEWER',verifiedAt:'2026-10-17',
      displaySnapshot:{poNo:'SYN-PO-01',buyer:'SYNTHETIC BUYER',factory:'SYNTHETIC FACTORY',
-       currency:'USD',totalPieces:60,totalAmount:'165.00',sourceLines:[]}};
+       currency:'USD',totalPieces:60,totalAmount:'165.00',sourceLines:[{style:'SYNTHETIC TEE',color:'Navy',size:'M',
+        quantity:40,unitFob:'2.5000',sourceRef:'SYNTHETIC LINE SOURCE'}]}};
    const poPath=path.join(out,'lc-app05-reviewed-po.json');fs.writeFileSync(poPath,JSON.stringify(poRef));
    await act('import-po');await page.locator('#lcPoRefFile').setInputFiles(poPath);
    await page.locator('#lcDialog form[data-form=po-import]').waitFor();
@@ -181,7 +182,19 @@ class LCBrowserProof{
    assert.equal(wb.Sheets['LC Register'].B10.t,'n');
    assert.equal(wb.Sheets['LC Register'].B10.v,11000);
    assert.equal(wb.Sheets['Maturity Calendar'].H2.v,'2026-12-09');
+   const workbookRef=XLSX.utils.sheet_to_json(wb.Sheets['Manual PO Reference'],{header:1});
+   assert.deepEqual(JSON.parse(workbookRef.find(row=>row[0]==='displaySnapshot')[1]),poRef.displaySnapshot);
+   const printedReference=await page.locator('.lc-report [data-lc-sheet="Manual PO Reference"]').innerText();
+   assert.match(printedReference,/PO snapshot \/ PO number\s+SYN-PO-01/);
+   assert.match(printedReference,/PO snapshot \/ Source lines \/ Line 1\s+Style: SYNTHETIC TEE.*Written source: SYNTHETIC LINE SOURCE/);
+   assert.match(printedReference,/Local review \/ Reviewer\s+SYNTHETIC LOCAL REVIEWER/);
+   assert(!printedReference.includes('{"poNo":'),'The human report must not print raw JSON');
    const pdf=path.join(out,'lc-app05-synthetic.pdf');
+   // Capture the same live document the actual Print button passes to the browser.
+   await page.evaluate(()=>{window.print=()=>window.__printedCurrentReport=Boolean(document.querySelector('.lc-report'));});
+   await act('print');
+   assert.equal(await page.evaluate(()=>window.__printedCurrentReport),true);
+   assert.match(await page.locator('.lc-report').innerText(),/SYNTHETIC ISSUED DOCUMENT AMENDMENT/);
    await page.pdf({path:pdf,printBackground:true,landscape:true,preferCSSPageSize:true});
    assert(fs.statSync(pdf).size>3500);
    const backupEvent=page.waitForEvent('download');await act('download');

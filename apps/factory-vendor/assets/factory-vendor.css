@@ -45,9 +45,11 @@
 @media print{
  #fvMain>.fv-card:not(.fv-print-card),#fvMain>.fv-tabs{display:none!important}
  .fv-print-card{display:block!important;border:0!important}
- .fv-report-section{break-inside:avoid}
+ body{background:#fff;color:#17263d;--muted:#40536b;--paper:#fff;--look-surface:#eef3f9;--line:#ccd6e3}
+ .fv-report-section h3{break-after:avoid}
  .fv-scroll{overflow:visible;border:0}
- .fv-table{min-width:0;width:100%;table-layout:fixed;font-size:8px}
+ .fv-table{min-width:0;width:100%;table-layout:auto}
  .fv-table th,.fv-table td{overflow-wrap:anywhere;white-space:normal}
+ .fv-table tr{break-inside:avoid}
  @page{size:A4 landscape;margin:12mm}
 }

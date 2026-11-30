@@ -198,7 +198,19 @@ async function run(){
   const xlsxPath=path.join(out,'artwork-app10-source-report.xlsx');await xlsx.saveAs(xlsxPath);
   assert.equal(fs.readFileSync(xlsxPath).subarray(0,2).toString(),'PK','Report must be a real zipped Excel workbook');
   assert(fs.statSync(xlsxPath).size>2500,'Excel workbook must contain sourced data');
-  const pdf=await page.pdf({printBackground:true,format:'A4',landscape:true});
+  // Use the production print command; capture the headless browser buffer instead of an OS dialog.
+  await page.evaluate(()=>{window.qaPrintCount=0;window.print=()=>{window.qaPrintCount++;};});
+  await act('print');
+  assert.equal(await page.evaluate(()=>window.qaPrintCount),1,'App must invoke print exactly once');
+  const report=await page.locator('.la-report').innerText();
+  assert.match(report,/Artwork Dimensions and Checks/);
+  assert.match(report,/Artwork Label Content/);
+  assert.match(report,/PENDING MATCHING REVISION REVIEW/);
+  await page.emulateMedia({media:'print'});
+  assert(await page.locator('.la-report').isVisible());
+  assert.equal(await page.locator('#laMain h1:visible').count(),0,'Do not print application chrome');
+  await page.emulateMedia({media:null});
+  const pdf=await page.pdf({printBackground:true,format:'A4',landscape:true,preferCSSPageSize:true});
   assert(pdf.subarray(0,4).toString()==='%PDF'&&pdf.length>10000);fs.writeFileSync(path.join(out,'artwork-app10-workspace-draft.pdf'),pdf);
   for(const width of [320,360,390,640,768,1024,1280,1440]){
    await page.setViewportSize({width,height:880});const scroll=await page.evaluate(()=>document.documentElement.scrollWidth);

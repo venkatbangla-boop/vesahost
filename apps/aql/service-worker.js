@@ -1,4 +1,4 @@
-const CACHE = 'vesa-aql-2026-11-30-entry-28';
+const CACHE = 'vesa-aql-2026-11-30-stage-pdf-29';
 const ASSETS = [
   './',
   './index.html',

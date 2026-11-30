@@ -26,6 +26,8 @@ class PackingEngineProof{
   assert.equal(JSON.stringify(p),snapshot,'No source mutation allowed.');
   const rows=R.rows(p,calc);assert.equal(rows['Carton List'][1][0],'0001');
   assert.equal(rows['Carton List'][6][0],'0006');
+  assert.equal(R.printableNetWeight(p,calc),6*p.cartonSpecs[0].netWeight);
+  assert(!rows['CBM & Weight'].some(row=>row[0]==='Net weight (kg)'), 'Paper-only net total must not change the workbook layout');
   const partial=JSON.parse(snapshot);partial.orderLines[0].quantity=125;partial.orderLines[1].quantity=65;
   partial.packConfigs[0].cartonEnd='0007';
   partial.packConfigs[0].partialComposition=[{lineId:'L1',pieces:5},{lineId:'L2',pieces:5}];
@@ -34,6 +36,7 @@ class PackingEngineProof{
   assert.equal(mixed.totalPieces,190);assert.equal(mixed.totalCartons,7);
   assert(Math.abs(mixed.totalCbm-.504)<1e-9);assert.equal(mixed.totalGrossKg,70.5);
   assert.equal(R.rows(partial,mixed)['Carton List'][7][3],10);
+  assert.equal(R.printableNetWeight(partial,mixed),'Needs Information','Do not infer missing partial-carton net weight');
   partial.packConfigs[0].partialGrossWeight=null;assert.equal(M.analyze(partial).totalGrossKg,null);
   const over=JSON.parse(snapshot);over.orderLines[0].quantity=90;assert(!M.analyze(over).ok);
   const overlap=JSON.parse(snapshot);overlap.packConfigs.push({...overlap.packConfigs[0],id:'PACK2'});

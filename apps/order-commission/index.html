@@ -92,7 +92,17 @@ body{margin:0;color:var(--ink,#17263d);background:var(--canvas,#f3f6fa);font:14p
 @media(max-width:520px){.com-desk-lanes{grid-template-columns:minmax(0,1fr)}
 .com-desk-lane:last-child{grid-column:auto}.com-desk{padding:15px 13px}
 .com-desk-head{margin-bottom:13px}.com-desk-lane{padding:12px}}
-@media print{.com-desk,.com-local-info{display:none!important}}
+@media print{
+ body{background:#fff;color:#17263d;--muted:#40536b;--paper:#fff;--look-surface:#eef3f9;--line:#ccd6e3}
+ #commissionMain>.com-card:not(.com-print-card){display:none!important}
+ .com-report section{break-inside:auto;margin:10px 0}
+ .com-report section:first-of-type{break-inside:avoid}
+ .com-report h3{break-after:avoid;margin:0 0 5px}
+ .com-report .com-table-scroll{overflow:visible;border:0}
+ .com-report .com-table th{white-space:normal}
+ .com-report .com-table :is(th,td){padding:4px 6px}
+ .com-report tr{break-inside:avoid}
+}
 </style></head>
 <body><main id="commissionMain" tabindex="-1"><p role="status">Opening VESA Order &amp; Commission 360…</p></main>
 <dialog id="comDialog" class="com-dialog" aria-labelledby="comDialogTitle">
@@ -334,7 +344,8 @@ class CommissionStore{
 }
 /** Immutable escaped report projection, never represents local records as receipts/approval. */
 class CommissionReport{
- static sheets(plan,calc){
+ /** Keep exact 2dp calculation strings for the human report; workbook consumers may request numeric cells. */
+ static sheets(plan,calc,{typedMoney=true}={}){
   const rows={
    'Agreement':[['Field','Sourced value'],['Agreement ID',plan.agreement.id],
     ['Terms version',plan.agreement.version],['Buyer',plan.meta.buyer],
@@ -368,7 +379,7 @@ class CommissionReport{
   };
   // Ensure money cells in the workbook have true numeric types; no formula
   // injection in untrusted source strings.
-  for(const sheet of ['Expected Earned Paid','Overdue'])
+  if(typedMoney)for(const sheet of ['Expected Earned Paid','Overdue'])
     rows[sheet]=rows[sheet].map((r,i)=>r.map((x,j)=>{
       if(i===0||j!==1&&(sheet==='Expected Earned Paid'||j!==2))return x;
       return /^\d+(\.\d{2})$/.test(String(x))?Number(x):x;
@@ -376,14 +387,18 @@ class CommissionReport{
   return rows;
  }
  static html(p,c){
-  const sheets=this.sheets(p,c);
+  const sheets=this.sheets(p,c,{typedMoney:false});
+  // Lead with the full reconciliation for a reader; retain normal workbook sheet order.
+  const ordered=[['Expected Earned Paid',sheets['Expected Earned Paid']],
+   ...Object.entries(sheets).filter(([name])=>name!=='Expected Earned Paid')];
   return '<div class="com-report"><h2>VESA Order & Commission 360 — DRAFT</h2>'+
+   '<p><strong>PO:</strong> '+esc(p.meta.po||'Needs Information')+' · <strong>Currency:</strong> '+esc(c.currency||'Needs Information')+'</p>'+
    '<p class="com-muted">'+esc(guide)+'</p>'+
-   Object.entries(sheets).map(([name,rows])=>'<section><h3>'+esc(name)+'</h3><div class="com-table-scroll"><table class="com-table"><thead><tr>'+
+   '<p class="com-muted">Report is a local calculation. Buyer/factory accounting approval and bank settlement are not implied.</p>'+
+   ordered.map(([name,rows])=>'<section><h3>'+esc(name)+'</h3><div class="com-table-scroll"><table class="com-table"><thead><tr>'+
     rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+
     rows.slice(1,2001).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x??'Needs Information')+'</td>').join('')+
-    '</tr>').join('')+'</tbody></table></div></section>').join('')+
-   '<p class="com-muted">Report is a local calculation. Buyer/factory accounting approval and bank settlement are not implied.</p></div>';
+    '</tr>').join('')+'</tbody></table></div></section>').join('')+'</div>';
  }
  static csvSafe(x){return typeof x==='number'&&Number.isFinite(x)?x:sheetCell(x);}
 }
@@ -752,7 +767,7 @@ class CommissionWorkspace{
       esc(x.agreement.ratePercent),esc(x.agreement.basis),esc(x.replacedAt),esc(x.agreement.sourceRef)]))+
    '<h3>Local change history</h3>'+table(['Revision','At','Action','Source'],p.audit.map(x=>[
       esc(x.revision),esc(x.at),esc(x.action),esc(x.sourceRef||'')]))+'</section>';
-  if(tab==='reports')return '<section class="com-card"><div class="com-actions">'+
+  if(tab==='reports')return '<section class="com-card com-print-card"><div class="com-actions">'+
    '<button class="com-btn primary" data-action="excel">'+l('excel')+'</button>'+
    '<button class="com-btn" data-action="print">'+l('print')+'</button></div>'+
    CommissionReport.html(p,c)+'</section>';

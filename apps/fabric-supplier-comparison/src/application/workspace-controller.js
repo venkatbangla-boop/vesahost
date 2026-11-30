@@ -215,7 +215,7 @@ class VesaSupplierWorkspace{
    e(this.t('issues'))+'</h2>'+(offers.length<2?'<p>'+e(this.t('requireTwo'))+'</p>':'')+
    sections+(missingScenario?'<p>'+e(this.t('scenarios'))+': '+e(this.t('needs'))+'</p>':'')+
    '<div class="fs-actions">'+
-   (offers.length<2?this.btn('add-offer','addOffer',false,'',practice):'')+
+   (offers.length<2||groups[0][1].length?this.btn('add-offer','addOffer',false,'',practice):'')+
    ((missingScenario||comparisons.excluded.length)?this.btn('add-scenario','addScenario',false,'',practice):'')+
    '</div></section>';
  }

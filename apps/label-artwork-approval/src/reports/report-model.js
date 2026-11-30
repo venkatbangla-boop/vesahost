@@ -6,7 +6,7 @@
 class VesaArtworkReportModel{
  static escape(v){return String(v??'Needs Information').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  static safeExcel(v){const s=String(v??'');return /^[=+\-@\t\r\n]/.test(s)?"'"+s:s;}
- static rows(p){
+ static rows(p,{humanReadable=false}={}){
   const E=root.VesaArtworkRevision,L=root.VesaLabelSpec,D=root.VesaArtworkReviewState;
   const validation=E.validate(p);if(!validation.ok)throw Error(validation.errors.join('; '));
   const state=D.effective(p),rev=new Map(p.revisions.map(v=>[v.id,v.number]));
@@ -23,10 +23,14 @@ class VesaArtworkReportModel{
   const comparison=[];
   for(let i=1;i<p.revisions.length;i++){
    const from=p.revisions[i-1],to=p.revisions[i],fields=['artworkRef','width','height','unit','method','colourRef','repeatCount','washCareText','fiberText','countryText','barcode'];
-   const f=field=>field==='artworkRef'?from.artworkRef:field==='barcode'?JSON.stringify(from.spec?.barcode??null):from.spec?.[field];
-   const t=field=>field==='artworkRef'?to.artworkRef:field==='barcode'?JSON.stringify(to.spec?.barcode??null):to.spec?.[field];
-   for(const key of fields)if(String(f(key)??'')!==String(t(key)??''))
-    comparison.push([from.number,to.number,key,String(f(key)??'Needs Information'),String(t(key)??'Needs Information'),'MUST RE-REVIEW; PRIOR DECISION IS NOT CURRENT']);
+   const value=(v,field)=>field==='artworkRef'?v.artworkRef:field==='barcode'?JSON.stringify(v.spec?.barcode??null):v.spec?.[field];
+   // Compare the same canonical revision values for Excel and PDF; the HTML only labels them.
+   const display=(v,field)=>{const barcode=v.spec?.barcode;
+    if(!humanReadable||field!=='barcode')return String(value(v,field)??'Needs Information');
+    return barcode?'Format: '+barcode.symbology+' · Number: '+barcode.value+' · Source: '+barcode.sourceRef:'Needs Information';
+   };
+   for(const key of fields)if(String(value(from,key)??'')!==String(value(to,key)??''))
+    comparison.push([from.number,to.number,key,display(from,key),display(to,key),'MUST RE-REVIEW; PRIOR DECISION IS NOT CURRENT']);
   }
   const notices=[];
   if(!last)notices.push(['No source-backed artwork revision recorded','Needs Information']);
@@ -56,10 +60,21 @@ class VesaArtworkReportModel{
    'Revision Audit':[['Local revision','Timestamp','Action','Evidence ID'],...p.audit.map(a=>[a.revision,a.at,a.action,a.recordId||''])]
   };
  }
+ /**
+  * Present the 17-column artwork register in three revision-keyed views for
+  * people; preserve the original all-column workbook and review calculations.
+  */
  static html(p){
+  const sections=Object.entries(this.rows(p,{humanReadable:true})).flatMap(([name,grid])=>{
+   if(name!=='Artwork Versions')return [[name,grid]];
+   const pick=columns=>grid.map(row=>columns.map(index=>row[index]));
+   return [[name,pick([0,1,2,3,4,16])],
+    ['Artwork Dimensions and Checks',pick([0,5,6,7,8,9,10,11])],
+    ['Artwork Label Content',pick([0,12,13,14,15])]];
+  });
   return '<article class="la-report"><h2>Label &amp; Artwork Approval 360 — DRAFT / SOURCE REVIEW ONLY</h2>'+
     '<p>PERSONAL NON-COMMERCIAL SYNTHETIC DEMO. An uploaded artwork, matching barcode check digit or recorded buyer-role source does NOT verify GS1 ownership, label compliance, buyer/PPM/AQL/Sampling approval or physical print quality.</p>'+
-    Object.entries(this.rows(p)).map(([name,table])=>'<section class="la-report-section"><h3>'+this.escape(name)+'</h3><div class="la-scroll"><table class="la-table"><thead><tr>'+table[0].map(k=>'<th>'+this.escape(k)+'</th>').join('')+'</tr></thead><tbody>'+
+    sections.map(([name,table])=>'<section class="la-report-section"><h3>'+this.escape(name)+'</h3><div class="la-scroll"><table class="la-table"><thead><tr>'+table[0].map(k=>'<th>'+this.escape(k)+'</th>').join('')+'</tr></thead><tbody>'+
       table.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+this.escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>').join('')+'</article>';
  }
  static numericColumn(name,j){

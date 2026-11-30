@@ -224,7 +224,18 @@ async function run(){
   const excelPath=path.join(out,'claims-app14-draft.xlsx');await excel.saveAs(excelPath);
   assert.equal(fs.readFileSync(excelPath).subarray(0,2).toString(),'PK','Real Excel workbook ZIP');
   assert(fs.statSync(excelPath).size>2500);
+  // Headless Chromium has no system print dialog. Exercise the real app action, then capture its selected report.
+  await page.evaluate(()=>{window.__printCalls=0;window.print=()=>{window.__printCalls++;};});
+  await page.locator('.clm-print-card [data-action="print"]').click();
+  assert.equal(await page.evaluate(()=>window.__printCalls),1,'Print/Save PDF reaches the browser print entry');
+  const printReport=page.locator('.clm-report');
+  await printReport.waitFor({state:'visible'});
+  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})));});
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('body').evaluate(body=>getComputedStyle(body).backgroundColor),'rgb(255, 255, 255)');
+  assert.equal(await printReport.locator('td').first().evaluate(cell=>getComputedStyle(cell).fontSize),'11px');
   const pdf=await page.pdf({format:'A4',printBackground:true,landscape:true});
+  await page.emulateMedia({media:'screen'});
   assert.equal(pdf.subarray(0,4).toString(),'%PDF');
   fs.writeFileSync(path.join(out,'claims-app14-workspace-draft.pdf'),pdf);
   for(const width of [320,360,390,640,768,1024,1280,1440]){

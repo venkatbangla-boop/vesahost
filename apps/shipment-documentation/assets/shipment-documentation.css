@@ -41,3 +41,25 @@
 @media(max-width:740px){.sd-grid,.sd-journey{grid-template-columns:repeat(2,minmax(0,1fr))}.sd-card{padding:12px}}
 @media(max-width:470px){.sd-grid,.sd-journey,.sd-form{grid-template-columns:1fr}.sd-form .wide,.sd-form label.wide{grid-column:1}.sd-actions .sd-btn{flex:1 1 auto}}
 @media print{.vesa-workspace,.app-user-bar,.sd-actions,.sd-tabs,.sd-dialog{display:none!important}#sdMain{width:100%;padding:0}.sd-card{border:0;padding:0}.sd-table{font-size:10px}.sd-table th,.sd-table td{padding:5px 6px}@page{size:A4 landscape;margin:12mm}}
+
+
+/* A report is independently printable. Remove only its non-report workspace
+   siblings here; table wrappers must fragment across pages instead of scroll. */
+@media print{
+  body:has(.sd-report){background:#fff!important;color:#182232}
+  #sdMain:has(.sd-report)>:not(:has(.sd-report)){display:none!important}
+  #sdMain:has(.sd-report){max-width:none;margin:0}
+  .sd-card:has(.sd-report){margin:0;box-shadow:none;background:#fff}
+  .sd-report{color:#182232;background:#fff;line-height:1.25}
+  .sd-report>h2{margin:0 0 6px;break-after:avoid}
+  .sd-report>p{margin:0 0 12px}
+  .sd-report .sd-report-section{margin:10px 0;break-inside:auto}
+  .sd-report .sd-report-section>h2,.sd-report .sd-report-section>h3{margin:0 0 4px;break-after:avoid}
+  .sd-report .sd-scroll{overflow:visible;max-width:none;border:0;border-radius:0}
+  .sd-report .sd-table{table-layout:auto;min-width:0;width:100%;font-size:11px;line-height:1.2;border-collapse:collapse}
+  .sd-report .sd-table thead{display:table-header-group}
+  .sd-report .sd-table tr{break-inside:avoid}
+  .sd-report .sd-table th,.sd-report .sd-table td{white-space:normal;overflow-wrap:anywhere;padding:4px 5px;border:1px solid #cbd6e4}
+  .sd-report .sd-table th{background:#edf2f8;color:#182232}
+  .sd-report .sd-table td.sd-print-number{white-space:nowrap;font-variant-numeric:tabular-nums}
+}

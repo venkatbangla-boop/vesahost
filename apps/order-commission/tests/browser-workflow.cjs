@@ -112,7 +112,18 @@ class CommissionBrowserProof{
    assert.equal(book.Sheets['Expected Earned Paid'].B2.v,75);
    assert.equal(book.Sheets['Expected Earned Paid'].B7.v,25);
    const pdf=path.join(out,'commission-app02-report.pdf');
-   await page.pdf({path:pdf,printBackground:true,landscape:true,preferCSSPageSize:true});
+  // Use the production print command; capture the headless browser buffer instead of an OS dialog.
+  await page.evaluate(()=>{window.qaPrintCount=0;window.print=()=>{window.qaPrintCount++;};});
+  await click('print');
+  assert.equal(await page.evaluate(()=>window.qaPrintCount),1,'App must invoke print exactly once');
+  const report=await page.locator('.com-report').innerText();
+  assert.match(report,/Expected\s+75\.00/);
+  assert.match(report,/Outstanding\s+25\.00/);
+  await page.emulateMedia({media:'print'});
+  assert(await page.locator('.com-report').isVisible());
+  assert.equal(await page.locator('#commissionMain h1:visible').count(),0,'Do not print application chrome');
+  await page.emulateMedia({media:null});
+   await page.pdf({path:pdf,printBackground:true,format:'A4',landscape:true,preferCSSPageSize:true});
    assert(fs.statSync(pdf).size>3500);
    const copyEvent=page.waitForEvent('download');await click('download');
    const savedFile=await copyEvent,portable=path.join(out,'commission-app02-synthetic.vesacommission');

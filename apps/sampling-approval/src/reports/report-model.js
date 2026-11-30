@@ -69,11 +69,22 @@ class SamplingReports {
       [name,reference?JSON.stringify(reference):'Needs Information'])]
   };
  }
+ /**
+  * Split the wide submission register only for the readable report layout.
+  * Sample ID, category and round repeat on both sides of the display split so
+  * operators can match evidence without losing source fields. Excel stays intact.
+  */
+ static displaySections(p,analysis){
+  return Object.entries(this.rows(p,analysis)).flatMap(([name,rows])=>name==='Submission Tracker'?
+   [[name+' — Request and Dispatch',rows.map(row=>row.slice(0,11))],
+    [name+' — Receipt and Source Revisions',rows.map(row=>row.slice(0,3).concat(row.slice(11)))]]:
+   [[name,rows]]);
+ }
  static html(p,analysis){
-  const sheets=this.rows(p,analysis),escape=this.safe;
-  return '<article class="sa-print"><h2>VESA Sampling & Approval 360 — source-based report</h2>'+
+  const sections=this.displaySections(p,analysis),escape=this.safe;
+  return '<article class="sa-print"><h2>VESA Sampling & Approval 360 — SOURCE-BASED / NOT PPM GO</h2>'+
     '<p>PERSONAL NON-COMMERCIAL SYNTHETIC DEMO. Buyer approvals shown are manually recorded sources, not authenticated buyer signatures or PPM GO.</p>'+
-    Object.entries(sheets).map(([name,rows])=>
+    sections.map(([name,rows])=>
      '<section class="sa-report-section"><h3>'+escape(name)+'</h3><div class="sa-scroll"><table class="sa-table">'+
       '<thead><tr>'+rows[0].map(x=>'<th>'+escape(x)+'</th>').join('')+'</tr></thead>'+
       '<tbody>'+rows.slice(1,2501).map(row=>'<tr>'+row.map(x=>'<td>'+escape(x??'Needs Information')+'</td>').join('')+'</tr>').join('')+

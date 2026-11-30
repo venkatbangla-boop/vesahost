@@ -79,7 +79,7 @@
     field('Winner',match.winner||'Unfinished');
     field('Played',match.date||'Local browser');
     field('Game mode',match.mode||'Standard Chess');
-    field('AI level',match.level||'N/A');
+    if(match.level)field('AI level',match.level);
     field('Variant',match.variant||'Standard');
     field('Opening',match.opening||'Not classified');
     field('White clock',clock(match.whiteTime));
@@ -111,18 +111,22 @@
       }
       if(moveIdx<fullMoves.length)newPage();
     }
-    ensure(55);
-    y-=14;rule(39,y,556);y-=18;
-    txt(39,y,'Created locally on your device. Works without internet.',9,false,[0.3,0.43,0.43]);
-    txt(39,y-15,'Analysis and ELO shown in-app are practice estimates, not certified ratings.',8,false,[0.3,0.43,0.43]);
+    // Move rows stop above 67 pt, so the closing footer can stay in the
+    // reserved bottom margin instead of wasting a page with only a disclaimer.
+    rule(39,48,556);
+    txt(39,34,'Created locally on your device. Works without internet.',9,false,[0.3,0.43,0.43]);
+    txt(39,21,'Analysis and ELO shown in-app are practice estimates, not certified ratings.',8,false,[0.3,0.43,0.43]);
     pages.push(commands.join('\n'));
-    const objects=[null,null,null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
+    const objects=[null,null,null];
+    // Keep resource references tied to their allocated IDs; a page object is
+    // not a usable font even when a viewer manages to extract its text.
+    const regularFontId=objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')-1;
+    const boldFontId=objects.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>')-1;
     const kids=[];
     for(const stream of pages){
       const pageId=objects.length;
       const contentId=pageId+1;
-      objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+WIDTH+' '+HEIGHT+'] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents '+contentId+' 0 R >>');
+      objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+WIDTH+' '+HEIGHT+'] /Resources << /Font << /F1 '+regularFontId+' 0 R /F2 '+boldFontId+' 0 R >> >> /Contents '+contentId+' 0 R >>');
       objects.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
       kids.push(pageId+' 0 R');
     }

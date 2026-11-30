@@ -61,7 +61,23 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 .po-report section{margin:15px 0;break-inside:avoid}
 @media(max-width:750px){.po-grid,.po-journey{grid-template-columns:repeat(2,minmax(0,1fr))}.po-card{padding:13px}}
 @media(max-width:480px){.po-grid,.po-journey,.po-form{grid-template-columns:1fr}.po-form label.wide,.po-form .wide{grid-column:1}.po-actions>.po-btn{flex:1 1 auto}}
-@media print{.vesa-workspace,.app-user-bar,.po-tabs,.po-actions,.po-dialog{display:none!important}#poMain{width:100%;padding:0}.po-card{padding:0;border:0}.po-table{font-size:10px}.po-table th,.po-table td{padding:4px 6px}.po-report{display:block!important}@page{size:A4 landscape;margin:12mm}}
+@media print{
+ html,body{background:#fff!important;color:#17263d!important;min-height:0}
+ .vesa-workspace,.app-user-bar,.po-tabs,.po-actions,.po-dialog,#poMain:has(>.po-print-card)>.po-card:not(.po-print-card){display:none!important}
+ #poMain{width:100%;padding:0}
+ .po-print-card{padding:0;border:0;background:#fff;color:#17263d}
+ .po-report h2{margin:0 0 5px}
+ .po-report h3{break-after:avoid-page;margin:0 0 4px}
+ .po-report section{break-inside:auto;margin:9px 0}
+ .po-report .po-scroll{width:100%;overflow:visible;border:0}
+ .po-report .po-table{min-width:0;width:100%;font-size:10px;line-height:1.35}
+ .po-report thead{display:table-header-group}
+ .po-report tr{break-inside:avoid-page}
+ .po-report th,.po-report td{padding:3px 6px;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #cbd6e4}
+ .po-report th{color:#17263d;background:#ebf0f6}
+ .po-note{color:#45546b}
+ @page{size:A4 landscape;margin:12mm}
+}
 </style></head><body>
 <main id="poMain" tabindex="-1"><p role="status">Opening VESA Purchase Order 360…</p></main>
 <dialog id="poDialog" class="po-dialog" aria-labelledby="poDialogTitle">
@@ -415,12 +431,34 @@ class PurchaseOrderReport {
     ...p.cancelled.map(x=>['Cancellation',x.lineId,x.quantity,x.date,x.sourceRef,x.documentRef])]
   };
  }
+ /**
+  * Render the changed header evidence as a readable comparison. The full
+  * immutable before/after snapshots remain available in the existing workbook.
+  */
+ static headerChangeText(change,value){
+  const fields=[...new Set([...Object.keys(change.previous||{}),...Object.keys(change.current||{})])];
+  return fields.filter(key=>JSON.stringify(change.previous?.[key])!==JSON.stringify(change.current?.[key])).map(key=>{
+   const labels={sourceRef:'Written source',sizeRatioRef:'Size ratio instruction',packingInstructionRef:'Packing instruction',
+    shipFrom:'Shipment window start',shipToDate:'Shipment window end',manualReference:'Manual source reference'};
+   const label=labels[key]||key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,m=>m.toUpperCase());
+   const v=value?.[key];return esc(label)+': '+esc(v===null||v===undefined||v===''?'Not entered':typeof v==='object'?JSON.stringify(v):v);
+  }).join('<br>');
+ }
  static html(p,calc,changes){
   const sheets=this.sheets(p,calc,changes);
+  const remaining=calc.balances.length&&calc.balances.every(row=>row.unshipped!==null)
+    ?calc.balances.reduce((sum,row)=>sum+row.unshipped,0):null;
   return '<article class="po-report"><h2>VESA Purchase Order 360 · DRAFT</h2><p class="po-note">'+esc(NOTICE)+'</p>'+
-   Object.entries(sheets).map(([name,rows])=>'<section><h3>'+esc(name)+'</h3><div class="po-scroll">'+
+   Object.entries(sheets).map(([name,rows])=>'<section><h3>'+esc(name)+'</h3>'+
+    (name==='PO Balance'?'<p class="po-note">Unshipped total: '+esc(remaining??'Needs Information')+'</p>':'')+
+    '<div class="po-scroll">'+
    '<table class="po-table"><thead><tr>'+rows[0].map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+
-   rows.slice(1,2001).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x??'Needs Information')+'</td>').join('')+'</tr>').join('')+
+   rows.slice(1,2001).map((row,i)=>'<tr>'+row.map((x,j)=>{
+    const change=name==='PO Version Comparison'?changes[i]:null;
+    const value=change?.field==='header'&&(j===2||j===3)
+      ?this.headerChangeText(change,j===2?change.previous:change.current):esc(x??'Needs Information');
+    return '<td>'+value+'</td>';
+   }).join('')+'</tr>').join('')+
    '</tbody></table></div></section>').join('')+'</article>';
  }
  static excelRows(name,rows){
@@ -740,7 +778,7 @@ class PurchaseOrderWorkspace {
   }
   if(tab==='reports'){
    const changes=PurchaseOrderEngine.compare(p,p.revisions.at(-1));
-   return '<section class="po-card"><div class="po-actions"><button class="po-btn primary" data-action="excel">'+
+   return '<section class="po-card po-print-card"><div class="po-actions"><button class="po-btn primary" data-action="excel">'+
     t('excel')+'</button><button class="po-btn" data-action="print">'+t('print')+'</button></div>'+
     PurchaseOrderReport.html(p,calc,changes)+'</section>';
   }

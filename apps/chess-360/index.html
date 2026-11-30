@@ -5863,10 +5863,14 @@
     const level=LEVEL_NAMES[aiLevel]?.name||'AI';
     const white=gameMode==='aivsai'?level+' (White AI)':gameMode==='pvp'?'White player':humanColor==='w'?playerProfile.name:level;
     const black=gameMode==='aivsai'?level+' (Black AI)':gameMode==='pvp'?'Black player':humanColor==='b'?playerProfile.name:level;
+    // Metadata is a projection of the selected match, not another result
+    // engine. Local two-player games must never imply an AI opponent or tier.
+    const mode=({pvp:'2-player local',aivsai:'AI vs AI',ai:'Player vs AI',
+      chess960:'Chess960',handbrain:'Hand & Brain'})[gameMode]||gameMode;
     return {
       result:who.result,headline:who.headline,reason:outcome?.reason||'Game in progress',winner:who.winner,
-      white,black,whiteTime,blackTime,mode:gameMode,variant:activeRuleVariant,
-      level:level+' (Level '+aiLevel+')',date:matchStartedAt?new Date(matchStartedAt).toLocaleString():new Date().toLocaleString(),
+      white,black,whiteTime,blackTime,mode,variant:activeRuleVariant,
+      level:gameMode==='pvp'?null:level+' (Level '+aiLevel+')',date:matchStartedAt?new Date(matchStartedAt).toLocaleString():new Date().toLocaleString(),
       opening:openingNameDisplay?.textContent||'-',fen:engine.toFen(),
       moves:engine.history.map(s=>s.san||s.uci||'-')
     };
@@ -5890,11 +5894,11 @@
     document.getElementById('gameOverReason').textContent=String(reason||title||'Game completed');
     const card=document.getElementById('gameOverScorecardBox');
     card.textContent='';
+    const report=reportSnapshot();
     const rows=[
       ['Score',state.result],
-      ['White',gameMode==='aivsai'?'AI':humanColor==='w'?playerProfile.name:'AI'],
-      ['Black',gameMode==='aivsai'?'AI':humanColor==='b'?playerProfile.name:'AI'],
-      ['Moves',String(engine.history.length)+' half-moves'],
+      ['White',report.white],['Black',report.black],
+      ['Moves',String(report.moves.length)+' half-moves'],
       ['White clock',formatClock(whiteTime)],['Black clock',formatClock(blackTime)],
     ];
     for(const [name,value] of rows){
