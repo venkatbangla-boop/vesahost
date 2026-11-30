@@ -20,6 +20,13 @@
 .fv-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--line,#cbd6e4);border-radius:8px}.fv-table{border-collapse:collapse;min-width:720px;width:100%;font-size:.9rem}
 .fv-table th,.fv-table td{padding:10px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#cbd6e4);overflow-wrap:anywhere}
 .fv-table th{background:var(--look-surface,#eef3f9);white-space:nowrap}.fv-table tr:last-child td{border:0}
+/* Certificate facts fit the phone viewport without hiding provenance in a wide table. */
+.fv-certificate-site,.fv-certificate{min-width:0;overflow-wrap:anywhere}
+.fv-certificate-site h3,.fv-certificate h4{margin:0 0 6px}
+.fv-certificate{padding:12px;margin:8px 0 14px;border:1px solid var(--line,#cbd6e4);border-radius:9px}
+.fv-certificate .fv-note{margin:4px 0}
+.fv-certificate dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:8px;margin:12px 0 0}
+.fv-certificate dt{font-weight:700}.fv-certificate dd{margin:0;color:var(--muted,#526176)}
 .fv-record{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--line,#cbd6e4)}.fv-record small{display:block;color:var(--muted,#526176)}
 .fv-dialog{width:min(790px,calc(100vw - 16px));max-height:92vh;overflow:auto;border-radius:14px;border:1px solid var(--line,#cbd6e4);background:var(--paper,#fff);color:var(--ink,#17263d);padding:18px;box-shadow:0 18px 55px #0006}
 .fv-dialog::backdrop{background:#06162eaf}.fv-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:10px}.fv-dialog-header h2{margin:0}

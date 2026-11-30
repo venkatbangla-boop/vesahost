@@ -28,6 +28,10 @@
 .lc-journey-card p{flex:1;color:var(--muted,#526176)}
 .lc-journey-step{font-size:.76rem;font-weight:800;letter-spacing:.08em;color:var(--muted,#526176)}
 .lc-journey-card .lc-btn{width:100%}
+.lc-issues{display:grid;gap:10px;list-style:none;padding:0;margin:0 0 16px}
+.lc-issue{min-width:0;padding:12px;border:1px solid var(--line,#cbd6e4);border-inline-start:4px solid var(--gold,#997229);border-radius:8px;overflow-wrap:anywhere}
+.lc-issue p{margin:6px 0 0}
+.lc-document-amendments{margin:18px 0 0}
 .lc-scroll{max-width:100%;overflow:auto;border:1px solid var(--line,#cbd6e4);border-radius:10px}
 .lc-table{width:100%;min-width:690px;border-collapse:collapse;font-size:.89rem}
 .lc-table th,.lc-table td{text-align:left;vertical-align:top;padding:10px 11px;border-bottom:1px solid var(--line,#cbd6e4);overflow-wrap:anywhere}
@@ -179,7 +183,8 @@ class LCPolicyEngine {
   const errors=[],notes=[],maturities=[],byId=new Map(),dueOpen=[];
   if(!p||p.version!==VERSION||!p.header||!p.events||!Array.isArray(p.amendments)||
     !Array.isArray(p.obligations)||!Array.isArray(p.documents)||!Array.isArray(p.settlements)||
-    !Array.isArray(p.bankCharges)||!Array.isArray(p.audit))
+    !Array.isArray(p.bankCharges)||!Array.isArray(p.audit)||
+    (p.documentAmendments!==undefined&&!Array.isArray(p.documentAmendments)))
    return {ok:false,errors:['Unsupported LC record format.'],notes,lcValue:null,obligations:[]};
   const h=p.header,required=['lcType','lcNo','applicant','beneficiary','issuingBank','advisingBank','sourceRef'];
   if(h.poReference!==null&&h.poReference!==undefined&&!this.validPOReference(h.poReference))
@@ -202,6 +207,24 @@ class LCPolicyEngine {
      errors.push('Approved LC amendment requires separate dated approval evidence.');
     if(amount!==null)value+=a.direction==='increase'?amount:-amount;
    }
+  }
+  // A separate, optional read-only evidence trail never affects the face value,
+  // the original dates, the calculation of maturity, or settlement eligibility.
+  for(const a of p.documentAmendments||[]){
+   if(!a||!trim(a.id)||all.has(a.id)){
+    errors.push('Invalid or duplicate documentary amendment ID.');continue;
+   }
+   all.add(a.id);
+   const dates=[a.revisedShipDate,a.revisedExpiryDate];
+   if(!['pending','approved'].includes(a.status)||!this.date(a.date)||!trim(a.sourceRef)||!trim(a.actor)||
+      (!dates.some(Boolean)&&!trim(a.revisedClause))||
+      dates.some(d=>d!==''&&!this.date(d))||typeof a.revisedClause!=='string'||a.revisedClause.length>400||
+      (a.revisedShipDate&&a.revisedExpiryDate&&a.revisedShipDate>a.revisedExpiryDate)||
+      (a.amount!==undefined&&a.amount!=='')){
+    errors.push('Document-only amendment needs a valid revised date or clause, a dated author and a source; it cannot carry an amount.');
+   }
+   if(a.status==='approved'&&(!trim(a.approvedBy)||!this.date(a.approvedOn)||!trim(a.approvalEvidence)))
+    errors.push('Approved LC amendment requires separate dated approval evidence.');
   }
   if(value<0n)errors.push('Accepted LC reductions exceed the approved original amount.');
   for(const [event,e] of Object.entries(p.events)){
@@ -260,6 +283,8 @@ class LCPolicyEngine {
     errors.push('Submitted/accepted/discrepant document requires a recorded actor/date/bank reference.');
    if(d.status==='accepted'&&(!this.date(d.acceptedDate)||!trim(d.acceptedEvidence)))
     errors.push('Accepted document requires independent source-dated bank acceptance evidence.');
+   if(d.nextAction!==undefined&&(typeof d.nextAction!=='string'||d.nextAction.length>400))
+    errors.push('Document follow-up must be written text of no more than 400 characters.');
    if(d.status==='discrepant'&&!trim(d.discrepancy))
     errors.push('Discrepant document needs a written discrepancy description.');
    let discrepancy='Needs Information';
@@ -353,12 +378,14 @@ class LCReport{
        amountOf(x.id)?.maturity||'Needs Information',x.bankDueDate||'Needs Information',
        amountOf(x.id)?.issue||'None'])],
    'Document Checklist':[['Document','Status','Source','Recorded date','Bank reference',
-      'Acceptance evidence','Discrepancy','Linked obligation','Document amount','Source comparison'],
+      'Acceptance evidence','Discrepancy','Linked obligation','Document amount','Source comparison',
+      ...(p.documents.some(x=>trim(x.nextAction))?['Next action']:[])],
      ...p.documents.map(x=>[x.name,x.status,x.sourceRef,x.date||'Needs Information',
        x.bankRef||'Needs Information',x.acceptedEvidence||'Needs Information',
        x.discrepancy||'None',x.linkedObligationId||'Needs Information',
        x.documentAmount||'Needs Information',
-       calculated.documentComparisons.find(c=>c.id===x.id)?.status||'Needs Information'])],
+       calculated.documentComparisons.find(c=>c.id===x.id)?.status||'Needs Information',
+       ...(p.documents.some(y=>trim(y.nextAction))?[x.nextAction||'']:[])])],
    'Payment Obligations':[['Direction','Counterparty','Invoice','Shipment','Amount','Currency',
       'Settled + sourced credits net','Outstanding','Maturity','Source'],
      ...calculated.obligations.map(x=>[x.direction,x.counterparty,x.invoice,x.shipment,
@@ -371,6 +398,10 @@ class LCReport{
      ...calculated.overdue.map(x=>[x.id,x.direction,x.due,x.open,calculated.asOf||'Needs Information'])],
    'Bank Charges':[['Amount','Currency','Date','Bank reference','Document source','Allocation note'],
      ...p.bankCharges.map(x=>[x.amount,x.currency,x.date,x.reference,x.sourceRef,x.note])],
+   ...((p.documentAmendments||[]).length?{'Document Amendments':[
+    ['Revised shipment date','Revised expiry date','Revised clause','Status','Recorded date','Source','Recorded by','Approved by','Approval date','Approval evidence'],
+    ...p.documentAmendments.map(x=>[x.revisedShipDate,x.revisedExpiryDate,x.revisedClause,x.status,x.date,
+      x.sourceRef,x.actor,x.approvedBy,x.approvedOn,x.approvalEvidence])]}:{}),
    'Manual PO Reference':[['Field','Source value'],
      ...Object.entries(p.header.poReference||{source:'Needs Information'}).map(([key,value])=>
        [key,typeof value==='object'?JSON.stringify(value):value])]
@@ -400,7 +431,7 @@ class LCReport{
  }
 }
 const TXT={
- en:{journeyTitle:"Explore nine LC and payment work steps",journeyLead:"Open real sections with a fictional read-only LC. No bank approval, transfer or record is created.",journeyOpen:"View practice",journeySummary:"Check LC totals, open dues and discrepancies.",journeyLcTerms:"Inspect written LC terms and origin.",journeyEvents:"Inspect dated BL and document events.",journeyAmendments:"Compare pending and approved LC amendments.",journeyObligations:"Check event, day convention and maturity.",journeyDocuments:"Inspect bank documents and source discrepancies.",journeySettlements:"Inspect payments, credits and reversals.",journeyCharges:"See bank charges without automatic netting.",journeyReports:"Open real draft reports and Excel/PDF.",localReviewer:'Local PO source reviewer',localReviewedAt:'Local review date',sourceApp:'Source application',recordType:'Record type',recordId:'Source record ID',revisionId:'Source revision',sourceDate:'Source date',verifiedBy:'Source reviewer',verifiedAt:'Source reviewed on',displaySnapshot:'Reviewed PO snapshot (JSON)',title:'LC & Payment 360',lead:'Source-based LC terms, maturity, bank documents and settlements',
+ en:{documentAmendment:'Document-only amendment',documentAmendmentNote:'No amount change; the original LC and its financial totals stay unchanged.',revisedShipDate:'Revised shipment date',revisedExpiryDate:'Revised expiry date',revisedClause:'Revised clause or other documentary terms',needsAttention:'Needs attention',nextAction:'Next action',reviewDocumentSource:'Review the written source; record the correction or acceptance evidence before treating this as resolved.',journeyTitle:"Explore nine LC and payment work steps",journeyLead:"Open real sections with a fictional read-only LC. No bank approval, transfer or record is created.",journeyOpen:"View practice",journeySummary:"Check LC totals, open dues and discrepancies.",journeyLcTerms:"Inspect written LC terms and origin.",journeyEvents:"Inspect dated BL and document events.",journeyAmendments:"Compare pending and approved LC amendments.",journeyObligations:"Check event, day convention and maturity.",journeyDocuments:"Inspect bank documents and source discrepancies.",journeySettlements:"Inspect payments, credits and reversals.",journeyCharges:"See bank charges without automatic netting.",journeyReports:"Open real draft reports and Excel/PDF.",localReviewer:'Local PO source reviewer',localReviewedAt:'Local review date',sourceApp:'Source application',recordType:'Record type',recordId:'Source record ID',revisionId:'Source revision',sourceDate:'Source date',verifiedBy:'Source reviewer',verifiedAt:'Source reviewed on',displaySnapshot:'Reviewed PO snapshot (JSON)',title:'LC & Payment 360',lead:'Source-based LC terms, maturity, bank documents and settlements',
  home:'Home',new:'New LC Register',continue:'Continue Last',open:'Open Saved',
  practice:'Practice Example',save:'Save Now',download:'Download Saved Copy',
  upload:'Open Saved Copy',report:'Prepare Report',excel:'Download Excel',print:'Print / PDF',
@@ -433,8 +464,8 @@ const TXT={
  confirm:'I reviewed original evidence',total:'Current LC Amount',overdue:'Overdue',
  guard:'No default usance days, FX, business calendar, bank acceptance or bank fees.',
  acknowledged:'User-entered bank status is not independently authenticated',
- chargeNote:'Bank charges are reported separately, never automatically deducted from an obligation.'},es:{"journeyTitle":"Explore nueve LC y pasos de trabajo de pago","journeyLead":"Abrir secciones reales con un solo LC ficticio. No se crea aprobación bancaria, transferencia o registro.","journeyOpen":"Ver práctica","journeySummary":"Compruebe los totales de LC, las deudas abiertas y las discrepancias.","journeyLcTerms":"Inspeccione los términos y el origen escritos de LC.","journeyEvents":"Inspect dated BL and document events.","journeyAmendments":"Compare las enmiendas pendientes y aprobadas de la Comisión.","journeyObligations":"Consulta evento, convención de día y madurez.","journeyDocuments":"Inspeccione los documentos bancarios y las discrepancias de origen.","journeySettlements":"Inspeccione pagos, créditos y reveses.","journeyCharges":"Ver los cargos bancarios sin la red automática.","journeyReports":"Abrir informes reales y Excel/PDF.","localReviewer":"Local PO source reviewer","localReviewedAt":"Fecha de revisión local","sourceApp":"Aplicación de fuentes","recordType":"Tipo de registro","recordId":"ID de registro de fuentes","revisionId":"Revisión de fuentes","sourceDate":"Fecha de origen","verifiedBy":"Source reviewer","verifiedAt":"Fuente revisada","displaySnapshot":"Reseñada instantánea PO (JSON)","title":"LC &apos; Payment 360","lead":"Términos, madurez, documentos bancarios y asentamientos basados en fuentes","home":"Inicio","new":"New LC Register","continue":"Continúa","open":"Open Saved","practice":"Ejemplo de práctica","save":"Guardar ahora","download":"Descargar copia guardada","upload":"Abrir copia guardada","report":"Preparar informe","excel":"Descargar Excel","print":"Imprimir / PDF","back":"All LCs","summary":"Resumen","lcTerms":"LC Terms","events":"Fecha de prueba","amendments":"Enmiendas","obligations":"Obligaciones de pago","documents":"Bank Documents","settlements":"Asentamientos","charges":"Cargos bancarios","reports":"Informes","add":"Añadir","edit":"Editar","remove":"Retirar","lcType":"Tipo LC","lcNo":"LC number","applicant":"Aplicante","beneficiary":"Beneficiario","issuingBank":"Banco resultante","advisingBank":"Advising bank","currency":"Moneda LC","amount":"Cantidad (dos decimales)","openingDate":"LC fecha de apertura","expiryDate":"Fecha de expulsión","source":"Signed LC/source document","direction":"Por pagar o por cobrar","counterparty":"Contraparte","invoiceRef":"Referencia del documento de facturación","shipmentRef":"Referencia del envío/BL","startEvent":"Evento de inicio documentado","manualDate":"Fecha del evento documentada manualmente","manualSource":"Inicio fuente del evento","days":"Explicit usance days","inclusion":"¿Contaron la fecha del evento?","convention":"Calendario o días hábiles","weekendDays":"Días de semana no incluidos (0=Sun to 6=Sat, comma)","holidays":"Vacaciones documentadas (YYYYY-MM-DD, coma)","calendarSource":"Documento del calendario del día de trabajo","calendarReviewer":"Calendario examinador","calendarReviewDate":"Fecha de revisión del calendario","nonbusinessStart":"Ajuste del día de inicio","bankDueDate":"Fecha de vencimiento confirmada por el Banco (opcional)","bankDueSource":"Fuente de vencimiento bancario","eventType":"Tipo de evento","date":"Fecha","actor":"Grabado por","document":"Documento de referencia","requestedBy":"Acto de enmienda","approvedBy":"Agente de aprobación del Banco","approvedOn":"Fecha de aprobación del Banco","approvalEvidence":"Documento de aprobación del Banco","status":"Estado de origen","docName":"Documento de lista bancaria","docStatus":"Documento estado","linkedObligation":"Obligación relativa a los LC","documentAmount":"Cantidad del documento fuente","documentCurrency":"Moneda de documentos","amountSource":"Fuente de la cantidad de documento","acceptedDate":"Fecha de aceptación","acceptedEvidence":"Documento de aceptación","bankRef":"Referencia bancaria","discrepancy":"Discrepancia del documento","kind":"Tipo de transacción","obligation":"Obligación vinculada","reference":"Referencia de transacción","fxRate":"FX: moneda LC por moneda de liquidación","fxSource":"Explicit FX source","fxDate":"Fecha FX","fxRounding":"Regla de redondeo FX documentada","amountType":"Aumento/disminución","note":"Observaciones de fuentes","asOf":"Fecha atrasada","sourceRef":"Referencia de la fuente de pruebas","outstanding":"Destacados","maturity":"Maturidad","needs":"Falta información","none":"No se registraron registros","review":"Examen local","poRef":"Referencia manual de PO","openPO":"Open Reviewed PO JSON","confirm":"Revisé las pruebas originales","total":"Cantidad LC actual","overdue":"Overdue","guard":"No días de usanza predeterminados, FX, calendario de negocios, aceptación bancaria o tarifas bancarias.","acknowledged":"El estado bancario del usuario no es autenticado independientemente","chargeNote":"Los cargos bancarios se denuncian por separado, nunca se deducen automáticamente de una obligación."},
- ta:{journeyTitle:"LC & Payment-ன் ஒன்பது வேலைப் பகுதிகள்",journeyLead:"கற்பனை LC உதாரணத்தில் பகுதிகளைப் பாருங்கள். Bank Approval, Payment, Record எதுவும் தானாக உருவாகாது.",journeyOpen:"Practice பகுதி பார்",journeySummary:"LC Value, Due மற்றும் Discrepancy.",journeyLcTerms:"ஆதார LC Terms மற்றும் விவரங்கள்.",journeyEvents:"BL மற்றும் ஆவண தேதி ஆதாரங்கள்.",journeyAmendments:"Pending / Approved Amendment.",journeyObligations:"Event, Day Convention, Maturity.",journeyDocuments:"Bank Documents மற்றும் பிழைகள்.",journeySettlements:"Payment, Credit, Reversal பதிவுகள்.",journeyCharges:"தனியான Bank Charges.",journeyReports:"Draft Reports மற்றும் Excel/PDF.",localReviewer:'PO ஆதாரம் சரிபார்த்தவர்',localReviewedAt:'சரிபார்த்த தேதி',sourceApp:'ஆதார App',recordType:'பதிவு வகை',recordId:'பதிவு ID',revisionId:'Revision ID',sourceDate:'ஆதார தேதி',verifiedBy:'ஆதாரம் சரிபார்த்தவர்',verifiedAt:'சரிபார்த்த தேதி',displaySnapshot:'PO ஆதார Snapshot',title:'LC & Payment 360',lead:'ஆதாரத்துடன் LC, Maturity, Bank Documents, Payment',
+ chargeNote:'Bank charges are reported separately, never automatically deducted from an obligation.'},es:{documentAmendment:'Enmienda documental',documentAmendmentNote:'Sin cambio de importe; la carta de crédito original y sus totales no cambian.',revisedShipDate:'Fecha de envío revisada',revisedExpiryDate:'Fecha de vencimiento revisada',revisedClause:'Cláusula o condiciones documentales revisadas',needsAttention:'Requiere atención',nextAction:'Próxima acción',reviewDocumentSource:'Revise la fuente escrita y registre la corrección o la aceptación antes de dar por resuelto el problema.',"journeyTitle":"Explore nueve LC y pasos de trabajo de pago","journeyLead":"Abrir secciones reales con un solo LC ficticio. No se crea aprobación bancaria, transferencia o registro.","journeyOpen":"Ver práctica","journeySummary":"Compruebe los totales de LC, las deudas abiertas y las discrepancias.","journeyLcTerms":"Inspeccione los términos y el origen escritos de LC.","journeyEvents":"Inspect dated BL and document events.","journeyAmendments":"Compare las enmiendas pendientes y aprobadas de la Comisión.","journeyObligations":"Consulta evento, convención de día y madurez.","journeyDocuments":"Inspeccione los documentos bancarios y las discrepancias de origen.","journeySettlements":"Inspeccione pagos, créditos y reveses.","journeyCharges":"Ver los cargos bancarios sin la red automática.","journeyReports":"Abrir informes reales y Excel/PDF.","localReviewer":"Local PO source reviewer","localReviewedAt":"Fecha de revisión local","sourceApp":"Aplicación de fuentes","recordType":"Tipo de registro","recordId":"ID de registro de fuentes","revisionId":"Revisión de fuentes","sourceDate":"Fecha de origen","verifiedBy":"Source reviewer","verifiedAt":"Fuente revisada","displaySnapshot":"Reseñada instantánea PO (JSON)","title":"LC &apos; Payment 360","lead":"Términos, madurez, documentos bancarios y asentamientos basados en fuentes","home":"Inicio","new":"New LC Register","continue":"Continúa","open":"Open Saved","practice":"Ejemplo de práctica","save":"Guardar ahora","download":"Descargar copia guardada","upload":"Abrir copia guardada","report":"Preparar informe","excel":"Descargar Excel","print":"Imprimir / PDF","back":"All LCs","summary":"Resumen","lcTerms":"LC Terms","events":"Fecha de prueba","amendments":"Enmiendas","obligations":"Obligaciones de pago","documents":"Bank Documents","settlements":"Asentamientos","charges":"Cargos bancarios","reports":"Informes","add":"Añadir","edit":"Editar","remove":"Retirar","lcType":"Tipo LC","lcNo":"LC number","applicant":"Aplicante","beneficiary":"Beneficiario","issuingBank":"Banco resultante","advisingBank":"Advising bank","currency":"Moneda LC","amount":"Cantidad (dos decimales)","openingDate":"LC fecha de apertura","expiryDate":"Fecha de expulsión","source":"Signed LC/source document","direction":"Por pagar o por cobrar","counterparty":"Contraparte","invoiceRef":"Referencia del documento de facturación","shipmentRef":"Referencia del envío/BL","startEvent":"Evento de inicio documentado","manualDate":"Fecha del evento documentada manualmente","manualSource":"Inicio fuente del evento","days":"Explicit usance days","inclusion":"¿Contaron la fecha del evento?","convention":"Calendario o días hábiles","weekendDays":"Días de semana no incluidos (0=Sun to 6=Sat, comma)","holidays":"Vacaciones documentadas (YYYYY-MM-DD, coma)","calendarSource":"Documento del calendario del día de trabajo","calendarReviewer":"Calendario examinador","calendarReviewDate":"Fecha de revisión del calendario","nonbusinessStart":"Ajuste del día de inicio","bankDueDate":"Fecha de vencimiento confirmada por el Banco (opcional)","bankDueSource":"Fuente de vencimiento bancario","eventType":"Tipo de evento","date":"Fecha","actor":"Grabado por","document":"Documento de referencia","requestedBy":"Acto de enmienda","approvedBy":"Agente de aprobación del Banco","approvedOn":"Fecha de aprobación del Banco","approvalEvidence":"Documento de aprobación del Banco","status":"Estado de origen","docName":"Documento de lista bancaria","docStatus":"Documento estado","linkedObligation":"Obligación relativa a los LC","documentAmount":"Cantidad del documento fuente","documentCurrency":"Moneda de documentos","amountSource":"Fuente de la cantidad de documento","acceptedDate":"Fecha de aceptación","acceptedEvidence":"Documento de aceptación","bankRef":"Referencia bancaria","discrepancy":"Discrepancia del documento","kind":"Tipo de transacción","obligation":"Obligación vinculada","reference":"Referencia de transacción","fxRate":"FX: moneda LC por moneda de liquidación","fxSource":"Explicit FX source","fxDate":"Fecha FX","fxRounding":"Regla de redondeo FX documentada","amountType":"Aumento/disminución","note":"Observaciones de fuentes","asOf":"Fecha atrasada","sourceRef":"Referencia de la fuente de pruebas","outstanding":"Destacados","maturity":"Maturidad","needs":"Falta información","none":"No se registraron registros","review":"Examen local","poRef":"Referencia manual de PO","openPO":"Open Reviewed PO JSON","confirm":"Revisé las pruebas originales","total":"Cantidad LC actual","overdue":"Overdue","guard":"No días de usanza predeterminados, FX, calendario de negocios, aceptación bancaria o tarifas bancarias.","acknowledged":"El estado bancario del usuario no es autenticado independientemente","chargeNote":"Los cargos bancarios se denuncian por separado, nunca se deducen automáticamente de una obligación."},
+ ta:{documentAmendment:'ஆவணத் திருத்தம்',documentAmendmentNote:'தொகை மாறாது. அசல் LC மற்றும் நிதி மொத்தங்கள் மாறாது.',revisedShipDate:'திருத்திய அனுப்பும் தேதி',revisedExpiryDate:'திருத்திய காலாவதி தேதி',revisedClause:'திருத்திய விதி அல்லது ஆவண நிபந்தனை',needsAttention:'கவனம் தேவை',nextAction:'அடுத்த செயல்',reviewDocumentSource:'எழுத்துப்பூர்வ ஆதாரத்தைப் பார்த்து, திருத்தம் அல்லது ஒப்புதல் ஆதாரத்தைப் பதிவு செய்யவும்.',journeyTitle:"LC & Payment-ன் ஒன்பது வேலைப் பகுதிகள்",journeyLead:"கற்பனை LC உதாரணத்தில் பகுதிகளைப் பாருங்கள். Bank Approval, Payment, Record எதுவும் தானாக உருவாகாது.",journeyOpen:"Practice பகுதி பார்",journeySummary:"LC Value, Due மற்றும் Discrepancy.",journeyLcTerms:"ஆதார LC Terms மற்றும் விவரங்கள்.",journeyEvents:"BL மற்றும் ஆவண தேதி ஆதாரங்கள்.",journeyAmendments:"Pending / Approved Amendment.",journeyObligations:"Event, Day Convention, Maturity.",journeyDocuments:"Bank Documents மற்றும் பிழைகள்.",journeySettlements:"Payment, Credit, Reversal பதிவுகள்.",journeyCharges:"தனியான Bank Charges.",journeyReports:"Draft Reports மற்றும் Excel/PDF.",localReviewer:'PO ஆதாரம் சரிபார்த்தவர்',localReviewedAt:'சரிபார்த்த தேதி',sourceApp:'ஆதார App',recordType:'பதிவு வகை',recordId:'பதிவு ID',revisionId:'Revision ID',sourceDate:'ஆதார தேதி',verifiedBy:'ஆதாரம் சரிபார்த்தவர்',verifiedAt:'சரிபார்த்த தேதி',displaySnapshot:'PO ஆதார Snapshot',title:'LC & Payment 360',lead:'ஆதாரத்துடன் LC, Maturity, Bank Documents, Payment',
  home:'Home',new:'புதிய LC',continue:'கடைசி பதிவு திற',open:'Saved LC திற',
  practice:'Practice Example',save:'இப்போது Save',download:'Saved Copy Download',
  upload:'Saved Copy திற',report:'Report தயாரி',excel:'Excel Download',print:'Print / PDF',
@@ -466,7 +497,7 @@ const TXT={
  guard:'Usance, FX, Calendar, Bank Approval எதையும் ஊகிக்க மாட்டோம்.',
  acknowledged:'Bank status உண்மையில் சரிபார்க்கப்படவில்லை.',
  chargeNote:'Bank Charge தனியாக இருக்கும்; Obligation-லிருந்து தானாக கழிக்காது.'},
- bn:{journeyTitle:"LC ও পেমেন্টের নয়টি কাজের ধাপ",journeyLead:"কাল্পনিক LC দিয়ে আসল অংশ দেখুন। ব্যাংক অনুমোদন, টাকা বা রেকর্ড তৈরি হবে না।",journeyOpen:"অনুশীলন দেখুন",journeySummary:"LC মূল্য, বাকি ও নথির অমিল।",journeyLcTerms:"লিখিত LC শর্ত ও উৎস।",journeyEvents:"BL ও প্রমাণের তারিখ।",journeyAmendments:"অপেক্ষমাণ ও অনুমোদিত সংশোধন।",journeyObligations:"দিননীতি ও মেয়াদ।",journeyDocuments:"ব্যাংক নথি ও অসংগতি।",journeySettlements:"পেমেন্ট, ক্রেডিট, রিভার্সাল।",journeyCharges:"আলাদা ব্যাংক চার্জ।",journeyReports:"খসড়া রিপোর্ট ও Excel/PDF।",localReviewer:'PO উৎস পর্যালোচক',localReviewedAt:'পর্যালোচনার তারিখ',sourceApp:'উৎস অ্যাপ',recordType:'রেকর্ডের ধরন',recordId:'রেকর্ড ID',revisionId:'সংস্করণ ID',sourceDate:'উৎস তারিখ',verifiedBy:'সংশ্লিষ্ট পর্যালোচক',verifiedAt:'যাচাই তারিখ',displaySnapshot:'PO উৎস স্ন্যাপশট',title:'এলসি ও পেমেন্ট ৩৬০',lead:'উৎসভিত্তিক LC, মেয়াদ, ব্যাংক নথি ও পেমেন্ট',
+ bn:{documentAmendment:'শুধু নথির সংশোধন',documentAmendmentNote:'পরিমাণ বদলাবে না; মূল এলসি ও আর্থিক মোট অপরিবর্তিত থাকবে।',revisedShipDate:'সংশোধিত শিপমেন্ট তারিখ',revisedExpiryDate:'সংশোধিত মেয়াদ শেষের তারিখ',revisedClause:'সংশোধিত ধারা বা নথির শর্ত',needsAttention:'পর্যালোচনা প্রয়োজন',nextAction:'পরবর্তী পদক্ষেপ',reviewDocumentSource:'লিখিত উৎস দেখে সংশোধন বা গ্রহণের প্রমাণ নথিভুক্ত করুন।',journeyTitle:"LC ও পেমেন্টের নয়টি কাজের ধাপ",journeyLead:"কাল্পনিক LC দিয়ে আসল অংশ দেখুন। ব্যাংক অনুমোদন, টাকা বা রেকর্ড তৈরি হবে না।",journeyOpen:"অনুশীলন দেখুন",journeySummary:"LC মূল্য, বাকি ও নথির অমিল।",journeyLcTerms:"লিখিত LC শর্ত ও উৎস।",journeyEvents:"BL ও প্রমাণের তারিখ।",journeyAmendments:"অপেক্ষমাণ ও অনুমোদিত সংশোধন।",journeyObligations:"দিননীতি ও মেয়াদ।",journeyDocuments:"ব্যাংক নথি ও অসংগতি।",journeySettlements:"পেমেন্ট, ক্রেডিট, রিভার্সাল।",journeyCharges:"আলাদা ব্যাংক চার্জ।",journeyReports:"খসড়া রিপোর্ট ও Excel/PDF।",localReviewer:'PO উৎস পর্যালোচক',localReviewedAt:'পর্যালোচনার তারিখ',sourceApp:'উৎস অ্যাপ',recordType:'রেকর্ডের ধরন',recordId:'রেকর্ড ID',revisionId:'সংস্করণ ID',sourceDate:'উৎস তারিখ',verifiedBy:'সংশ্লিষ্ট পর্যালোচক',verifiedAt:'যাচাই তারিখ',displaySnapshot:'PO উৎস স্ন্যাপশট',title:'এলসি ও পেমেন্ট ৩৬০',lead:'উৎসভিত্তিক LC, মেয়াদ, ব্যাংক নথি ও পেমেন্ট',
  home:'হোম',new:'নতুন LC',continue:'শেষটি খুলুন',open:'সেভ LC খুলুন',
  practice:'অনুশীলন উদাহরণ',save:'এখন সংরক্ষণ',download:'সেভ কপি ডাউনলোড',
  upload:'সেভ কপি খুলুন',report:'রিপোর্ট তৈরি',excel:'এক্সেল ডাউনলোড',print:'প্রিন্ট / PDF',
@@ -498,7 +529,7 @@ const TXT={
  guard:'উসান্স, FX, ক্যালেন্ডার বা ব্যাংক অনুমোদন অনুমান নয়',
  acknowledged:'স্থানীয় ব্যাংক অবস্থা প্রকৃত ব্যাংক অনুমোদন নয়',
  chargeNote:'ব্যাংক চার্জ আলাদা; পাওনা থেকে নিজে বাদ দেয় না।'},
- hi:{journeyTitle:"LC और भुगतान के नौ कार्य चरण",journeyLead:"काल्पनिक LC में असली भाग खोलें। बैंक मंजूरी, भुगतान या सेव रिकॉर्ड नहीं बनता।",journeyOpen:"अभ्यास देखें",journeySummary:"LC राशि, बकाया और विसंगति।",journeyLcTerms:"लिखित LC शर्तें और स्रोत।",journeyEvents:"BL व प्रमाणित तारीखें।",journeyAmendments:"लंबित और मंजूर संशोधन।",journeyObligations:"दिन नीति और मैच्योरिटी।",journeyDocuments:"बैंक दस्तावेज और अंतर।",journeySettlements:"पेमेंट, क्रेडिट, रिवर्सल।",journeyCharges:"अलग बैंक शुल्क।",journeyReports:"ड्राफ्ट रिपोर्ट और Excel/PDF।",localReviewer:'PO स्रोत समीक्षक',localReviewedAt:'समीक्षा की तारीख',sourceApp:'स्रोत ऐप',recordType:'रिकॉर्ड प्रकार',recordId:'रिकॉर्ड ID',revisionId:'संस्करण ID',sourceDate:'स्रोत तारीख',verifiedBy:'स्रोत समीक्षक',verifiedAt:'समीक्षा तारीख',displaySnapshot:'PO स्रोत स्नैपशॉट',title:'एलसी और भुगतान 360',lead:'स्रोत आधारित LC, अवधि, दस्तावेज और भुगतान',
+ hi:{documentAmendment:'केवल दस्तावेज़ संशोधन',documentAmendmentNote:'राशि नहीं बदलेगी; मूल एलसी और वित्तीय योग समान रहेंगे।',revisedShipDate:'बदली हुई शिपमेंट तारीख',revisedExpiryDate:'बदली हुई समाप्ति तारीख',revisedClause:'बदली हुई धारा या दस्तावेज़ की शर्त',needsAttention:'ध्यान दें',nextAction:'अगला कदम',reviewDocumentSource:'लिखित स्रोत देखें और समाधान मानने से पहले सुधार या स्वीकृति का प्रमाण दर्ज करें।',journeyTitle:"LC और भुगतान के नौ कार्य चरण",journeyLead:"काल्पनिक LC में असली भाग खोलें। बैंक मंजूरी, भुगतान या सेव रिकॉर्ड नहीं बनता।",journeyOpen:"अभ्यास देखें",journeySummary:"LC राशि, बकाया और विसंगति।",journeyLcTerms:"लिखित LC शर्तें और स्रोत।",journeyEvents:"BL व प्रमाणित तारीखें।",journeyAmendments:"लंबित और मंजूर संशोधन।",journeyObligations:"दिन नीति और मैच्योरिटी।",journeyDocuments:"बैंक दस्तावेज और अंतर।",journeySettlements:"पेमेंट, क्रेडिट, रिवर्सल।",journeyCharges:"अलग बैंक शुल्क।",journeyReports:"ड्राफ्ट रिपोर्ट और Excel/PDF।",localReviewer:'PO स्रोत समीक्षक',localReviewedAt:'समीक्षा की तारीख',sourceApp:'स्रोत ऐप',recordType:'रिकॉर्ड प्रकार',recordId:'रिकॉर्ड ID',revisionId:'संस्करण ID',sourceDate:'स्रोत तारीख',verifiedBy:'स्रोत समीक्षक',verifiedAt:'समीक्षा तारीख',displaySnapshot:'PO स्रोत स्नैपशॉट',title:'एलसी और भुगतान 360',lead:'स्रोत आधारित LC, अवधि, दस्तावेज और भुगतान',
  home:'होम',new:'नया LC',continue:'पिछला खोलें',open:'सेव LC खोलें',
  practice:'अभ्यास उदाहरण',save:'अभी सेव',download:'सेव कॉपी डाउनलोड',
  upload:'सेव कॉपी खोलें',report:'रिपोर्ट बनाएं',excel:'एक्सेल डाउनलोड',print:'प्रिंट / PDF',
@@ -620,7 +651,7 @@ class LCWorkspace{
  menu(name){
   const groups={Home:[['home','home'],['new','new'],['continue','continue'],['practice','practice']],
    File:[['save','save'],['download','download'],['upload','upload'],['open','open']],
-   Edit:[['header','lcTerms'],['event','events'],['add-obligation','obligations'],['add-amendment','amendments']],
+   Edit:[['header','lcTerms'],['event','events'],['add-obligation','obligations'],['add-amendment','amendments'],['add-document-amendment','documentAmendment']],
    View:[['summary','summary'],['obligations','obligations'],['documents','documents'],['settlements','settlements']],
    Tools:[['report','report'],['add-document','documents'],['add-settlement','settlements'],
     ['add-charge','charges'],['po-reference','poRef'],['import-po','openPO'],['asof','asOf']],
@@ -655,7 +686,7 @@ class LCWorkspace{
    if(action==='print'){if(!this.current)throw Error('Open an LC.');this.section='reports';this.render();global.print();return;}
    if(action==='help'){this.modal(this.tr('title'),'<p>'+safe(NOTICE)+'</p><p>'+safe(this.tr('guard'))+'</p>'+
       '<p>Only enter terms taken from written LC documents. Maturity does not imply a bank-agreed deadline. Payments, credits and bank acceptance require separate written evidence. Download saved copies for local recovery.</p>');return;}
-   if(['header','event','add-amendment','add-obligation','add-document','add-settlement','add-charge','po-reference','asof'].includes(action))
+   if(['header','event','add-amendment','add-document-amendment','add-obligation','add-document','add-settlement','add-charge','po-reference','asof'].includes(action))
     return this.form(action,id);
   }catch(e){this.problem(e.message);}
  }
@@ -738,11 +769,18 @@ class LCWorkspace{
   if(section==='amendments')return '<section class="lc-card">'+title('amendments','add-amendment')+
     table(['Direction','Amount','Source','Date','Status','Approval reference'],
       p.amendments.map(a=>[a.direction,a.amount,a.sourceRef,a.date,a.status,a.approvalEvidence||'Needs Information']))+
-    '<p class="lc-note">'+t('acknowledged')+'</p></section>';
+    '<p class="lc-note">'+t('acknowledged')+'</p>'+
+    '<section class="lc-document-amendments">'+title('documentAmendment','')+
+    '<div class="lc-actions">'+button('add-document-amendment','documentAmendment')+'</div>'+
+    '<p class="lc-note">'+t('documentAmendmentNote')+'</p>'+
+    table([t('revisedShipDate'),t('revisedExpiryDate'),t('revisedClause'),t('status'),t('source'),t('approvalEvidence')],
+      (p.documentAmendments||[]).map(a=>[a.revisedShipDate,a.revisedExpiryDate,a.revisedClause,a.status,a.sourceRef,a.approvalEvidence]))+
+    '</section></section>';
   if(section==='obligations')return '<section class="lc-card">'+title('obligations','add-obligation')+
     table(['Direction','Counterparty','Amount','Maturity','Outstanding','Source','Issue'],
       x.obligations.map(o=>[o.direction,o.counterparty,o.amount,o.maturity,o.open,o.source,o.issue||'None']))+'</section>';
   if(section==='documents')return '<section class="lc-card">'+title('documents','add-document')+
+    this.documentIssueCards(p.documents,x.documentComparisons)+
     table(['Document','State','Submitted','Bank reference','Source','Discrepancy'],
       p.documents.map(d=>[d.name,d.status,d.date,d.bankRef,d.sourceRef,d.discrepancy||'None']))+'</section>';
   if(section==='settlements')return '<section class="lc-card">'+title('settlements','add-settlement')+
@@ -756,6 +794,18 @@ class LCWorkspace{
     '<button class="lc-btn primary" data-action="excel">'+t('excel')+'</button>'+
     '<button class="lc-btn" data-action="print">'+t('print')+'</button></div>'+LCReport.html(p,x)+'</section>';
   return '<section class="lc-card">'+t('none')+'</section>';
+ }
+ /** Render local open-document reasons and proposed actions before the wide
+  * evidence table. Escapes all source content and never resolves a finding. */
+ documentIssueCards(documents,comparisons){
+  const issues=documents.map(doc=>({doc,comparison:comparisons.find(c=>c.id===doc.id)?.status}))
+   .filter(({doc,comparison})=>doc.status==='discrepant'||/mismatch|Different currencies/i.test(comparison||''));
+  if(!issues.length)return '';
+  const t=k=>safe(this.tr(k));
+  return '<h3>'+t('needsAttention')+'</h3><ul class="lc-issues">'+issues.map(({doc,comparison})=>
+    '<li class="lc-issue"><strong>'+safe(doc.name)+'</strong><p><b>'+t('discrepancy')+':</b> '+
+    safe(doc.discrepancy||comparison)+'</p><p><b>'+t('nextAction')+':</b> '+
+    (trim(doc.nextAction)?safe(doc.nextAction):t('reviewDocumentSource'))+'</p></li>').join('')+'</ul>';
  }
  form(kind){
   const p=this.current,t=k=>safe(this.tr(k)),start='<form class="lc-form" data-form="'+safe(kind)+'">',
@@ -784,6 +834,18 @@ class LCWorkspace{
   }else if(kind==='add-amendment'){
    content=this.select('amountType',[['increase','Increase'],['decrease','Decrease']],'increase')+
     this.field('amount','','text','required inputmode="decimal"')+
+    this.field('date','','date','required')+
+    this.field('actor','','text','required maxlength="100"')+
+    this.field('source','','text','required maxlength="180"')+
+    this.select('status',[['pending','Pending review'],['approved','Approved with bank source']],'pending')+
+    this.field('approvedBy','','text','maxlength="100"')+
+    this.field('approvedOn','','date')+
+    this.field('approvalEvidence','','text','maxlength="180"');
+  }else if(kind==='add-document-amendment'){
+   title=this.tr('documentAmendment');
+   content='<p class="wide lc-note">'+t('documentAmendmentNote')+'</p>'+
+    this.field('revisedShipDate','','date')+this.field('revisedExpiryDate','','date')+
+    this.note('revisedClause')+
     this.field('date','','date','required')+
     this.field('actor','','text','required maxlength="100"')+
     this.field('source','','text','required maxlength="180"')+
@@ -832,7 +894,7 @@ class LCWorkspace{
     this.field('documentAmount','','text','inputmode="decimal"')+
     this.field('documentCurrency',p.header.currency,'text','maxlength="3"')+
     this.field('amountSource','','text','maxlength="180"')+
-    this.note('discrepancy');
+    this.note('discrepancy')+this.note('nextAction');
   }else if(kind==='add-settlement'){
    if(!p.obligations.length)throw Error('Create a sourced obligation first.');
    content=this.select('obligation',p.obligations.map(o=>[o.id,o.counterparty+' | '+o.amount+' '+o.currency]),p.obligations[0].id)+
@@ -919,6 +981,13 @@ class LCWorkspace{
       approvedBy:get('approvedBy'),approvedOn:get('approvedOn'),
       approvalEvidence:get('approvalEvidence')});
     });
+   }else if(kind==='add-document-amendment'){
+    this.mutate('Document-only LC amendment evidence recorded separately from monetary terms',p=>{
+     (p.documentAmendments??=[]).push({id:uid('LCA-DOC'),revisedShipDate:get('revisedShipDate'),
+      revisedExpiryDate:get('revisedExpiryDate'),revisedClause:get('revisedClause'),
+      date:get('date'),actor:get('actor'),sourceRef:get('source'),status:get('status'),
+      approvedBy:get('approvedBy'),approvedOn:get('approvedOn'),approvalEvidence:get('approvalEvidence')});
+    });
    }else if(kind==='add-obligation'){
     this.mutate('Payment obligation and documentary usance terms entered',p=>{
      const term={startEvent:get('startEvent'),days:get('days')===''?null:Number(get('days')),
@@ -940,6 +1009,7 @@ class LCWorkspace{
       date:get('date'),acceptedDate:get('acceptedDate'),
       acceptedEvidence:get('acceptedEvidence'),sourceRef:get('source'),
       actor:get('actor'),bankRef:get('bankRef'),discrepancy:get('discrepancy'),
+      ...(get('nextAction')?{nextAction:get('nextAction')} : {}),
       linkedObligationId:get('linkedObligation'),documentAmount:get('documentAmount'),
       documentCurrency:get('linkedObligation')?get('documentCurrency'):'',amountSource:get('amountSource')});
     });

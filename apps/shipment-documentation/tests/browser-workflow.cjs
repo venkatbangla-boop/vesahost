@@ -109,7 +109,12 @@ class ShipmentBrowserProof{
    await submit();
    await act('invoice');
    assert.match(await page.locator('.sd-card').last().innerText(),/SYN-PO-LINE-M/);
+   await page.setViewportSize({width:390,height:844});
    await act('packing');
+   assert.match(await page.locator('.sd-packing-progress').innerText(),/not reconciled/);
+   await page.locator('.sd-packing-progress [data-action="documents"]').click();
+   assert.match(await page.locator('.sd-document-progress').innerText(),/can be drafted now;.*not reviewed/);
+   await page.locator('.sd-document-progress [data-action="packing"]').click();
    for(const [id,pcs,net,gross,cbm] of [
     ['SYN-CTN-001','20','8.000','8.800','0.0440'],
     ['SYN-CTN-002','30','11.000','12.000','0.0660']]){
@@ -119,6 +124,8 @@ class ShipmentBrowserProof{
       cbm,sourceRef:'SYNTHETIC APPROVED CARTON DETAILS'});await submit();
    }
    const baseline=JSON.stringify((await saved())[0].packing);
+   assert.match(await page.locator('.sd-packing-progress').innerText(),/Draft pieces match/);
+   assert.match(await page.locator('.sd-packing-progress').innerText(),/still needs source review/);
    await act('review-packing');
    assert.equal(await page.evaluate(()=>document.activeElement?.name),'revisionId','Packing review starts at signed-source revision');
    await fill({revisionId:'SYN-PACK-REV-1',reviewer:'SYNTHETIC SHIPPING REVIEWER',
@@ -127,6 +134,16 @@ class ShipmentBrowserProof{
     controlGrossKg:'20.800',controlCbm:'0.1100'});await submit();
    assert.equal((await saved())[0].packingSnapshots.length,1);
    assert.equal(JSON.stringify((await saved())[0].packingSnapshots[0].cartons),baseline);
+   const reviewedBytes=JSON.stringify(await saved());
+   assert.match(await page.locator('.sd-packing-progress').innerText(),/has source review/);
+   await page.locator('.sd-packing-progress [data-action="documents"]').click();
+   assert.match(await page.locator('.sd-document-progress').innerText(),/does not certify shipping documents or authorize release/);
+   await page.evaluate(()=>window.VesaPrefs.setLanguage('es'));
+   assert.match(await page.locator('.sd-document-progress').innerText(),/No certifica documentos/);
+   await page.evaluate(()=>window.VesaPrefs.setLanguage('en'));
+   await page.locator('.sd-document-progress [data-action="packing"]').click();
+   assert.equal(JSON.stringify(await saved()),reviewedBytes,'Packing/document navigation and locale do not modify reviewed evidence.');
+   await page.setViewportSize({width:1280,height:900});
    // Wrong carton count is visibly rejected without replacing immutable packing.
    await act('review-packing');
    await fill({revisionId:'SYN-PACK-BAD',reviewer:'SYNTHETIC SHIPPING REVIEWER',

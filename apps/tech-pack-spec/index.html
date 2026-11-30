@@ -33,6 +33,19 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 .sp-table th,.sp-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#cbd6e4);padding:9px 10px;overflow-wrap:anywhere}
 .sp-table th{white-space:nowrap;background:var(--look-surface,#eef3f9)}
 .sp-table tr:last-child td{border-bottom:0}
+.sp-flow-link{display:inline-flex;align-items:center;text-decoration:none}
+.sp-target-mobile{display:none}
+#specTargetMeasurements,#specSampleEvidence{scroll-margin-top:6rem}
+.sp-evidence{margin:10px 0;display:grid;gap:4px;overflow-wrap:anywhere}
+.sp-evidence dt{font-weight:700}
+.sp-evidence dd{margin:0 0 6px}
+@media(max-width:600px){
+ .sp-target-table{min-width:0;table-layout:fixed}
+ .sp-target-table th,.sp-target-table td{padding:6px 4px;white-space:normal;overflow-wrap:anywhere}
+ .sp-target-table :is(th,td):first-child{width:32%}
+ .sp-target-table :is(th,td):nth-child(n+6){display:none}
+ .sp-target-mobile{display:block;margin-top:3px;color:var(--muted,#526176);line-height:1.35}
+}
 .sp-dialog{width:min(760px,calc(100vw - 14px));max-height:91vh;overflow:auto;padding:18px;background:var(--paper,#fff);color:var(--ink,#17263d);border:1px solid var(--line,#cbd6e4);border-radius:14px;box-shadow:0 16px 80px #0004}
 .sp-dialog::backdrop{background:#08152eaa}
 .sp-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -480,6 +493,14 @@ const I18N={
  profile:'गारमेंट प्रोफ़ाइल',details:'स्रोत विवरण'}
 };
 /* Non-record G4 preview labels only; all chart numeric data comes from GarmentSpecEngine.project. */
+/* Copy for measurement review only; references are names/IDs, not an approved sample. */
+const TECH_ACTIVE_FLOW=Object.freeze({
+ en:['Sample and source references','Source references only. No sample file is attached or buyer-approved here.','Source reviewed'],
+ bn:['নমুনা ও উৎস রেফারেন্স','শুধু উৎসের রেফারেন্স। এখানে নমুনা ফাইল সংযুক্ত নয় এবং ক্রেতার অনুমোদন নেই।','উৎস পর্যালোচিত'],
+ hi:['नमूना और स्रोत संदर्भ','केवल स्रोत संदर्भ। यहाँ नमूना फ़ाइल संलग्न नहीं है और खरीदार की मंज़ूरी नहीं है।','स्रोत की समीक्षा हो चुकी है'],
+ ta:['சாம்பிள் மற்றும் ஆதாரக் குறிப்புகள்','ஆதாரக் குறிப்புகள் மட்டும். இங்கே சாம்பிள் கோப்பு இணைக்கப்படவில்லை; Buyer ஒப்புதல் வழங்கப்படவில்லை.','ஆதாரம் சரிபார்க்கப்பட்டது'],
+ es:['Referencias de muestra y fuentes','Solo referencias de fuentes. Aquí no se adjunta ni se aprueba ninguna muestra.','Fuente revisada']
+});
 const TECH_LAB_COPY={
  en:{info:'About local data',kicker:'MEASUREMENT WORKBENCH',title:'See the size chart in action',
   lead:'Real calculation using a fictional T-shirt. Open any work area without changing saved specs.',
@@ -678,7 +699,7 @@ class TechSpecWorkspace{
   const t=k=>escape(this.tr(k)),disabled=p.mode==='practice';
   const btn=(act,id,label='edit')=>'<button class="sp-btn" data-action="'+escape(act)+'"'+
    (id?' data-id="'+escape(id)+'"':'')+(disabled?' disabled':'')+'>'+t(label)+'</button>';
-  const table=(columns,rows)=>'<div class="sp-scroll"><table class="sp-table"><thead><tr>'+
+  const table=(columns,rows,variant='')=>'<div class="sp-scroll"><table class="sp-table'+(variant?' '+variant:'')+'"><thead><tr>'+
    columns.map(x=>'<th>'+escape(x)+'</th>').join('')+'</tr></thead><tbody>'+
    rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+
    '</tbody></table></div>';
@@ -691,17 +712,28 @@ class TechSpecWorkspace{
     .map(([name,value])=>'<div class="sp-tile"><b>'+escape(value)+'</b><small>'+escape(name)+'</small></div>').join('')+
     '</div><p class="sp-note">'+t('noDefaults')+'</p></section>';
   }
-  if(tab==='poms')return '<section class="sp-card"><div class="sp-actions"><h2>'+t('poms')+'</h2>'+
-   btn('add-pom',null,'add')+'</div>'+table(['Code','Description / location','Base value','Basis','Tolerance -/+','Reviewed source','Action'],
-    p.poms.map(x=>[escape(x.code),escape(x.name+' / '+x.location),
-     escape(x.baseValue+' '+x.unit),escape(x.basis),
-     escape((x.toleranceMinus||'Needs Information')+' / '+(x.tolerancePlus||'Needs Information')),
-     escape(x.baseReviewed?'Source-reviewed':'Needs Information'),
-     btn('edit-pom',x.id)+' '+btn('delete-pom',x.id,'remove')]))+
-   '<h3>'+t('target')+'</h3>'+table(['POM','Size','Target','Min','Max','Unit','Basis','Source status'],
-    projection.cells.map(x=>[escape(x.code),escape(x.size),escape(x.target??this.tr('missing')),
-      escape(x.lower??this.tr('missing')),escape(x.upper??this.tr('missing')),
-      escape(x.unit),escape(x.basis),escape(x.issue||'Source reviewed')]))+'</section>';
+  if(tab==='poms'){
+   const flow=TECH_ACTIVE_FLOW[global.VesaPrefs?.read?.()?.language]||TECH_ACTIVE_FLOW.en;
+   // References are read from the current spec only; no file is opened or approval inferred.
+   const evidence=[[this.tr('source'),p.meta.sourceRef],[this.tr('photoRef'),p.meta.sketchReference],
+    ...p.bom.filter(x=>x.photoRef).map(x=>[x.description,x.photoRef])];
+   const chart=projection.cells.map(x=>[escape(x.code)+
+      '<small class="sp-target-mobile">'+escape([x.unit,x.basis,x.issue||flow[2]].filter(Boolean).join(' · '))+'</small>',
+      escape(x.size),escape(x.target??this.tr('missing')),escape(x.lower??this.tr('missing')),escape(x.upper??this.tr('missing')),
+      escape(x.unit),escape(x.basis),escape(x.issue||'Source reviewed')]);
+   return '<section class="sp-card"><div class="sp-actions"><h2>'+t('poms')+'</h2>'+
+    btn('add-pom',null,'add')+'</div><div class="sp-actions">'+
+    '<a class="sp-btn sp-flow-link" href="#specTargetMeasurements">'+t('bounds')+'</a>'+
+    '<a class="sp-btn sp-flow-link" href="#specSampleEvidence">'+escape(flow[0])+'</a></div>'+
+    '<h3 id="specTargetMeasurements" tabindex="-1">'+t('target')+' · '+t('bounds')+'</h3>'+
+    table(['POM','Size','Target','Min','Max','Unit','Basis','Source status'],chart,'sp-target-table')+
+    '<h3 id="specSampleEvidence" tabindex="-1">'+escape(flow[0])+'</h3><p class="sp-note">'+escape(flow[1])+'</p>'+
+    '<dl class="sp-evidence">'+evidence.map(([k,v])=>'<dt>'+escape(k)+'</dt><dd>'+escape(v||this.tr('missing'))+'</dd>').join('')+'</dl>'+
+    '<h3>'+t('poms')+'</h3>'+table(['Code','Description / location','Base value','Basis','Tolerance -/+','Reviewed source','Action'],
+     p.poms.map(x=>[escape(x.code),escape(x.name+' / '+x.location),escape(x.baseValue+' '+x.unit),escape(x.basis),
+      escape((x.toleranceMinus||'Needs Information')+' / '+(x.tolerancePlus||'Needs Information')),
+      escape(x.baseReviewed?'Source-reviewed':'Needs Information'),btn('edit-pom',x.id)+' '+btn('delete-pom',x.id,'remove')]))+'</section>';
+  }
   if(tab==='grades')return '<section class="sp-card"><div class="sp-actions"><h2>'+t('grades')+'</h2>'+
    btn('add-grade',null,'add')+'</div><p class="sp-note">'+t('noDefaults')+'</p>'+
    table(['POM','From','To','Delta','Unit','Source','Local review','Action'],

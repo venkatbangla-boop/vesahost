@@ -8,6 +8,17 @@
 (function(global){
 'use strict';
 const ORDER=['en','bn','hi','ta','es'];
+/** Exact work phrases route to an existing app. Aliases are language-independent
+ * so mixed-language searches work without changing the displayed language. They
+ * are not a claim that the destination automatically compares uploaded files. */
+const TASK_ALIASES=new Map([
+ ['packing list','shipment-documentation'],['po packing list','shipment-documentation'],
+ ['dummy packing list','shipment-documentation'],['பேக்கிங் லிஸ்ட்','shipment-documentation'],
+ ['டம்மி பேக்கிங்க் லிஸ்டு','shipment-documentation'],['டம்மி பேக்கிங் லிஸ்ட்','shipment-documentation'],
+ ['order dates','tna'],['ஆர்டர் தேதிகள்','tna'],
+ ['carton planning','packing-container'],['container loading plan','packing-container'],
+ ['கார்ட்டன் திட்டமிடல்','packing-container']
+]);
 const GROUPS=Object.freeze([
  {id:'planning',members:['aql','ppm','tna','production-tracker']},
  {id:'orders',members:['costing','purchase-order','order-commission','lc-payment']},
@@ -206,12 +217,15 @@ class VesaAppCentreExplorer {
   });
   this.search.placeholder=copy.placeholder;
   this.count.textContent=String(this.apps.length);
-  const terms=this.term.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const phrase=this.term.normalize('NFC').toLowerCase().replace(/\s+/g,' ');
+  const routeId=TASK_ALIASES.get(phrase);
+  const terms=phrase.split(' ').filter(Boolean);
   const matched=this.apps.filter(app=>{
    const group=VesaAppCentreExplorer.groupOf(app.id);
    if(this.active!=='all'&&this.active!==group)return false;
+   if(routeId)return app.id===routeId;
    const text=[app.name,app.shortName,app.id,app.description,this.task(app,code),this.task(app,'en'),
-    this.summary(app,code),COPY.en.groups[group],copy.groups[group]].join(' ').toLocaleLowerCase();
+    this.summary(app,code),COPY.en.groups[group],copy.groups[group]].join(' ').normalize('NFC').toLowerCase();
    return terms.every(term=>text.includes(term));
   });
   this.renderFilters(code,copy);

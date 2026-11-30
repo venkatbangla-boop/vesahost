@@ -4327,8 +4327,19 @@
     renderAll();
   }
 
+  /** Match-button display copy only. This reads the global language and never
+   * starts, pauses or resets a match; the existing state branches remain owners. */
+  const MATCH_CONTROL_COPY = Object.freeze({
+    en: {start:'Start', resume:'Resume', pause:'Pause', restart:'Start New'},
+    ta: {start:'தொடங்கு', resume:'தொடரவும்', pause:'நிறுத்து', restart:'புதிய தொடக்கம்', topResume:'தொடரவும் (Resume)', topPause:'இடைநிறுத்து (Pause)'},
+    bn: {start:'শুরু', resume:'চালিয়ে যান', pause:'বিরতি', restart:'নতুন খেলা'},
+    hi: {start:'शुरू करें', resume:'जारी रखें', pause:'रोकें', restart:'नया खेल'},
+    es: {start:'Iniciar', resume:'Reanudar', pause:'Pausar', restart:'Partida nueva'}
+  });
+
   function updateStartPauseControlsUI() {
     updateAutoWinButtonsUI();
+    const copy = MATCH_CONTROL_COPY[currentLang] || MATCH_CONTROL_COPY.en;
     const overlay = document.getElementById('boardStartOverlay');
     const gateIcon = document.getElementById('startGateIcon');
     const gateTitle = document.getElementById('startGateTitle');
@@ -4367,10 +4378,10 @@
 
       if (topBtn) topBtn.className = 'btn btn-start-success';
       if (topIcon) topIcon.textContent = '▶️';
-      if (topText) topText.textContent = currentLang === 'ta' ? 'ஆட்டத்தைத் தொடங்கு' : 'Start Game';
+      if (topText) topText.textContent = (I18N[currentLang] || I18N.en).startGame;
       if (boardBtn) boardBtn.className = 'btn btn-start-success';
       if (boardIcon) boardIcon.textContent = '▶️';
-      if (boardText) boardText.textContent = currentLang === 'ta' ? 'தொடங்கு' : 'Start';
+      if (boardText) boardText.textContent = copy.start;
     } else if (matchState === 'paused') {
       if (overlay) overlay.classList.toggle('visible', !isBoardEditorOpen);
       if (gateIcon) gateIcon.textContent = '⏸️';
@@ -4382,26 +4393,26 @@
 
       if (topBtn) topBtn.className = 'btn btn-start-success';
       if (topIcon) topIcon.textContent = '▶️';
-      if (topText) topText.textContent = currentLang === 'ta' ? 'தொடரவும் (Resume)' : 'Resume';
+      if (topText) topText.textContent = copy.topResume || copy.resume;
       if (boardBtn) boardBtn.className = 'btn btn-start-success';
       if (boardIcon) boardIcon.textContent = '▶️';
-      if (boardText) boardText.textContent = currentLang === 'ta' ? 'தொடரவும்' : 'Resume';
+      if (boardText) boardText.textContent = copy.resume;
     } else if (matchState === 'playing') {
       if (overlay) overlay.classList.remove('visible');
       if (topBtn) topBtn.className = 'btn active-toggle';
       if (topIcon) topIcon.textContent = '⏸️';
-      if (topText) topText.textContent = currentLang === 'ta' ? 'இடைநிறுத்து (Pause)' : 'Pause';
+      if (topText) topText.textContent = copy.topPause || copy.pause;
       if (boardBtn) boardBtn.className = 'btn active-toggle';
       if (boardIcon) boardIcon.textContent = '⏸️';
-      if (boardText) boardText.textContent = currentLang === 'ta' ? 'நிறுத்து' : 'Pause';
+      if (boardText) boardText.textContent = copy.pause;
     } else {
       if (overlay) overlay.classList.remove('visible');
       if (topBtn) topBtn.className = 'btn btn-start-success';
       if (topIcon) topIcon.textContent = '▶️';
-      if (topText) topText.textContent = currentLang === 'ta' ? 'புதிய தொடக்கம்' : 'Start New';
+      if (topText) topText.textContent = copy.restart;
       if (boardBtn) boardBtn.className = 'btn btn-start-success';
       if (boardIcon) boardIcon.textContent = '▶️';
-      if (boardText) boardText.textContent = currentLang === 'ta' ? 'தொடங்கு' : 'Start';
+      if (boardText) boardText.textContent = copy.start;
     }
   }
 

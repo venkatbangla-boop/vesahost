@@ -118,15 +118,29 @@ class SamplingBrowserProof{
     decisionDate:'2026-10-06',authority:'SYNTHETIC BUYER APPROVER SOURCE',
     decisionEvidence:'SYNTHETIC BUYER EMAIL 001',
     comments:'SYNTHETIC: shoulder fit correction required'});await submit();
-   await action('revision');
+   await page.setViewportSize({width:390,height:844});
+   await action('rounds');
+   const currentRejected=(await saved())[0].rounds[0];
+   const originalRejection=JSON.stringify((await saved())[0].decisions[0]);
+   assert.match(await page.locator('.sa-resubmit').innerText(),/Rejected sample: next steps/);
+   await page.evaluate(()=>window.VesaPrefs.setLanguage('es'));
+   assert.match(await page.locator('.sa-resubmit').innerText(),/Muestra rechazada/);
+   await page.evaluate(()=>window.VesaPrefs.setLanguage('en'));
+   await page.locator('.sa-resubmit [data-action="revision"]').click();
    assert.equal(await page.evaluate(()=>document.activeElement?.name),'revisionFrom','Revision request starts at prior round');
+   assert.equal(await page.locator('#saDialog [name="revisionFrom"]').inputValue(),currentRejected.id);
    await put({revisionReason:'SYNTHETIC SHOULDER FIT REWORK',
     revisionBy:'SYNTHETIC BUYER',revisionDate:'2026-10-07',
     revisionEvidence:'SYNTHETIC BUYER REVISE MESSAGE'});await submit();
-   await action('rounds');await action('round');
+   await page.locator('.sa-resubmit [data-action="round"]').click();
+   assert.equal(await page.locator('#saDialog [name="category"]').inputValue(),currentRejected.categoryId);
+   assert.equal(await page.locator('#saDialog [name="roundNo"]').inputValue(),'2');
    await put({roundNo:'2',physicalId:'SYN-FIT-002',colour:'Navy',size:'M',quantity:'2',
     requestDate:'2026-10-08',requiredDate:'2026-10-16',calendarBasis:'calendar',
     calendarSource:'SYNTHETIC BUYER SAMPLE CALENDAR'});await submit();
+   assert.equal(await page.locator('.sa-resubmit').count(),0,'Historical rejection is not shown as a current resubmission task.');
+   assert.equal(JSON.stringify((await saved())[0].decisions[0]),originalRejection);
+   await page.setViewportSize({width:1280,height:900});
    await action('rounds');
    await action('dispatch',null);
    await put({sentDate:'2026-10-10',dispatchSource:'SYNTHETIC TRACKING REF 002'});await submit();

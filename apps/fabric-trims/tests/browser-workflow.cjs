@@ -120,6 +120,14 @@ class FabricBrowserTest {
     qty:'400.0000',rejected:'10.0000',lot:'LOT-A',shade:'NAVY-1',
     qaStatus:'pending',sourceRef:'SYNTHETIC WAREHOUSE GRN'});
    await submit();
+   await page.setViewportSize({width:390,height:844});
+   const stages=page.locator('.ft-receipt-progress');
+   assert.match(await stages.innerText(),/Received is not available stock/);
+   assert.deepEqual(await stages.locator('.ft-tile strong').allTextContents(),['1','1','1']);
+   assert.match(await page.locator('.ft-table tbody td').nth(2).innerText(),/pending/i);
+   assert.equal(await page.locator('.ft-table tbody td').nth(3).innerText(),'0.0000');
+   await stages.locator('[data-action="exceptions"]').click();
+   assert.equal(await page.locator('.ft-tabs [data-action="exceptions"]').getAttribute('aria-current'),'true');
    await act('allocations');await act('allocation');
    await fill({allocationQty:'300.0000',date:'2026-11-09',
     sourceRef:'SYNTHETIC MATERIAL ALLOCATION'});
@@ -131,6 +139,14 @@ class FabricBrowserTest {
    assert.equal(await page.evaluate(()=>document.activeElement?.name),'qaStatus','QC review focuses explicit source decision');
    await fill({qaStatus:'approved',qaDate:'2026-11-09',qaActor:'SYNTHETIC QA PERSON',
     qaSource:'SYNTHETIC QA RELEASE NOTE'});await submit();
+   assert.deepEqual(await stages.locator('.ft-tile strong').allTextContents(),['1','0','1']);
+   assert.equal(await page.locator('.ft-table tbody td').nth(3).innerText(),'390.0000');
+   const beforeLanguage=JSON.stringify(await saved());
+   await page.evaluate(()=>window.VesaPrefs.setLanguage('es'));
+   assert.match(await stages.innerText(),/Lo recibido no es stock disponible/);
+   await page.evaluate(()=>window.VesaPrefs.setLanguage('en'));
+   assert.equal(JSON.stringify(await saved()),beforeLanguage);
+   await page.setViewportSize({width:1280,height:900});
    await act('allocations');await act('allocation');
    await fill({allocationQty:'300.0000',date:'2026-11-09',
     sourceRef:'SYNTHETIC MATERIAL ALLOCATION'});await submit();

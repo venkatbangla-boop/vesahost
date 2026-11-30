@@ -86,7 +86,17 @@ const translated={es:{"journeyTitle":"Explore siete pasos de etiqueta y obras de
       fileTooLarge:"अस्थायी पूर्वावलोकन के लिए 1 MiB से छोटी छवि ही स्वीकार्य है।",
       unsupportedImage:"पूर्वावलोकन केवल सत्यापित PNG/JPEG छवि स्वीकार करता है; SVG/PDF/HTML नहीं।"}
 };
+/* These labels distinguish the session preview from a saved source and recorded buyer evidence. */
+const artworkFlowLabels=['flowPreview','flowRevision','flowBuyer','flowNoRevision','flowSeparate'];
+const artworkFlowCopy=Object.freeze({
+ en:['Temporary image preview','Saved artwork version','Buyer review evidence','No sourced version saved','An image preview does not create a version or record buyer approval. Review evidence must match the saved version.'],
+ bn:['অস্থায়ী ছবির প্রিভিউ','সেভ করা আর্টওয়ার্ক সংস্করণ','ক্রেতা পর্যালোচনার প্রমাণ','উৎসসহ কোনো সংস্করণ সেভ করা নেই','প্রিভিউ থেকে সংস্করণ বা ক্রেতার অনুমোদন তৈরি হয় না। পর্যালোচনার প্রমাণ সেভ করা সংস্করণের সঙ্গে মিলতে হবে।'],
+ hi:['अस्थायी इमेज प्रीव्यू','सेव किया गया आर्टवर्क संस्करण','खरीदार की समीक्षा का प्रमाण','स्रोत वाला संस्करण अभी सेव नहीं है','इमेज प्रीव्यू से नया संस्करण या खरीदार की मंज़ूरी दर्ज नहीं होती। समीक्षा का प्रमाण सेव किए गए संस्करण से मेल खाना चाहिए।'],
+ ta:['தற்காலிக பட முன்னோட்டம்','சேமித்த Artwork பதிப்பு','Buyer மதிப்பாய்வு ஆதாரம்','ஆதாரமுள்ள பதிப்பு சேமிக்கப்படவில்லை','பட முன்னோட்டம் புதிய பதிப்பையோ Buyer ஒப்புதலையோ பதிவு செய்யாது. மதிப்பாய்வு ஆதாரம் சேமித்த பதிப்புடன் பொருந்த வேண்டும்.'],
+ es:['Vista previa temporal','Versión del diseño guardada','Evidencia de revisión del comprador','No se ha guardado una versión con fuente','La vista previa no crea una versión ni registra la aprobación del comprador. La evidencia de revisión debe corresponder a la versión guardada.']
+});
 class ArtworkCopy{static language(){return root.VesaPrefs?.read?.()?.language||'en';}
- static t(key){return translated[this.language()]?.[key]||en[key]||key;}}
+ static t(key){const code=this.language(),idx=artworkFlowLabels.indexOf(key);
+  return idx<0?translated[code]?.[key]||en[key]||key:(artworkFlowCopy[code]||artworkFlowCopy.en)[idx];}}
 root.VesaArtworkCopy=ArtworkCopy;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -19,7 +19,7 @@ async function run(){
  const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,
   args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
- const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
+ const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,hasTouch:true});
  await context.addInitScript(()=>localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify({
   email:'synthetic-product@vesaent.com',name:'SYN DESIGNER',role:'admin',
   userKey:'synthetic-product-vesaent-com',loginAt:'2026-10-17T00:00:00Z',
@@ -86,6 +86,7 @@ async function run(){
   await submit();
   assert.equal((await records()).length,1);assert.equal((await records())[0].revision,0);
   assert.equal((await records())[0].status,'DRAFT PROPOSAL — NOT BUYER APPROVED / NOT PRODUCTION READY');
+  await page.setViewportSize({width:390,height:844});
   await action('colourways');await action('add-colourway');
   assert.equal(await page.evaluate(()=>document.activeElement?.name),'name','Colourway starts with proposed name');
   await fill({
@@ -95,6 +96,11 @@ async function run(){
    silhouette:'SYN REGULAR',notes:'SYN draft only'});await submit();
   assert.equal((await records())[0].colourways.length,1);
   const cid=(await records())[0].colourways[0].id;
+  const beforeBoardHandoff=JSON.stringify(await records());
+  await page.locator('[data-concept-handoff] [data-action="boards"]').tap();
+  assert.equal(await page.locator('.pd-tabs [data-action="boards"]').getAttribute('aria-current'),'true');
+  assert.equal(await page.evaluate(()=>document.activeElement?.localName),'h2','Focus moves to boards');
+  assert.equal(JSON.stringify(await records()),beforeBoardHandoff);
   await action('tasks');await action('add-task');
   assert.equal(await page.evaluate(()=>document.activeElement?.name),'kind','Draft task begins with kind');
   await fill({
@@ -110,6 +116,16 @@ async function run(){
   assert.equal((await records())[0].boards.length,1);
   assert.equal((await records())[0].boards[0].cards.length,2);
   assert.match(await page.locator('.pd-board').innerText(),/SYN NAVY IDEA/);
+  const beforeReportHandoff=JSON.stringify(await records());
+  await page.locator('[data-concept-handoff] [data-action="reports"]').tap();
+  assert.equal(await page.locator('.pd-tabs [data-action="reports"]').getAttribute('aria-current'),'true');
+  assert.equal(await page.evaluate(()=>document.activeElement?.localName),'h2','Focus moves to draft report');
+  assert.match(await page.locator('.pd-report').innerText(),/DRAFT BUYER PROPOSAL ONLY/);
+  const phoneExport=page.waitForEvent('download');await page.locator('.pd-print-card [data-action="excel"]').tap();
+  const phoneFile=await (await phoneExport).path();
+  assert.equal(fs.readFileSync(phoneFile).subarray(0,2).toString(),'PK','390px in-flow export is a real workbook');
+  assert.equal(JSON.stringify(await records()),beforeReportHandoff,'Navigating and exporting cannot modify the approved source');
+  await page.setViewportSize({width:1280,height:900});
   await action('revisions');await action('revise');
   assert.equal(await page.evaluate(()=>document.activeElement?.name),'brief','Revision starts at preserved original brief');
   await fill({

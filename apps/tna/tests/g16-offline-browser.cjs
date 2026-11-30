@@ -40,7 +40,7 @@ class TnaOfflineChromiumProof {
     const server=await this.serve(),base='http://127.0.0.1:'+server.address().port;
     const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
       headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
-    const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
     await context.addInitScript(value=>localStorage.setItem('vesa.appcentre.session.v1',
       JSON.stringify(value)),this.session);
     const page=await context.newPage(),errors=[],external=[];
@@ -54,9 +54,22 @@ class TnaOfflineChromiumProof {
       const entry=await start.boundingBox();
       assert(entry&&entry.height>=44&&entry.y+entry.height<=844,
         'New TNA is touchable without scrolling on entry at 390px');
-      await start.click();
-      assert(await page.locator('#tnaWizard').isVisible(),'New TNA still opens actual wizard');
-      await page.locator('#tnaDialog .tna-dialog-head button').click();
+      await start.tap();
+      const wizard=page.locator('#tnaWizard');
+      assert(await wizard.isVisible(),'New TNA still opens actual wizard');
+      assert(await wizard.locator('[data-wizard-tab="quick"]').evaluate(el=>el.classList.contains('active')));
+      const fields={buyerName:'SYN OFFLINE BUYER',factoryName:'SYN OFFLINE FACTORY',
+        styleNo:'SYN-OFFLINE-G16',poNumber:'SYN-PO-G16',totalQty:'1000',
+        buyerRequiredExFactory:'2027-02-10'};
+      const fill=async values=>{
+        for(const [name,value] of Object.entries(values))await wizard.locator(`[name="${name}"]`).fill(value);
+      };
+      await fill({...fields,styleNo:'SYN-QUICK-G16'});
+      await wizard.locator('button[type="submit"]').tap();
+      await wizard.waitFor({state:'hidden'});
+      assert.match(await page.locator('#tnaMerchSheet').innerText(),/SYN-QUICK-G16/);
+      const quick=await page.evaluate(()=>JSON.parse(localStorage.getItem('vesa.tna360.autosave.qa-vesaent-com')).plan);
+      assert(!quick.commitments.orderConfirmedOn,'Quick Draft must not invent a start date');
       const ready=await page.evaluate(async()=>{
         const reg=await navigator.serviceWorker.ready;
         return {scope:reg.scope,active:reg.active?.scriptURL||''};
@@ -92,17 +105,21 @@ class TnaOfflineChromiumProof {
       });
       assert(pre.some(x=>x.includes('/apps/tna/src/offline-register.js?v=0.1.0-merch-g16')));
       assert(pre.some(x=>x.endsWith('/assets/vesa-logo-black.png')));
-      await page.evaluate(()=>{
-        const plan=VesaTnaDomain.createPlan({
-          templateId:'knit',buyerName:'SYN OFFLINE BUYER',
-          factoryName:'SYN OFFLINE FACTORY',
-          styleNo:'SYN-OFFLINE-G16',poNumber:'SYN-PO-G16',totalQty:1000,
-          orderConfirmedOn:'2026-10-01',buyerRequiredExFactory:'2027-02-10',
-          fabricSpec:'SYN COTTON 180 GSM'
-        },{ownerUserId:'qa-vesaent-com'});
-        const result=VesaTnaStorage.savePlan(plan,'qa-vesaent-com');
-        if(result?.ok===false)throw Error('Synthetic plan did not save locally');
-      });
+      // Create and save a longer order via the UI rather than injecting a plan.
+      await start.tap();
+      await wizard.locator('[data-wizard-tab="full"]').tap();
+      const sizes=['XS','S','M','L','XL','XXL','3XL','4XL'];
+      const assortment=['Navy','Ivory','Grey','Black'].flatMap(color=>
+        sizes.map((size,i)=>`${color} | ${size} | ${i===7?33:31}`));
+      await fill({...fields,orderConfirmedOn:'2026-10-01',fabricSpec:'SYN COTTON 180 GSM',
+        colorSizeBreakdown:assortment.join('\n')});
+      await wizard.locator('button[type="submit"]').tap();
+      await wizard.waitFor({state:'hidden'});
+      await page.locator('[data-action=save]').tap();
+      await page.locator('#tnaDialog .tna-dialog-head button').tap();
+      const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('vesa.tna360.records.qa-vesaent-com')).records[0].plan);
+      assert.equal(stored.order.colorSizeBreakdown.length,32);
+      assert.equal(stored.order.colorSizeBreakdown.reduce((sum,row)=>sum+row.quantity,0),1000);
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL?.endsWith(
         '/apps/tna/service-worker.js'));
@@ -149,6 +166,8 @@ class TnaOfflineChromiumProof {
         'Colour Size','Planning Revisions']);
       assert.equal(XLSX.utils.sheet_to_json(book.Sheets['Activity Master'],
         {header:1,raw:true}).length,shown+1);
+      assert.equal(XLSX.utils.sheet_to_json(book.Sheets['Colour Size'],
+        {header:1,raw:true}).length,33,'Offline Excel retains all 32 real entered color/size rows');
       // A local reviewer can revise an existing task while offline. Autosave and
       // portable Save Now remain browser-local; no approval is synthesized.
       await sheet.locator('[data-edit-task-dates]').first().click();
@@ -180,7 +199,7 @@ class TnaOfflineChromiumProof {
       assert.deepEqual(errors,[],'No JavaScript exceptions while totally offline');
       assert.deepEqual(external,[],'Zero external network requests');
       console.log('TNA G16 REAL CHROMIUM OFFLINE PASS: exact scoped worker, complete static bundle,'+
-        ' disconnected reload, all garment rows, offline XLSX, sourced date revisions,'+
+        ' touched Quick/Full Draft, 32 assortment rows, disconnected reload, all garment rows, offline XLSX, sourced date revisions,'+
         ' browser Save/Open across offline reload, preserved root/PPM/AQL caches, no external network.');
     }finally{
       await context.setOffline(false);

@@ -27,7 +27,7 @@ async function run(){
  const base='http://127.0.0.1:'+instance.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
   headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
- const context=await browser.newContext({viewport:{width:390,height:844}});
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  await context.addInitScript(value=>localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify(value)),session);
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  try{
@@ -35,12 +35,13 @@ async function run(){
   await page.waitForFunction(()=>typeof app!=='undefined'&&document.body.classList.contains('at-home'),null,{timeout:30000});
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL?.endsWith('/apps/ppm/service-worker.js'),null,{timeout:30000});
   const ready=await page.evaluate(async()=>{
-   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-7');
+   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-9-fast');
    return {all,urls:(await cache.keys()).map(request=>request.url)};
   });
-  assert(ready.all.includes('vesa-ppm-5.1.5-shell-7'),'new scoped bundle installed');
+  assert(ready.all.includes('vesa-ppm-5.1.5-shell-9-fast'),'new scoped bundle installed');
   assert(ready.urls.some(s=>s.includes('workspace.css?v=5.1.5-g3-focus')),'new CSS precached');
-  assert(ready.urls.some(s=>s.includes('section-focus.js?v=5.1.5-g3-focus')),'controller precached');
+  assert(ready.urls.some(s=>s.endsWith('section-focus.js?v=5.1.5-g3-fast')),'focus controller precached');
+  assert(ready.urls.some(s=>s.endsWith('core.js?v=5.1.5-g3-fast')),'matching Fast controller precached');
   // An old visitor can retain older caches. A legacy stylesheet may NEVER
   // override the new focused-section workflow after the new worker activates.
   await page.evaluate(async()=>{
@@ -48,11 +49,14 @@ async function run(){
    await old.put(new Request('/apps/ppm/workspace.css?v=5.1.5'),
     new Response('body.ppm-section-focus #sectionsRoot>.section-card{display:block!important}',{
      headers:{'Content-Type':'text/css'}}));
+   const prior=await caches.open('vesa-ppm-5.1.5-shell-8-language');
+   for(const url of ['core.js?v=5.1.5','section-focus.js?v=5.1.5-g3-focus'])
+    await prior.put('/apps/ppm/'+url,new Response('// Exact legacy request: '+url));
   });
   await context.setOffline(true);
   await page.reload({waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>document.body.classList.contains('at-home'),null,{timeout:30000});
-  await page.locator('#homeScreen [data-command=new]').click();
+  await page.locator('#homeScreen [data-command=new]').tap();
   await page.waitForFunction(()=>document.body.classList.contains('ppm-section-focus'),null,{timeout:30000});
   const evidence=await page.evaluate(()=>({
    mounted:document.querySelectorAll('.checkpoint').length,
@@ -67,8 +71,16 @@ async function run(){
   assert.equal(evidence.css,'workspace.css?v=5.1.5-g3-focus','new CSS URL wins over old cache');
   assert.equal(evidence.actions,16,'all section-navigation buttons remain');
   assert.equal(evidence.savedRecords,true,'local browser session remains available');
+  const legacy=await page.evaluate(async()=>Promise.all(
+   ['core.js?v=5.1.5','section-focus.js?v=5.1.5-g3-focus'].map(async url=>(await fetch(url)).text())));
+  assert.deepEqual(legacy,['// Exact legacy request: core.js?v=5.1.5',
+   '// Exact legacy request: section-focus.js?v=5.1.5-g3-focus']);
+  const last=await page.locator('#sectionsRoot>.ppm-section-selected .checkpoint:visible').last().getAttribute('data-id');
+  await page.locator('.checkpoint[data-id="'+last+'"] [data-status="OK"]').tap();
+  await page.waitForFunction(()=>document.querySelector('#sectionsRoot>.ppm-section-selected')?.id==='technical');
+  assert.equal(await page.evaluate(()=>app.record.statuses.T01),'','offline next checkpoint remains unanswered');
   assert.deepEqual(errors,[],'no runtime JS errors');
-  console.log('PPM G3 OFFLINE PASS '+JSON.stringify(evidence));
+  console.log('PPM G3 OFFLINE PASS '+JSON.stringify({...evidence,fastAdvance:true,legacyAssetFallback:true}));
  }finally{
   await context.close();await browser.close();await new Promise(ok=>instance.close(ok));
  }

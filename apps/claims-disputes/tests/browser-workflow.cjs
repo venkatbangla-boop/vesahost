@@ -16,7 +16,7 @@ async function run(){
  const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,
   args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
- const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
+ const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,hasTouch:true});
  await context.addInitScript(()=>localStorage.setItem('vesa.appcentre.session.v1',
   JSON.stringify({email:'synthetic-claims@vesaent.com',name:'SYNTHETIC CLAIMS',role:'admin',
    userKey:'synthetic-claims-vesaent-com',loginAt:'2026-10-17T00:00:00Z',
@@ -159,6 +159,17 @@ async function run(){
    externalAuthorityRef:'SYN EXTERNAL SIGNED AUTHORITY',externallyNamedParty:'SYN BUYER+SUPPLIER',
    closureBasis:''});await submit();
   assert.equal(await page.evaluate(()=>window.VesaClaims360.E.localStatus(window.VesaClaims360.current).state),'agreed');
+  // Follow the case handoff in the open record, not through the long tab rail.
+  await page.setViewportSize({width:390,height:844});await action('evidence');
+  const beforeHandoff=JSON.stringify(await records());
+  for(const destination of ['responses','decisions','agreements','settlements']){
+   await page.locator('[data-case-handoff] [data-action="'+destination+'"]').tap();
+   assert.equal(await page.locator('.clm-tabs [data-action="'+destination+'"]').getAttribute('aria-current'),'true');
+   assert.equal(await page.evaluate(()=>document.activeElement?.localName),'h2','Focus follows case handoff');
+   if(destination==='responses')assert.match(await page.locator('[data-case-handoff]').innerText(),/not a decision or a payment/);
+  }
+  assert.equal(JSON.stringify(await records()),beforeHandoff,'Case handoff itself does not record a decision or a payment');
+  await page.setViewportSize({width:1280,height:900});
   // M3 user-selected AQL InspectionRef envelope: no sibling private storage and no AQL alteration.
   const source={sourceApp:'aql',recordType:'InspectionRef',recordId:'SYN-AQL-1',
    revisionId:'R2',sourceDate:'2026-10-16',verifiedBy:'SYN AQL REVIEWER',

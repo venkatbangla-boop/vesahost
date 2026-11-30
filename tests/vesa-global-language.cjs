@@ -3,7 +3,7 @@
  *
  * Owns verification that one Login choice reaches all 20 registered app routes,
  * remains the same across browser navigation, and does not rewrite user records.
- * Access: node tests/vesa-global-language.cjs [--browser].
+ * Access: node tests/vesa-global-language.cjs [--browser [--touch-matrix]].
  * Dependencies: on-disk GitHub Actions checkout; Playwright only in --browser mode.
  * Failure: fail closed on missing Spanish dictionaries or reverted four-language
  * preference behavior. All test sessions are synthetic and browser-local.
@@ -135,6 +135,38 @@ class VesaGlobalLanguageProof {
    }catch{return res.writeHead(404).end();}
   });
  }
+ /**
+  * Open all registered routes after each real Login locale choice at 390 px.
+  * Isolated synthetic sessions share only a browser, not storage. Verify the
+  * rendered Home command (Chess has a separate UI; verify its main game action).
+  * This does not certify every field translation or physical handset behavior.
+  */
+ static async touchMatrix(browser,base){
+  const home={en:'Home',bn:'হোম',hi:'होम',ta:'முகப்பு',es:'Inicio'};
+  const chessStart={en:'Start Game',bn:'খেলা শুরু করুন',hi:'खेल शुरू करें',ta:'ஆட்டத்தைத் தொடங்கு',es:'Iniciar'};
+  await Promise.all(this.FIVE.map(async lang=>{
+   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,
+    serviceWorkers:'block',reducedMotion:'reduce'});
+   try{
+    const page=await context.newPage();
+    await page.goto(base+'/login/',{waitUntil:'domcontentloaded'});
+    await page.locator('[data-pref-language]').selectOption(lang);
+    await page.locator('#loginSubmit').tap();
+    await page.waitForURL(url=>url.pathname==='/apps/');
+    await page.waitForFunction(code=>document.documentElement.lang===code,lang);
+    for(const app of this.APPS){
+     const response=await page.goto(base+'/apps/'+app+'/',{waitUntil:'domcontentloaded',timeout:40000});
+     assert.equal(response.status(),200,lang+' '+app+' route status');
+     const selector=app==='chess-360'?'#topStartPauseText':'[data-vesa-menu="Home"]';
+     const label=app==='chess-360'?chessStart[lang]:home[lang];
+     await page.waitForFunction(({lang,selector,label})=>
+      window.VesaPrefs?.read?.().language===lang&&document.documentElement.lang===lang&&
+      document.querySelector(selector)?.textContent.trim()===label,{lang,selector,label});
+    }
+    console.log('VESA_LANGUAGE_TOUCH_MATRIX_PASS '+lang+' '+this.APPS.length+' rendered app entries');
+   }finally{await context.close();}
+  }));
+ }
  static async browserProof(){
   const {chromium}=require('playwright');
   const server=this.server();
@@ -201,6 +233,7 @@ class VesaGlobalLanguageProof {
     console.log('VESA_LANGUAGE_BROWSER_PASS viewport='+width+' Spanish to 20 apps; return Login/Tamil');
     await ctx.close();
    }
+   if(process.argv.includes('--touch-matrix'))await this.touchMatrix(browser,base);
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
  }
 }

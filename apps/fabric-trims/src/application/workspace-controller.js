@@ -268,13 +268,18 @@ class FabricWorkspace{
       e(book.lot),e(book.shade),e(book.sourceRef)]))+'</section>';
   if(section==='receipts')return '<section class="ft-card">'+title('receipts',
     this.button('receipt','addReceipt',false,null,!mut))+
-    this.table([this.t('receiptRef'),this.t('qty'),this.t('rejected'),this.t('lot'),
-     this.t('shade'),this.t('qaStatus'),this.t('netAvailable'),this.t('sourceRef'),this.t('qaReview')],
+    /* Count receipt records, not quantities across incompatible units; each row keeps the engine's net balance. */
+    '<div class="ft-receipt-progress"><div class="ft-grid">'+tile(p.receipts.length,'receivedEntries')+
+    tile(p.receipts.filter(r=>r.qaStatus==='pending').length,'pendingReceiptQA')+
+    tile(x.outstanding,'openShortages')+'</div><p class="ft-note">'+t('stockStages')+'</p>'+
+    '<div class="ft-actions">'+this.button('exceptions','shortageFollowup')+'</div></div>'+
+    this.table([this.t('receiptRef'),this.t('qty'),this.t('qaStatus'),this.t('netAvailable'),this.t('qaReview'),
+     this.t('rejected'),this.t('lot'),this.t('shade'),this.t('sourceRef')],
     p.receipts.map(rec=>{
      const status=x.receiptBalances.find(q=>q.receiptId===rec.id)||{};
-     return [e(rec.receiptRef),e(rec.qty),e(rec.rejected),e(rec.lot),e(rec.shade),
-      e(rec.qaStatus),e(status.netAvailable),e(rec.sourceRef),
-      rec.qaStatus==='pending'?this.button('qa-review','qaReview',false,rec.id,!mut):'Review history retained'];
+     return [e(rec.receiptRef),e(rec.qty),e(t(rec.qaStatus==='rejected'?'receiptQARejected':rec.qaStatus)),e(status.netAvailable),
+      rec.qaStatus==='pending'?this.button('qa-review','qaReview',false,rec.id,!mut):'—',
+      e(rec.rejected),e(rec.lot),e(rec.shade),e(rec.sourceRef)];
     }))+'</section>';
   if(section==='allocations')return '<section class="ft-card">'+title('allocations',
     this.button('allocation','addAllocation',false,null,!mut))+

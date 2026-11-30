@@ -273,12 +273,15 @@ class ShipmentWorkspace {
   if(section==='packing')return '<section class="sd-card">'+title('packing',
     this.button('add-carton','addCarton',false,null,!mut)+
     this.button('review-packing','packingReview',false,null,!mut))+
+    /* Quantity reconciliation and source review are independent engine results. */
+    '<div class="sd-packing-progress"><p class="sd-note">'+t('packingFlow')+'</p><ul><li>'+
+    t(cal.packingMatched?'packingMatch':'packingOpen')+'</li><li>'+
+    t(cal.latestPackingReviewed?'packingReviewed':'packingNeedsReview')+'</li></ul>'+
+    '<div class="sd-actions">'+this.button('documents','documents')+'</div></div>'+
     this.table([this.tr('cartonId'),this.tr('line'),this.tr('pieces'),this.tr('netKg'),
      this.tr('grossKg'),this.tr('cbm'),this.tr('sourceRef')],p.packing.map(c=>[
      e(c.cartonId),e(p.lines.find(l=>l.id===c.lineId)?.poLineRef),e(c.pieces),
-     e(c.netKg),e(c.grossKg),e(c.cbm),e(c.sourceRef)]))+
-    '<p class="sd-note">'+(cal.latestPackingReviewed?'Latest reviewed snapshot matches draft':
-      'Needs another reviewed packing snapshot')+'</p></section>';
+     e(c.netKg),e(c.grossKg),e(c.cbm),e(c.sourceRef)]))+'</section>';
   if(section==='dispatches')return '<section class="sd-card">'+title('dispatches',
     this.button('add-dispatch','addDispatch',false,null,!mut))+
     this.table([this.tr('line'),this.tr('pieces'),this.tr('date'),this.tr('carrierRef'),
@@ -287,6 +290,9 @@ class ShipmentWorkspace {
      e(d.carrierRef),e(d.actor),e(d.sourceRef)]))+'</section>';
   if(section==='documents')return '<section class="sd-card">'+title('documents',
     this.button('add-document','addDocument',false,null,!mut))+
+    '<div class="sd-document-progress"><p class="sd-note">'+
+    t(cal.latestPackingReviewed?'documentsReviewedFlow':'documentsDraftFlow')+'</p>'+
+    '<div class="sd-actions">'+this.button('packing','packing')+'</div></div>'+
     this.table([this.tr('kind'),this.tr('versionNo'),this.tr('status'),this.tr('documentRef'),
      this.tr('date'),this.tr('actor'),this.tr('ackEvidence')],p.documents.map(d=>[
       e(d.kind),e(d.versionNo),e(d.status),e(d.documentRef),e(d.date),e(d.actor),

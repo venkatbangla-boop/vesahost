@@ -154,9 +154,17 @@ actual:'रसीद प्रमाण',draft:'ड्राफ्ट क्र�
 ,
       externalSource:"व्यक्ति द्वारा दर्ज बाहरी दस्तावेज़ी स्रोत; ऐप ने इसकी पुष्टि नहीं की है।"}
 };
+// Workflow guidance is UI copy only: source records, states and amounts are never translated.
+const caseHandoff=Object.freeze({
+ en:'A response is not a decision or a payment. Record agreements and actual receipt evidence separately.',
+ ta:'ஒரு பதில் என்பது முடிவோ பணம் செலுத்திய ஆதாரமோ அல்ல. ஒப்பந்தத்தையும், பணம் பெற்ற ஆதாரத்தையும் தனித்தனியாகப் பதிவு செய்யுங்கள்.',
+ bn:'একটি উত্তর সিদ্ধান্ত বা অর্থ পরিশোধ নয়। চুক্তি এবং টাকা পাওয়ার প্রমাণ আলাদাভাবে নথিভুক্ত করুন।',
+ hi:'जवाब को निर्णय या भुगतान न मानें। समझौते और राशि मिलने के प्रमाण अलग से दर्ज करें।',
+ es:'Una respuesta no es una decisión ni un pago. Registre por separado el acuerdo y el comprobante de recepción del pago.'
+});
 class VesaClaimsCopy{
  static language(){return root.VesaPrefs?.read?.()?.language||'en';}
- static t(key){return language[this.language()]?.[key]||en[key]||key;}
+ static t(key){const code=this.language();return key==='caseHandoff'?(caseHandoff[code]||caseHandoff.en):language[code]?.[key]||en[key]||key;}
 }
 root.VesaClaimsCopy=VesaClaimsCopy;
 })(typeof globalThis!=='undefined'?globalThis:this);

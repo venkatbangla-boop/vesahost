@@ -101,7 +101,7 @@ def main():
         args = ['--no-sandbox','--disable-dev-shm-usage']
         executable = os.environ.get('CHROMIUM_EXECUTABLE')
         browser = p.chromium.launch(headless=True, executable_path=executable or None, args=args)
-        context = browser.new_context(viewport={'width':1280,'height':850}, accept_downloads=True)
+        context = browser.new_context(viewport={'width':1280,'height':850}, has_touch=True, accept_downloads=True)
         page = context.new_page()
         page.set_default_timeout(15000)
         errors, off_origin = [], []
@@ -159,21 +159,54 @@ def main():
             sizes = page.evaluate("""() => {
               const tabs = [...document.querySelectorAll('.costing-section-tabs button')];
               const remove = [...document.querySelectorAll('.costing-line-remove')];
-              const table = document.querySelector('.costing-table-scroll');
+              const table = document.querySelector('.costing-lines-grid');
+              const first = [...table.querySelectorAll('tbody tr:first-child [data-lkey]')];
+              const labels = [...table.querySelectorAll('tbody tr:first-child .costing-phone-field-label')];
               return {
                 minTabHeight:Math.min(...tabs.map(el => el.getBoundingClientRect().height)),
                 minRemoveWidth:Math.min(...remove.map(el => el.getBoundingClientRect().width)),
                 minRemoveHeight:Math.min(...remove.map(el => el.getBoundingClientRect().height)),
-                tableHasSideScroll:table.scrollWidth>table.clientWidth,
+                tableHasSideScroll:table.scrollWidth>table.clientWidth+1,
+                fieldsFit:first.every(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth}),
+                visibleLabels:labels.filter(el=>el.getBoundingClientRect().height>0).length,
+                minEditHeight:Math.min(...first.filter(el=>el.type!=='checkbox').map(el=>el.getBoundingClientRect().height)),
                 overflow:document.documentElement.scrollWidth>window.innerWidth+2
               };
             }""")
             require(sizes['minTabHeight'] >= 44 and sizes['minRemoveWidth'] >= 44
                     and sizes['minRemoveHeight'] >= 44,
                     f'{width}px real Costing tabs and remove actions offer 44px touch targets')
-            require(sizes['tableHasSideScroll'] and not sizes['overflow'],
-                    f'{width}px wide Cost Lines table scrolls locally without page overflow')
-        page.set_viewport_size({'width':390,'height':850})
+            require(not sizes['overflow'], f'{width}px no Cost Lines page overflow')
+            if width <= 620:
+                require(not sizes['tableHasSideScroll'] and sizes['fieldsFit'] and
+                        sizes['visibleLabels'] == 14 and sizes['minEditHeight'] >= 44,
+                        f'{width}px Cost Lines expose every field with labels and no side pan')
+            else:
+                require(sizes['tableHasSideScroll'] and sizes['visibleLabels'] == 0,
+                        '1440px retains the desktop table and its local scrollbar')
+
+        # Real touch on the same Cost Lines controls at phone widths, including
+        # a rate and its evidence reference that were previously far off-screen.
+        for width in (320, 390):
+            page.set_viewport_size({'width': width, 'height': 850})
+            rate = page.locator('[data-line="0"][data-lkey="rate"]')
+            source = page.locator('[data-line="0"][data-lkey="sourceRef"]')
+            rate.tap()
+            rate.fill('5.25')
+            source.tap()
+            source.fill(f'SYN-PHONE-EDIT-{width}')
+            require(page.locator('.costing-lines-grid').evaluate('(el)=>el.scrollLeft') == 0,
+                    f'{width}px actual rate/source edits require no side pan')
+        page.locator('button[data-cmd="save"]').tap()
+        edited = record_snapshot(page)[0]['lines'][0]
+        require(edited['rate'] == 5.25 and edited['sourceRef'] == 'SYN-PHONE-EDIT-390',
+                'Mobile edits update the original Costing record, not a second copy')
+        page.reload(wait_until='domcontentloaded')
+        page.locator('.costing-start-actions [data-cmd="resume"]').tap()
+        page.locator('button[data-section="lines"]').tap()
+        require(page.locator('[data-line="0"][data-lkey="rate"]').input_value() == '5.25'
+                and page.locator('[data-line="0"][data-lkey="sourceRef"]').input_value() == 'SYN-PHONE-EDIT-390',
+                'Phone-edited line reopens with rate and evidence unchanged after reload')
         page.locator('button[data-section="commission"]').click()
         page.locator('button[data-cmd="commissionCompare"]').click()
         region = page.locator('.costing-dialog[open] .costing-table-scroll')

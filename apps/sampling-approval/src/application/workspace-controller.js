@@ -257,7 +257,14 @@ class SamplingWorkspace {
       e(this.C.status(current(c.id).status)),e(current(c.id).round),
       e(c.sourceRef),e(c.buyerAuthority),this.button('round','addRound',false,c.id,!mut)]))+
     '<p class="sa-note">'+t('warning')+'</p></section>';
-  if(section==='rounds')return '<section class="sa-card">'+actions(this.button('round','addRound',false,null,!mut))+
+  if(section==='rounds'){
+   // Only current engine-reported rejections qualify; a historical rejection is not an active task.
+   const rejected=calc.statuses.filter(s=>s.status==='rejected'&&s.roundId);
+   return '<section class="sa-card">'+actions(this.button('round','addRound',false,null,!mut))+
+    (rejected.length?'<div class="sa-resubmit"><h3>'+t('rejectedNext')+'</h3><p class="sa-note">'+t('resubmitGuide')+'</p>'+
+     rejected.map(s=>'<div class="sa-actions"><strong>'+e(s.category)+' · '+t('roundNo')+' '+e(s.round)+'</strong>'+
+      this.button('revision','addRevision',false,s.roundId,!mut)+
+      this.button('round','createNextRound',true,s.categoryId,!mut)+'</div>').join('')+'</div>':'')+
     this.table([this.t('category'),this.t('roundNo'),this.t('physicalId'),this.t('colour'),this.t('size'),
       this.t('quantity'),this.t('due'),this.t('sentDate'),this.t('receivedDate'),this.t('action')],
      p.rounds.map(r=>[e(p.categories.find(c=>c.id===r.categoryId)?.name),e(r.round),
@@ -267,6 +274,7 @@ class SamplingWorkspace {
       this.button('decision','addDecision',false,r.id,!mut)+
       this.button('revision','addRevision',false,r.id,!mut)]))+
     '<p class="sa-note">'+t('reportNotice')+'</p></section>';
+  }
   if(section==='decisions')return '<section class="sa-card">'+actions(this.button('decision','addDecision',false,null,!mut))+
     this.table([this.t('physicalId'),this.t('decisionStatus'),this.t('decisionParty'),
       this.t('actor'),this.t('decisionDate'),this.t('comments'),this.t('decisionEvidence')],

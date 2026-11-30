@@ -43,6 +43,20 @@ class ChessCasualMobileQA {
    assert.ok(data.board.bottom<=data.player.top+5,'Board/player order '+JSON.stringify(data));
    assert.ok(data.player.bottom<=data.bar.top+5,'Player/review order '+JSON.stringify(data));
    assert.ok(data.bar.bottom<=height+135,'Review stays near board '+JSON.stringify(data));
+   if(width===390){
+    // The board's own render must not overwrite the common language choice.
+    const primary=page.locator('#topStartPauseText');
+    for(const [lang,text] of [['bn','খেলা শুরু করুন'],['hi','खेल शुरू करें'],['ta','ஆட்டத்தைத் தொடங்கு'],['es','Iniciar']]){
+     await page.evaluate(locale=>window.VesaPrefs.setLanguage(locale),lang);
+     assert.equal(await primary.textContent(),text);
+    }
+    await page.locator('#btnTopStartPause').tap();
+    assert.equal(await primary.textContent(),'Pausar');
+    await page.locator('#btnTopStartPause').tap();
+    assert.equal(await primary.textContent(),'Reanudar');
+    await page.evaluate(()=>window.VesaPrefs.setLanguage('en'));
+    assert.equal(await primary.textContent(),'Resume');
+   }
    await page.locator('#btnTopStartPause').tap();
    await page.locator('#chessboard [data-sq="52"]').tap();
    await page.locator('#chessboard [data-sq="36"]').tap();

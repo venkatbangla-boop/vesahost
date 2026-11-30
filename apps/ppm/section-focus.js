@@ -7,7 +7,8 @@
  * active editor initially shows one work section at a time, with an explicit
  * "All sections" override. Selecting a normal section chip updates the
  * presentation before the existing PPM click handler scrolls to its target.
- * Search, filters and "next unreviewed" always restore every section.
+ * Search, filters and "next unreviewed" always restore every section. Fast
+ * checkpoint advancement can instead select the next section without expanding.
  */
 (function(){
   'use strict';
@@ -71,6 +72,19 @@
       const section=document.getElementById(selected);
       section?.scrollIntoView({behavior:'auto',block:'start'});
     }
+  });
+  /** Reveal only the requested checkpoint's section in an already focused editor.
+   * Core dispatches this synchronously just before scrolling, with a mounted row.
+   * Ignore stale, outside, or off-mode targets. No meeting/filter state is written.
+   */
+  root.addEventListener('ppm:reveal-checkpoint',event=>{
+    if(!mobile.matches||expanded||!editorOpen())return;
+    const row=event.detail;
+    if(!row?.matches?.('.checkpoint')||!root.contains(row))return;
+    const destination=row.closest('.section-card');
+    if(destination?.parentElement!==root||destination.id===selected)return;
+    selected=destination.id;
+    update();
   });
   // Capture phase ensures the original PPM controller sees a visible target
   // before it executes its existing scrollIntoView handler in bubbling phase.

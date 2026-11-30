@@ -16,7 +16,7 @@ class CommissionBrowserProof{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const host='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
-  const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
+  const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,hasTouch:true});
   await context.addInitScript(()=>localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify({
     email:'synthetic@vesaent.com',name:'Synthetic Reviewer',role:'admin',userKey:'synthetic-vesaent-com',
     loginAt:'2026-10-16T00:00:00Z',expiresAt:'2099-01-01T00:00:00Z'})));
@@ -48,6 +48,20 @@ class CommissionBrowserProof{
    await click('new');
    await enter({buyer:'SYNTHETIC BUYER',factory:'SYNTHETIC FACTORY',po:'SYN-PO-001',
     style:'SYN-TEE',source:'SYNTHETIC PO PAPER'});await submit();
+   await page.setViewportSize({width:390,height:844});
+   await click("save");
+   const noMutation=JSON.stringify(await saved());
+   await click("summary");
+   for(const stage of ['agreement','earnings','receipts']){
+    const step=page.locator('[data-flow-to="'+stage+'"]');
+    assert(await step.isVisible(),stage+' is a clear next action');
+    assert((await step.boundingBox()).height>=44,stage+' is a phone-size target');
+    await step.tap();
+    assert.equal(await page.locator('.com-tabs [data-action="'+stage+'"]').getAttribute('aria-current'),'true');
+   }
+   assert.equal(JSON.stringify(await saved()),noMutation,'Workflow navigation cannot post money');
+   await click('agreement');
+   await page.setViewportSize({width:1280,height:900});
    await click('edit-agreement');
    assert.equal(await page.evaluate(()=>document.activeElement?.name),'source','Agreement form starts on evidence Source');
    await enter({source:'SYNTHETIC AGREEMENT',effective:'2026-10-01',rate:'3',

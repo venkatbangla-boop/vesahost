@@ -194,6 +194,31 @@ class VesaSupplierWorkspace{
    (!valid.ok?'<section class="fs-card fs-warning" role="alert">'+e(valid.errors.join('; '))+'</section>':'')+this.panel(p,practice);
   this.shell?.setSavedState('saved');
  }
+ /**
+  * Project the selected date's existing quote and landed gates above the wide
+  * matrix so a phone user can see blockers without horizontal scrolling.
+  * Returns escaped view markup only; does not infer comparability or save.
+  */
+ comparisonGaps(matrix,comparisons,offers,practice){
+  const groups=[
+   [this.t('offers'),matrix.filter(item=>item.issues.length).map(item=>({
+    supplier:offers.find(offer=>offer.id===item.offerId)?.supplier||this.t('needs'),issues:item.issues}))],
+   [this.t('scenarios'),comparisons.excluded.filter(item=>item.issues.length)]
+  ];
+  const e=value=>this.e(value);
+  const sections=groups.filter(([,rows])=>rows.length).map(([label,rows])=>'<h3>'+e(label)+'</h3><ul>'+
+   rows.map(item=>'<li><strong>'+e(item.supplier)+'</strong><ul>'+
+    item.issues.map(issue=>'<li>'+e(issue)+'</li>').join('')+'</ul></li>').join('')+'</ul>').join('');
+  const missingScenario=Boolean(offers.length&&!comparisons.ranked.length&&!comparisons.excluded.length);
+  if(!sections&&offers.length>=2&&!missingScenario)return '';
+  return '<section data-comparison-gaps aria-labelledby="fsGapsTitle"><h2 id="fsGapsTitle">'+
+   e(this.t('issues'))+'</h2>'+(offers.length<2?'<p>'+e(this.t('requireTwo'))+'</p>':'')+
+   sections+(missingScenario?'<p>'+e(this.t('scenarios'))+': '+e(this.t('needs'))+'</p>':'')+
+   '<div class="fs-actions">'+
+   (offers.length<2?this.btn('add-offer','addOffer',false,'',practice):'')+
+   ((missingScenario||comparisons.excluded.length)?this.btn('add-scenario','addScenario',false,'',practice):'')+
+   '</div></section>';
+ }
  panel(p,practice){
   const t=k=>this.t(k),e=v=>this.e(v??this.t('needs'));
   const title=(k,a,label)=>'<div class="fs-actions"><h2>'+e(t(k))+'</h2>'+(a?this.btn(a,label,true,'',practice):'')+'</div>';
@@ -217,7 +242,7 @@ class VesaSupplierWorkspace{
    const matrix=this.G.matrix(p,this.asOf),comparisons=this.L.comparison(p,this.asOf);
    return '<section class="fs-card">'+title('matrix')+'<div class="fs-actions">'+this.btn('asof','selectAsOf')+
     '<span class="fs-note">'+e(this.asOf)+'</span></div>'+
-    (!p.offers.length?'<p class="fs-warning">'+e(t('requireTwo'))+'</p>':'')+
+    this.comparisonGaps(matrix,comparisons,p.offers,practice)+
     this.table([t('supplier'),t('unitPrice'),t('gsm'),t('tradeTerm'),t('status'),t('issues')],
     matrix.map(g=>{const o=p.offers.find(x=>x.id===g.offerId);return[
      o?.supplier||null,o?.unitPrice||null,o?.gsm||null,o?.tradeTerm||null,g.status,(g.issues||[]).join('; ')];}))+

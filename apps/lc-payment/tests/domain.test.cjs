@@ -53,6 +53,25 @@ class LCUnitProof{
   amend.amendments[0].status='approved';amend.amendments[0].approvedBy='SYNTHETIC BANK';
   amend.amendments[0].approvedOn='2026-10-11';amend.amendments[0].approvalEvidence='TEST-SIGNED-AMENDMENT';
   assert.equal(E.calculate(amend).lcValue,'11500.00');
+  const docOnly=JSON.parse(JSON.stringify(amend));
+  docOnly.documentAmendments=[{id:'DAMD-1',revisedShipDate:'2026-11-30',revisedExpiryDate:'2027-04-01',
+    revisedClause:'SYNTHETIC DOCUMENT CLAUSE',status:'pending',date:'2026-10-17',
+    sourceRef:'SYNTHETIC REQUEST',actor:'QA',approvedBy:'',approvedOn:'',approvalEvidence:''}];
+  const amendment=docOnly.documentAmendments[0];
+  assert.equal(E.calculate(docOnly).lcValue,'11500.00','Non-amount request does not alter LC value');
+  amendment.status='approved';
+  assert(!E.calculate(docOnly).ok,'Documentary approval still needs separate dated evidence');
+  amendment.approvedBy='SYNTHETIC BANK';amendment.approvedOn='2026-10-19';
+  amendment.approvalEvidence='SYNTHETIC ISSUED AMENDMENT';
+  assert.equal(E.calculate(docOnly).lcValue,'11500.00','Approved non-amount amendment does not alter LC value');
+  assert.equal(docOnly.header.expiryDate,amend.header.expiryDate,'Original written terms remain immutable');
+  assert.equal(E.calculate(docOnly).obligations[0].maturity,E.calculate(amend).obligations[0].maturity);
+  assert.equal(S.decode(S.encode(docOnly)).documentAmendments[0].approvalEvidence,amendment.approvalEvidence);
+  assert(!('Document Amendments' in R.sheets(amend,E.calculate(amend))),'Legacy sheet layout is unchanged');
+  assert.equal(R.sheets(docOnly,E.calculate(docOnly))['Document Amendments'][1][9],amendment.approvalEvidence);
+  amendment.amount='1.00';
+  assert(!E.calculate(docOnly).ok,'Documentary record cannot smuggle a monetary change');
+
   amend.amendments.push({id:'A2',direction:'decrease',amount:'12000.00',status:'approved',
     date:'2026-10-12',sourceRef:'TEST-REDUCTION',actor:'Test bank',approvedBy:'Test bank',
     approvedOn:'2026-10-12',approvalEvidence:'TEST-SIGNED'});

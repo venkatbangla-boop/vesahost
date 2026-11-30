@@ -44,6 +44,22 @@
 .costing-page .costing-table-scroll:focus-visible{outline:3px solid #c5a03f;outline-offset:2px}
 @media(max-width:700px){.costing-dialog .costing-form{grid-template-columns:1fr}.costing-page .costing-container{width:calc(100vw - 22px)}}
 
+/* Only the editable cost lines reflow on phones. Their controls and event bindings
+   are shared with desktop; the offer, commission and report tables keep scrolling. */
+.costing-phone-field-label{display:none}
+@media(max-width:620px){
+  .costing-lines-grid{overflow:visible;border:0}
+  .costing-lines-grid table,.costing-lines-grid tbody{display:block;width:100%;min-width:0}
+  .costing-lines-grid thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .costing-lines-grid tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;border:1px solid var(--line,#d3dee9);border-radius:12px;margin-bottom:14px;background:var(--look-surface,#eff4fa)}
+  .costing-lines-grid tbody td{display:block;min-width:0;padding:0;border:0}
+  .costing-lines-grid tbody td.costing-line-wide{grid-column:1/-1}
+  .costing-lines-grid .costing-phone-field-label{display:block;margin-bottom:4px;color:var(--ink,#102033);font-size:.78rem;font-weight:650;overflow-wrap:anywhere}
+  .costing-lines-grid td input:not([type=checkbox]),.costing-lines-grid td select{width:100%;min-width:0;max-width:none;min-height:44px;font-size:16px}
+  .costing-lines-grid .costing-line-check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+  .costing-lines-grid .costing-line-check .costing-phone-field-label{margin:0}
+}
+
 /* Home only: compact actions above saved records without altering editor CSS. */
 .costing-start-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
 .costing-start-actions .costing-btn{width:100%;min-width:0;min-height:44px;height:auto;margin:0;padding:8px 10px;border-radius:9px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
@@ -1060,8 +1076,33 @@ Tl2/qglu0QAAAF4FAAAaAAAAAAAAAAAAAACAARuRAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc1BL
   const select=(attr,options,value)=>`<select ${attr}>${options.map(([v,t])=>`<option value="${esc(v)}" ${String(value)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
   function styleField([key,label,kind,values]){const value=record.style[key]??'',name=tr(label);return `<label>${esc(name)}${kind==='select'?select(`data-style="${esc(key)}"`,values.map(v=>[v,v]),value):`<input data-style="${esc(key)}" type="${kind==='number'?'number':'text'}" ${kind==='number'?'step="any" min="0"':''} value="${esc(value)}">`}</label>`;}
   const cat=()=>E.CATEGORY.map(x=>[x,x]),basis=()=>E.BASIS.map(x=>[x,x]);
-  function lineRow(l,i){const n=(name,type='text')=>`<input data-line="${i}" data-lkey="${name}" aria-label="${esc(name)}" ${type==='number'?'type="number" step="any" min="0"':''} value="${esc(l[name]??'')}">`;
-    return `<tr><td>${esc(l.id)}</td><td>${select(`data-line="${i}" data-lkey="category"`,cat(),l.category)}</td><td>${n('description')}</td><td>${select(`data-line="${i}" data-lkey="basis"`,basis(),l.basis)}</td><td>${n('quantity','number')}</td><td>${n('unit')}</td><td>${n('wastePercent','number')}</td><td>${n('rate','number')}</td><td>${n('currency')}</td><td>${n('localCurrencyPerUSD','number')}</td><td>${n('sourceRef')}</td><td>${n('sourceDate','date')}</td><td>${n('zeroRateReason')}</td><td><input type="checkbox" data-line="${i}" data-lkey="verifiedSource" ${l.verifiedSource?'checked':''} aria-label="${esc(tr('verified'))}"></td><td><button class="costing-line-remove" data-remove-line="${i}" aria-label="Remove line">×</button></td></tr>`;}
+  const LINE_COLUMNS=[
+    ['id','ID',true],['category','category'],['description','description',true],['basis','basis'],
+    ['quantity','quantity'],['unit','unit'],['wastePercent','waste'],['rate','rate'],
+    ['currency','currency'],['localCurrencyPerUSD','exchange'],['sourceRef','source',true],
+    ['sourceDate','sourceDate'],['zeroRateReason','zeroReason'],['verifiedSource','verified',true],
+    ['remove','',true]
+  ];
+  // Use one field set for both layouts so phone/desktop edits share the existing
+  // delegated events, format, and local record. Nothing in this view approves rates.
+  function lineRow(l,i){
+    const cells=LINE_COLUMNS.map(([key,label,wide])=>{
+      const name=label?tr(label):'';
+      const attr=`data-line="${i}" data-lkey="${key}" aria-label="${esc(name)}"`;
+      const caption=name?`<span class="costing-phone-field-label" aria-hidden="true">${esc(name)}</span>`:'';
+      let value;
+      if(key==='id')value=caption+esc(l.id);
+      else if(key==='category'||key==='basis')value=caption+select(attr,key==='category'?cat():basis(),l[key]);
+      else if(key==='verifiedSource')value=`<label class="costing-line-check"><input type="checkbox" ${attr} ${l[key]?'checked':''}>${caption}</label>`;
+      else if(key==='remove')value=`<button class="costing-line-remove" data-remove-line="${i}" aria-label="Remove line">×</button>`;
+      else {
+        const numeric=['quantity','wastePercent','rate','localCurrencyPerUSD'].includes(key);
+        value=`${caption}<input ${attr} ${numeric?'type="number" step="any" min="0"':''} value="${esc(l[key]??'')}">`;
+      }
+      return `<td role="cell"${wide?' class="costing-line-wide"':''}>${value}</td>`;
+    }).join('');
+    return `<tr role="row">${cells}</tr>`;
+  }
   const offerRow=(a,i)=>{const inp=(k,t='text')=>`<input data-offer="${i}" data-okey="${k}" ${t==='number'?'type="number" min="0" step="any"':''} aria-label="${esc(k)}" value="${esc(a[k]??'')}">`;
     const fab=(record.lines||[]).filter(l=>l.category==='FABRIC'&&l.basis==='PER_PIECE').map(l=>[l.id,l.description||l.id]);
     const v=P.validatedOffer(a,record);
@@ -1075,7 +1116,7 @@ Tl2/qglu0QAAAF4FAAAaAAAAAAAAAAAAAACAARuRAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc1BL
   }
   function sectionMarkup(){
     if(section==='style')return `<section class="costing-panel"><h2>${esc(tr('style'))}</h2><p class="costing-lead">${esc(tr('rates'))}</p><div class="costing-form">${STYLE_FIELDS.map(styleField).join('')}</div></section>`;
-    if(section==='lines')return `<section class="costing-panel"><h2>${esc(tr('lines'))}</h2><p>${esc(tr('guide2'))}</p><p><button class="costing-btn" data-cmd="add">${esc(tr('addLine'))}</button><button class="costing-btn secondary" data-cmd="consumption">${esc(tr('tools'))}</button><button class="costing-btn secondary" data-cmd="csvImport">${esc(tr('importCsv'))}</button></p><div class="costing-table-scroll"><table class="costing-table costing-edit-table"><thead><tr>${['ID',tr('category'),tr('description'),tr('basis'),tr('quantity'),tr('unit'),tr('waste'),tr('rate'),tr('currency'),tr('exchange'),tr('source'),tr('sourceDate'),tr('zeroReason'),tr('verified'),''].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${record.lines.map(lineRow).join('')}</tbody></table></div><div id="costingCurrentSummary" class="costing-summary"></div></section>`;
+    if(section==='lines')return `<section class="costing-panel"><h2>${esc(tr('lines'))}</h2><p>${esc(tr('guide2'))}</p><p><button class="costing-btn" data-cmd="add">${esc(tr('addLine'))}</button><button class="costing-btn secondary" data-cmd="consumption">${esc(tr('tools'))}</button><button class="costing-btn secondary" data-cmd="csvImport">${esc(tr('importCsv'))}</button></p><div class="costing-table-scroll costing-lines-grid"><table class="costing-table costing-edit-table" role="table" aria-label="${esc(tr('lines'))}"><thead role="rowgroup"><tr role="row">${LINE_COLUMNS.map(([,label])=>`<th scope="col" role="columnheader">${esc(label?tr(label):'')}</th>`).join('')}</tr></thead><tbody role="rowgroup">${record.lines.map(lineRow).join('')}</tbody></table></div><div id="costingCurrentSummary" class="costing-summary"></div></section>`;
     if(section==='commission')return `<section class="costing-panel"><h2>${esc(tr('commercial'))}</h2><div class="costing-form"><label>${esc(tr('treat'))}${select('data-policy="commissionTreatment"',[['','Choose'],['NONE',tr('none')],['IN_FOB',tr('inFob')],['SEPARATE',tr('separate')]],record.policy.commissionTreatment)}</label><label>${esc(tr('percentage'))}<input data-policy="commissionPercent" type="number" min="0" max="99.999" step="any" value="${esc(record.policy.commissionPercent??'')}"></label><label>${esc(tr('quoteRef'))}<input data-policy="commissionSourceRef" value="${esc(record.policy.commissionSourceRef??'')}"></label><label>Margin %<input value="0" disabled aria-label="No-margin pricing"></label></div><p class="costing-warning">${esc(tr('guide2'))}</p><button class="costing-btn secondary" data-cmd="commissionCompare">${esc(tr('commissionCompare'))}</button><div id="costingCurrentSummary" class="costing-summary"></div></section>`;
     if(section==='offers')return `<section class="costing-panel"><h2>${esc(tr('offers'))}</h2><p>${esc(tr('guide2'))} · Same approved fabric consumption per alternative. Landed add-ons must include a source or explicit no-charge reason.</p><button class="costing-btn" data-cmd="addOffer">${esc(tr('addOffer'))}</button><div class="costing-table-scroll"><table class="costing-table costing-edit-table"><thead><tr>${[tr('lineId'),tr('offer'),tr('origin'),tr('rate'),tr('currency'),tr('exchange'),tr('landed'),tr('source'),tr('extraSource'),'USD/pc',''].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${(record.alternatives||[]).map(offerRow).join('')}</tbody></table></div><p class="costing-warning">Changing a material offer starts a new costing revision; nothing is applied automatically.</p></section>`;
     if(section==='sources')return `<section class="costing-panel"><h2>${esc(tr('sources'))}</h2><div class="costing-table-scroll"><table class="costing-table"><thead><tr>${['Line','Description','Source','Date','Currency','Evidence'].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${record.lines.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.description)}</td><td>${esc(l.sourceRef)}</td><td>${esc(l.sourceDate||'Not provided')}</td><td>${esc(l.currency)}</td><td>${esc(l.verifiedSource?'User-marked':'Not reviewed')}</td></tr>`).join('')}</tbody></table></div><p class="costing-warning">User-marked source checking is not independent approval.</p></section>`;

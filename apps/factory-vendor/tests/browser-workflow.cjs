@@ -16,7 +16,7 @@ async function run(){
  });
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const host='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
- const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
+ const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,hasTouch:true});
  await context.addInitScript(()=>localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify({email:'synthetic-vendor@vesaent.com',name:'SYNTHETIC VENDOR',role:'admin',userKey:'synthetic-vendor-vesaent-com',loginAt:'2026-10-17T00:00:00Z',expiresAt:'2099-01-01T00:00:00Z'})));
  const page=await context.newPage(),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',req=>{if(!req.url().startsWith(host))external.push(req.url());});
@@ -108,15 +108,24 @@ async function run(){
    asOfDate:'2026-10-16',sourceRef:'SYN DECLARED CATEGORY',capacitySourceRef:'SYN SIGNED CAPACITY STATEMENT',
    reviewedBy:'SYN LOCAL REVIEWER',reviewDate:'2026-10-17',moq:'5000',leadDays:'60',leadDaysSource:'SYN DECLARED LEAD DAYS'});await submit();
   const cap=(await rows())[0].capabilities[0];assert.equal(cap.declaredMonthlyCapacity,100000);assert.equal(cap.unit,'pieces');
-  await act('add-certificate');
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.fv-tabs [data-action="documents"]').tap();
+  assert.match(await page.locator('[data-certificate-empty]').innerText(),/No certificate document recorded/);
+  await page.locator('#fvMain [data-action="add-certificate"]').last().tap();
   assert.equal(await page.evaluate(()=>document.activeElement?.name),'siteId','Certificate form focuses evidence site');
   await fill({siteId:site.id,scheme:'SYNTHETIC BSCI DOCUMENT',issuer:'SYNTHETIC ISSUER',
    documentRef:'SYN-CERT-2026',sourceRef:'SYN CERT DOCUMENT',issueDate:'2026-01-01',expiryDate:'2026-09-30',
    reviewedBy:'SYN LOCAL REVIEWER',reviewDate:'2026-10-17',documentStatus:'document-supplied'});await submit();
   await act('documents');await page.evaluate(()=>{window.VesaFactoryVendor360.asOf='2026-10-17';window.VesaFactoryVendor360.render();});
-  assert.match(await page.locator('.fv-table').innerText(),/expired-by-dates/);
+  const certificate=page.locator('[data-certificate-date-state="expired-by-dates"]');
+  const certificateText=await certificate.innerText();
+  for(const label of ['Expired by dates','Document supplied (not verified)','SYN-CERT-2026','SYN CERT DOCUMENT'])
+   assert(certificateText.includes(label),label+' visible in the phone-width document card');
+  assert.equal(await certificate.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  assert.match(await page.locator('body').innerText(),/Check the original document and its status with the issuer/);
   assert.match(await page.locator('body').innerText(),/NOT independent compliance verification/i);
-  assert(!(await page.locator('.fv-table').innerText()).includes('COMPLIANT'));
+  assert(!certificateText.includes('COMPLIANT'));
+  await page.setViewportSize({width:1280,height:900});
   await act('onboarding');await act('add-review');await fill({siteId:site.id,reviewer:'SYN LOCAL REVIEWER',checklistRef:'SYN ONBOARD CHECKLIST',
    sourceRef:'SYN REVIEW REPORT',reviewDate:'2026-10-17',internalOutcome:'needs-information'});await submit();
   await act('performance');await act('add-performance');await fill({siteId:site.id,metric:'On-time reviewed count',unit:'orders',

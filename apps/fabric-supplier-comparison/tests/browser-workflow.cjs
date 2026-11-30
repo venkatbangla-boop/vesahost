@@ -15,7 +15,7 @@ async function run(){
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
  const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
- const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
+ const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,hasTouch:true});
  await context.addInitScript(()=>localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify({
   email:'synthetic-supplier@vesaent.com',name:'SYNTHETIC SUPPLIER',role:'admin',
   userKey:'synthetic-supplier-vesaent-com',loginAt:'2026-10-17T00:00:00Z',expiresAt:'2099-01-01T00:00:00Z'})));
@@ -101,13 +101,21 @@ async function run(){
   await fill(offerData);await submit();
   assert.equal((await records())[0].offers.length,1);
   const offer1=(await records())[0].offers[0].id;
-  await act('add-offer');await fill({...offerData,supplier:'SYN CHEAP DIFFERENT GSM',quoteRef:'SYN QUOTE B',
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.fs-tabs [data-action="matrix"]').tap();
+  const gaps=page.locator('[data-comparison-gaps]');
+  assert.match(await gaps.innerText(),/at least two supplier offers/i);
+  await gaps.locator('[data-action="add-offer"]').tap();await fill({...offerData,supplier:'SYN CHEAP DIFFERENT GSM',quoteRef:'SYN QUOTE B',
     gsm:'180',unitPrice:'0.5000',sourceRef:'SYN SECOND QUOTE'});await submit();
   assert.equal((await records())[0].offers.length,2);
   await act('matrix');
   assert.match(await page.locator('.fs-table').first().innerText(),/NOT COMPARABLE/);
   assert.match(await page.locator('.fs-table').first().innerText(),/MISMATCH: gsm/);
-  await act('scenarios');await act('add-scenario');
+  const blocker=gaps.locator('li').filter({hasText:'MISMATCH: gsm'}).last();
+  assert.match(await gaps.innerText(),/SYN CHEAP DIFFERENT GSM/);
+  assert(await blocker.evaluate(node=>node.getBoundingClientRect().right<=innerWidth),
+   '390px quote blocker readable without horizontal scrolling');
+  await gaps.locator('[data-action="add-scenario"]').tap();
   assert.equal(await page.evaluate(()=>document.activeElement?.name),'offerId','Landed scenario starts at explicit offer');
   const fees={};for(const [k,v]of [['freight','0.2000'],['duty','0.1000'],['tax','0.0500'],['lc','0.0500']]){
    fees[k+'State']='amount';fees[k+'Amount']=v;fees[k+'SourceRef']='SYN '+k+' COST PROOF';
@@ -124,6 +132,15 @@ async function run(){
    reviewDate:'2026-10-17'});await submit();
   assert.equal((await records())[0].scenarios.length,2);
   assert.match(await page.locator('.fs-table').innerText(),/NEEDS INFORMATION/);
+  await page.locator('.fs-tabs [data-action="matrix"]').tap();await act('asof');
+  await fill({asOf:'2026-10-17'});await submit();
+  const chargeGap=gaps.locator('li').filter({hasText:'freight source applicability/charge'}).last();
+  assert.match(await chargeGap.innerText(),/Needs Information/);
+  assert(await chargeGap.evaluate(node=>node.getBoundingClientRect().right<=innerWidth),
+   '390px landed scenario blocker readable without horizontal scrolling');
+  assert.match(await page.locator('.fs-table').last().innerText(),/1\.6000/,
+   'Existing complete landed scenario remains visible alongside gaps');
+  await page.setViewportSize({width:1280,height:900});
   await act('decisions');await act('add-decision');
   assert.equal(await page.evaluate(()=>document.activeElement?.name),'offerId','Internal sourcing review starts at offer');
   await fill({offerId:offer1,

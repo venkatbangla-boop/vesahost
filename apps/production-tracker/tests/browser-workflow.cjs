@@ -102,8 +102,16 @@ async function run(){
   await fill({...axis,quantity:'50',sourceRef:'SYN TARGET REFERENCE',declaredAuthority:'SYN PLAN AUTHORITY',sourceDate:'2026-10-16',reviewedBy:'SYN LOCAL REVIEWER',reviewDate:'2026-10-17'});await submit();
   const daily={...axis,date:'2026-10-17',shift:'Day',good:'20',verifiedIn:'25',verifiedOut:'20',verifiedRejects:'1',rework:'2',
    sourceRef:'SYN DAY STAGE REGISTER',actor:'SYN SHIFT LEAD',status:'locally-reviewed',reviewedBy:'SYN LOCAL REVIEWER',reviewDate:'2026-10-17',reviewSource:'SYN DAILY REVIEW',handoffRef:'SYN INPUT PASS',outRef:'SYN OUT REGISTER',rejectRef:'SYN REJECT REGISTER'};
+  await page.setViewportSize({width:390,height:844});
+  const beforeShortcut=JSON.stringify(await rows());
+  await act('home');
+  await page.locator('.pt-record [data-action="load-daily"]').click();
+  assert.equal(await page.evaluate(()=>document.activeElement?.name),'stage','Saved plan opens directly at Stage');
+  assert.equal(JSON.stringify(await rows()),beforeShortcut,'Opening direct entry does not create a row');
+  await page.keyboard.press('Escape');
+  await page.locator('#ptDialog[open]').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.activeElement?.dataset?.action==='daily-form');
   await act('daily-form');
-  assert.equal(await page.evaluate(()=>document.activeElement?.name),'stage','Daily output form starts at Stage');
   await fill(daily);await submit();
   const snap=await page.evaluate(()=>window.VesaProduction360.L.validate(window.VesaProduction360.current));
   assert(snap.ok);assert.equal(snap.groups[0].locallyReviewedGood,20);assert.equal(snap.groups[0].wip.closing,4);assert.equal(snap.groups[0].remaining,30);
@@ -112,6 +120,16 @@ async function run(){
   await page.locator('#ptDialogClose').click();assert.equal((await rows())[0].observations.length,1,'Duplicate must not persist');
   await act('daily');await act('correct-form');await fill({good:'15',verifiedOut:'15',correctionReason:'SYN corrected count',correctionSource:'SYN revised tally'});await submit();
   const revised=await rows();assert.equal(revised[0].observations.length,2);assert.equal(revised[0].observations[0].good,20);
+  assert.match(await page.locator('.pt-table').innerText(),/Earlier version/);
+  assert.match(await page.locator('.pt-table').innerText(),/Correction of/);
+  assert.equal(await page.locator('.pt-table [data-action="correct-form"]').count(),1);
+  await page.evaluate(()=>window.VesaPrefs.setLanguage('es'));
+  assert.match(await page.locator('.pt-card').last().innerText(),/Historial de correcciones/);
+  await page.evaluate(()=>window.VesaPrefs.setLanguage('en'));
+  assert.equal(JSON.stringify(await rows()),JSON.stringify(revised));
+  await page.locator('.pt-card .pt-actions [data-action="history"]').click();
+  assert.match(await page.locator('.pt-table').innerText(),/Document production correction/);
+  await page.setViewportSize({width:1280,height:900});
   const x=await page.evaluate(()=>window.VesaProduction360.L.validate(window.VesaProduction360.current));
   assert.equal(x.groups[0].locallyReviewedGood,15);assert.equal(x.groups[0].wip.closing,9);
   await act('save');await page.reload({waitUntil:'domcontentloaded'});await act('continue');

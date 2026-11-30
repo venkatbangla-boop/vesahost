@@ -187,9 +187,21 @@ class ArtworkWorkspace{
  panel(p,practice){const t=k=>this.t(k),e=v=>this.e(v??this.t('needs'));const can=!practice;
   const header=(key,act,label)=>'<div class="la-actions"><h2>'+e(t(key))+'</h2>'+(act?this.button(act,label,true,'',!can):'')+'</div>';
   const state=this.D.effective(p);
-  if(this.section==='summary')return '<section class="la-card"><div class="la-actions">'+this.button('add-revision','addRevision',true,'',!can)+this.button('add-comment','addComment',false,'',!can)+this.button('add-decision','addDecision',false,'',!can)+'</div>'+
-   '<div class="la-grid">'+[['revisions',p.revisions.length],['reviews',p.comments.length+p.decisions.length],['history',p.revision]].map(([k,v])=>'<div class="la-stat"><strong>'+e(v)+'</strong><small>'+e(t(k))+'</small></div>').join('')+'</div>'+
-   '<p class="la-warning">'+e(state.status)+' / '+e(t('noApproval'))+'</p></section>';
+  if(this.section==='summary'){
+   const version=this.E.latest(p);
+   // Preview, version and review are separate owners. A preview filename is never evidence.
+   const card=(stage,label,body,actions)=>'<article class="la-journey-card" data-artwork-stage="'+stage+'">'+
+    '<h3>'+e(t(label))+'</h3>'+body+'<div class="la-actions">'+actions+'</div></article>';
+   return '<section class="la-card">'+header('summary')+'<p class="la-note">'+e(t('flowSeparate'))+'</p>'+
+    '<div class="la-journey">'+
+    card('preview','flowPreview','<p>'+e(this.preview?.name||t('previewEmpty'))+'</p>',
+     this.button('preview','preview'))+
+    card('revision','flowRevision',version?'<p><b>'+e(t('revisionId'))+' '+e(version.number)+'</b> · '+e(version.artworkRef)+'</p>':
+      '<p>'+e(t('flowNoRevision'))+'</p>',this.button('add-revision','addRevision',true,'',!can))+
+    card('review','flowBuyer','<p>'+e(state.status)+'</p>'+(state.evidenceRef?'<p>'+e(t('sourceRef'))+': '+e(state.evidenceRef)+'</p>':''),
+     this.button('add-comment','addComment',false,'',!can||!version)+this.button('add-decision','addDecision',false,'',!can||!version))+
+    '</div><p class="la-warning">'+e(state.status)+' / '+e(t('noApproval'))+'</p></section>';
+  }
   if(this.section==='revisions')return '<section class="la-card">'+header('revisions','add-revision','addRevision')+
    this.table(['Rev','Date',t('artworkRef'),t('sourceRef'),t('width'),t('height'),t('unit'),t('barcodeWarning')],p.revisions.map(v=>[v.number,v.sourceDate,v.artworkRef,v.sourceRef,v.spec?.width,v.spec?.height,v.spec?.unit,v.spec?.barcode?this.L.barcodeStatus(v.spec.barcode).warning:'Needs Information']))+
    '<p class="la-warning">'+e(t('warning'))+'</p></section>';

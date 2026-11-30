@@ -51,6 +51,11 @@ class VesaClaimsWorkspace{
   this.main.addEventListener('click',event=>{
    const btn=event.target.closest('[data-action]');if(!btn)return;
    event.preventDefault();this.action(btn.dataset.action,btn.dataset.id||'');
+   // Rendering replaces the activated shortcut; move focus into its destination.
+   if(btn.closest('[data-case-handoff]')){
+    const heading=this.main.querySelector(':scope > section:last-child h2');
+    if(heading){heading.tabIndex=-1;heading.focus();}
+   }
   });
   this.dialog.addEventListener('submit',event=>{
    const f=event.target.closest('form[data-form]');if(!f)return;event.preventDefault();this.submit(f);
@@ -223,6 +228,15 @@ class VesaClaimsWorkspace{
    this.panel(p,practice);
   this.shell?.setSavedState('saved');
  }
+ /**
+  * Render cross-links between existing evidence, response, decision, and
+  * payment panels. These links do not advance case state or verify a receipt.
+  */
+ caseHandoff(destination,includeNote=false){
+  return '<div data-case-handoff>'+
+   (includeNote?'<p class="clm-muted">'+this.e(this.t('caseHandoff'))+'</p>':'')+
+   '<div class="clm-actions">'+this.btn(destination,destination)+'</div></div>';
+ }
  panel(p,practice){
   const t=k=>this.t(k),e=v=>this.e(v??this.t('needs'));
   const head=(key,action,label)=>'<div class="clm-actions"><h2>'+e(t(key))+'</h2>'+
@@ -246,12 +260,15 @@ class VesaClaimsWorkspace{
     t('valueReviewState'),t('sourceRef')],p.findings.map(f=>[
     f.category,f.description,f.affectedQty,f.allegedAmount||null,f.currency||null,f.valueReviewState,f.sourceRef]))+'</section>';
   if(this.section==='evidence')return'<section class="clm-card">'+head('evidence','add-evidence','addEvidence')+
+   this.caseHandoff('responses')+
    this.table([t('sourceApp'),t('recordType'),t('recordId'),t('revisionId'),t('evidenceSummary'),t('sourceRef')],
     p.evidence.map(x=>[x.sourceApp,x.recordType,x.recordId,x.revisionId,x.summary,x.sourceRef]))+'</section>';
   if(this.section==='responses')return'<section class="clm-card">'+head('responses','add-response','addResponse')+
+   this.caseHandoff('decisions',true)+
    this.table([t('party'),t('receivedDate'),t('stance'),t('responseSummary'),t('sourceRef')],
     p.responses.map(x=>[x.party,x.receivedDate,x.stance,x.summary,x.sourceRef]))+'</section>';
   if(this.section==='agreements')return'<section class="clm-card">'+head('agreements','add-agreement','addAgreement')+
+   this.caseHandoff('settlements')+
    this.table(['ID',t('agreedAmount'),t('currency'),t('agreementDate'),t('externalAuthorityRef'),t('sourceRef')],
     p.agreements.map(x=>[x.id,x.agreedAmount,x.currency,x.agreementDate,x.externalAuthorityRef,x.sourceRef]))+'</section>';
   if(this.section==='settlements')return'<section class="clm-card">'+head('settlements','add-settlement','addSettlement')+
@@ -259,6 +276,7 @@ class VesaClaimsWorkspace{
     p.settlements.map(x=>[x.agreementId,x.kind,x.amount,x.currency,x.actualReceiptRef||null,x.sourceRef]))+
    '<p class="clm-warning">'+e(t('noApproval'))+'</p></section>';
   if(this.section==='decisions')return'<section class="clm-card">'+head('decisions','add-decision','addDecision')+
+   this.caseHandoff('agreements')+
    this.table([t('newState'),t('decisionDate'),t('decisionSourceRef'),t('externalAuthorityRef')],
     p.decisions.map(x=>[x.newState,x.decisionDate,x.decisionSourceRef,x.externalAuthorityRef||null]))+'</section>';
   if(this.section==='references')return'<section class="clm-card">'+head('references','reference-select','referenceSelect')+

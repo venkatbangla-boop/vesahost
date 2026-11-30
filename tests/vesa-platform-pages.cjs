@@ -124,6 +124,23 @@ async function authenticatedProbe(browser,base,width,route,id){
     await page.locator('#appClear').click();
     assert.equal(await page.locator('.app-tile').count(),20,'all group restores all apps');
     await page.locator('#appCategoryLabel').click();
+    assert.equal(await page.locator('#app-group-games + .app-grid .app-tile').count(),1,'one app under the separate Games heading');
+    assert.equal(await page.locator('#app-group-games + .app-grid [data-app-id="chess-360"] a').getAttribute('href'),'/apps/chess-360/');
+    if(width===390){
+      // Search the real localized catalogue with the actual words used for these jobs.
+      for(const locale of ['en','ta']){
+        await page.evaluate(language=>window.VesaPrefs.setLanguage(language),locale);
+        for(const [query,route] of [['packing list','shipment-documentation'],['PO packing list','shipment-documentation'],
+          ['பேக்கிங் லிஸ்ட்','shipment-documentation'],['டம்மி பேக்கிங்க் லிஸ்டு','shipment-documentation'],
+          ['ஆர்டர் தேதிகள்','tna'],['carton planning','packing-container'],['inspect garments','aql']]){
+          await page.locator('#appSearch').fill(query);
+          assert.equal(await page.locator('.app-tile').count(),1,locale+' '+query+' has exactly one app');
+          assert.equal(await page.locator('.app-tile a').getAttribute('href'),'/apps/'+route+'/',locale+' '+query+' opens the intended app');
+        }
+      }
+      await page.evaluate(()=>window.VesaPrefs.setLanguage('en'));
+      await page.locator('#appClear').click();
+    }
   }
   if(id==='admin'){
     assert.equal(await page.locator('.admin-grid').count(),1,'admin content retained');

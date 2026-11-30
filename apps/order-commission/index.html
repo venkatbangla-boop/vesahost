@@ -509,6 +509,14 @@ const COMMISSION_DESK_LANES=[
  [['history','history'],['reports','reports']]
 ];
 const COMMISSION_DESK_SECTIONS=Object.freeze(COMMISSION_DESK_LANES.flat().map(x=>x[0]));
+/* Navigation labels describe transitions only; they must not imply payment or approval. */
+const COMMISSION_RECORD_FLOW=Object.freeze({
+ en:['Open agreement','Open earned commission','Open receipts','Expected and invoiced amounts are not payments. Record earned commission from milestone evidence and receipts from payment evidence.'],
+ bn:['চুক্তি খুলুন','অর্জিত কমিশন খুলুন','প্রাপ্তি খুলুন','প্রত্যাশিত ও ইনভয়েসের অঙ্ক পেমেন্ট নয়। মাইলস্টোনের প্রমাণে অর্জিত কমিশন এবং পেমেন্টের প্রমাণে প্রাপ্তি লিখুন।'],
+ hi:['समझौता खोलें','अर्जित कमीशन खोलें','प्राप्तियाँ खोलें','अपेक्षित और चालान की रकम भुगतान नहीं है। अर्जित कमीशन के लिए चरण का प्रमाण और प्राप्ति के लिए भुगतान का प्रमाण दर्ज करें।'],
+ ta:['ஒப்பந்தத்தைத் திற','ஈட்டிய கமிஷனைத் திற','பெற்ற தொகையைத் திற','எதிர்பார்த்த தொகையும் இன்வாய்ஸ் தொகையும் பெறப்பட்ட பணம் அல்ல. வெவ்வேறு ஆதாரங்களுடன் ஈட்டிய கமிஷனையும் பெற்ற பணத்தையும் பதிவு செய்யுங்கள்.'],
+ es:['Abrir el acuerdo','Abrir la comisión devengada','Abrir los cobros','Los importes previstos o facturados no son pagos. Registre la comisión devengada con evidencia del hito y los cobros con evidencia del pago.']
+});
 /** Controller owns DOM and active local record. Domain and stores remain class owners. */
 class CommissionWorkspace{
  constructor(){
@@ -692,17 +700,22 @@ class CommissionWorkspace{
    rows.map(r=>'<tr>'+r.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+
    '</tbody></table></div>';
   const head=(name,action)=>'<div class="com-actions"><h2>'+l(name)+'</h2>'+(action?button(action,'add'):'')+'</div>';
+  const flow=COMMISSION_RECORD_FLOW[global.VesaPrefs?.read?.()?.language]||COMMISSION_RECORD_FLOW.en;
+  // Follow the same read-only section action used by the tabs, including in practice; no financial state changes.
+  const next=(section,label)=>'<div class="com-actions"><button type="button" class="com-btn" data-flow-to="'+esc(section)+
+   '" data-action="'+esc(section)+'">'+esc(label)+' <span aria-hidden="true">→</span></button></div>';
   const metric=(value,label)=>'<div class="com-metric"><strong>'+esc(value??this.tr('needs'))+'</strong><small>'+l(label)+'</small></div>';
-  if(tab==='summary')return '<section class="com-card">'+head('summary','meta')+
+  if(tab==='summary')return '<section class="com-card">'+head('summary','meta')+next('agreement',flow[0])+
    '<div class="com-metrics">'+metric(c.expected,'expected')+metric(c.earned,'earned')+
     metric(c.invoiced,'invoiced')+metric(c.received,'received')+
     metric(c.adjustment,'deducted')+metric(c.outstanding,'outstanding')+'</div>'+
    '<p class="com-muted">'+l('currency')+': '+esc(c.currency||this.tr('needs'))+' · '+l('termsVersion')+': '+esc(p.agreement.version)+'</p>'+
    '<div class="com-actions">'+button('set-asof','asOf')+button('reference','orderRef')+'</div>'+
    '<p class="com-muted">'+l('asOf')+': '+esc(this.asOf)+' · '+l('due')+': '+esc(c.overdue.length)+'</p>'+
+   '<p class="com-muted">'+esc(flow[3])+'</p>'+
    '<p class="com-muted">'+l('warning')+'</p>'+
    (c.notes.length?'<ul>'+c.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'</section>';
-  if(tab==='agreement')return '<section class="com-card">'+head('agreement','edit-agreement')+
+  if(tab==='agreement')return '<section class="com-card">'+head('agreement','edit-agreement')+next('earnings',flow[1])+
    table(['Version','Basis','Rate %','Currency','Earned rule','Rounding','Source','Local review'],[[
     esc(p.agreement.version),esc(p.agreement.basis||this.tr('needs')),
     esc(p.agreement.ratePercent||this.tr('needs')),esc(p.agreement.currency||this.tr('needs')),
@@ -717,9 +730,10 @@ class CommissionWorkspace{
    table(['Amount','Date','Contract source','Reason','Action'],p.exclusions.map(x=>[
     esc(x.amount),esc(x.date),esc(x.contractSource),esc(x.reason),
     button('edit-exclusion','edit',x.id)+' '+button('delete-exclusion','remove',x.id)]))+'</section>';
-  if(tab==='earnings')return '<section class="com-card">'+head('earnings','add-earning')+
+  if(tab==='earnings')return '<section class="com-card">'+head('earnings','add-earning')+next('receipts',flow[2])+
    table(['Amount','Currency','Milestone','Date','Evidence','Actor'],p.earnings.map(x=>[
-    esc(x.amount),esc(x.currency),esc(x.milestone),esc(x.date),esc(x.evidenceRef),esc(x.actor)]))+'</section>';
+    esc(x.amount),esc(x.currency),esc(x.milestone),esc(x.date),esc(x.evidenceRef),esc(x.actor)]))+
+   '<p class="com-muted">'+esc(flow[3])+'</p></section>';
   if(tab==='invoices')return '<section class="com-card">'+head('invoices','add-invoice')+
    table(['Invoice','Amount','Currency','State','Actual date','Explicit due date','Actions'],p.invoices.map(x=>[
     esc(x.invoiceNo),esc(x.amount),esc(x.currency),esc(x.status),esc(x.issuedOn),esc(x.dueDate),

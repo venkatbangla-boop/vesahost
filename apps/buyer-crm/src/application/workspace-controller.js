@@ -13,7 +13,13 @@ class BuyerCRMWorkspace{
   const user=root.VesaAuth?.session?.()||{};
   this.store=new root.VesaBuyerCRMLocalStore(user.email||'local-browser-user');
   this.current=null;this.section='summary';this.shell=null;this.focusBefore=null;
-  this.asOf=new Date().toISOString().slice(0,10);
+  this.asOf=BuyerCRMWorkspace.localCalendarDate(new Date());
+ }
+ /** Derive the operator's calendar date for a fresh workspace. Reports and
+  * follow-ups share this date-only value; Set As of can still replace it. */
+ static localCalendarDate(now){
+  const pad=value=>String(value).padStart(2,'0');
+  return String(now.getFullYear()).padStart(4,'0')+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
  }
  t(k){return this.T.t(k);}
  e(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}

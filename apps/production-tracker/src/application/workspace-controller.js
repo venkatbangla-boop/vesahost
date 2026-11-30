@@ -84,7 +84,17 @@ class ProductionWorkspace {
    this.section=name==='practice'?'summary':id;this.render();return;
   }
   if(name==='continue'){const list=this.store.list();if(!list.length)throw Error(this.t('none'));this.action('load',list[0].id);return;}
-  if(name==='load'){const p=this.store.load(id);if(!p)throw Error('Saved production record not found');this.current=p;this.section='summary';this.render();return;}
+  if(name==='load'||name==='load-daily'){
+   const p=this.store.load(id);if(!p)throw Error('Saved production record not found');
+   this.current=p;this.section=name==='load-daily'?'daily':'summary';this.render();
+   // The saved-card opener no longer exists after render; focus the equivalent Daily action
+   // so Escape returns focus in the open record. Loading and opening a form do not save rows.
+   if(name==='load-daily'){
+    this.host.querySelector('[data-action="daily-form"]')?.focus();
+    this.form('daily-form');
+   }
+   return;
+  }
   if(name==='upload'){this.file.click();return;}
   if(name==='save'){if(!this.current||this.current.mode==='practice')throw Error('Open a local record before saving');this.store.save(this.current);this.render();return;}
   if(name==='download'){if(!this.current||this.current.mode==='practice')throw Error('Open a local production record');const data=this.C.encode(this.current);
@@ -193,7 +203,7 @@ class ProductionWorkspace {
   const banner='<section class="pt-card"><h1>'+t('title')+'</h1><p class="pt-note">'+t('lead')+'</p><p class="pt-warning">'+t('notice')+'</p></section>';
   if(!this.current){let saved=[];try{saved=this.store.list();}catch(err){this.host.innerHTML=banner+'<p class="pt-warning" role="alert">'+e(err.message)+'</p>'+this.btn('upload','upload');return;}
    this.host.innerHTML=banner+'<section class="pt-card"><div class="pt-actions">'+this.btn('new','new',true)+this.btn('continue','continue')+this.btn('upload','upload')+this.btn('practice','practice')+'</div><h2>'+t('openRecords')+'</h2>'+
-    (saved.length?saved.map(v=>'<div class="pt-record"><span><b>'+e(v.poNo)+'</b> · '+e(v.style)+'<small>Rev '+e(v.revision)+'</small></span>'+this.btn('load','open',false,v.id)+'</div>').join(''):'<p class="pt-note">'+t('none')+'</p>')+'</section>'+this.journey(t);
+    (saved.length?saved.map(v=>'<div class="pt-record"><span><b>'+e(v.poNo)+'</b> · '+e(v.style)+'<small>Rev '+e(v.revision)+'</small></span>'+'<div class="pt-actions">'+this.btn('load-daily','quickDaily',true,v.id)+this.btn('load','open',false,v.id)+'</div></div>').join(''):'<p class="pt-note">'+t('none')+'</p>')+'</section>'+this.journey(t);
    this.shell?.setSavedState('unsaved');return;
   }
   const p=this.current,analysis=this.L.validate(p),practice=p.mode==='practice';
@@ -210,9 +220,18 @@ class ProductionWorkspace {
   if(this.section==='summary')return '<section class="pt-card"><div class="pt-actions">'+this.btn('daily-form','addDaily',true,'',!can)+this.btn('opening-form','addOpening',false,'',!can)+this.btn('target-form','addTarget',false,'',!can)+'</div><div class="pt-grid">'+
    tile(a.groups.length,'stage')+
    tile(a.activeCount,'daily')+tile(p.stageTargets.length,'targets')+'</div><p class="pt-warning">'+t('warning')+'</p><p class="pt-note">'+t('noApproval')+'</p></section>';
-  if(this.section==='daily')return '<section class="pt-card"><div class="pt-actions"><h2>'+t('daily')+'</h2>'+this.btn('daily-form','addDaily',true,'',!can)+'</div>'+
-   this.table([this.t('date'),this.t('shift'),this.t('stage'),this.t('line'),this.t('good'),this.t('status'),this.t('sourceRef'),this.t('correct')],p.observations.map(o=>[
-    e(o.date),e(o.shift),e(o.stage),e(o.line),e(o.good),e(o.status),e(o.sourceRef),can?this.btn('correct-form','correct',false,o.id):t('draft')]))+'</section>';
+  if(this.section==='daily'){
+   // The validated ledger owns correction links. Present which entries are superseded
+   // while retaining historical rows and preventing a misleading correction button on one.
+   const superseded=new Set(p.observations.map(o=>o.supersedes).filter(Boolean));
+   return '<section class="pt-card"><div class="pt-actions"><h2>'+t('daily')+'</h2>'+this.btn('daily-form','addDaily',true,'',!can)+
+    this.btn('history','correctionHistory')+'</div><p class="pt-note">'+t('dailyAuditNote')+'</p>'+
+    this.table([this.t('date'),this.t('shift'),this.t('stage'),this.t('line'),this.t('good'),this.t('status'),this.t('sourceRef'),
+     this.t('entryVersion'),this.t('correct')],p.observations.map(o=>[
+     e(o.date),e(o.shift),e(o.stage),e(o.line),e(o.good),e(o.status),e(o.sourceRef),
+     superseded.has(o.id)?t('previousEntry'):o.supersedes?t('correctionOf')+': '+e(o.supersedes):t('originalEntry'),
+     can&&!superseded.has(o.id)?this.btn('correct-form','correct',false,o.id):'—']))+'</section>';
+  }
   if(this.section==='wip')return '<section class="pt-card"><div class="pt-actions"><h2>'+t('wip')+'</h2>'+this.btn('opening-form','addOpening',true,'',!can)+'</div>'+
    this.table([this.t('stage'),this.t('line'),this.t('lot'),this.t('opening'),this.t('verifiedIn'),this.t('verifiedOut'),this.t('verifiedRejects'),'Closing WIP'],a.groups.map(g=>[
     e(g.stage),e(g.line),e(g.lot),e(g.wip.opening),e(g.wip.verifiedIn),e(g.wip.verifiedOut),e(g.wip.verifiedRejects),e(g.wip.closing)]))+'</section>';

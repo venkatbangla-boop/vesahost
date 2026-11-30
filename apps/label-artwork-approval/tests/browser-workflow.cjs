@@ -15,7 +15,7 @@ async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
- const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
+ const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,hasTouch:true});
  await context.addInitScript(()=>localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify({email:'synthetic-artwork@vesaent.com',name:'SYNTHETIC ARTWORK',role:'admin',userKey:'synthetic-artwork-vesaent-com',loginAt:'2026-10-17T00:00:00Z',expiresAt:'2099-01-01T00:00:00Z'})));
  const page=await context.newPage(),errors=[],external=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -94,7 +94,14 @@ async function run(){
   assert.equal((await records()).length,0,'Escaped new artwork must not persist');
   await act('new');await fill({style:'SYN-STYLE-01',colour:'Navy',size:'M',itemType:'care-label',placement:'left-neck seam',sourceRef:'SYN TECHPACK'});await submit();
   assert.equal((await records()).length,1);assert.equal((await records())[0].status,'DRAFT — SOURCE REVIEW ONLY');
-  await act('add-revision');
+  await page.setViewportSize({width:390,height:844});
+  const step=name=>page.locator('[data-artwork-stage="'+name+'"]');
+  assert.match(await step('preview').innerText(),/Temporary image preview/);
+  assert.match(await step('revision').innerText(),/No sourced version saved/);
+  assert.match(await step('review').innerText(),/NEEDS INFORMATION/);
+  assert(await step('review').locator('[data-action="add-decision"]').isDisabled());
+  await step('revision').locator('[data-action="add-revision"]').tap();
+  await page.setViewportSize({width:1280,height:900});
   assert.equal(await page.evaluate(()=>document.activeElement?.name),'artworkRef','Revision starts at artwork reference');
   await fill({artworkRef:'SYN ARTWORK REV 1',sourceDate:'2026-10-17',sourceRef:'SYN FILE REGISTER',
    width:'4',height:'5',unit:'cm',dimensionSourceRef:'SYN LABEL POM',washCareText:'Synthetic wash care only',
@@ -125,10 +132,22 @@ async function run(){
   assert.equal((await records())[0].revisions.length,2);
   assert.equal((await records())[0].decisions[0].revisionId,firstId,'Previous decision remains linked to REV1 only');
   await act('summary');assert.match(await page.locator('.la-warning').last().innerText(),/PENDING MATCHING REVISION REVIEW/);
-  await act('preview');await act('preview-select');
+  await page.setViewportSize({width:390,height:844});
+  assert.match(await step('revision').innerText(),/SYN ARTWORK REV 2/);
+  assert.match(await step('review').innerText(),/PENDING MATCHING REVISION REVIEW/);
+  assert(!((await step('review').innerText()).includes('SYN SIGNED BUYER EMAIL')),'Old review must not appear for new artwork');
+  const beforePreview=JSON.stringify(await records());
+  await step('preview').locator('[data-action="preview"]').tap();await act('preview-select');
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAJ+lFwAAAABJRU5ErkJggg==','base64');
   await page.locator('#laPreviewFile').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:png});
   await page.locator('.la-preview').waitFor();assert.match(await page.locator('body').innerText(),/synthetic\.png/);
+  await act('summary');
+  assert.match(await step('preview').innerText(),/synthetic\.png/);
+  assert.match(await step('revision').innerText(),/SYN ARTWORK REV 2/);
+  assert.match(await step('review').innerText(),/PENDING MATCHING REVISION REVIEW/);
+  assert.equal(JSON.stringify(await records()),beforePreview,'Local preview does not save artwork or approval evidence');
+  await act('preview');
+  await page.setViewportSize({width:1280,height:900});
   const localBefore=JSON.stringify(await records());
   await act('preview-select');await page.locator('#laPreviewFile').setInputFiles({name:'bad.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg></svg>')});
   await page.locator('#laDialog[open]').waitFor();assert.match(await page.locator('#laDialogBody').innerText(),/validated PNG\/JPEG/);

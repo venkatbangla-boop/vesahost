@@ -113,6 +113,77 @@ async function runCase(browser,base,width){
    visibleControlsMin:first.minButtonHeight,errors:errors.length}));
  }finally{await context.close();}
 }
+/** Reproduce one Fast tap on the last unanswered row of a focused section.
+ * The browser owns real touch dispatch and reload; only the prerequisite status
+ * fixture and scroll observation are injected. Each status gets a fresh local record.
+ */
+async function runFastBoundary(browser,base,status){
+ const context=await browser.newContext({viewport:{width:390,height:844},
+  isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+ await context.addInitScript(value=>{
+  localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify(value));
+  const original=Element.prototype.scrollIntoView;
+  window.ppmQaScroll=[];
+  Element.prototype.scrollIntoView=function(...args){
+   if(this.matches('.checkpoint'))window.ppmQaScroll.push({row:this.dataset.id,
+    section:this.closest('.section-card').id,visible:this.getClientRects().length>0});
+   return original.apply(this,args);
+  };
+ },session);
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ try{
+  await page.goto(base+'/apps/ppm/');
+  await page.locator('#homeScreen [data-command=new]').tap();
+  await page.locator('#sectionsRoot > .ppm-section-selected').waitFor();
+  const fixture=await page.evaluate(()=>{
+   const source=document.querySelector('#sectionsRoot > .ppm-section-selected');
+   const rows=[...document.querySelectorAll('#sectionsRoot .checkpoint')]
+    .filter(row=>row.dataset.hidden!=='true'&&getComputedStyle(row).display!=='none');
+   const visible=rows.filter(row=>source.contains(row));
+   const last=visible.at(-1),next=rows[rows.indexOf(last)+1];
+   visible.slice(0,-1).forEach(row=>{app.record.statuses[row.dataset.id]='OK'});
+   app.updateDashboard();
+   return {last:last.dataset.id,next:next.dataset.id,source:source.id,
+    destination:next.closest('.section-card').id,nextInitiallyVisible:next.getClientRects().length>0,
+    reviewed:app.coverage.compute(app.record).reviewed,mode:app.record.ui.mode};
+  });
+  assert.equal(fixture.mode,'fast');
+  assert.equal(fixture.nextInitiallyVisible,false);
+  assert.notEqual(fixture.source,fixture.destination);
+  const origin=page.locator('.checkpoint[data-id="'+fixture.last+'"]');
+  await origin.locator('[data-status="'+status+'"]').tap();
+  await page.waitForFunction(()=>window.ppmQaScroll.length===1);
+  assert.deepEqual(await page.evaluate(()=>window.ppmQaScroll),[
+   {row:fixture.next,section:fixture.destination,visible:true}
+  ],status+' reveals the next row before its only scroll');
+  const presentation=await page.evaluate(geometry);
+  assert.deepEqual(presentation.visibleSections,[fixture.destination]);
+  assert.deepEqual(presentation.selectedNav,[fixture.destination]);
+  const outcome=await page.evaluate(({last,next})=>({status:app.record.statuses[last],
+   next:app.record.statuses[next],reviewed:app.coverage.compute(app.record).reviewed,
+   release:app.record.release.decision,locked:app.record.locked}),fixture);
+  assert.equal(outcome.status,status);
+  assert.ok(!outcome.next,'next checkpoint is not answered automatically');
+  assert.equal(outcome.reviewed,fixture.reviewed+1);
+  assert.equal(outcome.release,'');
+  assert.equal(outcome.locked,false);
+  // The explicit jump is still a full-list action, not a focused auto-advance.
+  await page.locator('#jumpUnreviewed').tap();
+  assert.equal((await page.evaluate(geometry)).visibleSections.length,11);
+  const recordId=await page.evaluate(()=>app.record.id);
+  await page.keyboard.press('Control+s');
+  assert.equal(await page.evaluate(()=>app.saveQueue),true);
+  assert.equal(await page.evaluate(async ({recordId,last})=>
+   (await app.repo.get(recordId))?.statuses[last],{recordId,last:fixture.last}),status);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('#homeScreen [data-command=continue]').tap();
+  assert.equal(await page.evaluate(()=>app.record.id),recordId);
+  assert.equal(await page.evaluate(last=>app.record.statuses[last],fixture.last),status);
+  assert.deepEqual(errors,[]);
+  console.log('PPM FAST BOUNDARY PASS '+JSON.stringify({width:390,status,...fixture,savedAndReopened:true}));
+ }finally{await context.close();}
+}
 async function main(){
  fs.mkdirSync(out,{recursive:true});
  const web=serve();await new Promise(resolve=>web.listen(0,'127.0.0.1',resolve));
@@ -121,6 +192,7 @@ async function main(){
  args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
  try{
   for(const width of widths)await runCase(browser,base,width);
+  for(const status of ['OK','N/A'])await runFastBoundary(browser,base,status);
   console.log('PPM G3 PASS mobile section navigation, 168 untouched, 4 viewports, locale, print and no overflow');
  }finally{await browser.close();await new Promise(resolve=>web.close(resolve));}
 }

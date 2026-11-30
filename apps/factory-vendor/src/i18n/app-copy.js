@@ -119,7 +119,18 @@ const translated={es:{"journeyTitle":"Explore nueve pasos de fábrica y proveedo
       close:"बंद करें",
       sourceDeclared:"केवल घोषित"}
 };
+/* Certificate workflow labels only, kept separate from immutable evidence status codes. */
+const certificateLabels=['certAsOf','certNone','certDateState','certCheckIssuer','certMissing','certFuture',
+ 'certExpired','certInside','certSupplied','certUnconfirmed','certRejected'];
+const certificateCopy=Object.freeze({
+ en:['Dates checked as of','No certificate document recorded','Date check','Check the original document and its status with the issuer. This screen only records evidence.','Dates missing or incomplete','Not yet effective by dates','Expired by dates','Within documented dates only','Document supplied (not verified)','Source not confirmed','Document rejected'],
+ bn:['তারিখ যাচাইয়ের দিন','কোনো সনদের নথি রেকর্ড করা হয়নি','তারিখ যাচাই','মূল নথি ও তার অবস্থা ইস্যুকারীর কাছে যাচাই করুন। এই স্ক্রিন শুধু প্রমাণ রেকর্ড করে।','তারিখ অনুপস্থিত বা অসম্পূর্ণ','তারিখ অনুযায়ী এখনও কার্যকর নয়','তারিখ অনুযায়ী মেয়াদ শেষ','শুধু নথির তারিখসীমার মধ্যে','নথি দেওয়া হয়েছে (যাচাই হয়নি)','উৎস নিশ্চিত নয়','নথি বাতিল'],
+ hi:['इस तारीख तक तारीखों की जाँच','कोई प्रमाणपत्र दस्तावेज़ दर्ज नहीं है','तारीख की जाँच','मूल दस्तावेज़ और उसकी स्थिति जारीकर्ता से जाँचें। यह स्क्रीन केवल साक्ष्य दर्ज करती है।','तारीखें गायब या अधूरी हैं','तारीखों के अनुसार अभी प्रभावी नहीं','तारीखों के अनुसार समाप्त','केवल दर्ज तारीख सीमा के भीतर','दस्तावेज़ मिला (सत्यापित नहीं)','स्रोत की पुष्टि नहीं','दस्तावेज़ अस्वीकृत'],
+ ta:['தேதிகளைச் சரிபார்த்த நாள்','சான்றிதழ் ஆவணம் பதிவாகவில்லை','தேதி சரிபார்ப்பு','அசல் ஆவணத்தையும் அதன் நிலையையும் வழங்கிய நிறுவனத்திடம் சரிபார்க்கவும். இங்கே ஆதாரம் மட்டும் பதிவாகும்.','தேதிகள் இல்லை அல்லது முழுமையில்லை','தேதிப்படி இன்னும் செல்லுபடியாகவில்லை','தேதிப்படி காலாவதியானது','பதிவான தேதிகளுக்குள் மட்டும்','ஆவணம் பெறப்பட்டது (சரிபார்க்கப்படவில்லை)','ஆதாரம் உறுதி செய்யப்படவில்லை','ஆவணம் நிராகரிக்கப்பட்டது'],
+ es:['Fechas revisadas al','No se ha registrado un certificado','Comprobación de fechas','Confirme el documento original y su estado con el emisor. Esta pantalla solo registra evidencia.','Faltan fechas o están incompletas','Aún no vigente según las fechas','Vencido según las fechas','Solo dentro de las fechas documentadas','Documento recibido (sin verificar)','Fuente sin confirmar','Documento rechazado']
+});
 class FactoryVendorCopy{static language(){return root.VesaPrefs?.read?.()?.language||'en';}
- static t(key){return translated[this.language()]?.[key]||en[key]||key;}}
+ static t(key){const code=this.language(),idx=certificateLabels.indexOf(key);
+  return idx<0?translated[code]?.[key]||en[key]||key:(certificateCopy[code]||certificateCopy.en)[idx];}}
 root.VesaFactoryVendorCopy=FactoryVendorCopy;
 })(typeof globalThis!=='undefined'?globalThis:this);

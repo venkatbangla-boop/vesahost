@@ -86,7 +86,15 @@ class PurchaseOrderBrowserProof{
     await page.keyboard.press('Escape');
     await page.locator('#poDialog[open]').waitFor({state:'hidden'});
     await page.waitForFunction(()=>document.activeElement?.dataset?.action==='new');
+    await page.setViewportSize({width:390,height:844});
     await act('new');
+    const optional=page.locator('#poDialog .po-extras');
+    assert.equal(await optional.getAttribute('open'),null,'New PO optional details start collapsed');
+    assert(await page.locator('#poDialog [name="rounding"]').evaluate(el=>el.required),'Source rounding must be supplied');
+    assert.equal(await optional.locator('input[required]').count(),0,'Disclosure never hides any required field');
+    await optional.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    assert((await optional.getAttribute('open'))!==null,'Keyboard opens optional PO fields');
     await enter({poNo:'SYN-PO-01',buyer:'SYNTHETIC BUYER',issuer:'SYNTHETIC MERCHANDISER',
       factory:'SYNTHETIC FACTORY',shipTo:'SYNTHETIC PORT',
       currency:'USD',incoterm:'FOB',orderDate:'2026-10-01',
@@ -94,6 +102,7 @@ class PurchaseOrderBrowserProof{
       rounding:'line-half-up-2',declaredQty:'60',declaredAmount:'165.00',
       sizeRatioRef:'SYNTHETIC SIZE RATIO',packingInstructionRef:'SYNTHETIC PACKING REF'});
     await submit();
+    await page.setViewportSize({width:1280,height:900});
     for(const [size,qty,price] of [['M','40','2.5000'],['L','20','3.2500']]){
       await act('add-line');
       assert.equal(await page.evaluate(()=>document.activeElement?.name),'style','PO line form focuses Style');
@@ -107,6 +116,8 @@ class PurchaseOrderBrowserProof{
     let p=(await records())[0];
     assert.equal(p.header.poNo,'SYN-PO-01');
     assert.equal(p.lines.length,2);
+    assert.equal(p.header.packingInstructionRef,'SYNTHETIC PACKING REF');
+    assert.equal(p.header.sizeRatioRef,'SYNTHETIC SIZE RATIO');
     // Header reopening must preserve original PO document source; nothing is fabricated.
     await act('meta');
     assert.equal(await page.locator('#poDialog [name="source"]').inputValue(),'SYNTHETIC SIGNED PO');

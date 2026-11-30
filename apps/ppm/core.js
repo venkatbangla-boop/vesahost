@@ -474,7 +474,7 @@ class DemoDataBuilder{
  * Dependencies are injected so persistence, rules, rendering and media handling remain independently replaceable.
  */
 class AppController{
-  constructor(repo,relevance,coverage,validation,renderer,images,actions){this.repo=repo;this.relevance=relevance;this.coverage=coverage;this.validation=validation;this.renderer=renderer;this.images=images;this.actions=actions;this.printBuilder=null;this.demoBuilder=null;this.record=null;this.signaturePads=new Map();this.saveDebounced=U.debounce(()=>this.save(),350);this.toastTimer=null;this.activeFilter='all'}
+  constructor(repo,relevance,coverage,validation,renderer,images,actions){this.repo=repo;this.relevance=relevance;this.coverage=coverage;this.validation=validation;this.renderer=renderer;this.images=images;this.actions=actions;this.printBuilder=null;this.demoBuilder=null;this.record=null;this.signaturePads=new Map();this.saveDebounced=U.debounce(()=>this.save(),350);this.toastTimer=null;this.fastAdvanceTimer=null;this.activeFilter='all'}
   async start(){await this.repo.init();const last=this.repo.getActiveId();this.record=await this.repo.get(last)||PpmRecordFactory.create();this.repo.setActiveId(this.record.id);this.ensureCompatibility();this.buildStatic();this.renderAll();this.bindGlobal();await this.save()}
   ensureCompatibility(){const fresh=PpmRecordFactory.create();this.record.meta={...fresh.meta,...(this.record.meta||{})};this.record.statuses={...fresh.statuses,...(this.record.statuses||{})};this.record.remarks={...fresh.remarks,...(this.record.remarks||{})};this.record.participants={...fresh.participants,...(this.record.participants||{})};this.record.measurements=this.record.measurements?.length?this.record.measurements:fresh.measurements;this.record.actions=this.record.actions||[];this.record.photos=this.record.photos||fresh.photos;this.record.photos.evidence=this.record.photos.evidence||{};this.record.signatures=this.record.signatures||{};this.record.release={...fresh.release,...(this.record.release||{})};this.record.followUpSchema=this.record.followUpSchema||fresh.followUpSchema;this.record.meetingMinutes={...fresh.meetingMinutes,...(this.record.meetingMinutes||{})};this.record.meetingMinutes.attachmentsRefs=this.record.meetingMinutes.attachmentsRefs||[];this.record.exceptions=this.record.exceptions||[];this.record.actionEscalation=this.record.actionEscalation||[];this.record.linkedOrders=this.record.linkedOrders||[];this.record.meetingVersions=this.record.meetingVersions||[];this.record.ui={...fresh.ui,...(this.record.ui||{})}}
   buildStatic(){this.renderProfileOptions();this.renderProcesses();this.renderParticipants();this.renderEvidence();this.renderSignatures()}
@@ -503,6 +503,8 @@ class AppController{
   async save(){try{await this.repo.save(this.record);this.repo.setActiveId(this.record.id);this.setSaveState(`Saved ${new Date().toTimeString().slice(0,5)}`)}catch(e){this.setSaveState('Save failed');this.toast('Your work could not be saved on this device. Download a saved copy now to protect it.')}}
   setSaveState(t){document.getElementById('saveState').textContent=t}
   handleClick(e){const btn=e.target.closest('button');if(!btn)return;
+    // Explicit navigation or another status tap takes precedence over a pending Fast scroll.
+    clearTimeout(this.fastAdvanceTimer);
     if(btn.dataset.status){this.setStatus(btn.closest('.checkpoint').dataset.id,btn.dataset.status);return}
     if(btn.dataset.hint){document.querySelector(`[data-hint-body="${btn.dataset.hint}"]`)?.classList.toggle('show');return}
     if(btn.dataset.remarkToggle){document.querySelector(`[data-remark-body="${btn.dataset.remarkToggle}"]`)?.classList.toggle('show');return}
@@ -520,7 +522,31 @@ class AppController{
     switch(btn.id){case'addStylePhoto':case'mobileAddStylePhoto':document.getElementById('stylePhotoInput').click();break;case'removeStylePhoto':this.record.photos.style='';this.renderPhoto();this.mutate();break;case'addMeasurementRow':this.record.measurements.push(PpmRecordFactory.measurement());this.renderMeasurements();this.mutate();break;case'draftsBtn':this.openDrafts();break;case'knowledgeBtn':this.openKnowledge();break;case'moreBtn':this.openTools();break;case'printBtn':this.preparePrint();window.print();break;case'pomPresetBtn':this.applyPomPreset();break;case'resetAllBtn':this.confirmResetAll();break;case'finalizeBtn':this.toggleFinalize();break;case'jumpUnreviewed':this.jumpUnreviewed();break;case'jumpActions':document.getElementById('actions-section').scrollIntoView({behavior:this.motionBehavior()});break;case'modalClose':this.closeModal();break;}}
   motionBehavior(){return matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}
   setStatus(id,status){if(this.record.locked)return;const item=this.relevance.applicableItems(this.record).find(x=>x.id===id)||SECTION_SCHEMA.flatMap(s=>s.items.map(i=>({...this.relevance.itemObject(i),section:s}))).find(x=>x.id===id);this.record.statuses[id]=status;this.actions.sync(this.record,id,item?.label||id,status);const row=document.querySelector(`.checkpoint[data-id="${id}"]`);row?.querySelectorAll('.status-btn').forEach(b=>b.classList.toggle('selected',b.dataset.status===status));const note=row?.querySelector('.cp-remark');if(['ACTION','PENDING'].includes(status)){note?.classList.add('show');setTimeout(()=>note?.querySelector('textarea')?.focus(),50)}else if(!this.record.remarks[id])note?.classList.remove('show');this.renderActions();this.updateDashboard();this.updateSectionScores();this.mutate(false);if(this.record.ui.mode==='fast'&&['OK','N/A'].includes(status))this.autoAdvance(row)}
-  autoAdvance(row){const rows=[...document.querySelectorAll('.checkpoint')].filter(r=>r.dataset.hidden!=='true'&&getComputedStyle(r).display!=='none');const idx=rows.indexOf(row);const next=rows.slice(idx+1).find(r=>!this.record.statuses[r.dataset.id]);if(next)setTimeout(()=>next.scrollIntoView({behavior:this.motionBehavior(),block:'center'}),120)}
+  /** Schedule the next applicable unanswered checkpoint after a Fast-mode status tap.
+   * The section-focus listener alone may reveal a hidden parent synchronously; this
+   * controller owns the scroll and never writes a second status or changes a filter.
+   * If the editor, record, or row changes before the timer runs, leave the view alone.
+   */
+  autoAdvance(row){
+    clearTimeout(this.fastAdvanceTimer);
+    const root=row?.closest('#sectionsRoot');
+    if(!root)return;
+    const record=this.record;
+    const eligible=r=>r.dataset.hidden!=='true'&&getComputedStyle(r).display!=='none';
+    // Find the origin before filtering: Hide N/A can hide the row just answered.
+    const rows=[...root.querySelectorAll('.checkpoint')];
+    const next=rows.slice(rows.indexOf(row)+1).find(r=>eligible(r)&&!record.statuses[r.dataset.id]);
+    if(!next)return;
+    this.fastAdvanceTimer=setTimeout(()=>{
+      this.fastAdvanceTimer=null;
+      if(this.record!==record||record.locked||record.ui.mode!=='fast'||!root.contains(row)||!root.contains(next)
+        ||record.statuses[next.dataset.id]||!eligible(next))return;
+      const fromSection=row.closest('.section-card');
+      if(!fromSection?.getClientRects().length)return;
+      if(!next.getClientRects().length)root.dispatchEvent(new CustomEvent('ppm:reveal-checkpoint',{detail:next}));
+      if(next.getClientRects().length)next.scrollIntoView({behavior:this.motionBehavior(),block:'center'});
+    },120);
+  }
   toggleProcess(id){if(this.record.locked)return;const a=this.record.meta.processes;const ix=a.indexOf(id);ix>=0?a.splice(ix,1):a.push(id);this.restoreProcesses();this.renderer.renderSections(this.record);this.renderer.renderNav(this.record);this.bindDynamic();this.updateDashboard();this.applyFilter();this.mutate(false)}
   applyUiMode(){document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===(this.record.ui.mode||'fast')));this.activeFilter=this.record.ui.filter||'all';document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===this.activeFilter));document.getElementById('checkpointSearch').value=this.record.ui.search||'';this.applyFilter()}
   applyFilter(){const q=(this.record.ui.search||'').trim().toLowerCase(),filter=this.activeFilter||'all';document.querySelectorAll('.checkpoint').forEach(row=>{const applies=row.dataset.hidden!=='true',id=row.dataset.id,st=this.record.statuses[id],text=row.dataset.label;let show=applies&&(!q||text.includes(q)||id.toLowerCase().includes(q));if(filter==='unreviewed')show=show&&!st;if(filter==='action')show=show&&(st==='ACTION'||st==='PENDING');if(filter==='critical')show=show&&row.dataset.critical==='1';row.style.display=show?'grid':'none'})}

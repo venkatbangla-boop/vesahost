@@ -43,15 +43,28 @@ class PackingBrowserProof{
    await page.locator('#packDialog[open]').waitFor({state:'hidden'});
    await page.waitForFunction(()=>document.activeElement?.dataset?.action==='new');
    await act('new');await f({buyer:'SYNTHETIC BUYER',factory:'SYNTHETIC FACTORY',po:'0000-PO',style:'MOCK-TEE',source:'SYNTHETIC PO SOURCE'});await submit();
+   await page.setViewportSize({width:390,height:844});
+   const pathTo=action=>page.locator('.pack-path [data-action="'+action+'"]').click();
+   assert.match(await page.locator('.pack-path').innerText(),/sourced PO quantities/);
    await act('add-line');await f({style:'MOCK-TEE',color:'Navy',size:'M',qty:40,source:'TEST-LINE-1'});await submit();
    await act('add-line');await f({style:'MOCK-TEE',color:'Navy',size:'L',qty:20,source:'TEST-LINE-2'});await submit();
-   await act('cartons');await act('add-carton');
+   await pathTo('cartons');await act('add-carton');
    assert.equal(await page.evaluate(()=>document.activeElement?.name),'code','Carton dialog focuses first Code field');
    await f({code:'TEST-BOX',length:60,width:40,height:30,unit:'cm',gross:10,net:9,weightUnit:'kg',source:'TEST-BOX SOURCE'});await submit();
-   await act('packs');await act('add-pack');
+   await pathTo('packs');await act('add-pack');
    await f({full:2,start:'0001',end:'0002',packSource:'TEST PACK SOURCE'});
    const qty=page.locator('#packDialog input[name^="q_"]');assert.equal(await qty.count(),2);
    await qty.nth(0).fill('20');await qty.nth(1).fill('10');await submit();
+   await act('save');
+   const beforePath=JSON.stringify(await stored());
+   await pathTo('order');
+   assert.match(await page.locator('.pack-table').innerText(),/Remaining/);
+   await pathTo('containers');
+   assert.match(await page.locator('.pack-path').innerText(),/documented count/);
+   await pathTo('loads');
+   assert.match(await page.locator('.pack-note').last().innerText(),/loading sign-off is implied/i);
+   assert.equal(JSON.stringify(await stored()),beforePath,'Packing workflow links never edit source records.');
+   await page.setViewportSize({width:1280,height:900});
    await act('summary');assert.match(await page.locator('.pack-grid').innerText(),/0\.144/);
    await act('save');let p=await stored();
    assert.equal(p.meta.po,'0000-PO');assert.equal(p.packConfigs[0].cartonStart,'0001');
@@ -145,6 +158,7 @@ class PackingBrowserProof{
     await act('packs');assert.match(await page.locator('.pack-tabs').innerText(),new RegExp(label));
     assert.equal(JSON.stringify(await stored()),snap,'Language cannot change data.');
     if(lang==='es'){
+      assert.match(await page.locator('.pack-path').innerText(),/piezas empacadas y pendientes/);
       await act('order');await act('add-line');
       assert.match(await page.locator('#packDialog label').filter({has:page.locator('input[name="qty"]')}).textContent(),/Cantidad \(piezas\)/);
       await page.keyboard.press('Escape');

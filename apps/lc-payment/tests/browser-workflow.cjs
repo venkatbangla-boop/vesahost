@@ -105,13 +105,31 @@ class LCBrowserProof{
      actor:'SYNTHETIC COMMERCIAL',source:'SYNTHETIC LC AMENDMENT',
      status:'approved',approvedBy:'SYNTHETIC BANK',approvedOn:'2026-10-15',
      approvalEvidence:'SYNTHETIC BANK ACCEPTANCE'});await submit();
+   await page.setViewportSize({width:390,height:844});
+   await act('amendments');await act('add-document-amendment');
+   assert.equal(await page.locator('#lcDialog [name=amount]').count(),0);
+   const documentary={revisedShipDate:'2027-03-20',revisedExpiryDate:'2027-04-20',
+     revisedClause:'SYNTHETIC CHANGED CLAUSE',date:'2026-10-15',actor:'SYNTHETIC COMMERCIAL',
+     source:'SYNTHETIC WRITTEN REQUEST',status:'approved'};
+   await enter(documentary);
+   await page.locator('#lcDialog form button[type=submit]').click();
+   assert.match(await page.locator('#lcDialog [role=alert]').innerText(),/separate dated approval evidence/);
+   await page.locator('#lcClose').click();
+   await act('add-document-amendment');
+   await enter({...documentary,approvedBy:'SYNTHETIC BANK',approvedOn:'2026-10-16',
+     approvalEvidence:'SYNTHETIC ISSUED DOCUMENT AMENDMENT'});await submit();
    await act('documents');await act('add-document');
    await enter({docName:'SYNTHETIC BL',docStatus:'discrepant',date:'2026-10-15',
      actor:'SYNTHETIC DOC TEAM',bankRef:'SYNTHETIC BANK REF',
-     source:'SYNTHETIC BANK DISCREPANCY',discrepancy:'SYNTHETIC NAME DIFFERENCE'});
+     source:'SYNTHETIC BANK DISCREPANCY',discrepancy:'SYNTHETIC NAME DIFFERENCE',nextAction:'SYN RECHECK WRITTEN NAME SOURCE'});
    const obValue=await page.locator('#lcDialog [name=linkedObligation] option').nth(1).getAttribute('value');
    await enter({linkedObligation:obValue,documentAmount:'5100.00',documentCurrency:'USD',
      amountSource:'SYNTHETIC INVOICE AMOUNT SOURCE'});await submit();
+   const issue=page.locator('.lc-issue');
+   assert.match(await issue.innerText(),/SYNTHETIC NAME DIFFERENCE/);
+   assert.match(await issue.innerText(),/SYN RECHECK WRITTEN NAME SOURCE/);
+   const bounds=await issue.boundingBox();assert(bounds.x>=0&&bounds.x+bounds.width<=390,'Reason and next action do not need horizontal scroll');
+   await page.setViewportSize({width:1280,height:900});
    await act('settlements');await act('add-settlement');
    const opts=page.locator('#lcDialog [name=obligation] option');
    assert.equal(await opts.count(),1);
@@ -144,6 +162,8 @@ class LCBrowserProof{
    await act('save');
    assert.equal((await saved())[0].header.poReference.recordId,'SYN-PO-ID');
    assert.equal((await saved())[0].amendments[0].status,'approved');
+   assert.equal((await saved())[0].header.expiryDate,'2027-04-30');
+   assert.equal((await saved())[0].documentAmendments[0].status,'approved');
    assert.equal((await saved())[0].documents[0].status,'discrepant');
    await act('reports');assert.match(await page.locator('.lc-report').innerText(),/DOCUMENT VALUE MISMATCH/);
    await page.reload({waitUntil:'domcontentloaded'});await act('continue');
@@ -155,7 +175,9 @@ class LCBrowserProof{
    const wb=XLSX.read(fs.readFileSync(excelPath),{type:'buffer'});
    assert.deepEqual(wb.SheetNames,['LC Register','Amendments','Maturity Calendar',
      'Document Checklist','Payment Obligations','Settlement Ledger',
-     'Overdue and Forecast','Bank Charges','Manual PO Reference']);
+     'Overdue and Forecast','Bank Charges','Document Amendments','Manual PO Reference']);
+   assert.equal(wb.Sheets['Document Amendments'].J2.v,'SYNTHETIC ISSUED DOCUMENT AMENDMENT');
+   assert.equal(wb.Sheets['Document Checklist'].K2.v,'SYN RECHECK WRITTEN NAME SOURCE');
    assert.equal(wb.Sheets['LC Register'].B10.t,'n');
    assert.equal(wb.Sheets['LC Register'].B10.v,11000);
    assert.equal(wb.Sheets['Maturity Calendar'].H2.v,'2026-12-09');

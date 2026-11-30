@@ -41,7 +41,7 @@ async function saveDialog(page) {
 }
 
 async function createStage(page, fixture) {
-  await page.locator('#app [data-action="new"]:visible').first().click();
+  await page.locator('#app [data-action="new"]:visible').first().tap();
   await page.locator('#dialog [name="stage"]').selectOption(fixture.stage);
   await page.locator('#dialog [name="buyer"]').fill(fixture.buyer);
   await page.locator('#dialog [name="factory"]').fill(fixture.factory);
@@ -120,9 +120,12 @@ async function run() {
     await host.start();
     const base = `http://127.0.0.1:${host.server.address().port}`;
     browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] });
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: 'UTC' });
     await context.addInitScript(value => localStorage.setItem('vesa.appcentre.session.v1', JSON.stringify(value)), session);
     const page = await context.newPage(); const pageErrors = [], external = [];
+    // The October inspection must straddle its two fixed competency expiry dates.
+    // Keep timers real; only the date source is fixed for this synthetic browser.
+    await page.clock.setFixedTime(new Date('2026-10-12T12:00:00Z'));
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('request', request => { if (!request.url().startsWith(base)) external.push(request.url()); });
     await page.goto(`${base}/apps/aql/`, { waitUntil: 'domcontentloaded' });

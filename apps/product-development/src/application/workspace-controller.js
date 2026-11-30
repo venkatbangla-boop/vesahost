@@ -64,6 +64,11 @@ class VesaProductWorkspace{
   this.main.addEventListener('click',event=>{
    const btn=event.target.closest('[data-action]');if(!btn)return;
    event.preventDefault();this.action(btn.dataset.action,btn.dataset.id||'');
+   // Hand off focus when the active panel replaces its own shortcut.
+   if(btn.closest('[data-concept-handoff]')){
+    const heading=this.main.querySelector(':scope > section:last-child h2');
+    if(heading){heading.tabIndex=-1;heading.focus();}
+   }
   });
   this.dialog.addEventListener('submit',event=>{
    const form=event.target.closest('form[data-form]');if(!form)return;
@@ -402,6 +407,13 @@ class VesaProductWorkspace{
    this.panel(p,summary);
   this.shell?.setSavedState(this.practice?'unsaved':'saved');
  }
+ /**
+  * Render a shortcut to an existing proposal panel, with no impact on draft
+  * records, artwork rights, buyer approval, or actual export commands.
+  */
+ conceptHandoff(destination){
+  return '<div class="pd-actions" data-concept-handoff>'+this.btn(destination,destination)+'</div>';
+ }
  panel(p,summary){
   const e=v=>this.e(v??this.t('needs')),t=k=>this.e(this.t(k)),disabled=this.practice;
   const top=(title,action,key)=>'<div class="pd-actions"><h2>'+t(title)+'</h2>'+
@@ -414,12 +426,14 @@ class VesaProductWorkspace{
    '<p><strong>'+t('sourceRef')+':</strong> '+e(p.header.sourceRef)+'</p>'+
    '<p class="pd-warning">'+t('warning')+'</p></section>';
   if(this.section==='colourways')return'<section class="pd-card">'+top('colourways','add-colourway','addColourway')+
+   this.conceptHandoff('boards')+
    this.table([t('name'),t('colourRef'),t('materialProposal'),t('sourceRef'),t('sourceDate')],
     p.colourways.map(x=>[x.name,x.colourRef||null,x.materialProposal||null,x.sourceRef,x.sourceDate]))+'</section>';
   if(this.section==='tasks')return'<section class="pd-card">'+top('tasks','add-task','addTask')+
    this.table([t('kind'),t('description'),t('state'),t('sourceRef')],
     p.tasks.map(x=>[x.kind,x.description,x.state,x.sourceRef]))+'</section>';
   if(this.section==='boards')return'<section class="pd-card">'+top('boards','add-board','addBoard')+
+   this.conceptHandoff('reports')+
    '<div class="pd-actions">'+this.btn('image-board','imageBoard',false,'',disabled)+'</div>'+
    (p.boards.length?p.boards.map(b=>'<div class="pd-board"><h3>'+e(b.title)+'</h3>'+
     '<p class="pd-muted">'+e(b.layout)+' · '+e(b.aspect)+' · '+e(b.sourceRef)+'</p>'+

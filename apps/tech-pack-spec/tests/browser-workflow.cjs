@@ -19,7 +19,7 @@ class TechPackBrowserProof {
   const host='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
    headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
-  const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
+  const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true,hasTouch:true});
   await context.addInitScript(()=>localStorage.setItem('vesa.appcentre.session.v1',JSON.stringify({
     email:'techqa@vesaent.com',name:'Synthetic Tech QA',role:'admin',userKey:'techqa-vesaent-com',
     loginAt:'2026-10-17T00:00:00Z',expiresAt:'2099-01-01T00:00:00Z'})));
@@ -80,6 +80,19 @@ class TechPackBrowserProof {
    const text=await page.locator('.sp-card').last().innerText();
    for(const n of ['48.00','50.00','52.00','54.00','56.00','47.00','49.50'])
     assert(text.includes(n),'Size measurement missing '+n);
+   await page.setViewportSize({width:390,height:844});
+   await page.locator('[href="#specTargetMeasurements"]').tap();
+   const bounds=page.locator('.sp-target-table tbody tr').first();
+   assert.match(await bounds.innerText(),/CHEST.*cm/s,'Phone chart retains measurement identity and units');
+   for(const n of ['48.00','47.00','49.50'])assert((await bounds.innerText()).includes(n),n);
+   const fit=await bounds.evaluate(row=>{const host=row.closest('.sp-scroll').getBoundingClientRect();
+    return [...row.cells].filter(cell=>cell.getClientRects().length).every(cell=>cell.getBoundingClientRect().right<=host.right);});
+   assert(fit,'Phone chart core columns should not require sideways scrolling');
+   await page.locator('[href="#specSampleEvidence"]').tap();
+   const evidence=page.locator('.sp-evidence');
+   assert.match(await evidence.innerText(),/SYNTHETIC TECH PACK.*NO PRIVATE ART/s);
+   assert.match(await page.locator('#specSampleEvidence + p').innerText(),/No sample file is attached or buyer-approved/);
+   await page.setViewportSize({width:1280,height:900});
    await click('bom');await click('add-bom');
    await enter({kind:'construction',description:'SYNTHETIC SEAM INSTRUCTION',
     source:'SYNTHETIC CONSTRUCTION SHEET',photoRef:'PHOTO REFERENCE ONLY',note:'Practice text'});

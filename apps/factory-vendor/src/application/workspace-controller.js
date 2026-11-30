@@ -170,7 +170,7 @@ class FactoryVendorWorkspace{
    [['sites',p.sites.length],['capabilities',p.capabilities.length],['documents',p.certificates.length],['onboarding',p.reviews.length],['performance',p.performance.length]].map(([k,v])=>'<div class="fv-stat"><strong>'+e(v)+'</strong><small>'+e(t(k))+'</small></div>').join('')+'</div><p class="fv-warning">'+e(t('warning'))+'</p></section>';
   if(this.section==='sites')return '<section class="fv-card">'+head('sites','add-site','addSite')+this.table([t('siteName'),t('country'),t('process'),t('sourceRef')],p.sites.map(x=>[x.siteName,x.country,x.process,x.sourceRef]))+'</section>';
   if(this.section==='capabilities')return '<section class="fv-card">'+head('capabilities','add-capability','addCapability')+this.table([t('siteId'),t('category'),t('declaredMonthlyCapacity'),t('unit'),t('asOfDate'),t('capacitySourceRef')],p.capabilities.map(x=>[p.sites.find(s=>s.id===x.siteId)?.siteName,x.category,x.declaredMonthlyCapacity,x.unit,x.asOfDate,x.capacitySourceRef]))+'<p class="fv-warning">'+e(t('notCert'))+'</p></section>';
-  if(this.section==='documents')return '<section class="fv-card">'+head('documents','add-certificate','addCertificate')+this.table([t('siteId'),t('scheme'),t('issuer'),t('expiryDate'),t('documentStatus'),'Date-only state'],p.certificates.map(x=>[p.sites.find(s=>s.id===x.siteId)?.siteName,x.scheme,x.issuer,x.expiryDate,x.documentStatus,this.C.dateState(x,this.asOf).dateState]))+'<p class="fv-warning">'+e(t('warning'))+'</p></section>';
+  if(this.section==='documents')return '<section class="fv-card">'+head('documents','add-certificate','addCertificate')+this.certificatePanel(p)+'</section>';
   if(this.section==='onboarding')return '<section class="fv-card">'+head('onboarding','add-review','addReview')+this.table([t('siteId'),t('reviewer'),t('reviewDate'),t('checklistRef'),t('internalOutcome')],p.reviews.map(x=>[p.sites.find(s=>s.id===x.siteId)?.siteName,x.reviewer,x.reviewDate,x.checklistRef,x.internalOutcome]))+'</section>';
   if(this.section==='performance')return '<section class="fv-card">'+head('performance','add-performance','addPerformance')+this.table([t('siteId'),t('metric'),t('periodFrom'),t('periodTo'),t('numerator'),t('denominator'),t('sourceRef')],p.performance.map(x=>[p.sites.find(s=>s.id===x.siteId)?.siteName,x.metric,x.periodFrom,x.periodTo,x.numerator,x.denominator,x.sourceRef]))+'</section>';
   if(this.section==='references')return '<section class="fv-card">'+head('references','reference-select','referenceSelect')+
@@ -181,6 +181,38 @@ class FactoryVendorWorkspace{
   if(this.section==='reports')return '<section class="fv-card fv-print-card"><div class="fv-actions">'+
    this.btn('excel','excel',true)+this.btn('print','print')+'</div>'+this.R.html(p,this.asOf)+'</section>';
   return '<section class="fv-card">'+head('history')+this.table(['Revision','Action','Date/Time','Evidence ID'],p.audit.map(x=>[x.revision,x.action,x.at,x.recordId]))+'<p class="fv-note">'+e(t('noApproval'))+'</p></section>';
+ }
+ /**
+  * Render certificate evidence for the Documents panel from the current record.
+  * Use the existing date-only evaluator and distinguish it from the received
+  * document state. Empty sites mean no record on file, not a failed requirement.
+  * This view exposes provenance without changing, verifying, or transmitting it.
+  */
+ certificatePanel(record){
+  const t=key=>this.e(this.t(key)),field=v=>this.e(v||this.t('needs'));
+  const dateLabels={'needs-information':'certMissing','not-effective-by-dates':'certFuture',
+   'expired-by-dates':'certExpired','inside-documented-date-range-only':'certInside'};
+  const documents={'document-supplied':'certSupplied','source-unconfirmed':'certUnconfirmed',
+   'document-rejected':'certRejected'};
+  const bySite=new Map(record.sites.map(site=>[site.id,{site,items:[]}]));
+  for(const document of record.certificates)bySite.get(document.siteId)?.items.push(document);
+  const data=[...bySite.values()].map(({site,items})=>'<section class="fv-certificate-site">'+
+   '<h3>'+field(site.siteName)+'</h3>'+
+   (items.length?items.map(doc=>{
+    const dateState=this.C.dateState(doc,this.asOf).dateState;
+    const details=[['issuer',doc.issuer],['documentRef',doc.documentRef],['sourceRef',doc.sourceRef],
+     ['issueDate',doc.issueDate],['expiryDate',doc.expiryDate],['reviewedBy',doc.reviewedBy],['reviewDate',doc.reviewDate]];
+    return '<article class="fv-certificate" data-certificate-date-state="'+this.e(dateState)+'">'+
+     '<h4>'+field(doc.scheme)+'</h4><p class="fv-note"><strong>'+t('certDateState')+':</strong> '+
+     t(dateLabels[dateState]||'certMissing')+'</p><p class="fv-note"><strong>'+t('documentStatus')+':</strong> '+
+     t(documents[doc.documentStatus]||'needs')+'</p><dl>'+
+     details.map(([key,value])=>'<div><dt>'+t(key)+'</dt><dd>'+field(value)+'</dd></div>').join('')+
+     '</dl></article>';
+   }).join(''):'<p class="fv-note" data-certificate-empty>'+t('certNone')+'</p>')+'</section>').join('');
+  return '<p class="fv-note">'+t('certAsOf')+': <time datetime="'+this.e(this.asOf)+'">'+this.e(this.asOf)+'</time></p>'+
+   '<p class="fv-note">'+t('certCheckIssuer')+'</p>'+
+   (data||'<p class="fv-note" data-certificate-empty>'+t('certNone')+'</p>')+
+   '<p class="fv-warning">'+t('warning')+'</p>';
  }
  form(kind){const h=this.current?.header||{},e=x=>this.e(x),f=(key,required=true,type='text',wide=false)=>this.field(key,'',type,(required?'required ':'')+'maxlength="250"',wide);
   const begin='<form class="fv-form" data-form="'+e(kind)+'">',end='<div class="wide fv-actions"><button type="submit" class="fv-btn primary">'+e(this.t('submit'))+'</button></div></form>';
