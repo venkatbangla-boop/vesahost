@@ -14,7 +14,10 @@ class WorkerServer {
   constructor() { this.release = 'old'; }
   worker() {
     const cache = `vesa-aql-test-${this.release}`;
-    let source = originalWorker.replace(/vesa-aql-2026-10-14-25/g, cache);
+    // Replace the current AQL cache declaration, so each fixture release really installs independently.
+    const declaration = /^const CACHE = 'vesa-aql-[^']+';/m;
+    assert.match(originalWorker, declaration, 'AQL worker must declare its app-scoped cache');
+    let source = originalWorker.replace(declaration, `const CACHE = '${cache}';`);
     if (this.release === 'broken') source = source.replace("  './service-worker.js',", "  './service-worker.js',\n  './missing-install-fixture.js',");
     return Buffer.from(source);
   }
@@ -43,9 +46,8 @@ class WorkerServer {
 
 async function enter(page, base) {
   await page.goto(`${base}/apps/aql/`, { waitUntil: 'domcontentloaded' });
-  const button = page.locator('#vesa-enter');
-  if (await button.count()) await button.click();
-  await page.waitForFunction(() => !!window.__vesaApp?.repository?.db);
+  // Direct authenticated entry no longer renders a clickable welcome interstitial.
+  await page.waitForFunction(() => !!window.__vesaApp?.repository?.db && !document.getElementById('app').hidden);
 }
 
 async function waitForInstall(page, terminal) {
@@ -140,10 +142,8 @@ async function run() {
     await first.evaluate(async () => { await window.__vesaApp.autosave.flush(); });
     await context.setOffline(true);
     await first.reload({ waitUntil: 'domcontentloaded' });
-    const reenter = first.locator('#vesa-enter');
-    if (await reenter.count()) await reenter.click();
-    await first.waitForFunction(() => !!window.__vesaApp?.repository?.db);
-    await first.locator('[data-action="saved"]').click();
+    await first.waitForFunction(() => !!window.__vesaApp?.repository?.db && !document.getElementById('app').hidden);
+    await first.locator('#workspace [data-action="saved"]:visible').click();
     const saved = first.locator(`#dialog[open] [data-action="resume"][data-id="${firstDraft.id}"]`);
     await saved.evaluate(button => button.click());
     await first.waitForFunction(id => window.__vesaApp?.p?.meta?.id === id, firstDraft.id, { timeout: 10000 }).catch(async error => {

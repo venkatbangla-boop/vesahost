@@ -65,12 +65,19 @@ class VesaNineteenScreenAudit {
   const result=page.waitForResponse(r=>r.url()===this.base+route&&r.request().isNavigationRequest());
   await entry.tap({timeout:8000});const response=await result;
   const main=page.locator(id==='aql'?'#workspace':'main');
-  const start=main.locator('[data-action="new"],[data-command="new"],[data-cmd="new"]').filter({visible:true}).first();
+  const starts=main.locator('[data-action="new"],[data-command="new"],[data-cmd="new"]').filter({visible:true});
+  const start=starts.first();
   await start.waitFor({state:'visible',timeout:15000});
+  if(id==='aql'&&await starts.count()!==1)throw Error('AQL must show only one workspace entry for New Inspection');
   const bounds=await start.boundingBox();
   if(!bounds||bounds.y<0||bounds.y+bounds.height>860||bounds.height<43)
    throw Error('New work is not a full touch target in the first screen for '+id+' at '+width);
   await start.tap({timeout:8000});
+  if(id==='aql'){
+   const stage=page.locator('#dialog[open] select[name="stage"]');
+   await stage.waitFor({state:'visible',timeout:8000});
+   if(await stage.locator('option[value="final"]').count()!==1)throw Error('AQL New Inspection lost its Final stage');
+  }
   await page.waitForFunction(id=>{
    if(id==='costing')return !!document.querySelector('[data-style="styleNo"]')?.getClientRects().length;
    if(id==='ppm')return !document.body.classList.contains('at-home')&&
