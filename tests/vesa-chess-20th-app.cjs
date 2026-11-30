@@ -45,14 +45,14 @@ class VesaChessNavigationQA {
       assert.equal(await page.locator('.login-demo,.login-availability,.login-story__foot').count(),0,'no credential bulletin/count/bullet features');
       await page.locator('#loginSubmit').click();
       await page.waitForURL(url=>url.pathname==='/apps/',{timeout:25000});
-      assert.equal(await page.locator('.app-tile').count(),20,'19 apparel tools plus Chess');
-      assert.equal(await page.locator('#appCount').textContent(),'20');
+      assert.equal(await page.locator('.app-tile').count(),22,'19 original apparel tools, Chess and two operations apps');
+      assert.equal(await page.locator('#appCount').textContent(),'22');
       assert.equal(await page.locator('[data-app-id="chess-360"]').count(),1,'single Chess 360 card');
       assert.match(await page.locator('[data-app-id="chess-360"]').textContent(),/Powered by EGENVA/);
       if(width===390){
         for(const lang of ['bn','hi','ta','en']){
           await page.evaluate(lang=>{const current=JSON.parse(localStorage.getItem('vesa.app.preferences.v1')||'{}');localStorage.setItem('vesa.app.preferences.v1',JSON.stringify({...current,language:lang}));window.dispatchEvent(new Event('vesa-preferences-change'));},lang);
-          assert.equal(await page.locator('.app-tile').count(),20,'language keeps full catalogue '+lang);
+          assert.equal(await page.locator('.app-tile').count(),22,'language keeps full catalogue '+lang);
           assert.match(await page.locator('[data-app-id="chess-360"]').textContent(),/Powered by EGENVA/,'branded credit remains correct for '+lang);
         }
       }
@@ -71,7 +71,7 @@ class VesaChessNavigationQA {
       assert.equal(await page.locator('.vesa-workspace').count(),1,'shared header preserved');
       assert.deepEqual(errors,[],width+': no uncaught errors');
       assert.deepEqual(external,[],width+': no outside network requests');
-      return {width,apps:20,chessSquares:64,aqlDirect:true};
+      return {width,apps:22,chessSquares:64,aqlDirect:true};
     }finally{await context.close();}
   }
   async run(){

@@ -11,6 +11,9 @@
 <script src="/js/auth.js" data-auth-guard="app" data-auth-bar="true"></script>
 <script src="/js/vesa-workspace-shell.js"></script>
 <script src="/js/vendor/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="/apps/packing-container/po-packing-check.css">
+<script src="/apps/packing-container/po-packing-check-locale.js"></script>
+<script src="/apps/packing-container/po-packing-check.js"></script>
 <style>
 /* APP-01: app-owned page content only; shared VESA header/tokens stay external. */
 *{box-sizing:border-box}
@@ -123,6 +126,7 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 </head>
 <body>
 <main id="packingMain" tabindex="-1"><p role="status">Opening VESA Packing &amp; Container 360…</p></main>
+<section id="packingCheck" aria-labelledby="ppc-title" hidden></section>
 <dialog id="packDialog" class="pack-dialog" aria-labelledby="packDialogTitle">
  <div class="pack-dialog-head"><h2 id="packDialogTitle">Action</h2><button class="pack-btn" type="button" id="packClose" aria-label="Close">×</button></div>
  <div id="packDialogBody"></div>
@@ -510,6 +514,12 @@ class PackingWorkspace {
        savedState:'Unsaved changes'},
      callbacks:{menu:name=>this.menu(name)}});
    this.shell.mount();
+   // Launch a separate comparison surface without reading or writing this plan.
+   if(root.VesaPackingCheck&&root.VesaPackingCheckLocale&&root.XLSX){
+     this.check=new root.VesaPackingCheck.PackingCheckWorkspace({element:document.getElementById('packingCheck'),
+       base:this.main,xlsx:root.XLSX,download:this.download.bind(this)});
+     root.addEventListener('hashchange',()=>{if(root.location.hash==='#po-packing-check')this.check.open(false);else this.check.close();});
+   }
    document.getElementById('packClose').addEventListener('click',()=>this.dialog.close());
    this.main.addEventListener('click',event=>{const target=event.target.closest('[data-action]');if(target){event.preventDefault();this.action(target.dataset.action,target.dataset.id);}});
    this.dialog.addEventListener('submit',event=>{if(event.target.matches('form[data-form]')){event.preventDefault();this.submit(event.target);}});
@@ -520,6 +530,7 @@ class PackingWorkspace {
    root.addEventListener('vesa-preferences-change',()=>this.render());
    root.addEventListener('beforeunload',event=>{if(this.dirty&&this.current?.mode!=='practice'){event.preventDefault();event.returnValue='';}});
    this.render();
+   if(root.location.hash==='#po-packing-check')this.check?.open(false);
  }
  message(text,error=false){this.openDialog(error?'Please review':'VESA Packing 360','<p class="pack-alert"'+(error?' role="alert"':'')+'>'+safe(text)+'</p>');}
  openDialog(title,html){this.lastFocus=document.activeElement;document.getElementById('packDialogTitle').textContent=title;this.body.innerHTML=html;
@@ -534,7 +545,7 @@ class PackingWorkspace {
      File:[['save',this.tr('save')],['download',this.tr('download')],['upload',this.tr('upload')],['open',this.tr('open')]],
      Edit:[['meta',this.tr('editData')],['add-line',this.tr('order')],['add-carton',this.tr('cartons')],['add-pack',this.tr('packs')]],
      View:[['summary',this.tr('summary')],['order',this.tr('order')],['packs',this.tr('packs')],['containers',this.tr('containers')]],
-     Tools:[['report',this.tr('report')],['add-scene',this.tr('containers')],['add-load',this.tr('record')],['freeze',this.tr('freeze')]],
+     Tools:[...(this.check?[['po-packing-check',this.check.tr('title')]]:[]),['report',this.tr('report')],['add-scene',this.tr('containers')],['add-load',this.tr('record')],['freeze',this.tr('freeze')]],
      Help:[['help','How to use Packing 360'],['practice',this.tr('practice')]]};
    this.openDialog(name,'<div class="pack-actions">'+(menus[name]||[]).map(([key,label])=>
      '<button type="button" class="pack-btn" data-dialog-action="'+safe(key)+'">'+safe(label)+'</button>').join('')+'</div>');
@@ -544,6 +555,8 @@ class PackingWorkspace {
  }
  action(name,key){
    try{
+     if(name==='po-packing-check'){this.check?.open();return;}
+     this.check?.close();
      if(name==='home'){this.current=null;this.section='summary';this.render();return;}
      if(name==='new')return this.form('new');
      if(name==='practice'){this.current=PackingMath.sample();this.section='summary';this.dirty=false;this.render();return;}
@@ -605,6 +618,7 @@ class PackingWorkspace {
  }
  render(){
    const l=k=>this.tr(k),records=this.store.list();
+   const checkButton=this.check?'<button type="button" class="pack-btn" data-action="po-packing-check">'+safe(this.check.tr('title'))+'</button>':'';
    const title='<div class="pack-title"><div><h1>'+safe(l('title'))+'</h1><p>'+safe(l('lead'))+'</p><p class="pack-note">'+safe(l('privacy'))+'</p>'+
      '<details class="pack-local-info"><summary>'+safe(l('localInfo'))+'</summary>'+
      '<p><b>NON-COMMERCIAL PERSONAL DEMO.</b> Use synthetic examples only. Do not enter actual buyer/factory orders, personal information, payments or passwords. Browser-local login is not secure authentication, and this app cannot certify physical loading.</p></details></div></div>';
@@ -625,7 +639,8 @@ class PackingWorkspace {
      '<div class="pack-toolbar"><button class="pack-btn primary" data-action="new">'+safe(l('new'))+'</button>'+
      '<button class="pack-btn" data-action="continue">'+safe(l('continue'))+'</button>'+
      '<button class="pack-btn" data-action="upload">'+safe(l('upload'))+'</button>'+
-     '<button class="pack-btn" data-action="practice">'+safe(l('practice'))+'</button></div></section>'+explorer+
+     '<button class="pack-btn" data-action="practice">'+safe(l('practice'))+'</button></div>'+
+     checkButton+'</section>'+explorer+
      '<section class="pack-card"><h2>'+safe(l('files'))+'</h2>'+
      (records.length?records.map(r=>'<div class="pack-record"><span><b>'+safe(r.po||'PO missing')+
        '</b> · '+safe(r.style||'')+'<small>'+safe(r.buyer||'')+' · Revision '+r.revision+'</small></span>'+
@@ -644,6 +659,7 @@ class PackingWorkspace {
      '<button class="pack-btn primary" data-action="save"'+(practice?' disabled':'')+'>'+safe(l('save'))+'</button>'+
      '<button class="pack-btn" data-action="download"'+(practice?' disabled':'')+'>'+safe(l('download'))+'</button>'+
      '<button class="pack-btn" data-action="report">'+safe(l('report'))+'</button>'+
+     checkButton+
      '<button class="pack-btn" data-action="freeze"'+(practice?' disabled':'')+'>'+safe(l('freeze'))+'</button></div>'+
      '<p role="status" id="packNotice" class="pack-note">'+safe(this.dirty?l('notSaved'):l('saveNote'))+'</p>'+
      '</section><nav class="pack-tabs pack-noprint" aria-label="Packing workspace sections">'+tabs.map(t=>

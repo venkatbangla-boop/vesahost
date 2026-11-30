@@ -1,6 +1,6 @@
 /*
  * App Centre explorer: display-only catalogue adapter.
- * Owner: app discovery, 20-route categorization, search, language labels and
+ * Owner: app discovery, route categorization, search, language labels and
  * keyboard-accessible filters. Never reads or writes domain records, auth
  * secrets, sibling storage or approval state. Existing catalogue owns routes.
  * Usage: new VesaAppCentreExplorer({catalogue,filters,search,clear,status,count}).mount()
@@ -8,22 +8,43 @@
 (function(global){
 'use strict';
 const ORDER=['en','bn','hi','ta','es'];
-/** Exact work phrases route to an existing app. Aliases are language-independent
- * so mixed-language searches work without changing the displayed language. They
- * are not a claim that the destination automatically compares uploaded files. */
+/**
+ * Exact work phrases select a registered app independently of UI language. Only
+ * trusted static fragments can open an in-app task; never append user search text
+ * or pass records through the URL. Generic packing-list search still finds shipping documents.
+ */
 const TASK_ALIASES=new Map([
- ['packing list','shipment-documentation'],['po packing list','shipment-documentation'],
- ['dummy packing list','shipment-documentation'],['பேக்கிங் லிஸ்ட்','shipment-documentation'],
- ['டம்மி பேக்கிங்க் லிஸ்டு','shipment-documentation'],['டம்மி பேக்கிங் லிஸ்ட்','shipment-documentation'],
+ ['packing list','shipment-documentation'],['பேக்கிங் லிஸ்ட்','shipment-documentation'],
+ ['po packing list','packing-container#po-packing-check'],['po vs packing list','packing-container#po-packing-check'],
+ ['packing list vs po','packing-container#po-packing-check'],['dummy packing list','packing-container#po-packing-check'],
+ ['packing list comparison','packing-container#po-packing-check'],['packing list check','packing-container#po-packing-check'],
+ ['டம்மி பேக்கிங்க் லிஸ்டு','packing-container#po-packing-check'],['டம்மி பேக்கிங் லிஸ்ட்','packing-container#po-packing-check'],
+ ['பேக்கிங் லிஸ்ட் ஒப்பீடு','packing-container#po-packing-check'],['পিও ও প্যাকিং তালিকা','packing-container#po-packing-check'],
+ ['पीओ और पैकिंग सूची','packing-container#po-packing-check'],['pedido y lista de empaque','packing-container#po-packing-check'],
  ['order dates','tna'],['ஆர்டர் தேதிகள்','tna'],
  ['carton planning','packing-container'],['container loading plan','packing-container'],
- ['கார்ட்டன் திட்டமிடல்','packing-container']
+ ['கார்ட்டன் திட்டமிடல்','packing-container'],
+ ['factory capacity','factory-capacity'],['factory capacity booking','factory-capacity'],
+ ['capacity booking','factory-capacity'],['production capacity booking','factory-capacity'],
+ ['reserve factory capacity','factory-capacity'],['book factory capacity','factory-capacity'],
+ ['কারখানার উৎপাদন সক্ষমতা','factory-capacity'],['फ़ैक्टरी क्षमता बुकिंग','factory-capacity'],
+ ['फैक्टरी क्षमता बुकिंग','factory-capacity'],['தொழிற்சாலை உற்பத்தித் திறன்','factory-capacity'],
+ ['ஃபேக்டரி கேபாசிட்டி','factory-capacity'],['capacidad de fábrica','factory-capacity'],
+ ['freight quote','freight-booking'],['freight quotes','freight-booking'],['freight rate','freight-booking'],
+ ['freight booking','freight-booking'],['shipment booking','freight-booking'],['forwarder rates','freight-booking'],
+ ['মালবাহী দর','freight-booking'],['माल ढुलाई दर','freight-booking'],
+ ['சரக்கு கட்டணம்','freight-booking'],['cotización de flete','freight-booking'],['reserva de flete','freight-booking']
 ]);
+const PACKING_CHECK_TASK=Object.freeze({
+ en:'Compare a PO and packing list',bn:'পিও ও প্যাকিং তালিকা তুলনা করুন',
+ hi:'पीओ और पैकिंग सूची की तुलना करें',ta:'PO, பேக்கிங் லிஸ்ட் அளவுகளை ஒப்பிட',
+ es:'Comparar pedido y lista de empaque'
+});
 const GROUPS=Object.freeze([
- {id:'planning',members:['aql','ppm','tna','production-tracker']},
+ {id:'planning',members:['aql','ppm','tna','production-tracker','factory-capacity']},
  {id:'orders',members:['costing','purchase-order','order-commission','lc-payment']},
  {id:'product',members:['product-development','tech-pack-spec','sampling-approval','fabric-trims','label-artwork-approval','fabric-supplier-comparison']},
- {id:'shipping',members:['packing-container','shipment-documentation','claims-disputes']},
+ {id:'shipping',members:['packing-container','shipment-documentation','claims-disputes','freight-booking']},
  {id:'partners',members:['buyer-crm','factory-vendor']},
  {id:'games',members:['chess-360']}
 ]);
@@ -79,6 +100,8 @@ const TASKS=Object.freeze({
  aql:['Inspect garments','পোশাক পরিদর্শন করুন','गारमेंट की जाँच करें','கார்மெண்ட் தரத்தைச் சோதிக்க','Inspeccionar prendas'],
  ppm:['Check production readiness','উৎপাদনের প্রস্তুতি দেখুন','उत्पादन की तैयारी जाँचें','உற்பத்திக்கான தயார் நிலையைப் பார்க்க','Revisar preparación de producción'],
  tna:['Plan order dates','অর্ডারের তারিখ ঠিক করুন','ऑर्डर की तारीखें तय करें','ஆர்டர் தேதிகளைத் திட்டமிட','Planificar fechas de pedido'],
+ 'factory-capacity':['Plan and reserve factory capacity','কারখানার উৎপাদন সক্ষমতা পরিকল্পনা ও বুকিং করুন','फ़ैक्टरी क्षमता की योजना और बुकिंग करें','தொழிற்சாலை உற்பத்தித் திறனைத் திட்டமிட்டு முன்பதிவு செய்ய','Planificar y reservar capacidad de fábrica'],
+ 'freight-booking':['Compare freight quotes and bookings','মালবাহী দর ও বুকিং তুলনা করুন','माल ढुलाई की दरें और बुकिंग तुलना करें','சரக்குக் கட்டணத்தையும் புக்கிங்கையும் ஒப்பிட','Comparar cotizaciones y reservas de flete'],
  'production-tracker':['Track daily production','দৈনিক উৎপাদন দেখুন','दैनिक उत्पादन देखें','தினசரி உற்பத்தியைப் பார்க்க','Seguir la producción diaria'],
  costing:['Calculate garment cost','পোশাকের খরচ হিসাব করুন','गारमेंट की लागत निकालें','கார்மெண்ட் செலவைக் கணக்கிட','Calcular el costo de prendas'],
  'purchase-order':['Review purchase orders','ক্রয়াদেশ দেখুন','खरीद ऑर्डर देखें','கொள்முதல் ஆர்டரைப் பார்க்க','Revisar órdenes de compra'],
@@ -113,7 +136,9 @@ const SUMMARIES=Object.freeze({
  'fabric-trims':['Track BOM, material bookings, receipts and shortages.','BOM, ম্যাটেরিয়াল বুকিং, রিসিপ্ট ও ঘাটতি দেখুন।','BOM, मटेरियल बुकिंग, रसीद और कमी देखें।','BOM, booking, receipts, shortages கண்காணிக்கவும்.',"Controla listas de materiales, reservas, entradas y faltantes de telas y accesorios."],
  'label-artwork-approval':['Compare label and artwork revisions with review records.','লেবেল ও আর্টওয়ার্ক সংশোধন এবং রিভিউ দেখুন।','लेबल और आर्टवर्क के संशोधन तथा रिव्यू देखें।','Label, artwork revision மற்றும் review பதிவுகளை ஒப்பிடவும்.',"Compara versiones de etiquetas y diseños con sus revisiones."],
  'fabric-supplier-comparison':['Compare dated fabric offers using documented costs and terms.','তারিখসহ ফ্যাব্রিক অফার ও শর্ত তুলনা করুন।','दर्ज कीमतों और शर्तों पर फैब्रिक ऑफर तुलना करें।','Fabric offers-ஐ rate, terms அடிப்படையில் ஒப்பிடவும்.',"Compara ofertas de telas con costos, fechas y condiciones documentados."],
- 'packing-container':['Calculate carton packs, CBM and draft loading plans.','কার্টন প্যাক, CBM ও খসড়া লোড প্ল্যান হিসাব করুন।','कार्टन पैक, CBM और ड्राफ्ट लोड प्लान बनाएँ।','Carton pack, CBM, draft loading plan கணக்கிடவும்.',"Calcula piezas por caja, volumen CBM y planes preliminares de carga."],
+ 'packing-container':['Plan carton loads or compare PO and packing-list quantities from Excel.','কার্টন লোড পরিকল্পনা করুন বা এক্সেল থেকে পিও ও প্যাকিং তালিকার পরিমাণ তুলনা করুন।','कार्टन लोड की योजना बनाएँ या एक्सेल से पीओ और पैकिंग सूची की मात्राएँ मिलाएँ।','கார்ட்டன் லோடைத் திட்டமிடவும் அல்லது Excel கோப்புகளில் PO, பேக்கிங் லிஸ்ட் அளவுகளை ஒப்பிடவும்.','Planifica la carga de cajas o compara las cantidades del pedido y la lista de empaque desde Excel.'],
+ 'factory-capacity':['Review weekly factory capacity, hold or book PO quantities, and spot shortages.','সাপ্তাহিক কারখানা সক্ষমতা, পিও পরিমাণ সংরক্ষণ বা বুকিং এবং ঘাটতি দেখুন।','साप्ताहिक फ़ैक्टरी क्षमता देखें, पीओ मात्रा रोकें या बुक करें और कमी पहचानें।','வாராந்திர உற்பத்தித் திறனைப் பார்க்கவும், PO அளவுகளை முன்பதிவு செய்யவும், பற்றாக்குறையைக் கண்டறியவும்.','Revisa la capacidad semanal, reserva cantidades del pedido y detecta faltantes.'],
+ 'freight-booking':['Compare sourced freight quotes and record booking evidence on this device.','উৎসসহ মালবাহী দর তুলনা করুন ও এই ডিভাইসে বুকিং প্রমাণ রাখুন।','स्रोत आधारित माल ढुलाई दरें तुलना करें और बुकिंग प्रमाण इस डिवाइस में रखें।','ஆதாரத்துடன் சரக்குக் கட்டணங்களை ஒப்பிட்டு, புக்கிங் ஆதாரத்தை இந்த சாதனத்தில் பதிவு செய்யவும்.','Compara cotizaciones documentadas y registra la evidencia de reserva en este dispositivo.'],
  'shipment-documentation':['Prepare draft shipping files, quantities and documents.','খসড়া শিপিং ফাইল, পরিমাণ ও নথি প্রস্তুত করুন।','ड्राफ्ट शिपिंग फाइल, मात्रा और दस्तावेज बनाएँ।','Draft shipping files, quantities, documents தயாரிக்கவும்.',"Prepara borradores de expedientes, cantidades y documentos de envío."],
  'claims-disputes':['Follow claim cases, source evidence and settlement records.','ক্লেইম মামলা, প্রমাণ ও নিষ্পত্তির রেকর্ড দেখুন।','क्लेम मामले, प्रमाण और निपटान रिकॉर्ड देखें।','Claim cases, evidence, settlement பதிவுகளைக் கண்காணிக்கவும்.',"Sigue reclamaciones, pruebas de origen y acuerdos de resolución."],
  'buyer-crm':['Manage buyer enquiries, opportunities and follow-ups locally.','বায়ার এনকোয়ারি, সুযোগ ও ফলো-আপ স্থানীয়ভাবে রাখুন।','बायर पूछताछ, अवसर और फॉलो-अप स्थानीय रूप से रखें।','Buyer enquiry, opportunity, follow-up-களை நிர்வகிக்கவும்.',"Gestiona consultas de compradores, oportunidades y seguimientos en este navegador."],
@@ -170,6 +195,10 @@ class VesaAppCentreExplorer {
   const labels=TASKS[app.id];
   return labels?.[ORDER.indexOf(code)]||labels?.[0]||app.name;
  }
+ /** Translate only registered static names opted into shared display copy. */
+ displayName(app){
+  return app.translateName?(global.VesaPrefs?.ui?.(app.shortName)||app.shortName):app.shortName;
+ }
  reset(){
   this.active='all';this.term='';this.search.value='';
   this.render();this.search.focus();
@@ -218,13 +247,13 @@ class VesaAppCentreExplorer {
   this.search.placeholder=copy.placeholder;
   this.count.textContent=String(this.apps.length);
   const phrase=this.term.normalize('NFC').toLowerCase().replace(/\s+/g,' ');
-  const routeId=TASK_ALIASES.get(phrase);
+  const [routeId,fragment]=(TASK_ALIASES.get(phrase)||'').split('#');
   const terms=phrase.split(' ').filter(Boolean);
   const matched=this.apps.filter(app=>{
    const group=VesaAppCentreExplorer.groupOf(app.id);
    if(this.active!=='all'&&this.active!==group)return false;
    if(routeId)return app.id===routeId;
-   const text=[app.name,app.shortName,app.id,app.description,this.task(app,code),this.task(app,'en'),
+   const text=[app.name,app.shortName,this.displayName(app),app.id,app.description,this.task(app,code),this.task(app,'en'),
     this.summary(app,code),COPY.en.groups[group],copy.groups[group]].join(' ').normalize('NFC').toLowerCase();
    return terms.every(term=>text.includes(term));
   });
@@ -236,10 +265,12 @@ class VesaAppCentreExplorer {
    return '<section class="app-group" aria-labelledby="app-group-'+escape(group.id)+'">'+
     '<h2 id="app-group-'+escape(group.id)+'">'+escape(heading)+'</h2><div class="app-grid">'+chosen.map(app=>{
      const id=escape(app.id);
+     const route=app.route+(fragment&&app.id===routeId?'#'+fragment:'');
+     const task=fragment==='po-packing-check'&&app.id===routeId?PACKING_CHECK_TASK[code]:this.task(app,code);
      return '<article class="app-tile" data-app-id="'+id+'">'+
-      '<a class="app-tile-open" href="'+escape(app.route)+'" aria-labelledby="app-task-'+id+' app-name-'+id+'">'+
-      '<div class="app-tile-content"><h3 id="app-task-'+id+'">'+escape(this.task(app,code))+'</h3>'+
-      '<span class="app-tile-name" id="app-name-'+id+'">'+escape(app.shortName)+'</span>'+
+      '<a class="app-tile-open" href="'+escape(route)+'" aria-labelledby="app-task-'+id+' app-name-'+id+'">'+
+      '<div class="app-tile-content"><h3 id="app-task-'+id+'">'+escape(task)+'</h3>'+
+      '<span class="app-tile-name" id="app-name-'+id+'">'+escape(this.displayName(app))+'</span>'+
       '<p>'+escape(this.summary(app,code))+'</p></div>'+
       '<span class="app-tile-arrow" aria-hidden="true">›</span></a></article>';
     }).join('')+'</div></section>';

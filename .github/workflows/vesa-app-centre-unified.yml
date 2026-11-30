@@ -1,4 +1,4 @@
-# UI-only, one-app App Centre proof. This job cannot publish or alter records.
+# UI-only, 22-app App Centre catalogue proof. This job cannot publish or alter records.
 name: VESA unified App Centre UI verification
 on:
   push:
@@ -14,6 +14,8 @@ on:
       - 'apps/index.html'
       - 'css/vesa-app-centre.css'
       - 'js/vesa-app-centre.js'
+      - 'js/app-catalogue.js'
+      - 'js/preferences.js'
       - 'service-worker.js'
       - 'tests/vesa-platform-pages.cjs'
       - 'tests/vesa-uniform-experience.cjs'
@@ -54,7 +56,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.0
           npx playwright install --with-deps chromium
           echo "CHROMIUM_PATH=$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
-      - name: Verify 19 apps, responsive search, locales, single shell and old core routes
+      - name: Verify 22 apps, responsive search, locales, single shell and old core routes
         run: |
           set -euo pipefail
           node tests/vesa-platform-pages.cjs
@@ -67,6 +69,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vesa-app-centre-19-route-browser
+          name: vesa-app-centre-22-route-browser
           path: output/playwright/vesa-platform-*
           if-no-files-found: ignore

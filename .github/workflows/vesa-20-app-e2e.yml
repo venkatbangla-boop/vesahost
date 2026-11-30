@@ -1,8 +1,8 @@
-# VESA 20-app release verification after the November 2026 showcase fixes.
+# VESA 22-app release verification, including the approved November operations additions.
 # Owns read-only, disposable synthetic E2E journeys and source-contract checks.
 # Desktop and Android-like Chromium touch modes are emulation, not physical-device UAT.
 # No login credentials, buyer records, shared server data or live app code are changed.
-name: VESA 20 app fresh E2E and touch-emulation
+name: VESA 22 app fresh E2E and touch-emulation
 on:
   push:
     branches: [main]
@@ -13,6 +13,8 @@ on:
       - 'tests/vesa-platform-pages.cjs'
       - 'tests/vesa-global-language.cjs'
       - 'tests/vesa-accessibility.cjs'
+      - 'tests/vesa-operations-integration.cjs'
+      - 'service-worker.js'
       - 'apps/**'
       - 'js/**'
       - 'css/**'
@@ -21,7 +23,7 @@ permissions:
   contents: read
 jobs:
   route-touch:
-    name: 19 garment app journeys and Chess phone interaction
+    name: 19 garment apps, Chess and two new operation routes on phone
     runs-on: ubuntu-24.04
     timeout-minutes: 48
     steps:
@@ -38,19 +40,21 @@ jobs:
         run: node tests/vesa-19-app-real-screens.cjs
       - name: Chess 360 opening, board moves, rewind and local save via touch
         run: node tests/chess-casual-mobile.cjs
+      - name: Operations routes, packing check and five-language phone flow
+        run: node tests/vesa-operations-integration.cjs
       - name: Login, App Centre and Admin page geometry
         run: node tests/vesa-platform-pages.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vesa-20-app-route-touch-evidence
+          name: vesa-22-app-route-touch-evidence
           path: |
             output/vesa-19-real-screens/
             output/playwright/
           if-no-files-found: ignore
           retention-days: 7
   language-access:
-    name: All 20 language routes, settings and accessibility
+    name: All 22 language routes, settings and accessibility
     runs-on: ubuntu-24.04
     timeout-minutes: 42
     steps:
@@ -62,19 +66,19 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.56.0
           npx playwright install --with-deps chromium
-      - name: All 20 apps retain shared Spanish then Tamil preference
-        run: node tests/vesa-global-language.cjs --browser
+      - name: All 22 apps retain the shared language at desktop and phone sizes
+        run: node tests/vesa-global-language.cjs --browser --touch-matrix
       - name: Keyboard and skip-navigation accessibility
         run: node tests/vesa-accessibility.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vesa-20-app-language-access-evidence
+          name: vesa-22-app-language-access-evidence
           path: output/playwright/
           if-no-files-found: ignore
           retention-days: 7
   domain:
-    name: Synthetic domain tests for all 20 apps
+    name: Synthetic domain tests for all 22 apps
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     steps:
@@ -92,16 +96,17 @@ jobs:
           node apps/tna/tests/g02-domain.test.js
           node apps/costing/tests/costing.test.cjs
           node tests/chess-beast-rules.cjs
-      - name: Sixteen sourcing and operations app domain scenarios
+      - name: Seventeen sourcing and operations app domain scenarios
         shell: bash
         run: |
           set -euo pipefail
-          for id in packing-container order-commission tech-pack-spec purchase-order lc-payment sampling-approval fabric-trims shipment-documentation production-tracker factory-vendor label-artwork-approval buyer-crm fabric-supplier-comparison claims-disputes product-development; do
+          for id in packing-container order-commission tech-pack-spec purchase-order lc-payment sampling-approval fabric-trims shipment-documentation production-tracker factory-vendor label-artwork-approval buyer-crm fabric-supplier-comparison claims-disputes product-development factory-capacity freight-booking; do
             echo "APP_DOMAIN_START $id"
             node "apps/$id/tests/domain.test.cjs"
             echo "APP_DOMAIN_PASS $id"
           done
-          echo "VESA_DOMAIN_APPS_PASS 20"
+          node --test apps/packing-container/tests/po-packing-check.test.cjs
+          echo "VESA_DOMAIN_APPS_PASS 22"
   business-browser:
     name: Synthetic business workflow save/reopen and reports
     runs-on: ubuntu-24.04
@@ -120,24 +125,29 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.0
           npx playwright install --with-deps chromium
           echo "CHROMIUM_PATH=$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: Install PDF verification tools when not preinstalled
+        run: command -v pdftotext >/dev/null && command -v pdfinfo >/dev/null || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - name: Per-app workflow cases on disposable local fixture data
         shell: bash
         run: |
           set -euo pipefail
           if [ "${{ matrix.group }}" = "orders" ]; then
-            APPS="packing-container order-commission tech-pack-spec purchase-order lc-payment sampling-approval fabric-trims shipment-documentation"
+            APPS="packing-container order-commission tech-pack-spec purchase-order lc-payment sampling-approval fabric-trims shipment-documentation freight-booking"
           else
-            APPS="production-tracker factory-vendor label-artwork-approval buyer-crm fabric-supplier-comparison claims-disputes product-development"
+            APPS="production-tracker factory-vendor label-artwork-approval buyer-crm fabric-supplier-comparison claims-disputes product-development factory-capacity"
           fi
           for id in $APPS; do
             echo "APP_BROWSER_START $id"
             node "apps/$id/tests/browser-workflow.cjs"
             echo "APP_BROWSER_PASS $id"
           done
+          if [ "${{ matrix.group }}" = "orders" ]; then
+            node apps/packing-container/tests/po-packing-check-browser.cjs
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: vesa-20-app-browser-${{ matrix.group }}
+          name: vesa-22-app-browser-${{ matrix.group }}
           path: output/playwright/
           if-no-files-found: ignore
           retention-days: 7
@@ -147,16 +157,80 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Verify all 20 HTML entries and Product Showcase from public CDN
+      - name: Wait for released cache and verify all 22 public entries
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/vesa-20-live
-          for id in aql ppm tna costing packing-container order-commission tech-pack-spec purchase-order lc-payment sampling-approval fabric-trims shipment-documentation production-tracker factory-vendor label-artwork-approval buyer-crm fabric-supplier-comparison claims-disputes product-development chess-360; do
-            curl --retry 5 --retry-all-errors --retry-delay 4 --location --fail --silent --show-error --max-time 50 "https://vesaent.com/apps/$id/" -o "/tmp/vesa-20-live/$id.html"
-            cmp "apps/$id/index.html" "/tmp/vesa-20-live/$id.html"
-            echo "APP_PUBLIC_BYTE_PASS $id"
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          deadline=$((SECONDS + 300))
+          request=0
+          release="${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}-${GITHUB_SHA:?}"
+          origin=https://vesaent.com
+          routes=(aql ppm tna costing packing-container order-commission tech-pack-spec purchase-order lc-payment sampling-approval fabric-trims shipment-documentation production-tracker factory-vendor label-artwork-approval buyer-crm fabric-supplier-comparison claims-disputes product-development chess-360 factory-capacity freight-booking)
+
+          # Return only an exact, successful public response. A new URL per
+          # attempt avoids pinning the stale HTML or an earlier CDN 404.
+          matches_release() {
+            local route="$1" source="$2" remaining=$((deadline - SECONDS)) status
+            if (( remaining <= 0 )); then
+              reason='shared 300-second deadline reached'
+              return 1
+            fi
+            (( remaining <= 10 )) || remaining=10
+            request=$((request + 1))
+            if ! status="$(curl --location --fail --silent --show-error \
+              --connect-timeout 4 --max-time "$remaining" \
+              --header 'Cache-Control: no-cache' \
+              --write-out '%{http_code}' --output "$scratch/body" \
+              "$origin$route?vesa_release_check=$release-$request" 2>"$scratch/error")"; then
+              reason="HTTP ${status:-000}; $(<"$scratch/error")"
+              return 1
+            fi
+            if ! cmp -s "$source" "$scratch/body"; then
+              reason="HTTP $status; bytes differ from this checkout"
+              return 1
+            fi
+          }
+
+          # Pages publication is asynchronous. Verify the exact root Worker
+          # (including its cache version) before checking the app routes.
+          until matches_release /service-worker.js service-worker.js; do
+            if (( SECONDS >= deadline )); then
+              printf '::error::Root service worker did not reach this release: %s\n' "$reason"
+              exit 1
+            fi
+            printf 'Waiting for root service worker: %s\n' "$reason"
+            remaining=$((deadline - SECONDS))
+            sleep "$((remaining < 8 ? remaining : 8))"
           done
-          curl --retry 5 --retry-all-errors --retry-delay 4 --location --fail --silent --show-error --max-time 50 "https://vesaent.com/product-showcase/" -o /tmp/vesa-20-live/showcase.html
-          cmp product-showcase/index.html /tmp/vesa-20-live/showcase.html
-          echo "VESA_PUBLIC_20_APP_ROUTES_PASS"
+          echo "VESA_PUBLIC_CACHE_BYTE_PASS $(sed -n 's/^const CACHE=//p' service-worker.js)"
+
+          # Retry only missing or stale entries, against the same deadline.
+          # Keep exact comparisons; an HTTP 200 alone is not a deployment pass.
+          pending=(app-centre "${routes[@]}" product-showcase)
+          while (( ${#pending[@]} )); do
+            retry=()
+            for id in "${pending[@]}"; do
+              case "$id" in
+                app-centre) route=/apps/; source=apps/index.html ;;
+                product-showcase) route=/product-showcase/; source=product-showcase/index.html ;;
+                *) route="/apps/$id/"; source="apps/$id/index.html" ;;
+              esac
+              if matches_release "$route" "$source"; then
+                echo "APP_PUBLIC_BYTE_PASS $id"
+              else
+                printf 'Pending %s: %s\n' "$route" "$reason"
+                retry+=("$id")
+              fi
+            done
+            if (( ${#retry[@]} == 0 )); then break; fi
+            if (( SECONDS >= deadline )); then
+              printf '::error::Public bytes did not match this release: %s\n' "${retry[*]}"
+              exit 1
+            fi
+            pending=("${retry[@]}")
+            remaining=$((deadline - SECONDS))
+            sleep "$((remaining < 8 ? remaining : 8))"
+          done
+          echo "VESA_PUBLIC_22_APP_ROUTES_PASS"

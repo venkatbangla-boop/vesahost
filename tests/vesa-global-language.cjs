@@ -1,7 +1,7 @@
 /**
  * Read-only VESA global-language release gate.
  *
- * Owns verification that one Login choice reaches all 20 registered app routes,
+ * Owns verification that one Login choice reaches all 22 registered app routes,
  * remains the same across browser navigation, and does not rewrite user records.
  * Access: node tests/vesa-global-language.cjs [--browser [--touch-matrix]].
  * Dependencies: on-disk GitHub Actions checkout; Playwright only in --browser mode.
@@ -13,6 +13,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const http=require('node:http');
+const vm=require('node:vm');
 
 class VesaGlobalLanguageProof {
  static ROOT=path.resolve(__dirname,'..');
@@ -22,8 +23,13 @@ class VesaGlobalLanguageProof {
   'label-artwork-approval','lc-payment','order-commission',
   'packing-container','ppm','product-development','production-tracker',
   'purchase-order','sampling-approval','shipment-documentation',
-  'tech-pack-spec','tna'
+  'tech-pack-spec','tna','factory-capacity','freight-booking'
  ]);
+ static OPERATIONS_LOCALES=Object.freeze({
+  'factory-capacity':'apps/factory-capacity/src/i18n/capacity-copy.js',
+  'freight-booking':'apps/freight-booking/src/i18n.js',
+  'packing-container':'apps/packing-container/po-packing-check-locale.js'
+ });
  static FIVE=Object.freeze(['en','bn','hi','ta','es']);
  static MODULAR=Object.freeze([
   'buyer-crm','claims-disputes','fabric-supplier-comparison','fabric-trims',
@@ -54,6 +60,18 @@ class VesaGlobalLanguageProof {
    assert.ok(file.includes('es:{')||file.includes('es: {'),
     app+' has its own authored Spanish dictionary (not just a shared dropdown)');
   }
+  const operationalTitles={
+   'factory-capacity':sandbox=>lang=>sandbox.VesaCapacityCopy.t('title',undefined,lang),
+   'freight-booking':sandbox=>lang=>sandbox.VesaFreightCopy.get('title',lang),
+   'packing-container':sandbox=>lang=>sandbox.VesaPackingCheckLocale.get('title',lang),
+  };
+  for(const [app,localeSource] of Object.entries(this.OPERATIONS_LOCALES)){
+   const sandbox={};
+   vm.runInNewContext(this.source(localeSource),sandbox);
+   const titles=this.FIVE.map(operationalTitles[app](sandbox));
+   assert.equal(new Set(titles).size,this.FIVE.length,app+' must resolve a distinct title from each authored locale');
+   for(const title of titles)assert.ok(typeof title==='string'&&title.length>8&&title!=='title');
+  }
   for(const app of this.SINGLE){
    const file=this.source('apps/'+app+'/index.html');
    assert.ok(file.includes('es:{')||file.includes('es: {'),
@@ -82,10 +100,10 @@ class VesaGlobalLanguageProof {
   const cat=this.source('js/app-catalogue.js');
   const apps=this.APPS.filter(a=>cat.includes("id:'"+a+"'")||cat.includes('id:"'+a+'"'));
   const allRegistered=[...cat.matchAll(/\bid:['"]([^'"]+)['"]/g)].map(m=>m[1]);
-  assert.equal(apps.length,20,'Every original VESA app remains inside language gate');
+  assert.equal(apps.length,22,'Both new operations apps and all 20 original apps remain inside language gate');
   assert.deepEqual(allRegistered.slice().sort(),this.APPS.slice().sort(),
    'Future apps must be explicitly added to the five-language release gate');
-  console.log('VESA_GLOBAL_LANGUAGE_STATIC_PASS 20 apps x 5 supported language routes; future-app contract');
+  console.log('VESA_GLOBAL_LANGUAGE_STATIC_PASS 22 apps x 5 supported language routes; future-app contract');
  }
  static platformProof(){
   const vm=require('node:vm');
@@ -115,6 +133,10 @@ class VesaGlobalLanguageProof {
    prefs.setLanguage(lang);
    assert.ok(lang==='en'||prefs.ui('Settings')!=='Settings');
    assert.ok(lang==='en'||prefs.ui('User Access')!=='User Access');
+   for(const [name,key] of [['Factory Capacity Booking 360','openFactoryCapacity'],['VESA Freight Quote & Booking 360','openFreightBooking']]){
+    assert.equal(prefs.ui(name)===name,lang==='en','new shell name uses '+lang);
+    assert.notEqual(prefs.label(key),key,'new app has a shared open label in '+lang);
+   }
   }
   console.log('VESA_PLATFORM_LOCALE_OWNER_PASS five languages, in-app switching, appearance preservation and shared Settings labels');
  }
@@ -172,7 +194,7 @@ class VesaGlobalLanguageProof {
   const server=this.server();
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
-  const browser=await chromium.launch({headless:true});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
   try{
    for(const width of [390,1440]){
     const ctx=await browser.newContext({viewport:{width,height:920},
@@ -228,9 +250,9 @@ class VesaGlobalLanguageProof {
     await page.waitForURL(u=>u.pathname==='/apps/',{timeout:20000});
     assert.equal(await page.evaluate(()=>window.VesaPrefs?.read?.().language),'ta',
       'Tamil language chosen on Login persists across Apps');
-    assert.equal(total,20,'Twenty app routes covered');
+    assert.equal(total,22,'All 22 app routes covered');
     if(errors.length)console.log('VESA_LANGUAGE_BROWSER_SCRIPT_WARN '+width+' '+JSON.stringify(errors.slice(0,15)));
-    console.log('VESA_LANGUAGE_BROWSER_PASS viewport='+width+' Spanish to 20 apps; return Login/Tamil');
+    console.log('VESA_LANGUAGE_BROWSER_PASS viewport='+width+' Spanish to 22 apps; return Login/Tamil');
     await ctx.close();
    }
    if(process.argv.includes('--touch-matrix'))await this.touchMatrix(browser,base);

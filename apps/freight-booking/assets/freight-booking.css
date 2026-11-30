@@ -1,0 +1,54 @@
+/* Freight content only. The platform owns its header, menus and settings. */
+body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:1em/1.5 var(--ui,system-ui,sans-serif)}
+#freightMain{max-width:1280px;width:calc(100% - 28px);min-width:0;margin:auto;padding:16px 0 36px}
+#freightMain *,#freightDialog *{box-sizing:border-box}
+.fb-card{padding:clamp(12px,2vw,20px);margin:0 0 12px;min-width:0;border:1px solid var(--line,#d6e0ea);background:var(--paper,#fff);border-radius:12px;overflow-wrap:anywhere}
+.fb-card :is(h1,h2,h3,p){margin:0 0 8px}.fb-card h1{font-size:clamp(1.4rem,3vw,2rem);line-height:1.2}
+.fb-warning{border-inline-start:4px solid var(--action,#a22643);padding:8px 12px;background:var(--look-surface,#eef3f9)}
+.fb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-block:9px}
+.fb-btn,#freightClose{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line,#d6e0ea);background:var(--paper,#fff);color:var(--ink,#17263d);padding:7px 11px;cursor:pointer}
+.fb-primary{background:var(--blue,#244fd6);color:var(--look-on-accent,#fff);font-weight:650}
+.fb-btn:disabled{opacity:.55;cursor:not-allowed}
+.fb-btn:focus-visible,#freightDialog :focus-visible,#freightMain input:focus-visible{outline:3px solid var(--gold,#997229);outline-offset:2px}
+.fb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}
+.fb-grid .wide{grid-column:1/-1}
+.fb-grid label{display:grid;gap:4px;align-content:start;min-width:0;font-weight:650}
+.fb-grid :is(input,select,textarea){width:100%;min-width:0;min-height:44px;padding:6px 9px;font:inherit;color:var(--ink,#17263d);background:var(--paper,#fff);border:1px solid var(--line,#cbd6e4);border-radius:8px}
+.fb-grid label.fb-check{display:flex;align-items:center;gap:8px}.fb-grid .fb-check input{width:22px;min-height:22px}
+.fb-grid fieldset{margin:0;min-width:0;border:1px solid var(--line,#cbd6e4);border-radius:8px;padding:9px 12px}.fb-grid legend{font-weight:700}
+#freightDialog{width:min(770px,calc(100vw - 18px));max-height:88vh;overflow:auto;padding:14px;border:1px solid var(--line,#cbd6e4);border-radius:12px;color:var(--ink,#17263d);background:var(--paper,#fff)}
+#freightDialog::backdrop{background:#081322a9}
+#freightDialog header{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:10px}
+#freightDialog h2{font-size:1.15rem;margin:0}#freightClose{min-width:44px}
+.fb-compare-group>.fb-grid{margin-top:8px}.fb-compare-group{margin-top:12px}
+.fb-quote{min-width:0;border:1px solid var(--line,#d6e0ea);border-radius:9px;padding:10px;overflow-wrap:anywhere}
+.fb-quote h3,.fb-quote p{margin:0 0 4px}.fb-quote strong{font-variant-numeric:tabular-nums}
+.fb-scroll{width:100%;overflow:auto}
+.fb-report table{width:100%;border-collapse:collapse}
+.fb-report :is(th,td){text-align:start;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line,#d6e0ea);overflow-wrap:anywhere}.fb-report th{background:var(--look-surface,#eef3f9)}
+.fb-report h2{margin-top:14px;font-size:1.13rem}
+.fb-report section{margin:10px 0}
+.fb-report table.fb-log{min-width:710px}
+.fb-report dl{display:grid;grid-template-columns:minmax(100px,1fr) minmax(130px,2fr);margin:0;gap:4px;padding:4px 0}
+.fb-report :is(dt,dd){margin:0;min-width:0;overflow-wrap:anywhere}.fb-report dt{font-weight:650}
+@media(max-width:460px){.fb-actions .fb-btn{flex:1 1 auto}.fb-report dl{grid-template-columns:minmax(100px,1fr) minmax(0,1.4fr)}}
+@media print{
+ html,body{background:white!important;color:#18283c!important;min-height:0}
+ .vesa-workspace,.app-user-bar,#freightDialog,.fb-actions,#freightMain> :not(.fb-report){display:none!important}
+ #freightMain{width:100%;max-width:none;margin:0;padding:0}
+ .fb-report{padding:0;border:none;background:#fff;color:#18283c}
+ .fb-report .fb-scroll{overflow:visible}
+ .fb-report table.fb-log{min-width:0}
+ .fb-report table{font-size:10px;line-height:1.3;white-space:normal}
+ .fb-report thead{display:table-header-group}
+ .fb-report h2,.fb-report h3{break-after:avoid-page}
+ .fb-report section{break-inside:avoid-page}
+ .fb-report dl{grid-template-columns:minmax(90px,1fr) minmax(110px,1.3fr) minmax(90px,1fr) minmax(110px,1.3fr);
+  font-size:10.5px;line-height:1.32;gap:2px 8px}
+ .fb-report dt{color:#33455e}
+ .fb-report :is(dt,dd){padding:2px 3px;border-block-end:1px solid #e5ebf2}
+ .fb-report tr{break-inside:avoid-page}
+ .fb-report :is(th,td){padding:3px 5px;border-color:#cbd6e4}
+ .fb-report th{background:#ebf0f6}
+ @page{size:A4 landscape;margin:12mm}
+}

@@ -1,0 +1,67 @@
+/* Scoped to the inline comparison workspace, with one existing VESA shell and
+   a separate, paginable print surface. Packing plan reports retain their CSS. */
+#packingCheck[hidden],#packingMain[hidden]{display:none!important}
+#packingCheck{width:min(1120px,calc(100vw - 28px));margin:0 auto;padding:20px 0 70px;min-width:0}
+#packingCheck h1{font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;margin:17px 0 6px;letter-spacing:-.025em}
+#packingCheck h2{margin-bottom:9px}
+.ppc-lead{font-size:1.05rem;margin:8px 0}
+.ppc-guide{margin:12px 0 18px;border:1px solid var(--line,#cbd6e4);background:var(--paper,#fff);padding:0 13px;border-radius:9px}
+.ppc-guide summary{padding:11px 0;min-height:44px;cursor:pointer;font-weight:700}
+.ppc-guide p{margin:4px 0 9px;line-height:1.4}
+.ppc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ppc-rule{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px}
+.ppc-grid label,.ppc-rule label,.ppc-file-label{display:grid;gap:5px;font-weight:700;font-size:.9rem}
+.ppc-grid input,.ppc-grid select,.ppc-rule input{min-width:0;width:100%;font:inherit;min-height:44px;color:var(--ink,#17263d);background:var(--paper,#fff);border:1px solid var(--line,#cbd6e4);border-radius:8px;padding:7px 9px}
+.ppc-grid input::file-selector-button{border:0;border-radius:5px;background:var(--look-surface,#eef3f9);color:inherit;font:inherit;padding:5px 8px;cursor:pointer}
+.ppc-source .pack-btn{margin-top:10px}
+.ppc-filename,.ppc-preview li,.ppc-sources-report dd{overflow-wrap:anywhere}
+.ppc-filename{margin:6px 0 12px;color:var(--muted,#526176)}
+.ppc-preview{background:var(--look-surface,#eef3f9);border-radius:8px;padding:10px;margin-top:10px}
+.ppc-preview ul{list-style:none;padding:0;margin:4px 0 0}
+.ppc-preview li{display:flex;gap:10px;justify-content:space-between;padding:3px 0;border-top:1px solid var(--line,#cbd6e4)}
+.ppc-sources-report{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:10px 0}
+.ppc-sources-report dt{font-weight:700}
+.ppc-sources-report dd{margin:0}
+.ppc-draft{color:var(--muted,#526176);margin:4px 0;font-weight:700}
+.ppc-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:11px 0}
+.ppc-stat{background:var(--look-surface,#eef3f9);border:1px solid var(--line,#cbd6e4);border-radius:8px;padding:8px}
+.ppc-stat small,.ppc-stat b{display:block;overflow-wrap:anywhere}
+.ppc-stat b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.ppc-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 13px}
+.ppc-table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line,#cbd6e4);border-radius:8px}
+.ppc-table-wrap .pack-table{min-width:40rem}
+.ppc-row-label{display:none}
+.ppc-table-wrap tr:not([data-result-status=exact],[data-result-status=within]) td:last-child{font-weight:800}
+@media(max-width:680px){
+ .ppc-sources,.ppc-rule{grid-template-columns:minmax(0,1fr)}
+ .ppc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ppc-sources-report{grid-template-columns:minmax(0,1fr);gap:0}
+ .ppc-sources-report dd{margin-bottom:5px}
+}
+@media screen and (max-width:680px){
+ .ppc-table-wrap,.ppc-table-wrap .pack-table{border:0;overflow:visible;min-width:0}
+ .ppc-table-wrap .pack-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .ppc-table-wrap .pack-table,.ppc-table-wrap tbody{display:block}
+ .ppc-table-wrap tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px;background:var(--paper,#fff);border:1px solid var(--line,#cbd6e4);border-radius:8px;margin:0 0 8px;padding:9px}
+ .ppc-table-wrap tbody tr:not([data-result-status=exact]){border-inline-start:3px solid var(--blue,#244fd6)}
+ .ppc-table-wrap .pack-table td{display:block;border:0;padding:0;min-width:0;text-align:start}
+ .ppc-table-wrap .ppc-row-label{display:block;color:var(--muted,#526176);font-size:.76rem;font-weight:600}
+ .ppc-table-wrap .pack-table td:last-child{grid-column:2 / -1}
+}
+@media print{
+ #packingCheck{padding:0;margin:0;width:100%;max-width:none;color:#182232}
+ #packingCheck .ppc-flow,#packingCheck .ppc-output-actions{display:none!important}
+ #packingCheck .ppc-report{margin:0;padding:0;background:white}
+ #packingCheck h2{font-size:20px;break-after:avoid}
+ #packingCheck p,#packingCheck dl{font-size:11px}
+ #packingCheck .ppc-metrics{grid-template-columns:repeat(5,minmax(0,1fr));break-inside:avoid}
+ #packingCheck .ppc-stat{padding:5px 7px;border:1px solid #cbd6e4}
+ #packingCheck .ppc-stat small{font-size:10px}
+ #packingCheck .ppc-stat b{font-size:14px}
+ #packingCheck .ppc-table-wrap{overflow:visible;max-width:none;border:0}
+ #packingCheck .pack-table{min-width:0;width:100%;font-size:11px}
+ #packingCheck thead{display:table-header-group}
+ #packingCheck tr{break-inside:avoid}
+ #packingCheck th,#packingCheck td{white-space:normal;overflow-wrap:anywhere;padding:2.5px 6px;border:1px solid #cbd6e4}
+ #packingCheck th{color:#182232;background:#edf2f8}
+}

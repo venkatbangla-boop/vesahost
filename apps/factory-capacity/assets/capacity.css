@@ -1,0 +1,57 @@
+/* Factory Capacity owns only flowing tasks and print styles; the VESA shell owns page chrome. */
+#capacityMain {width:min(1200px,calc(100% - 28px));margin:0 auto;padding:20px 0 60px;color:var(--ink,#17263d);overflow-wrap:anywhere}
+#capacityMain *,#capacityMain *::before,#capacityMain *::after,.cap-dialog,.cap-dialog * {box-sizing:border-box}
+#capacityMain h1,#capacityMain h2,.cap-dialog h2 {margin:0;line-height:1.25}
+#capacityMain h1 {font-size:clamp(1.45rem,4vw,2.1rem)}
+#capacityMain h2,.cap-dialog h2 {font-size:clamp(1.12rem,3vw,1.35rem)}
+#capacityMain p {margin:8px 0}
+.cap-card {padding:clamp(13px,3vw,22px);margin:0 0 16px;border:1px solid var(--line,#cbd6e4);border-radius:14px;background:var(--paper,#fff)}
+.cap-intro,.cap-section-head,.cap-dialog-head {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cap-eyebrow {font-size:.78rem;font-weight:800;letter-spacing:.08em;color:var(--muted,#526176)}
+.cap-intro .cap-eyebrow {display:none}
+.cap-local,.cap-source {color:var(--muted,#526176);font-size:.9rem}
+.cap-week label,.cap-fields label {display:block;font-size:.91rem;font-weight:700}
+.cap-week select,.cap-fields :is(input:not([type=checkbox]),select) {display:block;margin:4px 0 12px;width:min(100%,36rem);min-width:0;padding:9px 11px;min-height:44px;border:1px solid var(--line,#bcc9dc);border-radius:8px;background:var(--paper,#fff);font:inherit;color:var(--ink,#17263d)}
+.cap-week h2 small {font-size:.8em;display:inline-block;font-weight:500}
+.cap-actions {display:flex;gap:8px;flex-wrap:wrap}
+.cap-btn {font:inherit;font-weight:700;background:var(--paper,#fff);color:var(--ink,#17263d);border:1px solid var(--line,#bcc9dc);border-radius:9px;padding:8px 12px;min-height:44px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.cap-btn:disabled {opacity:.55;cursor:not-allowed}
+.cap-primary {background:var(--blue,#214dcc);border-color:var(--blue,#214dcc);color:#fff}
+.cap-btn:focus-visible,.cap-fields :focus-visible,.cap-week select:focus-visible {outline:3px solid var(--tna-gold,#9c6c22);outline-offset:2px}
+.cap-metrics {margin:14px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cap-metrics div {padding:10px;border-radius:9px;background:var(--look-surface,#edf2fa);border:1px solid var(--line,#cbd6e4);min-width:0}
+.cap-metrics dt,.cap-report-detail dt {font-size:.82rem;color:var(--muted,#526176)}
+.cap-metrics dd,.cap-report-detail dd {margin:3px 0 0;font-weight:760;font-variant-numeric:tabular-nums}
+.cap-notice,.cap-form-error {padding:10px 12px;border-inline-start:4px solid var(--blue,#214dcc);border-radius:6px;background:var(--look-surface,#edf2fa)}
+.cap-warning,.cap-form-error {border-inline-start-color:#ba6233}
+.cap-list {list-style:none;padding:0;margin:8px 0 0}
+.cap-list li {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line,#cbd6e4)}
+.cap-list li p {font-size:.87rem}
+.cap-dialog {width:min(620px,calc(100% - 22px));padding:clamp(14px,4vw,22px);max-height:90dvh;overflow:auto;border:1px solid var(--line,#cbd6e4);border-radius:15px;background:var(--paper,#fff);color:var(--ink,#17263d)}
+.cap-dialog::backdrop {background:#101c38aa}
+.cap-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-top:12px}
+.cap-fields :is(.cap-actions,.cap-check,.cap-form-error,p) {grid-column:1/-1;margin:4px 0}
+.cap-fields .cap-check {display:flex;align-items:center;gap:9px;min-height:44px}
+.cap-check input {width:18px;height:18px;flex:none}
+.cap-report:not(.cap-preview) {display:none}
+.cap-report .cap-table-scroll {overflow-x:auto}
+.cap-report table {width:100%;border-collapse:collapse;table-layout:fixed}
+.cap-report :is(th,td) {padding:8px;text-align:left;border:1px solid var(--line,#cbd6e4)}
+.cap-report thead th {background:var(--look-surface,#edf2fa)}
+.cap-report-detail {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:720px) {.cap-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}.cap-report-detail {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px) {.cap-fields {grid-template-columns:minmax(0,1fr)}.cap-report :is(th,td) {padding:4px;font-size:.78rem}}
+@page {size:A4 portrait;margin:13mm}
+@media print {
+  body {background:#fff!important;margin:0!important;padding:0!important}
+  .vesa-workspace,.cap-dialog,#capacityMain>:not(.cap-report) {display:none!important}
+  #capacityMain {max-width:none;width:100%;padding:0;margin:0;color:#19283b}
+  #capacityMain .cap-report {display:block!important;border:0;padding:0;margin:0;color:#19283b;background:#fff;font:10.5pt/1.4 Arial,sans-serif}
+  .cap-report dt,.cap-report .cap-eyebrow {color:#536174}
+  .cap-report h2 {font-size:17pt}
+  .cap-report .cap-table-scroll {overflow:visible}
+  .cap-report tr {break-inside:avoid}
+  .cap-report thead {display:table-header-group}
+  .cap-report-detail {break-inside:avoid}
+  .cap-report :is(th,td) {border-color:#c6cfdb;font-size:10pt}
+}

@@ -20,7 +20,7 @@ class SiteIntegrityAudit {
       ...['aql','ppm','tna','costing','packing-container','order-commission','tech-pack-spec','purchase-order',
       'lc-payment','sampling-approval','fabric-trims','shipment-documentation','production-tracker',
       'factory-vendor','label-artwork-approval','buyer-crm','fabric-supplier-comparison',
-      'claims-disputes','product-development','chess-360'].map(name=>'apps/'+name+'/')];
+      'claims-disputes','product-development','chess-360','factory-capacity','freight-booking'].map(name=>'apps/'+name+'/')];
   }
   /** Convert one public page route to its repository HTML entrypoint. */
   entry(route){return route.endsWith('/')||route===''?route+'index.html':route}

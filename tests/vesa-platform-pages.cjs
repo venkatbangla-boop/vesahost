@@ -64,12 +64,13 @@ async function authenticatedProbe(browser,base,width,route,id){
     const expected=['aql','ppm','tna','costing','packing-container','order-commission',
       'tech-pack-spec','purchase-order','lc-payment','sampling-approval','fabric-trims',
       'shipment-documentation','production-tracker','factory-vendor','label-artwork-approval',
-      'buyer-crm','fabric-supplier-comparison','claims-disputes','product-development','chess-360']
+      'buyer-crm','fabric-supplier-comparison','claims-disputes','product-development','chess-360',
+      'factory-capacity','freight-booking']
       .map(slug=>'/apps/'+slug+'/').sort();
     assert.deepEqual(await page.locator('#appCatalogue a[href^="/apps/"]')
       .evaluateAll(nodes=>nodes.map(x=>x.getAttribute('href')).sort()),
-      expected,`${id}@${width}: all 20 routes retained without duplicate cards`);
-    assert.equal(await page.locator('.app-tile').count(),20,'all 20 workspaces render');
+      expected,`${id}@${width}: original 20 plus two workspaces retained without duplicate cards`);
+    assert.equal(await page.locator('.app-tile').count(),22,'all 22 workspaces render');
     if(width>=1280){
       const view=await page.evaluate(()=>{
         const catalogue=document.getElementById('appCatalogue'),
@@ -92,7 +93,7 @@ async function authenticatedProbe(browser,base,width,route,id){
       assert.ok(view.actionHeight>=44,'desktop app action remains clickable');
       assert.equal(view.homepageCss,false,'App Centre must not inherit public website CSS');
       assert.equal(view.tasks[0],'Inspect garments','first task uses plain action text');
-      assert.equal(new Set(view.tasks).size,20,'each tool has one distinct task label');
+      assert.equal(new Set(view.tasks).size,22,'each tool has one distinct task label');
     }
     assert.equal(await page.locator('#appCatalogue h3').evaluateAll(nodes=>
       nodes.every(n=>!/^VESA\s/i.test(n.textContent.trim()))),true,
@@ -110,7 +111,7 @@ async function authenticatedProbe(browser,base,width,route,id){
     await page.locator('#appSearch').fill('not-a-real-vesa-app-123');
     assert.equal(await page.locator('.app-tile').count(),0,'no false search matches');
     await page.locator('#appClear').click();
-    assert.equal(await page.locator('.app-tile').count(),20,'clear restores the catalogue');
+    assert.equal(await page.locator('.app-tile').count(),22,'clear restores the catalogue');
     await page.locator('#appCategoryLabel').click();
     const orders=page.locator('[data-app-group="orders"]');
     await orders.focus();
@@ -122,24 +123,40 @@ async function authenticatedProbe(browser,base,width,route,id){
     assert.equal(await page.locator('[data-app-id="aql"]').count(),1,'task search finds an app outside the prior category');
     assert.equal(await page.locator('#appSearch').evaluate(n=>document.activeElement===n),true,'search retains focus');
     await page.locator('#appClear').click();
-    assert.equal(await page.locator('.app-tile').count(),20,'all group restores all apps');
+    assert.equal(await page.locator('.app-tile').count(),22,'all group restores all apps');
     await page.locator('#appCategoryLabel').click();
     assert.equal(await page.locator('#app-group-games + .app-grid .app-tile').count(),1,'one app under the separate Games heading');
     assert.equal(await page.locator('#app-group-games + .app-grid [data-app-id="chess-360"] a').getAttribute('href'),'/apps/chess-360/');
     if(width===390){
       // Search the real localized catalogue with the actual words used for these jobs.
-      for(const locale of ['en','ta']){
+      const compare='/apps/packing-container/#po-packing-check',freight='/apps/freight-booking/',capacity='/apps/factory-capacity/';
+      const tasks=[['packing list','/apps/shipment-documentation/'],['PO packing list',compare],
+        ['பேக்கிங் லிஸ்ட்','/apps/shipment-documentation/'],['டம்மி பேக்கிங்க் லிஸ்டு',compare],
+        ['ஆர்டர் தேதிகள்','/apps/tna/'],['carton planning','/apps/packing-container/'],
+        ['inspect garments','/apps/aql/'],['factory capacity',capacity],['freight rate',freight]];
+      const localized={
+       en:[['PO vs packing list',compare]],
+       bn:[['পিও ও প্যাকিং তালিকা',compare],['কারখানার উৎপাদন সক্ষমতা',capacity],['মালবাহী দর',freight]],
+       hi:[['पीओ और पैकिंग सूची',compare],['फ़ैक्टरी क्षमता बुकिंग',capacity],['माल ढुलाई दर',freight]],
+       ta:[['பேக்கிங் லிஸ்ட் ஒப்பீடு',compare],['தொழிற்சாலை உற்பத்தித் திறன்',capacity],['சரக்கு கட்டணம்',freight]],
+       es:[['pedido y lista de empaque',compare],['capacidad de fábrica',capacity],['cotización de flete',freight]]
+      };
+      for(const locale of Object.keys(localized)){
         await page.evaluate(language=>window.VesaPrefs.setLanguage(language),locale);
-        for(const [query,route] of [['packing list','shipment-documentation'],['PO packing list','shipment-documentation'],
-          ['பேக்கிங் லிஸ்ட்','shipment-documentation'],['டம்மி பேக்கிங்க் லிஸ்டு','shipment-documentation'],
-          ['ஆர்டர் தேதிகள்','tna'],['carton planning','packing-container'],['inspect garments','aql']]){
+        for(const [query,route] of [...tasks,...localized[locale]]){
           await page.locator('#appSearch').fill(query);
           assert.equal(await page.locator('.app-tile').count(),1,locale+' '+query+' has exactly one app');
-          assert.equal(await page.locator('.app-tile a').getAttribute('href'),'/apps/'+route+'/',locale+' '+query+' opens the intended app');
+          assert.equal(await page.locator('.app-tile a').getAttribute('href'),route,locale+' '+query+' opens the intended task');
+        }
+        await page.locator('#appClear').click();
+        for(const [id,english] of [['factory-capacity','Factory Capacity Booking'],['freight-booking','Freight Quote & Booking']]){
+         const localizedName=await page.locator('#app-name-'+id).textContent();
+         assert.equal(localizedName,await page.evaluate(label=>VesaPrefs.ui(label),english));
+         assert.equal(localizedName===english,locale==='en',locale+' renders the localized app name');
         }
       }
       await page.evaluate(()=>window.VesaPrefs.setLanguage('en'));
-      await page.locator('#appClear').click();
+      assert.equal(await page.locator('#appSearch').inputValue(),'','locale restoration preserves empty search');
     }
   }
   if(id==='admin'){
@@ -177,7 +194,7 @@ async function authenticatedProbe(browser,base,width,route,id){
     await dialog.locator('[data-pref-language]').selectOption('bn');await dialog.locator('[data-pref-theme]').selectOption('pure-mono');
     if(id==='apps'){
       assert.equal(await page.locator('#appSearch').getAttribute('placeholder'),'অ্যাপ, কাজ বা রিপোর্ট খুঁজুন…','Bengali search text follows Settings');
-      assert.equal(await page.locator('.app-tile').count(),20,'language change retains all apps');
+      assert.equal(await page.locator('.app-tile').count(),22,'language change retains all apps');
     }
     await dialog.locator('footer button').click();
     assert.equal(await page.evaluate(()=>localStorage.getItem('vesa.appcentre.store.v1')),before,`${id}@${width}: preferences preserve auth/user store`);
