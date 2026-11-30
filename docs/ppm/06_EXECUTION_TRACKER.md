@@ -851,3 +851,17 @@ ROLLBACK: revert 800d074; no record migration or browser-data cleanup is require
 REVIEWER / VERDICT: ACCEPTED LOCAL SLICE — PPM's shared-shell adapter is proven. Shared U-G01 remains CONDITIONAL until AQL entrance/internal chrome is adapted and the cross-app visual gate is reconciled. Program percentages remain fixed.
 NEXT ACTION (ONE PRECISE STEP): audit AQL entrance/internal chrome against the unified contract and adapt only duplicate top-level owners while preserving frozen sampling, Ac/Re, inspection evidence and saved records.
 ```
+
+### PPM completed-form report audit — accepted local slice
+
+```text
+DATE / TIMEZONE: 2026-11-30 UTC
+BASE / RUNTIME RESULT: 32a00c0 / 49afaac
+FILES CHANGED (EXACT): apps/ppm/index.html; apps/ppm/languages.js; apps/ppm/report-service.js; apps/ppm/service-worker.js; apps/ppm/workspace.js; apps/ppm/tests/p-g07-reports.cjs; apps/ppm/tests/p-g11-offline-focus.cjs.
+FROZEN: checkpoint definitions, coverage/measurement/release logic, save format, record migration, login, provider and deployment state.
+REPRODUCED AND CORRECTED: PR02 offered a “one-page” summary but printed three pages; PR09 omitted a real meeting date; the full executive section omitted a required approval marked Approved but missing approver/date; PR08 did not explain every blocker; continuation markers accumulated; the draft style photo implied approval; selecting a new report type could leave the previous PDF downloadable. Runtime fixes preserve the full detail route, reset a stale result on changing mode and keep shell asset versions coherent.
+HUMAN WALKTHROUGH: New PPM, identity and order, checklist, Tools approval and measurement checks, follow-up/minutes, change review, HOLD, save, reload and Continue Last, Report/Prepare/Download and Print Report. A deliberately invalid GO returned specific corrective steps and did not replace HOLD; no signature was implied. The navy/white hierarchy and one-page buyer handoff were legible. The two-page approval register can still split an item around long proof when space runs out; detail remains visible on both pages. PDF output remains raster, so native text selection/accessibility was not proven by this slice.
+EMITTED AND VERIFIED: Chromium saved and resumed a synthetic 2,400-unit tee meeting, dated 2026-11-28, with two participants, two required approval gaps, an open assigned action, three synthetic photos, and an attachment reference. Coverage 4/121 = 3%; closure 2/121 = 2%; 72 critical blockers; HOLD. Chest 53.6 vs 52.0 cm, delta +1.6 outside range 51.2–53.2; length 67.5 vs 68.0 cm, delta −0.5 within 67–69. 12 native PDF variants: 32/1/1/2/1/1/1/7/1/1/13/1 pages; one separate one-page browser print capture; all 63 rendered and reviewed. Field extraction verified via saved form model plus English OCR because raster PDFs have no pdftotext layer. Long Tamil action evidence shaped and wrapped to three visible lines, preserving its final LAST-EVIDENCE-1842 token; no fabricated data or signatures.
+TESTS: P-G00, P-G04, P-G05, P-G07 (40 PDFs, 12 language/theme runs, stale-download rejection), G11 offline/fallback, and git diff --check passed. These are browser/local and synthetic fixture results, not production deployment, real photos/camera/gallery, screen-reader or physical handset acceptance.
+ROLLBACK: revert 49afaac; report helper, selector state and matching cache URLs flip together. No record changes or data migration.
+```
