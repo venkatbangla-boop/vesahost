@@ -16,9 +16,20 @@ test('single HTML and VESA shared shell only',()=>{
   assert.doesNotMatch(page,/(fetch\([^\)]*,\s*\{[^}]*method\s*:\s*['"]POST|\.sendBeacon\(|XMLHttpRequest\()/);
   assert.equal((page.match(/<header class="vesa-workspace"/g)||[]).length,0);
 });
-test('Costing G5 has one VESA shell identity and one short page title',()=>{
- assert.match(page, /<span class="costing-kicker">PERSONAL DEMO · LOCAL ONLY<\/span>/);
- assert.equal((page.match(/head\('Costing 360',/g)||[]).length,2,'Home and Editor title');
+test('Costing keeps one short page identity with complete Spanish dictionaries',()=>{
+ const ui=scripts.find(([,name])=>name==='ui')[2];
+ const dictionary=name=>vm.runInNewContext('('+ui.match(new RegExp('const '+name+'=(\\{[\\s\\S]*?\\n  \\});'))[1]+')');
+ const extra=dictionary('EXTRA');
+ assert.equal(extra.en.appTitle,'Costing 360');
+ assert.equal(extra.en.demoKicker,'PERSONAL DEMO · LOCAL ONLY');
+ assert.equal(extra.es.appTitle,'Costeo 360');
+ assert.match(ui, /<span class="costing-kicker">\$\{esc\(tr\('demoKicker'\)\)\}<\/span>/);
+ assert.equal((ui.match(/head\(tr\('appTitle'\),/g)||[]).length,2,'Home and Editor title');
+ for(const name of ['T','EXTRA']){
+  const copy=dictionary(name);
+  assert.deepEqual(Object.keys(copy.es).sort(),Object.keys(copy.en).sort(),name+' Spanish has every English key');
+  assert.ok(Object.values(copy.es).every(text=>typeof text==='string'&&text.trim()),name+' has no empty Spanish copy');
+ }
  assert.doesNotMatch(page,/costing-kicker">VESA 360/);
 });
 test('fixtures preserve exact calculations from costing ZIP',()=>{const r=E.calculate(clone());eq(r.summary.baseCostUsdPerPiece,1.6552);eq(r.summary.fobUsdPerPiece,1.6552/.96);eq(r.summary.commissionUsdPerPiece,(1.6552/.96)*.04);assert.equal(r.status,'DEMO_ONLY');});

@@ -90,6 +90,57 @@ def upload_for_command(page, command, path):
     handle.value.set_files(str(path))
 
 
+def verify_spanish_entry(browser, base):
+    """Exercise the actual Login preference and localized Costing editor without touching other fixtures."""
+    context = browser.new_context(viewport={'width':390, 'height':844},
+                                  has_touch=True, is_mobile=True)
+    try:
+        page = context.new_page()
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(base+'/login/', wait_until='domcontentloaded')
+        login_language = page.locator('[data-pref-language]')
+        login_language.select_option('es')
+        require(page.locator('html').get_attribute('lang') == 'es',
+                'Spanish is selected on the actual Login screen')
+        page.locator('#loginForm button[type="submit"]').tap()
+        page.wait_for_url('**/apps/')
+        require(page.locator('html').get_attribute('lang') == 'es',
+                'Login Spanish persists into App Centre')
+        page.locator('#appCatalogue a[href="/apps/costing/"]').tap()
+        page.wait_for_url('**/apps/costing/')
+        require(page.locator('html').get_attribute('lang') == 'es'
+                and page.locator('#costingMain h1').text_content() == 'Costeo 360',
+                'Costing opens from App Centre with the Spanish body title')
+        commands = page.locator('.costing-start-actions')
+        require(commands.locator('[data-cmd="new"]').text_content() == 'Nuevo costeo'
+                and commands.locator('[data-cmd="resume"]').text_content() == 'Continuar último costeo',
+                'Actual Spanish new and resume controls are translated')
+        commands.locator('[data-cmd="practice"]').tap()
+        page.locator('[data-section="style"]').tap()
+        original_style = page.locator('[data-style="styleNo"]').input_value()
+        require(bool(original_style), 'Synthetic practice record uses the existing style ID')
+        tab = page.locator('[data-section="lines"]')
+        require(tab.text_content() == 'Partidas de costo', 'Spanish Costing line tab is translated')
+        tab.tap()
+        require(page.locator('[data-cmd="add"]').text_content() == 'Añadir partida de costo'
+                and page.locator('[data-line="0"][data-lkey="rate"]').get_attribute('aria-label') == 'Precio unitario'
+                and page.locator('[data-line="0"][data-lkey="sourceRef"]').get_attribute('aria-label') == 'Referencia de la fuente',
+                'Spanish edit action and same editable rate/source fields have correct labels')
+        page.locator('[data-cmd="consumption"]').tap()
+        dialog = page.locator('.costing-dialog[open]')
+        body = dialog.inner_text()
+        require('Prendas por trazo de corte' in body and 'El área ya incluye el encogimiento' in body,
+                'Spanish fabric tools use accurate apparel terminology, not machine mistranslations')
+        dialog.locator('[data-cmd="dismiss"]').tap()
+        page.locator('[data-section="style"]').tap()
+        require(page.locator('[data-style="styleNo"]').input_value() == original_style,
+                'Spanish copy does not translate or alter record values')
+        require(not errors, 'Spanish Login to Costing has no uncaught page errors')
+    finally:
+        context.close()
+
+
 def main():
     require((ROOT / 'js/vesa-workspace-shell.js').is_file(), 'Original shared shell exists in full checkout')
     require((ROOT / 'js/auth.js').is_file(), 'Original local login adapter exists in full checkout')
@@ -312,6 +363,9 @@ def main():
         page.locator('.vesa-settings-dialog [data-pref-theme]').select_option('clear-blue')
         require(page.locator('html').get_attribute('data-dark') == 'false',
                 'Actual VESA Settings restores the shared light theme')
+        page.locator('.vesa-settings-dialog[open]').evaluate("""(dialog) => {
+          dialog.addEventListener('close', () => { dialog.dataset.costingTestClose = 'observed'; }, {once:true});
+        }""")
         page.locator('.vesa-settings-dialog button[aria-label="Close settings"]').click()
         page.locator('.vesa-settings-dialog[open]').wait_for(state='hidden', timeout=8000)
         require(not page.locator('.vesa-settings-dialog[open]').count(),
@@ -320,7 +374,8 @@ def main():
         # opening button asynchronously. Wait for that lifecycle before moving
         # focus to File; otherwise the pending restoration steals Enter.
         page.wait_for_function(
-            "() => document.activeElement === document.querySelector('.vesa-workspace [data-vesa-user]')",
+            """() => document.querySelector('.vesa-settings-dialog')?.dataset.costingTestClose === 'observed'
+              && document.activeElement === document.querySelector('.vesa-workspace [data-vesa-user]')""",
             timeout=8000)
         require(record_snapshot(page) == before_corruption,
                 'Settings close/focus restoration never alters Costing records')
@@ -342,7 +397,7 @@ def main():
         require(page.locator('.costing-dialog[open]').count() == 0,
                 'Keyboard Escape dismisses the File command dialog')
 
-        for lang in ('bn','hi','ta','en'):
+        for lang in ('bn','hi','ta','es','en'):
             change_language(page,lang)
             require(page.locator('h1').count()>=1 and page.locator('.vesa-workspace').count()==1, f'{lang.upper()} mode keeps the unified workspace')
         for width in (320,390,640,768,1024,1280):
@@ -397,7 +452,9 @@ def main():
 
         require(not off_origin,'No external network requests during local-only workflow')
         require(not errors,'No uncaught browser JavaScript errors')
-        context.close();browser.close()
+        context.close()
+        verify_spanish_entry(browser, base)
+        browser.close()
     print('VESA_COSTING_REAL_INTEGRATION_ACCEPTANCE: PASS',flush=True)
 
 
