@@ -254,16 +254,38 @@ body { margin: 0; background: #fbf8f1; }
 .vesa-showcase.with-collections[data-mode="inline"] { height: auto; min-height: 0; }
 
 
-/* Product Focus film is optional and independent of the image inspection layer.
-   No stage or iframe height depends on whether a clip is ready. */
-.vesa-showcase .product-motion-status { margin: 8px 0 0; display: block; color: #4e6057; font-size: 13px; }
-.vesa-showcase .product-film {
-  position: absolute; inset: 9px 0; z-index: 4; display: grid; place-items: center;
-  pointer-events: none;
+/* The hero has one media node: the still or its transparent animated replacement.
+   Expand the actual stage, not a video card; controls retain 44px touch targets. */
+.vesa-showcase .product-motion-status { margin: 6px 0 0; color: #4e6057; font-size: 12px; }
+.vesa-showcase.with-collections .collection-nav { padding-block: 9px; }
+.vesa-showcase .collection-trigger { min-height: 44px; padding-block: 6px; }
+.vesa-showcase .scene { margin-block: 6px 8px; }
+.vesa-showcase .hero { inset: 2px 15% 3px; }
+.vesa-showcase .hero[data-frame="portrait"] img, .vesa-showcase .hero img.product-motion-image {
+  width: 100%; max-width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
 }
-.vesa-showcase .product-film video {
-  display: block; height: 100%; width: auto; max-width: 86%; min-height: 0;
-  max-height: 100%; object-fit: contain; aspect-ratio: 2 / 3;
-  border-radius: 12px; background: #f6f3ed; box-shadow: 0 12px 22px #31413623;
+.vesa-showcase .control-zone { padding-block: 5px 8px; }
+.vesa-showcase .transport-actions button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.vesa-showcase .transport-actions svg { width: 17px; height: 17px; }
+.vesa-showcase .garment-switch button { font-size: 13px; padding: 5px 12px; min-height: 44px; }
+@media (min-width: 701px) {
+  .vesa-showcase.with-collections .masthead { min-height: 54px; }
+  .vesa-showcase[data-mode="inline"] .presentation { min-height: 600px; }
 }
-.vesa-showcase[data-product-film="playing"] .hero img { visibility: hidden; }
+@media (max-width: 700px) {
+  .vesa-showcase.with-collections .masthead { padding-block: 6px; min-height: 46px; }
+  .vesa-showcase.with-collections .collection-nav { padding-block: 5px; }
+  .vesa-showcase .collection-controls { gap: 5px; }
+  .vesa-showcase .collection-trigger { padding: 4px 5px; min-height: 44px; font-size: 12px; }
+  .vesa-showcase .presentation { grid-template-rows: clamp(365px, 53svh, 500px) auto; }
+  /* Inline iframe height is derived from content; never use its self height. */
+  .vesa-showcase[data-mode="inline"] .presentation { grid-template-rows: clamp(365px, 108vw, 480px) auto; }
+  .vesa-showcase .scene { margin-block: 2px 5px; }
+  .vesa-showcase .hero { inset: 0 3% 3px; }
+  .vesa-showcase .side-model { inset-inline: 29%; }
+  .vesa-showcase .copy { padding-block: 4px 7px; }
+  .vesa-showcase .headline-mask { margin-block: 3px 7px; }
+  .vesa-showcase h1 { font-size: clamp(25px, 6vw, 35px); }
+  .vesa-showcase .detail-slot { min-height: 30px; padding-top: 5px; }
+  .vesa-showcase .inspection-help { font-size: 12px; }
+}

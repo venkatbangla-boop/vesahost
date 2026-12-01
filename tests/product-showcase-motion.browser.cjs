@@ -1,188 +1,125 @@
-/**
- * End-to-end compatibility proof for the existing public Showcase.
- * Run with Node and Playwright. It uses a disposable origin and no business data.
- * Covers browser video, responsive touch, races, photo fallback and an old-to-new
- * service-worker update. Touch emulation is not physical Android/iPhone testing.
- */
+/** Verify inline transparent pose playback and navigation against a disposable origin. */
 'use strict';
-const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const path=require('node:path');
-const http=require('node:http');
-const {execFileSync}=require('node:child_process');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 
-class MotionBrowserProof {
-  /** Own a private disposable origin, temporary browser and evidence folder. */
-  constructor(){
-    this.root=path.resolve(__dirname,'..'); this.cases=[];this.media=[];
-    this.legacy=false;this.disableMotion=false;this.out=process.env.VESA_MOTION_EVIDENCE||'/tmp/vesa-motion-evidence';
+class AlphaBrowserProof {
+  /** Bind the repository fixture, catalogue coverage and optional pilot mode. */
+  constructor() {
+    this.root=path.resolve(__dirname,'..');
+    this.records=JSON.parse(fs.readFileSync(path.join(this.root,'product-showcase/catalogue.json')));
+    this.out=process.env.VESA_MOTION_EVIDENCE||'/tmp/vesa-alpha-proof';
     fs.mkdirSync(this.out,{recursive:true});
   }
-  /** Serve local immutable files, supporting actual byte ranges for video requests. */
-  serve(req,res){
-    try {
-      const route=new URL(req.url,'http://localhost').pathname;
-      let p=path.resolve(this.root,'.'+route);
-      if(p!==this.root&&!p.startsWith(this.root+path.sep))return res.writeHead(403).end();
-      if(fs.statSync(p).isDirectory())p=path.join(p,'index.html');
-      let bytes=fs.readFileSync(p);
-      if(this.legacy&&(route==='/service-worker.js'||route.startsWith('/product-showcase/')&&['.html','.js','.css'].includes(path.extname(p)))) {
-        const original=path.relative(this.root,p);
-        bytes=execFileSync('git',['show','2fedbeec739cc70090f0d0791b18867490c85f21:'+original],{cwd:this.root});
-      }
-      const type={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.mp4':'video/mp4','.webm':'video/webm','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg'}[path.extname(p)]||'application/octet-stream';
-      const head={'Content-Type':type,'Cache-Control':'no-store'};
-      const isMotion=route.startsWith('/product-showcase/motion/');
-      if(isMotion&&this.disableMotion)return res.writeHead(503,head).end();
-      if(isMotion)head['Accept-Ranges']='bytes';
-      if(isMotion&&req.headers.range) {
-        const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
-        if(!m)return res.writeHead(416).end();
-        const start=Number(m[1]),end=Math.min(m[2]?Number(m[2]):bytes.length-1,bytes.length-1);
-        if(start>end)return res.writeHead(416).end();
-        head['Content-Range']='bytes '+start+'-'+end+'/'+bytes.length;
-        head['Content-Length']=end-start+1;
-        this.media.push({route,range:req.headers.range,status:206,contentRange:head['Content-Range']});
-        return res.writeHead(206,head).end(bytes.subarray(start,end+1));
-      }
-      if(isMotion)this.media.push({route,status:200});
-      res.writeHead(200,head).end(bytes);
+  /** Serve immutable candidates with media types and no cache masking. */
+  serve(req,res) {
+    let f=path.resolve(this.root,'.'+new URL(req.url,'http://127.0.0.1').pathname);
+    if(!f.startsWith(this.root+path.sep)&&f!==this.root)return res.writeHead(403).end();
+    try{
+      if(fs.statSync(f).isDirectory())f=path.join(f,'index.html');
+      const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.json':'application/json','.svg':'image/svg+xml'};
+      res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});
+      res.end(fs.readFileSync(f));
     }catch{res.writeHead(404).end();}
   }
-  /** Wait for the expected ID's photo to be settled before a visitor action. */
-  async ready(page,id){
-    const root=page.locator('#experience[data-scene-ready=true]');
-    await root.waitFor();
-    await page.locator('.hero[data-id="'+id+'"] img').waitFor({state:'visible'});
-    assert.equal(await page.locator('#style-id').textContent(),id);
+  /** Assert a genuine single-slot replacement, with no opaque clip or hidden still layered over it. */
+  async loaded(p,id) {
+    const el=p.locator('.cast.active .hero[data-id="'+id+'"] > img.product-motion-image');
+    await el.waitFor({timeout:13000});
+    assert.equal(await p.locator('.cast.active .hero > *').count(),1);
+    assert.equal(await p.locator('#product-film,#product-motion,.cast.active .hero video').count(),0);
+    assert.equal(await el.evaluate(i=>i.complete&&i.naturalWidth===432&&getComputedStyle(i).backgroundColor==='rgba(0, 0, 0, 0)'),true);
+    assert.match(await el.getAttribute('src'),new RegExp('/alpha-motion/'+id+'\\.webp$'));
+    return el;
   }
-  /** Observe real decoding and playback, not just a DOM video element. */
-  async active(page,id){
-    const media=page.locator('#product-film video');
-    await page.locator('#experience[data-product-film=playing]').waitFor();
-    await media.evaluate(v=>new Promise((resolve,reject)=>{
-      let t=0;const id=setInterval(()=>{if(v.currentTime>.06&&v.readyState>=2){clearInterval(id);resolve(true);}else if(++t>80){clearInterval(id);reject(new Error('Video did not advance'));}},50);
-    }));
-    const props=await media.evaluate(v=>({src:v.currentSrc,muted:v.muted,loop:v.loop,inline:v.playsInline}));
-    assert.ok(new RegExp('/'+id+'\\.(mp4|webm)$').test(props.src)&&props.muted&&props.loop&&props.inline);
-    return media;
-  }
-  /** Exercise automatic playback, transport, detail fallback and stale media cancellation. */
-  async desktop(){
-    const c=await this.browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
-    const p=await c.newPage(), errors=[];
+  /** Capture visible motion and verify desktop/phone layout, still fallback and controls. */
+  async pilot(mobile) {
+    const ctx=await this.browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block'});
+    const p=await ctx.newPage(),errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     try{
-      await p.goto(this.base+'/product-showcase/?mode=modal&item=M01');
-      assert.equal(await p.locator('#product-motion').count(),0);
-      const v=await this.active(p,'M01');
-      await p.screenshot({path:path.join(this.out,'desktop-film.png')});
-      assert.equal(await p.locator('.hero img').evaluate(im=>im.complete&&getComputedStyle(im).visibility==='hidden'),true);
-      await v.evaluate(video=>{video.currentTime=video.duration-.15;});
-      await p.waitForFunction(()=>{const v=document.querySelector('#product-film video');return v&&v.currentTime>.02&&v.currentTime<.75;});
-      await p.locator('#play').click();
-      await this.ready(p,'M01');
-      await p.locator('#play').click();
-      await this.active(p,'M01');
-      await p.waitForFunction(()=>document.querySelector('#style-id')?.textContent!=='M01',null,{timeout:13000});
-      const next=await p.locator('#style-id').textContent();
-      await this.active(p,next);
-      await p.locator('#garment-switch button:not([hidden])').first().click();
-      await p.locator('#product-film video').waitFor({state:'detached'});
-      await this.ready(p,next);
-      await p.locator('#open-index').click();
-      await p.locator('#search').fill('L03');
-      await p.locator('.index-item[data-id=L03]').click();
-      await this.active(p,'L03');
-      await p.locator('#scene').press('Escape');
-      await this.ready(p,'L03');
-      assert.deepEqual(errors,[]);
-      this.cases.push('desktop initial render, loop, transport, slideshow advance, detail inspection and search');
-    }finally{await c.close();}
-  }
-  /** Touch navigation, failed media and reduced-motion behavior at a phone viewport. */
-  async mobile(){
-    const c=await this.browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
-    const p=await c.newPage(),errors=[];
-    p.on('pageerror',e=>errors.push(e.message));
-    try{
-      await p.route('**/motion/K55.*',r=>r.abort('internetdisconnected'));
-      await p.goto(this.base+'/product-showcase/?mode=modal&item=K55');
-      await p.getByText('Motion unavailable. Showing the original photo.').waitFor();
-      await this.ready(p,'K55');
-      let release;
-      await p.route('**/motion/*',async r=>{await new Promise(x=>release=x);await r.continue().catch(()=>{});},{times:1});
-      await p.locator('#next').tap();
-      await p.locator('#experience[data-product-film=loading]').waitFor();
-      const pending=await p.locator('#style-id').textContent();
-      await p.locator('#next').tap();
-      const next=await p.locator('#style-id').textContent();
-      assert.ok(next!=='K55'&&next!==pending);release?.();
-      await this.active(p,next);
-      await p.locator('#product-film').screenshot({path:path.join(this.out,'touch-film.png')});
+      await p.goto(this.base+'/product-showcase/?mode=modal&item=K14');
+      const image=await this.loaded(p,'K14');
+      const {height,width}=await image.boundingBox();
+      assert.ok(height>=(mobile?403:540)&&width>0,{height,width});
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-      await p.emulateMedia({reducedMotion:'reduce'});
-      await this.ready(p,next);assert.equal(await p.locator('#product-film video').count(),0);
+      await p.screenshot({path:path.join(this.out,mobile?'phone.png':'desktop.png'),fullPage:true});
+      const first=await image.screenshot();
+      let changed=false;
+      for(let i=0;i<9&&!changed;i++){
+        await p.waitForTimeout(178);
+        const next=await image.screenshot();
+        changed=!first.equals(next);
+      }
+      assert.equal(changed,true,'decoded animated image should visibly change');
+      const act=async l=>mobile?l.tap():l.click();
+      await act(p.locator('#play'));
+      const still=p.locator('.cast.active .hero > img:not(.product-motion-image)');
+      await still.waitFor();
+      const original=await still.getAttribute('src');assert.ok(original.endsWith('/K14.webp')&&!original.includes('/alpha-motion/'));
+      await act(p.locator('#play'));
+      await this.loaded(p,'K14');
+      await p.emulateMedia({reducedMotion:'reduce'});await still.waitFor();
+      assert.equal(await still.getAttribute('src'),original);
       assert.deepEqual(errors,[]);
-      this.cases.push('phone touch, failed media still, stale download cancelled, layout, reduced motion');
-    }finally{await c.close();}
+      console.log(mobile?'phone pilot passed':'desktop pilot passed',{height,width});
+    }finally{await ctx.close();}
   }
-  /** Start with old cache policy; upgrade in-place and verify exact Range delivery and absence from CacheStorage. */
-  async warm(){
-    this.legacy=true;
-    const c=await this.browser.newContext({viewport:{width:1024,height:840}});
-    const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  /** Verify graceful fallback with an intentionally blocked clip, then navigate using search and arrows. */
+  async interactions() {
+    const ctx=await this.browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+    const p=await ctx.newPage();
     try{
-      await p.goto(this.base+'/product-showcase/?mode=modal&item=M01');
-      await p.evaluate(async()=>{await navigator.serviceWorker.register('/service-worker.js');await navigator.serviceWorker.ready;});
-      await p.waitForFunction(()=>navigator.serviceWorker.controller);
-      assert.ok(await p.evaluate(()=>caches.has('vesa-v136-showcase-motion')));
-      assert.equal(await p.locator('#product-motion').count(),1);
-      this.legacy=false;
-      await p.evaluate(async()=>{
-        const reg=await navigator.serviceWorker.getRegistration('/');
-        const swapped=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
-        await reg.update();await swapped;
-      });
-      await p.waitForFunction(async()=>await caches.has('vesa-v137-inline-product-motion')&&!(await caches.has('vesa-v136-showcase-motion')));
-      await p.reload();const media=await this.active(p,'M01');
-      await media.evaluate(v=>{v.currentTime=1.6;});
-      const response=await p.evaluate(async()=>{
-        const r=await fetch('/product-showcase/motion/M01.mp4',{headers:{Range:'bytes=0-63'}});
-        return [r.status,r.headers.get('Content-Range'),(await r.arrayBuffer()).byteLength];
-      });
-      assert.equal(response[0],206);assert.match(response[1],/^bytes 0-63\/\d+$/);assert.equal(response[2],64);
-      assert.equal(await p.evaluate(async()=>{for(const k of await caches.keys()){const cc=await caches.open(k);if((await cc.keys()).some(r=>r.url.includes('/product-showcase/motion/')))return false;}return true;}),true);
-      this.cases.push('warm worker successfully upgraded, valid Range and Content-Range, no video cache');
-    }finally{this.legacy=false;this.disableMotion=false;await c.close();}
-  }
-  /** Existing external homepage/iframe entry ownership remains independently testable. */
-  async embedded(){
-    const c=await this.browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
-    const p=await c.newPage();
-    try{
+      await p.route('**/alpha-motion/K14.webp',r=>r.abort());
+      await p.goto(this.base+'/product-showcase/?mode=modal&item=K14');
+      await p.getByText('Motion unavailable. Showing the original photo.').waitFor();
+      assert.match(await p.locator('.cast.active .hero img').getAttribute('src'),/\/K14\.webp$/);
+      await p.locator('#open-index').tap();
+      await p.locator('#search').fill('M02');
+      await p.locator('.index-item[data-id=M02]').tap();
+      await this.loaded(p,'M02');
+      await p.locator('#next').tap();
+      const next=await p.locator('#style-id').textContent();assert.notEqual(next,'M02');
+      await this.loaded(p,next);
+      await p.locator('#previous').tap();
+      await this.loaded(p,'M02');
+      await p.locator('#garment-switch button:not([hidden])').first().tap();
+      await p.locator('.cast.active .hero > img:not(.product-motion-image)').waitFor();
       await p.goto(this.base+'/#product-showcase');
       await p.locator('#product-showcase').scrollIntoViewIfNeeded();
-      const f=p.frameLocator('#vesa-showcase-inline');
-      await f.locator('#experience[data-scene-ready=true]').waitFor();
-      await f.locator('#experience[data-product-film=playing]').waitFor();
-      await p.locator('a[data-vesa-product]').first().tap();
-      await p.locator('#vesa-showcase-dialog[open]').waitFor();
-      await f.locator('#product-film video').waitFor({state:'detached'});
-      await p.locator('#vesa-showcase-close').tap();
-      this.cases.push('homepage inline preview plays and releases on modal takeover');
-    }finally{await c.close();}
+      const frame=p.frameLocator('#vesa-showcase-inline');
+      await frame.locator('.cast.active .hero > img.product-motion-image').waitFor({timeout:13000});
+      console.log('fallback, search, next/previous, garment details and homepage embed passed');
+    }finally{await ctx.close();}
   }
-  /** Execute proof against a fresh static server and close every subprocess/resource. */
+  /** Check every ID through the browser route with independent touch and desktop sessions. */
+  async catalogue() {
+    const ids=this.records.map(r=>r.id);assert.equal(new Set(ids).size,121);
+    const results=[];
+    await Promise.all(Array.from({length:5},(_,i)=>(async()=>{
+      const ctx=await this.browser.newContext({viewport:i%2?{width:390,height:844}:{width:1280,height:768},serviceWorkers:'block'});
+      const p=await ctx.newPage();
+      try{
+        for(const id of ids.filter((_,n)=>n%5===i)){
+          await p.goto(this.base+'/product-showcase/?mode=modal&item='+id,{waitUntil:'domcontentloaded'});
+          await this.loaded(p,id);results.push(id);
+        }
+      }finally{await ctx.close();}
+    })()));
+    assert.equal(new Set(results).size,121);
+    fs.writeFileSync(path.join(this.out,'all-121.json'),JSON.stringify(results.sort(),null,2));
+    console.log('121/121 played in the main image slot');
+  }
+  /** Run proof and tear down the browser and local server even if a check fails. */
   async run(){
     const server=http.createServer((q,r)=>this.serve(q,r));
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     this.base='http://127.0.0.1:'+server.address().port;
-    this.browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-    try{await this.desktop();await this.mobile();await this.warm();await this.embedded();}
-    finally{await this.browser.close();await new Promise(resolve=>server.close(resolve));}
-    console.log(JSON.stringify({verdict:'accepted',cases:this.cases,range206:this.media.filter(x=>x.status===206).length,scope:'Chromium desktop and simulated mobile'},null,2));
+    try{
+      this.browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+      await this.pilot(false);await this.pilot(true);
+      if(!process.env.VESA_ALPHA_PILOT){await this.interactions();await this.catalogue();}
+    }finally{await this.browser?.close();await new Promise(resolve=>server.close(resolve));}
   }
 }
-new MotionBrowserProof().run().catch(e=>{console.error(e);process.exitCode=1;});
+new AlphaBrowserProof().run().catch(e=>{console.error(e);process.exitCode=1});
