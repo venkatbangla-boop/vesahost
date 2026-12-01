@@ -28,7 +28,7 @@ class ProductMotion {
   /** Resolve the single same-origin animation URL for a validated catalogue ID. */
   get url() {
     // Only replacements reuse asset IDs; the query keeps older cached media from resurfacing.
-    const version = ['K38','K48','K58'].includes(this.current) ? '?v=20261201-collections1' : '';
+    const version = ['K38','K48','K55','K58'].includes(this.current) ? '?v=20261201-human1' : '';
     return '/product-showcase/alpha-motion/' + this.current + '.webp' + version;
   }
   /** Adopt the first mounted motion or latch its failure without a delayed retry. */

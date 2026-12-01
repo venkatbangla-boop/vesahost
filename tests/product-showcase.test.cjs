@@ -94,7 +94,7 @@ class ShowcaseReleaseVerifier {
     const changed=execFileSync('git',['diff','--name-only',scopeBaseline,'--'],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n').filter(Boolean);
     const allowed=new Set(['index.html','service-worker.js','product-showcase/index.html','product-showcase/catalogue.js','product-showcase/catalogue.json','product-showcase/bootstrap.js','product-showcase/host.js','product-showcase/category-navigation.js','product-showcase/garment-details.js','product-showcase/product-motion.js','tests/product-showcase.test.cjs','tests/product-showcase-category.test.cjs','tests/product-showcase-assets.py','tests/product-showcase-motion.browser.cjs','tests/product-showcase-zoom.browser.cjs']);
     const newFiles=new Set();
-    for(const id of ['K38','K48','K58'])for(const dir of ['assets','alpha-motion'])allowed.add('product-showcase/'+dir+'/'+id+'.webp');
+    for(const id of ['K38','K48','K55','K58'])for(const dir of ['assets','alpha-motion'])allowed.add('product-showcase/'+dir+'/'+id+'.webp');
     for(const record of this.records.slice(121))for(const dir of ['assets','alpha-motion'])newFiles.add('product-showcase/'+dir+'/'+record.id+'.webp');
     for(const file of changed.filter(file=>oldFiles.has(file)))assert.ok(allowed.has(file),'Unexpected original-file change: '+file);
     const present=execFileSync('git',['ls-files','--cached','--others','--exclude-standard'],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n').filter(Boolean);
@@ -126,9 +126,9 @@ class ShowcaseReleaseVerifier {
   /** Only advance the existing cache identity; media, precache and routing stay frozen. */
   cache() {
     const after=this.read('service-worker.js');
-    const restored=HomeIntroOnceVerifier.replaceOnce(after,"const CACHE='vesa-v140-collections';","const CACHE='vesa-v139-motion-first';",'Showcase cache identity');
+    const restored=HomeIntroOnceVerifier.replaceOnce(after,"const CACHE='vesa-v141-human-visuals';","const CACHE='vesa-v139-motion-first';",'Showcase cache identity');
     assert.equal(restored,this.baseline('service-worker.js'),'Service-worker policy changed');
-    this.report.cache={before:'vesa-v139-motion-first',after:'vesa-v140-collections',all_other_bytes_unchanged:true};
+    this.report.cache={before:'vesa-v139-motion-first',after:'vesa-v141-human-visuals',all_other_bytes_unchanged:true};
   }
 
   /** Compile actual modules without running entry points; checks current bytes only. */

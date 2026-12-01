@@ -287,7 +287,10 @@ class CategoryReleaseVerifier {
     const details=new f.owners.GarmentDetails(root);
     // Pixel decoding is independently covered by the asset gate and browser review.
     details.prepareMask=()=>Promise.resolve(false);
-    const productIds=new Set(['K38','K48','K55','K58']);
+    const productIds=new Set();
+    for(const id of ['K38','K48','K55','K58']) {
+      assert.equal(this.records.find(item=>item.id===id)?.presentation,'model',id+' uses a human-model visual');
+    }
     for(const record of this.records){
       details.update(record);
       assert.equal(details.record,record);

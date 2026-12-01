@@ -51,7 +51,7 @@ class ShowcaseBootstrap {
     this.listen(this.root,'vesa:destroy',()=>this.destroy());
     this.observeHeight();
     try {
-      const source=new URL('catalogue.json?v=20261201-collections1',location.href);
+      const source=new URL('catalogue.json?v=20261201-human1',location.href);
       this.fetchTimer=window.setTimeout(()=>this.fetchController.abort(),15000);
       const response=await fetch(source.href,{credentials:'same-origin',signal:this.fetchController.signal});
       if(!response.ok)throw new Error('Catalogue request failed');
@@ -90,7 +90,7 @@ class ShowcaseBootstrap {
       if(!item||typeof item.id!=='string'||!(/^[MLK]\d{2}$/).test(item.id)||
         typeof item.name!=='string'||item.name.length>180||!groups.has(item.group)||
         item.image !== '/product-showcase/assets/' + item.id + '.webp' +
-          (['K38','K48','K58'].includes(item.id) ? '?v=20261201-collections1' : '')) {
+          (['K38','K48','K55','K58'].includes(item.id) ? '?v=20261201-human1' : '')) {
         throw new Error('Invalid product asset');
       }
     }

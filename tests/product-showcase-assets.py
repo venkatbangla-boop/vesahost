@@ -53,7 +53,7 @@ class ShowcaseAssetVerifier:
         restored, hashes, dimensions, bytes_total = [], set(), [], 0
         for index, row in enumerate(records):
             item = row["id"]
-            version = "?v=20261201-collections1" if item in {"K38","K48","K58"} else ""
+            version = "?v=20261201-human1" if item in {"K38","K48","K55","K58"} else ""
             assert row["image"] == f"/product-showcase/assets/{item}.webp{version}", item
             asset = self.feature / "assets" / f"{item}.webp"
             raw = asset.read_bytes()
@@ -104,7 +104,7 @@ class ShowcaseAssetVerifier:
             "reviewed_source_sha256": actual,
             "original_91_exactly_preserved": True,
             "new_individual_images": 34,
-            "revised_individual_images": 3,
+            "revised_individual_images": 4,
         }
 
 
