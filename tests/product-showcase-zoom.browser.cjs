@@ -55,7 +55,7 @@ class ZoomBrowserAcceptance {
     page.on('pageerror',error=>errors.push(error.message));
     page.on('request',request=>{if(request.url().includes('/hd-assets/'))hdRequests.push(request.url());});
     try {
-      await page.goto(this.base+'/product-showcase/?item=K27',{waitUntil:'domcontentloaded'});
+      await page.goto(this.base+'/product-showcase/?group=baby&item=K27',{waitUntil:'domcontentloaded'});
       await this.mainReady(page,'K27');
       assert.equal(await page.locator('#zoom-dialog,#expand-view').count(),0);
       assert.notEqual(await page.locator('.hero').evaluate(el=>getComputedStyle(el).cursor),'zoom-in');
