@@ -29,7 +29,7 @@ class SceneDirector {
    * Preview buttons expose only selection IDs; the controller handles navigation.
    * Each asset remains one individual model. Main-only .hero is the detail contract.
    */
-  makeCast(record, neighbors) {
+  makeCast(record, neighbors, primaryMotion=null) {
     const cast=document.createElement('div'); cast.className='cast active';
     const entries=[...neighbors.filter(entry=>Math.abs(entry.pos)===1),{item:record,pos:0}];
     const seen=new Set();
@@ -45,7 +45,9 @@ class SceneDirector {
         actor.setAttribute('aria-label',`${pos<0?'Previous':'Next'} product: ${item.name}`);
         actor.title=item.name; actor.dataset.imageReady='false';
       }
-      const image=document.createElement('img'); image.src=item.image;
+      const image=document.createElement('img');
+      if(pos===0&&primaryMotion) image.className='product-motion-image';
+      image.src=pos===0&&primaryMotion?primaryMotion:item.image;
       image.alt=pos===0?item.name+(item.presentation==='product'?' product':' model'):'';
       image.draggable=false; image.decoding='async';
       actor.append(image); cast.append(actor);
@@ -94,7 +96,7 @@ class SceneDirector {
    * Source data, image pixels and user play preference are never modified. Failed main
    * decoding produces a readable local error; later selection can recover normally.
    */
-  async show(record, neighbors=[], direction=1, initial=false) {
+  async show(record, neighbors=[], direction=1, initial=false, primaryMotion=null) {
     if(this.destroyed)return false;
     const version=++this.version;
     this.cancelAnimations();
@@ -105,14 +107,14 @@ class SceneDirector {
       for(const button of this.active.querySelectorAll('.side-model'))button.disabled=true;
     }
     this.root.dataset.sceneReady='false'; this.stage.setAttribute('aria-busy','true');
-    const next=this.makeCast(record,neighbors), image=next.querySelector('.hero img');
+    const next=this.makeCast(record,neighbors,primaryMotion), image=next.querySelector('.hero img');
     const art=this.directions[record.group];
     this.root.style.setProperty('--scene-rgb',art.rgb);
     this.root.querySelector('#chapter').textContent=art.chapter;
     this.root.querySelector('#style-id').textContent=record.id;
     this.root.querySelector('#style-name').textContent=record.name;
     for(const actor of next.querySelectorAll('.side-model'))this.preparePreview(actor,version);
-    try { await image.decode(); }
+    try { await this.decodePrimary(image,record.image,Boolean(primaryMotion),version); }
     catch(error) {
       if(version!==this.version||this.destroyed)return false;
       this.active=null;
@@ -144,6 +146,24 @@ class SceneDirector {
     }
     if(version!==this.version||this.destroyed)return false;
     this.settle(); return true;
+  }
+  /**
+   * Open the animated image before attaching the new cast. On a specific error
+   * or deadline, load the still once instead; never show both in succession.
+   */
+  async decodePrimary(image,still,animated,version) {
+    if(!animated) return image.decode();
+    let timer;
+    try {
+      await Promise.race([image.decode(),new Promise((_,reject)=>{
+        timer=window.setTimeout(()=>reject(new Error('Motion load timed out')),5500);
+      })]);
+    } catch(error) {
+      if(version!==this.version||this.destroyed)throw error;
+      image.classList.remove('product-motion-image');
+      image.src=still;
+      await image.decode();
+    } finally {window.clearTimeout(timer);}
   }
   /**
    * Finish the active transition immediately. An unresolved decode remains unready;

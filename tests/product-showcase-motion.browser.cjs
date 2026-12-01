@@ -65,6 +65,51 @@ class AlphaBrowserProof {
       console.log(mobile?'phone pilot passed':'desktop pilot passed',{height,width});
     }finally{await ctx.close();}
   }
+  /** On a slow mobile connection, the selected product never flashes its still first. */
+  async slowFirst() {
+    const ctx=await this.browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+    const p=await ctx.newPage();
+    try{
+      await p.addInitScript(()=>{
+        window.heroMedia=[];
+        new MutationObserver(()=>{
+          const img=document.querySelector('.cast.active .hero > img');
+          if(img&&img.src!==window.heroMedia.at(-1))window.heroMedia.push(img.src);
+        }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src','class']});
+      });
+      let release;
+      await p.route('**/alpha-motion/K14.webp',r=>new Promise(resolve=>{
+        release=()=>{r.continue().finally(resolve);};
+      }));
+      await p.goto(this.base+'/product-showcase/?mode=modal&item=K14',{waitUntil:'domcontentloaded'});
+      await p.waitForFunction(()=>document.querySelector('#style-id')?.textContent==='K14');
+      assert.equal(await p.locator('.cast.active .hero img').count(),0,'do not paint a still while the motion is loading');
+      await p.waitForTimeout(1550);
+      assert.equal(await p.locator('.cast.active .hero img').count(),0,'slow motion must not cause a flash of the old photo');
+      assert.equal(typeof release,'function');release();
+      const motion=await this.loaded(p,'K14');
+      const before=await motion.boundingBox();
+      await p.waitForTimeout(1100);
+      const after=await motion.boundingBox();
+      assert.equal(before.height,after.height);
+      assert.equal(before.width,after.width);
+      assert.ok(before.height>465,before.height);
+      const visible=await motion.evaluate(img=>{
+        const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+        const context=c.getContext('2d');context.drawImage(img,0,0);
+        const pixels=context.getImageData(0,0,c.width,c.height).data;
+        let min=c.height,max=0;
+        for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(pixels[(y*c.width+x)*4+3]>=105){min=Math.min(min,y);max=Math.max(max,y);}
+        const slot=img.getBoundingClientRect();
+        const factor=Math.min(slot.width/c.width,slot.height/c.height);
+        return {height:(max-min+1)*factor,top:slot.bottom-c.height*factor+min*factor,bottom:slot.bottom-c.height*factor+(max+1)*factor};
+      });
+      assert.ok(visible.height>450&&visible.top>0&&visible.bottom<844,JSON.stringify(visible));
+      assert.deepEqual(await p.evaluate(()=>window.heroMedia.map(x=>new URL(x).pathname)),['/product-showcase/alpha-motion/K14.webp']);
+      await p.screenshot({path:path.join(this.out,'first-frame-motion-phone.png'),fullPage:true});
+      console.log('1.55-second throttled load: motion was the first and only hero; visible model pixels',visible.height);
+    }finally{await ctx.close();}
+  }
   /** Verify graceful fallback with an intentionally blocked clip, then navigate using search and arrows. */
   async interactions() {
     const ctx=await this.browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
@@ -117,7 +162,7 @@ class AlphaBrowserProof {
     this.base='http://127.0.0.1:'+server.address().port;
     try{
       this.browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
-      await this.pilot(false);await this.pilot(true);
+      await this.pilot(false);await this.pilot(true);await this.slowFirst();
       if(!process.env.VESA_ALPHA_PILOT){await this.interactions();await this.catalogue();}
     }finally{await this.browser?.close();await new Promise(resolve=>server.close(resolve));}
   }

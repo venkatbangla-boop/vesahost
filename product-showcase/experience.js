@@ -234,9 +234,9 @@ class MotionExperience {
     if(this.destroyed)return Promise.resolve(false);
     const version=++this.renderVersion,current=this.state.current,index=this.state.index,count=this.state.items.length;
     const focused=document.activeElement,focusedZone=this.root.querySelector('#garment-switch').contains(focused);
-    this.productFilm?.select(current.id);
-    const arrival=this.director.show(current,this.state.neighborhood(),direction,initial);
     this.details.update(current);
+    const primary=this.productFilm?.select(current.id,current.image,this.motionEligible);
+    const arrival=this.director.show(current,this.state.neighborhood(),direction,initial,primary);
     if(focusedZone&&(focused.hidden||!focused.isConnected)) {
       const replacement=this.root.querySelector('#garment-switch button:not([hidden])');
       (replacement||this.scene).focus({preventScroll:true});
@@ -330,12 +330,16 @@ class MotionExperience {
       (this.playing||this.productFilm?.active?'Pause slideshow':'Play slideshow');
     this.root.querySelector('#play-icon').setAttribute('d',this.playing||this.productFilm?.active?'M9 5v14M15 5v14':'M8 5l12 7-12 7z');
   }
+  /** Respect view visibility, UI holds and the visitor's explicit motion pause. */
+  get motionEligible() {
+    return this.started&&!document.hidden&&this.windowActive&&this.visible&&
+      !this.externalSuspended&&!this.dialog.open&&!this.navigation?.isOpen&&
+      !this.filmPaused&&!this.details.inspecting;
+  }
   /** Reconcile pause reasons centrally. A held viewer retains no recurring RAF. */
   reconcileMotion() {
     if(this.destroyed)return;
-    this.productFilm?.setAllowed(this.started&&!document.hidden&&this.windowActive&&this.visible&&
-      !this.externalSuspended&&!this.dialog.open&&!this.navigation?.isOpen&&
-      !this.filmPaused&&!this.details.inspecting);
+    this.productFilm?.setAllowed(this.motionEligible);
     const running=this.canRun;
     this.director.setAmbientPaused(!running);
     this.root.dataset.playback=this.playing?(running?'playing':'held'):'paused';this.syncPlay();
