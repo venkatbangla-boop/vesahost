@@ -1,77 +1,61 @@
 /**
- * ProductMotion owns one optional, same-origin garment film in a single viewer.
- * The settled photo remains authoritative. This owner never changes catalogue
- * selection or decorations; it merely overlays a successfully playing clip.
- * It allocates no video, media request or timer until the visitor asks to play.
+ * Owns the single inline film for the selected, settled garment. The experience
+ * supplies permission to play; neither catalogue state nor slideshow clocks live
+ * here. Keep the original photo visible until playback starts and on any failure.
  */
 class ProductMotion {
-  /** Bind inert controls and the viewer's current reduced-motion preference. */
-  constructor(root,reduced,changed) {
-    this.root=root; this.reduced=reduced; this.changed=changed;
-    this.button=root.querySelector('#product-motion');
-    this.label=this.button.querySelector('span');
+  /** Bind the viewer layer and motion preference without starting a download. */
+  constructor(root,reduced) {
+    this.root=root; this.reduced=reduced;
     this.layer=root.querySelector('#product-film');
     this.status=root.querySelector('#product-motion-status');
     this.current=null; this.video=null; this.attempt=0; this.timer=0;
-    this.ready=false; this.allowed=false;
-    this.sync();
+    this.ready=false; this.allowed=false; this.failed=false;
   }
-  /** Return whether the slideshow or the original-image hit targets are held. */
+  /** Report whether a film owns the current presentation, including startup. */
   get active() { return this.video!==null; }
-  /** Bind the current ID to the latest settled photograph only. */
-  select(id,ready=false) {
+  /** Cancel the old clip and wait for the newly selected look's photo to settle. */
+  select(id) {
     this.stop();
     this.current=typeof id==='string'&&/^[MLK]\d{2}$/.test(id)?id:null;
-    this.ready=Boolean(ready);this.sync();
+    this.ready=false;this.failed=false;
   }
-  /** Ignore late readiness from any selection other than the current photograph. */
+  /** Ignore late readiness associated with a different look. */
   settled(id,ready) {
     if(this.current!==id)return;
-    this.ready=Boolean(ready);this.sync();
+    this.ready=Boolean(ready);
   }
-  /** Discard the live handle when a parent, dialog or accessibility preference holds it. */
+  /** Reconcile without churning the decoder; failure stays latched per selection. */
   setAllowed(value) {
     this.allowed=Boolean(value)&&!this.reduced.matches;
     if(!this.allowed&&this.active)this.stop();
-    else this.sync();
+    else if(this.allowed&&!this.active&&!this.failed&&this.ready&&this.current)this.start();
   }
-  /** Reflect the current media attempt without moving focus or displacing the product. */
-  sync() {
-    this.button.hidden=this.reduced.matches;
-    this.button.disabled=!(this.current&&this.ready&&this.allowed);
-    this.button.setAttribute('aria-pressed',String(this.active));
-    this.label.textContent=this.active?'Back to photo':'View motion';
-  }
-  /** Start one subdued clip from an actual gesture; bail to the photo on failure. */
-  toggle() {
-    if(this.active){this.stop();return;}
-    if(!this.current||!this.ready||!this.allowed||this.reduced.matches)return;
+  /** Attempt muted inline playback. Late events cannot replace a newer look. */
+  start() {
     const version=++this.attempt,video=document.createElement('video'),id=this.current;
     this.status.hidden=true;this.status.textContent='';
     video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;
     video.preload='none';video.tabIndex=-1;video.setAttribute('aria-hidden','true');
     const same=()=>this.attempt===version&&this.video===video&&this.current===id;
-    const fail=()=>{if(same())this.stop('Motion unavailable. Showing the original photo.');};
+    const fail=()=>{if(same()){this.failed=true;this.stop('Motion unavailable. Showing the original photo.');}};
     video.addEventListener('error',fail,{once:true});
     video.addEventListener('playing',()=>{
       if(!same())return;
       window.clearTimeout(this.timer);this.timer=0;
       this.layer.hidden=false;
       this.root.dataset.productFilm='playing';
-      this.changed();
     },{once:true});
     this.video=video;this.layer.replaceChildren(video);
     this.root.dataset.productFilm='loading';
-    this.sync();
     this.timer=window.setTimeout(fail,9000);
-    // Windows/browser builds without a licensed H.264 decoder can use VP9.
+    // Preserve the existing VP9 alternative for browsers without H.264.
     const format=video.canPlayType('video/mp4; codecs="avc1.64001e"')?'mp4':'webm';
     video.src='/product-showcase/motion/'+id+'.'+format;
-    this.changed();
     try { const p=video.play(); if(p?.catch)p.catch(fail); }
     catch { fail(); }
   }
-  /** Idempotently cancel timers, downloads and stale decoder events without losing the photo. */
+  /** Release the decoder and restore the still without changing selection. */
   stop(message='') {
     const video=this.video;
     this.attempt++;this.video=null;
@@ -85,7 +69,5 @@ class ProductMotion {
       video.removeAttribute('src');
       video.load();
     }
-    this.sync();
-    if(video)this.changed();
   }
 }

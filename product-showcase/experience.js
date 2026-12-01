@@ -21,11 +21,12 @@ class MotionExperience {
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)');
     this.director=new SceneDirector(root,this.reduced); this.details=new GarmentDetails(root);
     // The viewer remains photo-only if the optional film owner is not present.
-    this.productFilm=typeof ProductMotion==='function'?new ProductMotion(root,this.reduced,()=>this.reconcileMotion()):null;
+    this.productFilm=typeof ProductMotion==='function'?new ProductMotion(root,this.reduced):null;
     this.scene=root.querySelector('#scene'); this.dialog=root.querySelector('#index-dialog');
     this.search=root.querySelector('#search'); this.grid=root.querySelector('#index-grid');
     this.progress=root.querySelector('#progress'); this.navigation=null; this.events=new AbortController();
     this.playing=options.playing!==false&&!this.reduced.matches;
+    this.filmPaused=false; // Explicit transport pause also holds the inline film.
     this.duration=6000; this.elapsed=0; this.last=0; this.frame=0;
     this.down=null; this.wheelAt=0; this.keyboardFocus=false; this.inputMode='pointer';
     this.resumeFocusNode=null; this.hovered=false; this.hoverOverride=false;
@@ -63,10 +64,6 @@ class MotionExperience {
     this.navigation.start();
     this.listen(this.root.querySelector('#previous'),'click',()=>this.step(-1,{manual:true}));
     this.listen(this.root.querySelector('#next'),'click',()=>this.step(1,{manual:true}));
-    if(this.productFilm)this.listen(this.productFilm.button,'click',()=>{
-      this.playing=false;this.elapsed=0;this.details.clear();this.director.settle();
-      this.reconcileMotion();this.productFilm.toggle();this.updateProgress();
-    });
     this.listen(this.root.querySelector('#play'),'click',()=>this.togglePlay());
     this.listen(this.root.querySelector('#open-index'),'click',()=>this.openIndex());
     this.listen(this.root.querySelector('#close-index'),'click',()=>this.dialog.close());
@@ -192,7 +189,10 @@ class MotionExperience {
     this.resumeFocusNode=null;this.keyboardFocus=true;this.playing=false;this.hoverOverride=false;
     this.reconcileMotion();
     if(this.dialog.open)return;
-    if(event.key==='Escape') {this.productFilm?.stop();this.details.clear();this.reconcileMotion();return}
+    if(event.key==='Escape') {
+      if(this.productFilm?.active&&!this.details.inspecting) this.filmPaused=true;
+      this.details.clear();this.reconcileMotion();return;
+    }
     if(control)return;
     if(event.key==='ArrowRight'||event.key==='ArrowLeft') {
       event.preventDefault();this.step(event.key==='ArrowRight'?1:-1,{manual:true});
@@ -221,7 +221,7 @@ class MotionExperience {
     this.director.parallax((event.clientX-rect.left)/rect.width*2-1,(event.clientY-rect.top)/rect.height*2-1);
     if(event.target.closest('.side-model')) {
       if(!this.details.pinned)this.details.clear();
-    } else if(!this.down&&this.director.ready&&!this.productFilm?.active)this.details.hover(event);
+    } else if(!this.down&&this.director.ready)this.details.hover(event);
     this.reconcileMotion();
   }
   /**
@@ -307,8 +307,8 @@ class MotionExperience {
    * Pause settles in-flight animation without disabling future manual transitions.
    */
   togglePlay() {
-    this.productFilm?.stop();
-    this.playing=!this.playing;this.elapsed=0;
+    const pauseFilm=this.productFilm?.active&&!this.playing;
+    this.playing=pauseFilm?false:!this.playing;this.filmPaused=!this.playing;this.elapsed=0;
     if(this.playing) {
       this.details.clear();this.keyboardFocus=false;
       this.resumeFocusNode=document.activeElement;this.hoverOverride=this.hovered;
@@ -320,22 +320,22 @@ class MotionExperience {
   get canRun() {
     return this.started&&!this.destroyed&&this.playing&&!document.hidden&&this.windowActive&&
       this.visible&&!this.externalSuspended&&!this.dialog.open&&!this.navigation?.isOpen&&!this.keyboardFocus&&
-      (!this.hovered||this.hoverOverride)&&!this.details.inspecting&&this.director.ready&&!this.productFilm?.active;
+      (!this.hovered||this.hoverOverride)&&!this.details.inspecting&&this.director.ready;
   }
   /** Keep the control's accessible name aligned to the user's playback preference. */
   syncPlay() {
     const button=this.root.querySelector('#play');
-    button.setAttribute('aria-label',this.playing?'Pause slideshow':'Play slideshow');
+    button.setAttribute('aria-label',this.playing||this.productFilm?.active?'Pause slideshow':'Play slideshow');
     button.title=this.playing&&!this.canRun?'Slideshow held while you inspect or navigate':
-      (this.playing?'Pause slideshow':'Play slideshow');
-    this.root.querySelector('#play-icon').setAttribute('d',this.playing?'M9 5v14M15 5v14':'M8 5l12 7-12 7z');
+      (this.playing||this.productFilm?.active?'Pause slideshow':'Play slideshow');
+    this.root.querySelector('#play-icon').setAttribute('d',this.playing||this.productFilm?.active?'M9 5v14M15 5v14':'M8 5l12 7-12 7z');
   }
   /** Reconcile pause reasons centrally. A held viewer retains no recurring RAF. */
   reconcileMotion() {
     if(this.destroyed)return;
     this.productFilm?.setAllowed(this.started&&!document.hidden&&this.windowActive&&this.visible&&
-      !this.externalSuspended&&!this.dialog.open&&!this.navigation?.isOpen);
-    if(this.details.inspecting&&this.productFilm?.active)this.productFilm.stop();
+      !this.externalSuspended&&!this.dialog.open&&!this.navigation?.isOpen&&
+      !this.filmPaused&&!this.details.inspecting);
     const running=this.canRun;
     this.director.setAmbientPaused(!running);
     this.root.dataset.playback=this.playing?(running?'playing':'held'):'paused';this.syncPlay();
