@@ -253,3 +253,29 @@ body { margin: 0; background: #fbf8f1; }
    its own iframe viewport, even after the extra navigation row is inserted. */
 .vesa-showcase.with-collections[data-mode="inline"] { height: auto; min-height: 0; }
 
+
+/* Product Focus film is optional and independent of the image inspection layer.
+   No stage or iframe height depends on whether a clip is ready. */
+.vesa-showcase .product-motion {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  margin-top: 10px; padding: 8px 14px; border: 1px solid #52655862;
+  border-radius: 7px; font-size: 14px; font-weight: 700; letter-spacing: .005em;
+  color: #254337; background: #fbfaf6; text-align: left;
+}
+.vesa-showcase .product-motion:disabled { opacity: .47; cursor: default; }
+.vesa-showcase .product-motion[aria-pressed="true"] { background: #233e35; color: #fff; }
+.vesa-showcase .product-motion-status { margin: 8px 0 0; display: block; color: #4e6057; font-size: 13px; }
+.vesa-showcase .product-film {
+  position: absolute; inset: 9px 0; z-index: 4; display: grid; place-items: center;
+  pointer-events: none;
+}
+.vesa-showcase .product-film video {
+  display: block; height: 100%; width: auto; max-width: 86%; min-height: 0;
+  max-height: 100%; object-fit: contain; aspect-ratio: 2 / 3;
+  border-radius: 12px; background: #f6f3ed; box-shadow: 0 12px 22px #31413623;
+}
+.vesa-showcase[data-product-film="playing"] .hero img { visibility: hidden; }
+.vesa-showcase[data-product-film="playing"] .side-model img { opacity: .23; }
+@media (hover: hover) {
+  .vesa-showcase .product-motion:not(:disabled):not([aria-pressed="true"]):hover { background: #edf1eb; border-color: #547164; }
+}

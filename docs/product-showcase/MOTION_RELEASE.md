@@ -1,0 +1,13 @@
+# Product Focus motion release
+## Scope
+Catalogue is unchanged: 121 existing styles (117 model visuals and four individual garment visuals). Each clip uses the original VESA picture, not a regenerated person or an inferred rear view. Apparel-appropriate standing motion or a small detail zoom settles into a pose and returns to the original framing. Original WebPs remain available in the catalogue, image inspection and the fallback. No settings, accounts, brochure copy, hosting or app data are changed.
+
+## Viewer contract
+The Product Focus owner retains exactly one selected video element, after a user gesture. Home, page, and dialog view use the same implementation. On selection, modal suspension, inspection, reduced motion, unavailable video or exit, the original photo remains visible or returns. MP4 (H.264) is offered for browsers that advertise its decoder; other capable browsers can start VP9 WebM. Focused item only, no audio, no media prefetch from the catalogue, no media precache, standard HTTP Range. Legacy product search, filters, garment annotations, slideshow controls and the no-zoom choice are retained.
+
+## Candidate proof and release gate
+- Each of the 121 primary clips was processed individually with the checked image's SHA-256, a bounded non-folding pose mesh, initial source fidelity, peak-motion check, matte check, verified three-second duration and matching decoded first/last frames. The scene used for the four product-only styles has no person. Representative frame strips of each style were visually reviewed. There are 121 verified VP9 counterparts of the same primaries.
+- Two optional media encodings total approximately 28 MB on the origin. A click fetches only one clip, at most 492 KB in this build. No original image is overwritten by a clip.
+- The dedicated browser proof covers desktop and simulated mobile touch, focused and product-only films, replay/seek, outdated requests, offline stills, a real prior service-worker upgrade and HTTP 206, disabled motion preference, and homepage-to-modal handoff. Physical-device QA is not claimed.
+- Two older checks fail on the unchanged current baseline as well as the candidate: the historical path allowlist rejects unrelated workflow changes, and the old browser script assumes K28 immediately follows K27 without selecting the Baby group. The current proof explicitly checks an inert model click and touch, then verifies actual navigation without modifying either historical test.
+- Publish only the audited Product Focus changes from a verified fast-forward of the current production branch, and confirm the deployed assets and live route before declaring completion. Reverting this release plus a higher cache revision restores original photo-only presentation.

@@ -2,7 +2,7 @@
 // Keep legacy rollback acceptance marker vesa-v116-rollback20-cache-refresh; login GIF rollout advances the cache.
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
-const CACHE='vesa-v135-approved-operations';
+const CACHE='vesa-v136-showcase-motion';
 const ASSETS=[
   './',
   './index.html',
@@ -261,6 +261,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
+  // Product films stay on-demand; CacheStorage cannot preserve partial Range responses.
+  if (/^\/product-showcase\/motion\/[MLK]\d{2}\.(?:mp4|webm)$/.test(path)) return;
   // Let the origin serve byte ranges for the homepage video; CacheStorage has full files only.
   if ((path === '/assets/hero-background-globe-360.mp4' ||
        path === '/assets/hero-background-globe-360.webm') && event.request.headers.has('Range')) return;
