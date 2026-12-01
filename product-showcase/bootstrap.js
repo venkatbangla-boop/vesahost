@@ -51,7 +51,7 @@ class ShowcaseBootstrap {
     this.listen(this.root,'vesa:destroy',()=>this.destroy());
     this.observeHeight();
     try {
-      const source=new URL('catalogue.json?v=20261127-4',location.href);
+      const source=new URL('catalogue.json?v=20261201-collections1',location.href);
       this.fetchTimer=window.setTimeout(()=>this.fetchController.abort(),15000);
       const response=await fetch(source.href,{credentials:'same-origin',signal:this.fetchController.signal});
       if(!response.ok)throw new Error('Catalogue request failed');
@@ -81,15 +81,16 @@ class ShowcaseBootstrap {
   /**
    * Guard the network boundary. Names are rendered as text by the controller;
    * model URLs must be exactly the feature's own reviewed ID-derived WebP paths.
-   * GarmentCatalogue separately verifies the complete 121-item/group coverage.
+   * GarmentCatalogue separately verifies the complete 155-item/group coverage.
    */
   validateAssets(records) {
-    if(!Array.isArray(records)||records.length!==121)throw new Error('Invalid catalogue');
+    if(!Array.isArray(records)||records.length!==155)throw new Error('Invalid catalogue');
     const groups=new Set(['men','ladies','boys','girls','baby']);
     for(const item of records) {
       if(!item||typeof item.id!=='string'||!(/^[MLK]\d{2}$/).test(item.id)||
         typeof item.name!=='string'||item.name.length>180||!groups.has(item.group)||
-        item.image!=='/product-showcase/assets/'+item.id+'.webp') {
+        item.image !== '/product-showcase/assets/' + item.id + '.webp' +
+          (['K38','K48','K58'].includes(item.id) ? '?v=20261201-collections1' : '')) {
         throw new Error('Invalid product asset');
       }
     }

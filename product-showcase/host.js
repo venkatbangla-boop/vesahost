@@ -29,7 +29,7 @@ class ShowcaseHost {
     const groups=new Set(['all','men','ladies','boys','girls','baby']);
     const group=groups.has(input.group)?input.group:'all';
     const raw=String(input.item||'');
-    const limits={M:34,L:29,K:58};
+    const limits={M:42,L:38,K:75};
     const valid=/^[MLK]\d{2}$/.test(raw)&&Number(raw.slice(1))>=1&&Number(raw.slice(1))<=limits[raw[0]];
     return {group,item:valid?raw:''};
   }

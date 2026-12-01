@@ -6,8 +6,8 @@ class GarmentCatalogue {
    */
   constructor(records) {
     this.groups=Object.freeze({all:'All styles',men:"Men's",ladies:"Ladies'",boys:"Boys'",girls:"Girls'",baby:'Baby'});
-    const expected={men:34,ladies:29,boys:22,girls:22,baby:14};
-    if(records.length!==121||new Set(records.map(r=>r.id)).size!==121) throw Error('Incomplete catalogue');
+    const expected={men:42,ladies:38,boys:28,girls:28,baby:19};
+    if(records.length!==155||new Set(records.map(r=>r.id)).size!==155) throw Error('Incomplete catalogue');
     for(const [key,count] of Object.entries(expected)) if(records.filter(r=>r.group===key).length!==count) throw Error('Invalid group count: '+key);
     this.records=Object.freeze(records.map(r=>Object.freeze(r)));
     this.byId=new Map(this.records.map(r=>[r.id,r]));

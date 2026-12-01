@@ -26,7 +26,11 @@ class ProductMotion {
     return this.primary?this.url:null;
   }
   /** Resolve the single same-origin animation URL for a validated catalogue ID. */
-  get url() {return '/product-showcase/alpha-motion/'+this.current+'.webp';}
+  get url() {
+    // Only replacements reuse asset IDs; the query keeps older cached media from resurfacing.
+    const version = ['K38','K48','K58'].includes(this.current) ? '?v=20261201-collections1' : '';
+    return '/product-showcase/alpha-motion/' + this.current + '.webp' + version;
+  }
   /** Adopt the first mounted motion or latch its failure without a delayed retry. */
   settled(id,ready) {
     if(this.current!==id)return;

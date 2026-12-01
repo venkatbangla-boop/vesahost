@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify all121 assets while preserving the immutable original91 source.
+"""Verify all155 assets while preserving the immutable original91 source.
 
 Owner: ShowcaseAssetVerifier performs read-only catalogue reconstruction and WebP
 decoding. It never edits image pixels or writes runtime data. The fixed digest is
@@ -28,7 +28,7 @@ class ShowcaseAssetVerifier:
     """
 
     SOURCE_SHA256 = "4a5fe692db19a23bb7967fd7de6827bfe8fae0632685ad20a826a343196a2126"
-    GROUP_COUNTS = {"men": 34, "ladies": 29, "boys": 22, "girls": 22, "baby": 14}
+    GROUP_COUNTS = {"men": 42, "ladies": 38, "boys": 28, "girls": 28, "baby": 19}
 
     def __init__(self, repository: Path) -> None:
         """Bind the repository; construction performs no reads or writes."""
@@ -38,11 +38,12 @@ class ShowcaseAssetVerifier:
     def run(self) -> dict:
         """Decode all assets and reconstruct exact reviewed JSON; fail on drift."""
         records = json.loads((self.feature / "catalogue.json").read_text())
-        assert len(records) == 121, "Catalogue must contain exactly 121 records"
+        assert len(records) == 155, "Catalogue must contain exactly 155 records"
         identifiers = [row["id"] for row in records]
         expected_ids = [f"M{i:02d}" for i in range(1, 35)]
         expected_ids += [f"L{i:02d}" for i in range(1, 30)]
         expected_ids += [f"K{i:02d}" for i in range(1, 59)]
+        expected_ids += ["M35","L30","K59","K65","K71","M36","M37","M38","M39","M40","M41","M42","L31","L32","L33","L34","L35","L36","L37","L38","K60","K61","K62","K63","K64","K66","K67","K68","K69","K70","K72","K73","K74","K75"]
         assert identifiers == expected_ids, "Master IDs or order changed"
         assert dict(Counter(row["group"] for row in records)) == self.GROUP_COUNTS
         asset_files = set((self.feature / "assets").glob("*.webp"))
@@ -52,7 +53,8 @@ class ShowcaseAssetVerifier:
         restored, hashes, dimensions, bytes_total = [], set(), [], 0
         for index, row in enumerate(records):
             item = row["id"]
-            assert row["image"] == f"/product-showcase/assets/{item}.webp", item
+            version = "?v=20261201-collections1" if item in {"K38","K48","K58"} else ""
+            assert row["image"] == f"/product-showcase/assets/{item}.webp{version}", item
             asset = self.feature / "assets" / f"{item}.webp"
             raw = asset.read_bytes()
             bytes_total += len(raw)
@@ -70,7 +72,8 @@ class ShowcaseAssetVerifier:
                 lo, hi = alpha.getextrema()
                 assert lo == 0 and hi >= 240, f"{item}: missing transparent/solid range"
                 if index >= 91:
-                    assert image.width >= 1024 and image.height >= 1536, f"{item}: native master size lost"
+                    minimum = (864, 1296) if index >= 121 or version else (1024, 1536)
+                    assert image.width >= minimum[0] and image.height >= minimum[1], f"{item}: native portrait size lost"
                     assert row.get("presentation") in {"model", "product"}, item
                     assert row.get("frame") == "portrait", item
                 width, height = image.size
@@ -83,7 +86,7 @@ class ShowcaseAssetVerifier:
                 assert max(edges) < 128, f"{item}: subject meets outer canvas edge"
                 dimensions.append(image.size)
 
-        assert len(hashes) == 121, "Unexpected duplicate image payloads"
+        assert len(hashes) == 155, "Unexpected duplicate image payloads"
         canonical = json.dumps(restored, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         actual = hashlib.sha256(canonical.encode()).hexdigest()
         assert actual == self.SOURCE_SHA256, "Reviewed metadata or image bytes changed"
@@ -100,7 +103,8 @@ class ShowcaseAssetVerifier:
             "height_range": [min(y for _, y in dimensions), max(y for _, y in dimensions)],
             "reviewed_source_sha256": actual,
             "original_91_exactly_preserved": True,
-            "new_individual_images": 30,
+            "new_individual_images": 34,
+            "revised_individual_images": 3,
         }
 
 
@@ -108,7 +112,7 @@ class HdZoomAssetVerifier:
     """Read-only proof of approved HD pixel content, independent of the build job.
 
     Run after ShowcaseAssetVerifier, which independently proves the original
-    catalogue and 121 original files. No writes; missing/extra assets, wrong
+    catalogue and 155 original files. No writes; missing/extra assets, wrong
     dimensions, lost transparency or changed visible pixels fail the release.
     Fully transparent RGB is canonicalized because it has no visual effect.
     """

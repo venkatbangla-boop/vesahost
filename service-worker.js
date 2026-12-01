@@ -2,7 +2,7 @@
 // Keep legacy rollback acceptance marker vesa-v116-rollback20-cache-refresh; login GIF rollout advances the cache.
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
-const CACHE='vesa-v139-motion-first';
+const CACHE='vesa-v140-collections';
 const ASSETS=[
   './',
   './index.html',

@@ -1,5 +1,5 @@
 /**
- * Independent category-disclosure checks for the121-product release. This verifier
+ * Independent category-disclosure checks for the155-product release. This verifier
  * executes production owners in bounded DOM fixtures; it never starts a browser,
  * alters images, writes application state, or publishes. Rendered proof is separate.
  * Access: node tests/product-showcase-category.test.cjs from the repository root.
@@ -73,25 +73,25 @@ class CategoryReleaseVerifier {
   }
   /** Every source ID must be visible exactly once in its category and in All. */
   coverage(f){
-    const counts={men:34,ladies:29,boys:22,girls:22,baby:14};
+    const counts={men:42,ladies:38,boys:28,girls:28,baby:19};
     for(const [group,count]of Object.entries(counts)){
       const expected=this.records.filter(row=>row.group===group).map(row=>row.id);
       const actual=Array.from(f.navigation.sections(group)).flatMap(section=>Array.from(section.items,row=>row.id));
       assert.equal(actual.length,count);assert.deepEqual(actual,expected,group+' family coverage');
     }
     const all=Array.from(f.navigation.sections('all')).flatMap(section=>Array.from(section.items,row=>row.id));
-    assert.equal(new Set(all).size,121);assert.deepEqual(all.sort(),this.records.map(row=>row.id).sort());
+    assert.equal(new Set(all).size,155);assert.deepEqual(all.sort(),this.records.map(row=>row.id).sort());
     const cycle=Array.from(f.catalogue.presentationItems(),row=>row.id);
-    assert.equal(new Set(cycle).size,121);
+    assert.equal(new Set(cycle).size,155);
     assert.deepEqual(cycle.slice(0,5),['M16','L02','K02','K14','K26']);assert.equal(cycle.at(-1),'K25');
-    assert.equal(f.navigation.buttons.size,6);this.results.coverage={total:121,groups:counts,mixed_initial_cycle:cycle.slice(0,5)};
+    assert.equal(f.navigation.buttons.size,6);this.results.coverage={total:155,groups:counts,mixed_initial_cycle:cycle.slice(0,5)};
   }
   /** Exercise actual registered hover, selection, keyboard and dismissal handlers. */
   interactions(f){
     const {navigation:n,document,root,selected,timers}=f;
     n.buttons.get('men').emit('pointerenter',{pointerType:'mouse'});
     assert.equal(n.openGroup,'men');assert.equal(selected.length,0,'Hover must never select a product');
-    assert.equal(n.list.querySelectorAll('button[data-item]').length,34);
+    assert.equal(n.list.querySelectorAll('button[data-item]').length,42);
     const choice=n.list.querySelectorAll('button[data-item]').find(node=>node.dataset.item==='M34');
     n.list.emit('click',{target:choice});assert.deepEqual(selected.at(-1),{group:'men',id:'M34',closed:true});
     for(const row of this.records){
@@ -107,10 +107,10 @@ class CategoryReleaseVerifier {
     document.events.emit('keydown',escape);assert.equal(n.isOpen,false);assert.equal(document.activeElement,n.buttons.get('girls'));
     n.open('boys');document.events.emit('pointerdown',{target:new CategoryElement(document)});assert.equal(n.isOpen,false);
     f.window.innerWidth=390;f.media.matches=false;n.buttons.get('baby').emit('click');
-    assert.equal(n.isOpen,true);assert.equal(n.panel.style.left,'0px');assert.equal(n.list.querySelectorAll('button[data-item]').length,14);
+    assert.equal(n.isOpen,true);assert.equal(n.panel.style.left,'0px');assert.equal(n.list.querySelectorAll('button[data-item]').length,19);
     n.browse.emit('click');assert.deepEqual(selected.at(-1),{group:'baby',id:null,closed:true});
     n.open('girls');n.destroy();assert.equal(n.events.signal.aborted,true);assert.equal(n.isOpen,false);assert.equal(timers.size,0);
-    this.results.interactions={all121_item_choices:true,hover_without_selection:true,rightmost_panel_bounds:true,hover_bridge:true,escape_focus_return:true,outside_click:true,mobile_tap:true,collection_browse:true,cleanup:true};
+    this.results.interactions={all155_item_choices:true,hover_without_selection:true,rightmost_panel_bounds:true,hover_bridge:true,escape_focus_return:true,outside_click:true,mobile_tap:true,collection_browse:true,cleanup:true};
   }
   /** Run the queued browser-task boundary once, without bypassing cancellation. */
   flushTimers(f){
@@ -185,7 +185,7 @@ class CategoryReleaseVerifier {
       assert.equal(g.timers.size,0,action+' cannot schedule new work from its own focusout');
       nav.destroy();
     }
-    this.results.touch_focus={individual_choices:121,all_collection_choice:true,baby_short_and_dress:true,internal_focus_before_click:true,null_destination_settlement:true,focusin_cancels_deferred_close:true,genuine_focus_exit:true,outside_escape_and_close:true,destroy_cancels_pending_work:true,teardown_focusout_cannot_schedule_work:true};
+    this.results.touch_focus={individual_choices:155,all_collection_choice:true,baby_short_and_dress:true,internal_focus_before_click:true,null_destination_settlement:true,focusin_cancels_deferred_close:true,genuine_focus_exit:true,outside_escape_and_close:true,destroy_cancels_pending_work:true,teardown_focusout_cannot_schedule_work:true};
   }
   /**
    * Wire the real controller start/select/play owners and real navigation. Only
@@ -314,10 +314,10 @@ class CategoryReleaseVerifier {
         assert.equal(visible[0].textContent,'Product',record.id+' product-only control label');
       }
     }
-    assert.throws(()=>details.update({...this.records[0],id:'K59'}),/Missing garment annotation/);
+    assert.throws(()=>details.update({...this.records[0],id:'K76'}),/Missing garment annotation/);
     details.destroy();f.navigation.destroy();
     assert.equal(details.listeners.signal.aborted,true);
-    this.results.annotations={actual_updates:121,valid_ordered_bands:true,one_primary_per_record:true,product_only_ids:[...productIds],product_only_controls:true,unknown_ids_fail_closed:true};
+    this.results.annotations={actual_updates:155,valid_ordered_bands:true,one_primary_per_record:true,product_only_ids:[...productIds],product_only_controls:true,unknown_ids_fail_closed:true};
   }
   /**
    * Exercise the actual playback predicate with the actual disclosure lifecycle.

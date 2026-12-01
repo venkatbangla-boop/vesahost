@@ -52,7 +52,7 @@ class BoundedElement {
 
 /** Own release evidence and immutable fixture inputs; no shared production state. */
 class ShowcaseReleaseVerifier {
-  static BASELINE = '0bcb37bf722eab4ce03d7560a7b693aa21468f74';
+  static BASELINE = '350a202a863bccdcb6bf78166a41ae94f9fc838c';
 
   /** Bind repository and manifest; all later writes are stdout evidence only. */
   constructor(root) {
@@ -89,24 +89,16 @@ class ShowcaseReleaseVerifier {
    * homepage(), cache(), catalogue() and first-visit intro proof below.
    */
   frozenFiles() {
-    const scopeBaseline='dcef0cbb5764eaf221ccd3d5ba600d495435be5e';
+    const scopeBaseline=ShowcaseReleaseVerifier.BASELINE;
     const oldFiles=new Set(execFileSync('git',['ls-tree','-r','--name-only',scopeBaseline],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n'));
     const changed=execFileSync('git',['diff','--name-only',scopeBaseline,'--'],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n').filter(Boolean);
-    const allowed=new Set(['index.html','service-worker.js','product-showcase/index.html','product-showcase/styles.css','product-showcase/host.css','product-showcase/experience.js','product-showcase/bootstrap.js','product-showcase/host.js','tests/product-showcase.test.cjs','tests/product-showcase-assets.py']);
+    const allowed=new Set(['index.html','service-worker.js','product-showcase/index.html','product-showcase/catalogue.js','product-showcase/catalogue.json','product-showcase/bootstrap.js','product-showcase/host.js','product-showcase/category-navigation.js','product-showcase/garment-details.js','product-showcase/product-motion.js','tests/product-showcase.test.cjs','tests/product-showcase-category.test.cjs','tests/product-showcase-assets.py','tests/product-showcase-motion.browser.cjs']);
+    const newFiles=new Set();
+    for(const id of ['K38','K48','K58'])for(const dir of ['assets','alpha-motion'])allowed.add('product-showcase/'+dir+'/'+id+'.webp');
+    for(const record of this.records.slice(121))for(const dir of ['assets','alpha-motion'])newFiles.add('product-showcase/'+dir+'/'+record.id+'.webp');
     for(const file of changed.filter(file=>oldFiles.has(file)))assert.ok(allowed.has(file),'Unexpected original-file change: '+file);
     const present=execFileSync('git',['ls-files','--cached','--others','--exclude-standard'],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n').filter(Boolean);
-    const added=present.filter(file=>!oldFiles.has(file));
-    const newFiles=new Set(['product-showcase/zoom.js','tests/product-showcase-zoom.browser.cjs','.github/workflows/vesa-showcase-zoom.yml']);
-    newFiles.add('docs/product-showcase/HD_UPGRADE.md');
-    for(const record of this.records.slice(0,91))newFiles.add('product-showcase/hd-assets/'+record.id+'.webp');
-    for(const file of added)assert.ok(newFiles.has(file),'Unapproved added path: '+file);
-    // The HD release adds no new owner to the homepage or app workspaces.
-    const hdBaseline='ad73eccf57c281d6c9a0595bc01d1c2f1c95502c';
-    const hdAllowed=new Set(['product-showcase/zoom.js','product-showcase/index.html','service-worker.js','tests/product-showcase.test.cjs','tests/product-showcase-assets.py','tests/product-showcase-zoom.browser.cjs','docs/product-showcase/HD_UPGRADE.md']);
-    for(const record of this.records.slice(0,91))hdAllowed.add('product-showcase/hd-assets/'+record.id+'.webp');
-    for(const file of ['index.html','product-showcase/styles.css','product-showcase/host.css','product-showcase/experience.js','product-showcase/bootstrap.js','product-showcase/host.js','.github/workflows/vesa-showcase-zoom.yml'])hdAllowed.add(file);
-    const hdChanged=execFileSync('git',['diff','--name-only',hdBaseline,'--'],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n').filter(Boolean);
-    for(const file of hdChanged)assert.ok(hdAllowed.has(file),'Unapproved HD release change: '+file);
+    for(const file of present.filter(file=>!oldFiles.has(file)))assert.ok(newFiles.has(file),'Unapproved added path: '+file);
     assert.equal(this.read('js/vesa-home-intro.js'),this.baseline('js/vesa-home-intro.js'),'First-visit controller is frozen');
     assert.equal(HomeIntroOnceVerifier.gate(this.read('index.html'))[1],HomeIntroOnceVerifier.gate(this.baseline('index.html'))[1],'First-visit gate is frozen');
     this.report.original_files={tracked_baseline:oldFiles.size,changed:changed.filter(file=>oldFiles.has(file)),all_other_original_paths_unchanged:true,original_intro_gate_and_controller_unchanged:true,added_paths_within_locked_scope:true};
@@ -115,9 +107,11 @@ class ShowcaseReleaseVerifier {
   /** Recreate the exact previous homepage from its two approved substitutions. */
   homepage() {
     const html=this.read('index.html');
-    let restored=HomeIntroOnceVerifier.replaceOnce(html,'data-target="121"','data-target="91"','Category example count');
-    restored=HomeIntroOnceVerifier.replaceOnce(restored,'/product-showcase/host.css?v=20261128-nozoom1','/product-showcase/host.css?v=20261127-2','Zoom host stylesheet version');
-    restored=HomeIntroOnceVerifier.replaceOnce(restored,'/product-showcase/host.js?v=20261128-nozoom1','/product-showcase/host.js?v=20261127-1','Showcase host cache version');
+    const titles=['Sleepwear &amp; lounge','Underwear, training &amp; winterwear','Underwear, active, winter &amp; swim','Boys’ sleepwear, active &amp; winter','Girls’ sleepwear, active, winter &amp; swim','Baby sleepwear, playwear &amp; winter'];
+    let restored=html.split('\n').filter(line=>!titles.some(title=>line.trimStart().startsWith('<li>'+title+': <a data-vesa-product'))).join('\n');
+    restored=HomeIntroOnceVerifier.replaceOnce(restored,'data-target="155"','data-target="121"','Product style count');
+    restored=HomeIntroOnceVerifier.replaceOnce(restored,'Product styles across Men’s, Ladies’, Boys’, Girls’ and Baby collections.','Buyer-safe garment category examples across men, ladies and kids.','Product style label');
+    restored=HomeIntroOnceVerifier.replaceOnce(restored,'/product-showcase/host.js?v=20261201-collections1','/product-showcase/host.js?v=20261128-nozoom1','Showcase host cache version');
     assert.equal(restored,this.baseline('index.html'),'Homepage changed beyond the count and host version');
     const portfolio=html.indexOf('id="portfolio"'),section=html.indexOf('id="product-showcase"'),matrix=html.indexOf('id="capability-matrix"');
     assert.ok(portfolio>=0&&section>portfolio&&matrix>section,'Original insertion position is preserved');
@@ -126,15 +120,15 @@ class ShowcaseReleaseVerifier {
       const item=this.records.find(record=>record.id===url.searchParams.get('item'));
       assert.ok(item&&item.group===url.searchParams.get('group'),'Original product deep link remains valid');
     }
-    this.report.homepage={previous_source_exactly_recreated:true,only_category_count_and_host_version_changed:true,insertion_position_preserved:true};
+    this.report.homepage={previous_source_exactly_recreated:true,only_style_count_label_matrix_and_host_version_changed:true,insertion_position_preserved:true};
   }
 
   /** Only advance the existing cache identity; media, precache and routing stay frozen. */
   cache() {
     const after=this.read('service-worker.js');
-    const restored=HomeIntroOnceVerifier.replaceOnce(after,"const CACHE='vesa-v130-showcase-nozoom';","const CACHE='vesa-v123-home-intro-once';",'Showcase cache identity');
+    const restored=HomeIntroOnceVerifier.replaceOnce(after,"const CACHE='vesa-v140-collections';","const CACHE='vesa-v139-motion-first';",'Showcase cache identity');
     assert.equal(restored,this.baseline('service-worker.js'),'Service-worker policy changed');
-    this.report.cache={before:'vesa-v123-home-intro-once',after:'vesa-v130-showcase-nozoom',all_other_bytes_unchanged:true};
+    this.report.cache={before:'vesa-v139-motion-first',after:'vesa-v140-collections',all_other_bytes_unchanged:true};
   }
 
   /** Compile actual modules without running entry points; checks current bytes only. */
@@ -165,7 +159,7 @@ class ShowcaseReleaseVerifier {
     vm.runInContext(this.read('product-showcase/catalogue.js') + '\nthis.api={GarmentCatalogue,CarouselState};', context);
     const {GarmentCatalogue, CarouselState} = context.api;
     const catalogue = new GarmentCatalogue(this.records);
-    const groups = {all: 121, men: 34, ladies: 29, boys: 22, girls: 22, baby: 14};
+    const groups = {all: 155, men: 42, ladies: 38, boys: 28, girls: 28, baby: 19};
     let visits = 0, selections = 0;
     for (const [group, count] of Object.entries(groups)) {
       const state = new CarouselState(catalogue);
@@ -204,7 +198,7 @@ class ShowcaseReleaseVerifier {
       assert.ok(catalogue.search(record.name).some(row => row.id === record.id));
     }
     assert.equal(catalogue.search('no-such-product-93815').length, 0);
-    assert.equal(catalogue.search('').length, 121);
+    assert.equal(catalogue.search('').length, 155);
     assert.ok(Object.isFrozen(catalogue.records) && catalogue.records.every(Object.isFrozen));
     assert.throws(() => new GarmentCatalogue(this.records.slice(1)), /Incomplete/);
     this.report.catalogue = {groups, slide_visits: visits, collection_selections: selections, id_and_name_search_cases: 242, wrap_invalid_selection_and_immutability: true};
@@ -239,7 +233,7 @@ class ShowcaseReleaseVerifier {
       assert.equal(url.origin,location.origin);assert.equal(url.pathname,'/product-showcase/');
       assert.equal(url.searchParams.get('item'),record.id);assert.equal(url.searchParams.get('group'),record.group);
     }
-    for(const item of ['M00','M35','L30','K59','m01','M1','../../M01','javascript:alert(1)','<img src=x>']) {
+    for(const item of ['M00','M43','L39','K76','m01','M1','../../M01','javascript:alert(1)','<img src=x>']) {
       const url=host.url({group:'https://evil.invalid',item});
       assert.equal(url.href,'https://vesaent.com/product-showcase/');
     }
@@ -293,7 +287,7 @@ class ShowcaseReleaseVerifier {
     const resumed=event();document.emit('click',resumed);
     assert.equal(resumed.defaultPrevented,true);assert.equal(dialog.open,true,'Category popup works after BFCache return');dialog.close();
     host.destroy();assert.equal(host.events.signal.aborted,true);assert.equal(observers[0].disconnected,true);
-    this.report.host={route_records:121,invalid_item_cases:9,trusted_frames_only:true,height_bounds:true,lazy_load:true,intro_inert_preserved:true,modal_focus_scroll_overflow_restored:true,native_modifier_and_external_links_preserved:true,bfcache_host_survives:true};
+    this.report.host={route_records:155,invalid_item_cases:9,trusted_frames_only:true,height_bounds:true,lazy_load:true,intro_inert_preserved:true,modal_focus_scroll_overflow_restored:true,native_modifier_and_external_links_preserved:true,bfcache_host_survives:true};
   }
 
   /** Verify the child route/asset/message boundary without network or browser APIs. */

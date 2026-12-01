@@ -29,7 +29,7 @@ class AlphaBrowserProof {
     assert.equal(await p.locator('.cast.active .hero > *').count(),1);
     assert.equal(await p.locator('#product-film,#product-motion,.cast.active .hero video').count(),0);
     assert.equal(await el.evaluate(i=>i.complete&&i.naturalWidth===432&&getComputedStyle(i).backgroundColor==='rgba(0, 0, 0, 0)'),true);
-    assert.match(await el.getAttribute('src'),new RegExp('/alpha-motion/'+id+'\\.webp$'));
+    assert.equal(new URL(await el.getAttribute('src'),this.base).pathname,'/product-showcase/alpha-motion/'+id+'.webp');
     return el;
   }
   /** Capture visible motion and verify desktop/phone layout, still fallback and controls. */
@@ -139,7 +139,7 @@ class AlphaBrowserProof {
   }
   /** Check every ID through the browser route with independent touch and desktop sessions. */
   async catalogue() {
-    const ids=this.records.map(r=>r.id);assert.equal(new Set(ids).size,121);
+    const ids=this.records.map(r=>r.id);assert.equal(new Set(ids).size,155);
     const results=[];
     await Promise.all(Array.from({length:5},(_,i)=>(async()=>{
       const ctx=await this.browser.newContext({viewport:i%2?{width:390,height:844}:{width:1280,height:768},serviceWorkers:'block'});
@@ -151,9 +151,9 @@ class AlphaBrowserProof {
         }
       }finally{await ctx.close();}
     })()));
-    assert.equal(new Set(results).size,121);
-    fs.writeFileSync(path.join(this.out,'all-121.json'),JSON.stringify(results.sort(),null,2));
-    console.log('121/121 played in the main image slot');
+    assert.equal(new Set(results).size,155);
+    fs.writeFileSync(path.join(this.out,'all-155.json'),JSON.stringify(results.sort(),null,2));
+    console.log('155/155 played in the main image slot');
   }
   /** Run proof and tear down the browser and local server even if a check fails. */
   async run(){

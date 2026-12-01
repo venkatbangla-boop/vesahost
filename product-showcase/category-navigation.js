@@ -51,11 +51,11 @@ class CategoryNavigation {
       label:this.labels[key], items:this.catalogue.items(key)
     }));
     const families = {
-      men:[['Tops & layers',1,12], ['Joggers',13,15], ['Shirts',16,20], ['Shorts & trousers',21,30], ['Activewear',31,34]],
-      ladies:[['Tops & layers',1,11], ['Shirts & blouses',12,16], ['Bottoms',17,26], ['Dresses',27,29]],
-      boys:[['Tops & layers',1,6], ['Shorts',7,10], ['Joggers & track pants',11,12], ['Shirts & trousers',29,31], ['Knitwear & jackets',32,33], ['Activewear & swimwear',34,35], ['Sleepwear',36,36], ['Denim',37,37], ['Underwear',38,38]],
-      girls:[['Tops',13,15], ['Bottoms',16,19], ['Dresses & skirts',20,22], ['Tanks & sweatshirts',23,24], ['Blouses & trousers',39,40], ['Knitwear & jackets',41,42], ['Jumpsuits',43,43], ['Activewear & swimwear',44,45], ['Sleepwear',46,46], ['Hoodies',47,47], ['Underwear',48,48]],
-      baby:[['Baby basics',25,28], ['Rompers & dungarees',49,50], ['Trousers',51,51], ['Knitwear & jackets',52,53], ['Sleepwear',54,56], ['Swimwear',57,57], ['Nappy covers',58,58]]
+      men:[['Tops & layers',1,12], ['Joggers',13,15], ['Shirts',16,20], ['Shorts & trousers',21,30], ['Activewear',31,34], ['Sleepwear & lounge',35,36], ['Underwear',37,37], ['Training layers',38,39], ['Sweaters & winterwear',40,42]],
+      ladies:[['Tops & layers',1,11], ['Shirts & blouses',12,16], ['Bottoms',17,26], ['Dresses',27,29], ['Sleepwear & lounge',30,32], ['Underwear',33,33], ['Activewear',34,35], ['Sweaters & winterwear',36,37], ['Swimwear',38,38]],
+      boys:[['Tops & layers',1,6], ['Shorts',7,10], ['Joggers & track pants',11,12], ['Shirts & trousers',29,31], ['Knitwear & jackets',32,33], ['Activewear & swimwear',34,35], ['Sleepwear',36,36], ['Denim',37,37], ['Underwear',38,38], ['Fleece sleepwear',59,59], ['Training separates',60,61], ['Sweaters & winterwear',62,64]],
+      girls:[['Tops',13,15], ['Bottoms',16,19], ['Dresses & skirts',20,22], ['Tanks & sweatshirts',23,24], ['Blouses & trousers',39,40], ['Knitwear & jackets',41,42], ['Jumpsuits',43,43], ['Activewear & swimwear',44,45], ['Sleepwear',46,46], ['Hoodies',47,47], ['Underwear',48,48], ['Fleece sleepwear',65,65], ['Training separates',66,67], ['Sweaters & winterwear',68,69], ['Full-coverage swimwear',70,70]],
+      baby:[['Baby basics',25,28], ['Rompers & dungarees',49,50], ['Trousers',51,51], ['Knitwear & jackets',52,53], ['Sleepwear',54,56], ['Swimwear',57,57], ['Nappy covers',58,58], ['Lightweight sleepwear',71,71], ['Stretch playwear',72,72], ['Sweaters & winterwear',73,74], ['Bodysuit packs',75,75]]
     };
     if (!families[group]) return [];
     const items = this.catalogue.items(group);
