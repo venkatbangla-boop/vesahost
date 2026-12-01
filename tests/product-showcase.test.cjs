@@ -115,6 +115,15 @@ class ShowcaseReleaseVerifier {
     assert.equal(restored,this.baseline('index.html'),'Homepage changed beyond the count and host version');
     const portfolio=html.indexOf('id="portfolio"'),section=html.indexOf('id="product-showcase"'),matrix=html.indexOf('id="capability-matrix"');
     assert.ok(portfolio>=0&&section>portfolio&&matrix>section,'Original insertion position is preserved');
+    // Verify visible parent headings as well as target IDs; valid links in the wrong card still fail.
+    const matrixHtml=html.slice(matrix,html.indexOf('</section>',matrix));
+    const cards=[...matrixHtml.matchAll(/<article[^>]*matrix-card[^>]*>\s*<h3>([^<]+)<\/h3>([\s\S]*?)<\/article>/g)];
+    assert.deepEqual(cards.map(c=>c[1]),['Men’s Apparel','Ladies’ Apparel','Kids’ Apparel']);
+    const audiences=[['men'],['ladies'],['baby','boys','girls']];
+    for(const [i,card]of cards.entries()) {
+      const groups=[...new Set([...card[2].matchAll(/data-vesa-product href="[^"]*[?&]group=(\w+)/g)].map(m=>m[1]))].sort();
+      assert.deepEqual(groups,audiences[i],card[1]+' must only display its own audience links');
+    }
     for(const [,markup]of html.matchAll(/<a\b([^>]*\bdata-vesa-product\b[^>]*)>/g)) {
       const attrs=this.attributes(markup),url=new URL(attrs.href.replaceAll('&amp;','&'),'https://vesaent.com/');
       const item=this.records.find(record=>record.id===url.searchParams.get('item'));
