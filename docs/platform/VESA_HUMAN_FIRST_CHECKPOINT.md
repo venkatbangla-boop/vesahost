@@ -46,3 +46,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Commit `5e711fe49231d60b6de6f816ad6173214e80c7bd`. Linked 26 translated meeting-detail captions and four quick header captions to their actual controls. Native label activation focuses the underlying field. No rendering order, engine, data-bind, reports, locked state or workflow logic changed.
 - Real Chromium comparisons at 320/390/1440 in English and Bengali verified all 30 associations and no layout overflow. PPM home save/reopen, 168-check workflow + blockers, 40 generated PDFs plus 12 language/theme/zoom checks, and offline focus/recovery all passed. Main not touched.
 - Next H3-02: AQL Setup mobile evidence/criteria discoverability, preserving inspection and data/approval safeguards. Then TNA active Quick plan, then production/orders and later waves. Check two complete desktop/mobile passes before any production promotion.
+
+## H3-02 · AQL active criteria access staged
+
+- Commit `43f13dd95fbd6371baab187eb536566c53f7377f`. In a new synthetic Final Inspection, the criteria control is 56px sooner at 320 and 34px sooner at 390; desktop stays unchanged. Keyboard opens the real criteria dialog and all three existing companion actions and save warning stay visible. No sampling, status, data or approval behavior changed.
+- Actual AQL stage, restore, worker rollback/upgrade, shared-shell and 15 App Centre language/width checks passed. Main unchanged.
+- Next H3-03: active TNA Quick Plan, not the practice example. The synthetic real plan's order sheet begins at y707/611/510 at 320/390/1440; its first editable input is y1833/1532/1092. Compact active mobile identity/metrics and create an obvious route to real editable details while keeping order identity and unsaved indicator visible, preserving reading order, local storage and print behavior. Continue to Phase 2 after the core gate.
