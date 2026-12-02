@@ -40,3 +40,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Exact commit `fc020db8c3b7b73e508406b24d65862e03695997`. At width 320, PPM New moves from y338 to y218 and TNA New from y387 to y310. At 390 the gains are 82px and 64px respectively; both remain unchanged at 1440px. Existing action order, training, local-storage guidance and keyboard activation remain.
 - PPM Home new/save/reopen/Bengali and offline 168 checkpoints passed. TNA offline asset graph, Quick/Full drafts, 32 assortments, XLSX and Order Master save/reopen passed. These are entry-screen improvements, not completion of either deeper workflow or of the full suite.
 - Next: compare first editable steps, useful input labels and unblock/recovery states in AQL/PPM/TNA before broadening to Phase 2. Retain human-first task sequence and final all-app two-pass release lock. Main untouched.
+
+## H3-01 · PPM editor labels staged
+
+- Commit `5e711fe49231d60b6de6f816ad6173214e80c7bd`. Linked 26 translated meeting-detail captions and four quick header captions to their actual controls. Native label activation focuses the underlying field. No rendering order, engine, data-bind, reports, locked state or workflow logic changed.
+- Real Chromium comparisons at 320/390/1440 in English and Bengali verified all 30 associations and no layout overflow. PPM home save/reopen, 168-check workflow + blockers, 40 generated PDFs plus 12 language/theme/zoom checks, and offline focus/recovery all passed. Main not touched.
+- Next H3-02: AQL Setup mobile evidence/criteria discoverability, preserving inspection and data/approval safeguards. Then TNA active Quick plan, then production/orders and later waves. Check two complete desktop/mobile passes before any production promotion.
