@@ -126,3 +126,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Documents Add Factory Site moves y1185→825 at 320 and y904→746 at 390. Once a site exists, Add Certificate moves y1185→825 and y939→780. Desktop stays y577 and Home is unchanged. The full certification notice, site prerequisite, 44 px controls and native focus remain.
 - Three Node suites and Chromium cover sourced declarations, date-only expiry, internal onboarding, reviewed reference, asymmetric authority, save/restore and XLSX/PDF. App Centre fresh offline and 15 language/viewport cases passed.
 - Next: Product Development. Nothing published; two full all-app verification passes still gate release.
+
+## H6-04 · Product Development colourway and task entry on phones
+
+- A new sourced concept raises Add Colourway and Add Task from y1332→947 at 320 and y1134→837 at 390. Desktop stays y667 and Home is unchanged. Both full draft notices, command order, native input focus and 44 px controls are retained; 320 still requires scrolling.
+- Domain and real Chromium verified draft colourways, tasks, image boards, immutable source revisions, decisions, safe copy/reopen and corruption rejection in four languages. Fresh offline App Centre and 15 viewport/locale checks passed.
+- Next: Tech Pack & Spec. No live changes; two full all-app verification passes remain.

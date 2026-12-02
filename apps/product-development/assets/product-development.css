@@ -76,3 +76,22 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
  .pd-report .pd-table tr{break-inside:avoid}
  .pd-report-section h3{break-after:avoid}
 }
+
+/* Tighten the active mobile concept header without hiding either draft
+   warning, and keep section and action order identical to desktop. */
+@media screen and (max-width:540px){
+ #pdMain:has(> .pd-tabs){padding-top:10px}
+ #pdMain:has(> .pd-tabs) > .pd-card:nth-child(-n+2){padding:10px;margin-bottom:8px}
+ #pdMain:has(> .pd-tabs) > .pd-card:nth-child(-n+2) :is(.pd-muted,.pd-warning){
+  margin:6px 0;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere
+ }
+ #pdMain:has(> .pd-tabs) > .pd-card:nth-child(-n+2) .pd-warning{padding:7px 9px}
+ #pdMain:has(> .pd-tabs) > .pd-card:nth-child(2) > .pd-actions,
+ #pdMain > .pd-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #pdMain:has(> .pd-tabs) > .pd-card:nth-child(2) > .pd-actions > .pd-btn,
+ #pdMain > .pd-tabs > .pd-btn{
+  min-width:0;width:100%;min-height:44px;padding:7px 6px;line-height:1.3;overflow-wrap:anywhere
+ }
+}
