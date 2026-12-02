@@ -90,3 +90,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a real synthetic order, Edit Agreement moves y960→802 at 320 and y831→768 at 390, with desktop steady at y581. The Summary agreement action rises equally. Home is unchanged; all sources, notices, control order, 44 px targets and native source-field focus remain.
 - Domain and Chromium covered agreement, earning/invoice/receipt differences, amendments, exports and restore; guided workflow opened all ten actual sections at three widths without record writes. Fresh offline App Centre and 15 viewport/locale cases passed.
 - Next: LC & Payment first sourced action, then Costing and Buyer CRM. Nothing live; two all-app release passes remain.
+
+## H5-02 · LC & Payment mobile first actions
+
+- New LC moves y522→360 at 320 and y464→341 at 390. Active Add Event moves y1109→896 and y921→822. Desktop stays y320 and y552. Warnings, 44 px actions and native Event Type focus remain.
+- Domain and Chromium verified sourced LC dates, bank amendments, disputed documents, partial settlements and separate charges, XLSX/PDF, save/restore, corrupt-copy rejection, and four language/viewport checks. Fresh offline App Centre and 15 language/viewport checks passed. No live changes.
+- Next: Costing and Buyer CRM. Two complete all-app passes still gate release.

@@ -67,6 +67,25 @@
  .lc-note{color:#45546b}
  @page{size:A4 landscape;margin:12mm}
 }
+
+/* Fit the LC warning and next action on narrow screens without changing
+   the text, workflow controls, evidence requirements or print layout. */
+@media screen and (max-width:540px) {
+ #lcMain {padding-top:10px}
+ #lcMain > .lc-card:nth-child(-n+2) {padding:10px;margin-bottom:8px}
+ #lcMain > .lc-card:first-child h1 {font-size:1.2rem;line-height:1.25}
+ #lcMain > .lc-card:first-child > .lc-alert {
+   margin:6px 0 0;padding:7px 9px;font-size:.875rem;line-height:1.4
+ }
+ #lcMain:has(> .lc-tabs) > .lc-card:nth-child(2) > .lc-actions,
+ #lcMain > .lc-tabs {
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #lcMain:has(> .lc-tabs) > .lc-card:nth-child(2) > .lc-actions > .lc-btn,
+ #lcMain > .lc-tabs > .lc-btn {
+   min-width:0;width:100%;padding:7px 6px;white-space:normal;overflow-wrap:anywhere;min-height:44px
+ }
+}
 </style></head><body>
 <main id="lcMain" tabindex="-1"><p role="status">Opening VESA LC &amp; Payment 360…</p></main>
 <dialog id="lcDialog" class="lc-dialog" aria-labelledby="lcDialogTitle"><div class="lc-dialog-head">
