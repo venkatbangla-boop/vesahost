@@ -28,3 +28,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Exact staged implementation commit: `73d8bca1db668927915be42eb942d6c48ff014b8`. Same-origin Chromium warm upgrade from root cache v143 to v144 passed: existing 22 cards gain icons after update; all 22 icons remain on offline reload. Main and production remain unchanged.
 - Product acceptance: feel like one premium app, not a collection of websites. A common compact application shell, purposeful app identities, action-first workspace, coherent state/controls and calm visual density. Icons pair with text, repeated guidance moves behind on-demand Help, motion is purposeful/reduced-motion friendly, and forms fit phone and desktop without harming access. No decorative content before the operator's core task. Use original brand, data and business gates.
 - Next AQL: decide the UI change against the actual app entry and inspection flow screenshots; do not remove warning/approval text or change sampling. Then PPM, TNA and all other roadmap apps. Do not promote a partial milestone: owner requests two documented complete desktop/mobile verification passes across all 22 before going live.
+
+## H1-01 · AQL entry staged, not live
+
+- Commit `1b70175fb8b25372d447d8d0f4c3ae863f6eba2e`: primary action is 96 px higher at 320 and 58 px higher at 390. Desktop at 1440 unchanged, five commands stay put in the same reading order, and keyboard opens the real form.
+- Passed AQL inspection/stage, save/restore and worker rollback/upgrade; shared-shell parity; 15 App Centre viewport and locale cases; PPM offline 168 checks; TNA 27-asset manifest and offline 32 assortments, save/reopen and XLSX. No engine/data changes.
+- Next: PPM first-use home audit against real save/reopen, then TNA quick plan. Continue full roadmap; no partial production promotion.
