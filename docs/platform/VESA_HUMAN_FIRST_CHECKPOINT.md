@@ -156,3 +156,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a sourced synthetic shipment, Add Invoice Line moves y1124→909 at 320 and y899→787 at 390; Add Document moves y1160→945 and y899→787. Desktop stays y561 and Home is unchanged. The notice, native field focus, order and 44 px targets remain. 320 px still needs scrolling.
 - Domain and real Chromium covered invoice, carton/CBM, partial dispatch, documentary evidence and acknowledgement, immutable history, XLSX/PDF, reviewed references, corrupted copies and four languages; 15 App Centre checks and fresh offline passed.
 - Next: Freight Quote & Booking. Staged only; both full passes and approved icon patch remain before release.
+
+## H6-09 · Freight Quote & Booking actions on phones
+
+- In a sourced local demo, Add Quote moves y456→353 at 320 and y427→311 at 390; Record Booking Evidence moves y560→403 and y531→361. Compare submit moves y1295→1093 and y1133→1022, so still needs scrolling. Home and desktop are unchanged. The full no-contact warning, 44 px minimum, native focus and offer prerequisite remain.
+- Node, real Chromium and five locales verified typed XLSX, PDF, match/currency/cutoff gates, evidence, restore and stale revisions. Fresh App Centre offline and 15 catalogue cases passed.
+- Next: Claims & Disputes. Freight is staged only; icons and two complete QA passes remain.

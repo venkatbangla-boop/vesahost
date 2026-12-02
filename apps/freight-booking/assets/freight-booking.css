@@ -52,3 +52,19 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:1em
  .fb-report th{background:#ebf0f6}
  @page{size:A4 landscape;margin:12mm}
 }
+
+/* Keep active quote and evidence actions together on phones. The full
+   no-contact warning, source details, and DOM/keyboard order stay intact. */
+@media screen and (max-width:540px){
+ #freightMain:has(> .fb-card [data-act="addQuote"]){padding-top:10px}
+ #freightMain > .fb-card:first-child:has([data-act="addQuote"]){padding:10px;margin-bottom:8px}
+ #freightMain > .fb-card:first-child:has([data-act="addQuote"]) > p{font-size:.9rem;line-height:1.45}
+ #freightMain > .fb-card:first-child:has([data-act="addQuote"]) > .fb-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:8px
+ }
+ #freightMain > .fb-card:first-child:has([data-act="addQuote"]) .fb-actions > .fb-btn{
+  min-width:0;min-height:44px;padding:7px 6px;line-height:1.3;overflow-wrap:anywhere
+ }
+ #freightMain > .fb-card:first-child:has([data-act="addQuote"]) [data-act="report"]{grid-column:1/-1}
+ #freightMain > .fb-card:has(> form[data-form="compare"]) > h2{font-size:1.2rem;line-height:1.3}
+}
