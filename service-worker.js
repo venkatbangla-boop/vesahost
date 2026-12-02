@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v165-chess-touch';
+const CACHE='vesa-v166-approved-3d-icons';
 const ASSETS=[
   './',
   './index.html',
@@ -194,7 +194,7 @@ const ASSETS=[
   './css/style.css?v=20261129-home-globe',
   './css/vesa-app-centre.css?v=20261018-u02',
   './css/vesa-app-centre.css?v=20261130-task-search',
-  './css/vesa-app-centre.css?v=20261202-human-first-icons',
+  './css/vesa-app-centre.css?v=20261202-approved-3d-icons',
   './css/vesa-workspace.css?v=20261013-platform-g09',
   './css/vesa-workspace.css',
   './js/main.js',
@@ -207,7 +207,29 @@ const ASSETS=[
   './js/vesa-app-centre.js?v=20261018-u03',
   './js/vesa-app-centre.js?v=20261130-task-search',
   './js/vesa-app-centre.js?v=20261130-operations-v1',
-  './js/vesa-app-centre.js?v=20261202-human-first-icons',
+  './js/vesa-app-centre.js?v=20261202-approved-3d-icons',
+  './assets/app-icons-3d/aql.webp',
+  './assets/app-icons-3d/ppm.webp',
+  './assets/app-icons-3d/tna.webp',
+  './assets/app-icons-3d/costing.webp',
+  './assets/app-icons-3d/packing-container.webp',
+  './assets/app-icons-3d/order-commission.webp',
+  './assets/app-icons-3d/tech-pack-spec.webp',
+  './assets/app-icons-3d/purchase-order.webp',
+  './assets/app-icons-3d/lc-payment.webp',
+  './assets/app-icons-3d/sampling-approval.webp',
+  './assets/app-icons-3d/fabric-trims.webp',
+  './assets/app-icons-3d/shipment-documentation.webp',
+  './assets/app-icons-3d/production-tracker.webp',
+  './assets/app-icons-3d/factory-vendor.webp',
+  './assets/app-icons-3d/label-artwork-approval.webp',
+  './assets/app-icons-3d/buyer-crm.webp',
+  './assets/app-icons-3d/fabric-supplier-comparison.webp',
+  './assets/app-icons-3d/claims-disputes.webp',
+  './assets/app-icons-3d/product-development.webp',
+  './assets/app-icons-3d/factory-capacity.webp',
+  './assets/app-icons-3d/freight-booking.webp',
+  './assets/app-icons-3d/chess-360.webp',
   './js/vesa-app-centre.js?v=20261018-egenva-v2',
   './js/vesa-app-centre.js?v=20261018-egenva-v2&rollback=20261019-20',
   './js/app-catalogue.js',

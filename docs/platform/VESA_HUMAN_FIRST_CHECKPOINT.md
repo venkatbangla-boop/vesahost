@@ -174,3 +174,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Phone Start/New, More tools, review, 3D, and Save now have at least 44 × 44 px targets. Board size remains 276/346 px on 320/390 px screens, and start position moves only 16 px lower. Desktop screenshot is unchanged. No rules, AI, camera, clock or saved-game changes.
 - Touch gameplay, translations, replay and save verified at four phone sizes. Rules/worker parity, native 2D and real-3D offline restore, and 15 App Centre cases plus fresh offline passed. This is browser emulation, not physical handset UAT.
 - All 22 apps now have staged improvements; this is not full acceptance. Next: approved colorful 3D App Centre icons, then two documented all-app mobile and desktop QA passes before release.
+
+## H7-01 · Approved colorful 3D App Centre icons
+
+- Added 22 individually packaged, distinct transparent WebP icons from the two approved preview boards. All 22 total 92,806 bytes; native cards render them at 44 px on phones and 54 px on desktop. Existing link names, all catalogue destinations and app toolbar icons remain.
+- Actual Chromium decoded and verified all icons in 15 light locale/viewport cases, two dark cases at 390/1440, and App Centre cold offline. Verified unique image hashes, 44 px minimum links and no page overflow. Visually reviewed all 22 packaged subjects and both themes.
+- Staged only. Next: two documented full mobile and desktop QA passes on the complete release candidate. Physical handset/operator acceptance is separate from browser emulation.

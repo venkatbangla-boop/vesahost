@@ -6,6 +6,7 @@
  * over loopback; test credentials and caches exist only inside Chromium.
  */
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -28,7 +29,7 @@ class CatalogueVisualProof {
   /** Serve the existing repo read-only. Correct MIME types permit offline worker tests. */
   static serve() {
     const types={'.html':'text/html; charset=utf-8','.js':'application/javascript',
-      '.css':'text/css','.json':'application/json','.svg':'image/svg+xml'};
+      '.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp'};
     return http.createServer((req,res)=>{
       const name = new URL(req.url,'http://127.0.0.1').pathname;
       const file = path.resolve(this.root,'.'+name+(name.endsWith('/')?'index.html':''));
@@ -40,33 +41,38 @@ class CatalogueVisualProof {
     });
   }
 
-  /** Inspect all links using actual rendered bounds, distinct path shapes and accessible labels. */
-  async verify(page,width,locale,{offline=false}={}) {
+  /** Inspect all links using decoded assets, actual bounds and accessible labels. */
+  async verify(page,width,locale,{offline=false,dark=false}={}) {
     const links=page.locator('.app-tile-open');
     await links.first().waitFor({timeout:10000});
+    await page.locator('img.app-tile-icon').evaluateAll(icons=>Promise.all(icons.map(icon=>icon.decode())));
     const rows=await links.evaluateAll(nodes=>nodes.map(link=>{
       const icon=link.querySelector('.app-tile-icon');
       const rect=link.getBoundingClientRect();
       return {id:link.closest('[data-app-id]').dataset.appId,href:link.getAttribute('href'),
-        glyph:icon?.querySelector('path')?.getAttribute('d'),iconHidden:icon?.getAttribute('aria-hidden'),
-        iconFocusable:icon?.getAttribute('focusable'),h:rect.height,
+        art:icon?.getAttribute('src'),iconHidden:icon?.getAttribute('aria-hidden'),
+        alt:icon?.getAttribute('alt'),decoded:icon?.naturalWidth===144&&icon?.naturalHeight===144,
+        iconWidth:icon?.getBoundingClientRect().width,iconHeight:icon?.getBoundingClientRect().height,h:rect.height,
         label:link.getAttribute('aria-labelledby')?.split(' ').every(id=>document.getElementById(id)?.textContent.trim())};
     }));
     assert.equal(rows.length,this.routes.size);
-    assert.equal(new Set(rows.map(row=>row.glyph)).size,this.routes.size);
+    assert.equal(new Set(rows.map(row=>row.art)).size,this.routes.size);
     assert.equal(await page.locator('html').getAttribute('lang'),locale);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     for(const row of rows){
       assert.equal(row.href,this.routes.get(row.id));
-      assert.ok(row.glyph && row.label && row.h >=44,row.id+' visual and accessible');
+      assert.equal(row.art,'/assets/app-icons-3d/'+row.id+'.webp');
+      assert.ok(row.decoded && row.label && row.h>=44,row.id+' visual and accessible');
+      assert.equal(row.iconHeight,width<681?44:54);
+      assert.equal(row.iconWidth,row.iconHeight);
       assert.equal(row.iconHidden,'true');
-      assert.equal(row.iconFocusable,'false');
+      assert.equal(row.alt,'');
     }
     if (!offline){
       const root=process.env.VESA_SCREENSHOTS;
       if(root && locale==='en'){
         fs.mkdirSync(root,{recursive:true});
-        await page.screenshot({path:path.join(root,'catalogue-'+width+'.png')});
+        await page.screenshot({path:path.join(root,'catalogue-'+width+(dark?'-dark':'')+'.png')});
       }
       const box=await links.first().boundingBox();
       console.log('APP_CENTRE_ICON_PASS',locale,width,rows.length,'first card y=',Math.round(box.y));
@@ -77,6 +83,12 @@ class CatalogueVisualProof {
   async run(){
     this.routes=CatalogueVisualProof.registry();
     assert.equal(this.routes.size,22);
+    const art=[...this.routes.keys()].map(id=>fs.readFileSync(
+      path.join(CatalogueVisualProof.root,'assets','app-icons-3d',id+'.webp')
+    ));
+    assert.equal(new Set(art.map(file=>createHash('sha256').update(file).digest('hex'))).size,22,
+      'Each registered app uses different artwork');
+    assert.ok(art.reduce((sum,file)=>sum+file.length,0)<120*1024,'Total initial icon image budget');
     const server=CatalogueVisualProof.serve();
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     const url='http://127.0.0.1:'+server.address().port+'/apps/';
@@ -99,15 +111,21 @@ class CatalogueVisualProof {
               const paths=await page.evaluate(async ()=>{
                 await navigator.serviceWorker.register('/service-worker.js',{scope:'/'});
                 await navigator.serviceWorker.ready;
-                const cache=await caches.open('vesa-v165-chess-touch');
+                const cache=await caches.open('vesa-v166-approved-3d-icons');
                 return (await cache.keys()).map(req=>new URL(req.url).pathname+new URL(req.url).search);
               });
-              for(const name of ['/apps/','/css/vesa-app-centre.css?v=20261202-human-first-icons','/js/vesa-app-centre.js?v=20261202-human-first-icons']) assert.ok(paths.includes(name),name);
+              for(const name of ['/apps/','/css/vesa-app-centre.css?v=20261202-approved-3d-icons','/js/vesa-app-centre.js?v=20261202-approved-3d-icons']) assert.ok(paths.includes(name),name);
+              for(const id of this.routes.keys())assert.ok(paths.includes('/assets/app-icons-3d/'+id+'.webp'),id+' offline art');
               await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
               await context.setOffline(true);
               await page.reload();
               await this.verify(page,width,lang,{offline:true});
               console.log('APP_CENTRE_ICON_OFFLINE_PASS');
+            }
+            if(lang==='en'&&width!==320){
+              await page.evaluate(()=>window.VesaPrefs.apply(window.VesaPrefs.write({...window.VesaPrefs.read(),theme:'midnight-mono'})));
+              assert.equal(await page.locator('html').getAttribute('data-dark'),'true');
+              await this.verify(page,width,lang,{dark:true});
             }
             assert.deepEqual(errors,[]);
           }finally{await context.close();}

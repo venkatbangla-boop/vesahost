@@ -7,31 +7,8 @@
  */
 (function(global){
 'use strict';
-/** Decorative task cues keyed to trusted catalogue IDs; the native link keeps its text label. */
-const GLYPHS=Object.freeze({
- 'aql':'M6 5H4v15h8M7 3h7v4H7zM15 5h3v5M18 18l3 3 M19 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
- 'ppm':'M3 20v-3c0-2 7-2 7 0v3M14 19l2 2 5-6 M10 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0M18 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
- 'tna':'M3 6h18v15H3zM7 3v5m10-5v5M3 10h18m-14 4h5m-2 3h7',
- 'factory-capacity':'M3 12l5-5v5l5-5v5h8v8H3zM6 16h2m3 0h2m3 0h2M17 12V4h3v8',
- 'production-tracker':'M3 20h18M5 17v-4h3v4m3 0V9h3v8m3 0V5h3v12M4 9l5-5 4 2',
- 'purchase-order':'M5 3h10l4 4v14H5zM14 3v5h5M8 11h7m-7 4h2m1 2 2 2 4-4',
- 'order-commission':'M4 4h13v16H4zM7 4v16m3-12h4m-4 4h3M17 10h4v10h-4m2-7v4',
- 'lc-payment':'M4 6h8l2 2h6v11H4zM4 10h16m-13 5h3m6-2v3l2 1',
- 'costing':'M5 4h14v16H5zM8 7h8v3H8zm0 6h1m3 0h1m3 0h1m-9 3h1m3 0h1m3 0h1',
- 'buyer-crm':'M3 6h18v13H3zM12 11h6m-6 4h5M5 16c0-2 5-2 5 0 M9 11a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
- 'fabric-supplier-comparison':'M3 4h7v15H3zm11 0h7v15h-7zM5 8h3m-3 4h3m8-2h3m-3 4h3',
- 'fabric-trims':'M7 5h10c4 0 4 5 0 5H7v10h13M7 5C2 5 2 12 7 12m4 1v5m3-3v3m3-4v4',
- 'factory-vendor':'M3 20h18M5 20V7l7-4 7 4v13m-9 0v-5h4v5M8 9h2m4 0h2',
- 'product-development':'M8 4 3 7l3 5 2-1v9h8v-9l2 1 3-5-5-3c-1 3-7 3-8 0zm2 9h4m-4 3h3',
- 'tech-pack-spec':'M3 16 16 3l5 5L8 21zM12 7l2 2m-5 1 2 2m-5 1 2 2',
- 'sampling-approval':'M10 6a2 2 0 1 1 3 2l-1 1v2M12 11l8 5v3H4v-3zM10 16l1 1 3-3',
- 'label-artwork-approval':'M3 4h10l8 8-8 8-10-10zM7 8h1m3 6 2 2 3-3',
- 'packing-container':'M4 8l8-4 8 4v10l-8 4-8-4zM4 8l8 4 8-4m-8 4v10m-4-12 8-4',
- 'shipment-documentation':'M3 13h18l-3 5H6zM7 13V7h10v6m-7-3h4M3 21c3-2 4 2 7 0s4 2 7 0 3 0 4 0',
- 'freight-booking':'M3 7h11v10H3zm11 4h4l3 3v3h-7M5 7V4h6 M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0m11 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
- 'claims-disputes':'M4 21V4m0 1c6-4 8 4 15 0v9c-7 4-9-4-15 0m1 7h15',
- 'chess-360':'M5 20h14v-3h-2l1-4c1-4-2-6-5-7l-1-3-3 4-4 3 2 3 4-2-3 6H5zM12 8h.2',
-});
+/** Approved local 3D art. Only these trusted catalogue IDs can form asset paths. */
+const ICONS=new Set(['aql', 'ppm', 'tna', 'costing', 'packing-container', 'order-commission', 'tech-pack-spec', 'purchase-order', 'lc-payment', 'sampling-approval', 'fabric-trims', 'shipment-documentation', 'production-tracker', 'factory-vendor', 'label-artwork-approval', 'buyer-crm', 'fabric-supplier-comparison', 'claims-disputes', 'product-development', 'factory-capacity', 'freight-booking', 'chess-360']);
 const ORDER=['en','bn','hi','ta','es'];
 /**
  * Exact work phrases select a registered app independently of UI language. Only
@@ -205,12 +182,13 @@ class VesaAppCentreExplorer {
  static escape(value){
   return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
  }
- /** Render a fixed local glyph for a registered app. Missing IDs retain a generic cue.
-  * No user input, state mutation, event listener or external request is involved.
+ /** Render an approved local decorative asset, never a second interactive target.
+  * The linked task name stays the accessible label. A newly registered app
+  * without matching artwork keeps its name and reserved cue slot.
   */
- static glyphFor(id){
-  const draw=Object.hasOwn(GLYPHS,id)?GLYPHS[id]:'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z';
-  return '<svg class="app-tile-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+draw+'"/></svg>';
+ static iconFor(id){
+  if(!ICONS.has(id))return '<span class="app-tile-icon" aria-hidden="true"></span>';
+  return '<img class="app-tile-icon" src="/assets/app-icons-3d/'+id+'.webp" alt="" aria-hidden="true" width="144" height="144" decoding="async">';
  }
  static groupOf(id){
   return GROUPS.find(item=>item.members.includes(id))?.id||'other';
@@ -301,7 +279,7 @@ class VesaAppCentreExplorer {
      const task=fragment==='po-packing-check'&&app.id===routeId?PACKING_CHECK_TASK[code]:this.task(app,code);
      return '<article class="app-tile" data-app-id="'+id+'">'+
       '<a class="app-tile-open" href="'+escape(route)+'" aria-labelledby="app-task-'+id+' app-name-'+id+'">'+
-      VesaAppCentreExplorer.glyphFor(app.id)+'<div class="app-tile-content"><h3 id="app-task-'+id+'">'+escape(task)+'</h3>'+
+      VesaAppCentreExplorer.iconFor(app.id)+'<div class="app-tile-content"><h3 id="app-task-'+id+'">'+escape(task)+'</h3>'+
       '<span class="app-tile-name" id="app-name-'+id+'">'+escape(this.displayName(app))+'</span>'+
       '<p>'+escape(this.summary(app,code))+'</p></div>'+
       '<span class="app-tile-arrow" aria-hidden="true">›</span></a></article>';
