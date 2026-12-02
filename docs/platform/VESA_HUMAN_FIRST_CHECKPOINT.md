@@ -34,3 +34,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Commit `1b70175fb8b25372d447d8d0f4c3ae863f6eba2e`: primary action is 96 px higher at 320 and 58 px higher at 390. Desktop at 1440 unchanged, five commands stay put in the same reading order, and keyboard opens the real form.
 - Passed AQL inspection/stage, save/restore and worker rollback/upgrade; shared-shell parity; 15 App Centre viewport and locale cases; PPM offline 168 checks; TNA 27-asset manifest and offline 32 assortments, save/reopen and XLSX. No engine/data changes.
 - Next: PPM first-use home audit against real save/reopen, then TNA quick plan. Continue full roadmap; no partial production promotion.
+
+## H2-01/H2-02 · PPM and TNA mobile entry staged, not live
+
+- Exact commit `fc020db8c3b7b73e508406b24d65862e03695997`. At width 320, PPM New moves from y338 to y218 and TNA New from y387 to y310. At 390 the gains are 82px and 64px respectively; both remain unchanged at 1440px. Existing action order, training, local-storage guidance and keyboard activation remain.
+- PPM Home new/save/reopen/Bengali and offline 168 checkpoints passed. TNA offline asset graph, Quick/Full drafts, 32 assortments, XLSX and Order Master save/reopen passed. These are entry-screen improvements, not completion of either deeper workflow or of the full suite.
+- Next: compare first editable steps, useful input labels and unblock/recovery states in AQL/PPM/TNA before broadening to Phase 2. Retain human-first task sequence and final all-app two-pass release lock. Main untouched.
