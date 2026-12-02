@@ -1,0 +1,19 @@
+# VESA 360 redesign checkpoint
+
+**2026-12-02 | Phase 0 started | Current production `1a2af2d001f0b7ac2c555079171ed58e79d9f35a` | Roadmap commit `900083dfd4bb22ec4c51bc33a258642689f16af6`**
+
+Read [the roadmap](VESA_HUMAN_FIRST_REDESIGN_ROADMAP.md) and the [unified contract](VESA_UNIFIED_UI_CONTRACT.md). App inventory reconciled against all 22 enabled app IDs in `js/app-catalogue.js`. Existing App Centre already has useful task-first descriptions, category filters and localized search. Cards are visually similar and currently have no app-specific icon. Keep the task-first words and add a distinct visual cue; do not duplicate buttons.
+
+## Patch H0-01 — App Centre discovery icons only
+
+| Path | Ownership and intended impact |
+| --- | --- |
+| `js/vesa-app-centre.js` | Display-only explorer owns immutable app-ID-to-SVG-glyph mapping and renders it inside the existing native links. Inputs: trusted registered IDs, not query text. No new state, storage or navigation. Unknown future IDs get a generic icon. |
+| `css/vesa-app-centre.css` | Catalogue-only style owns compact icon placement, theme colors and narrow width. No change to shared shell or task link structure. |
+| `apps/index.html` | Keeps the existing shell and catalogue mounting flow; bumps only the two catalogue asset URLs so installed clients refresh. |
+| `service-worker.js` | Root offline cache owns app shell assets; precache the exact new URLs and bump cache identity, keeping old aliases for upgrading tabs. No homepage bytes, routing, other app changes or data changes. |
+| `tests/vesa-human-first-catalogue.cjs` | Candidate browser proof only, with synthetic demo session, never writes business data. |
+
+Call flow: App Centre route -> registered catalogue -> existing explorer -> glyph and unchanged task link; root service worker caches the same versioned URLs. Validate 22 distinct glyphs and destinations, label and focus preservation, two phone widths and desktop, all five locales, task alias routing, and warm-cache/offline refresh. Compare before/after first-card and overall width; check representative existing operations. Roll back via the exact approved patch paths and a fresh cache ID. Frozen: registry IDs/URLs, auth, locale choice, app engines, records, reports, public pages/SEO and approval semantics.
+
+**Next:** lock worker, complete clean checkout, measure baseline then implement H0-01 on the redesign branch. After candidate proof, record exact outcome, then audit first-use AQL, PPM and TNA. Nothing in this phase is live yet.
