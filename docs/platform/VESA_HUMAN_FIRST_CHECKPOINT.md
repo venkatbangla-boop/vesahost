@@ -132,3 +132,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - A new sourced concept raises Add Colourway and Add Task from y1332→947 at 320 and y1134→837 at 390. Desktop stays y667 and Home is unchanged. Both full draft notices, command order, native input focus and 44 px controls are retained; 320 still requires scrolling.
 - Domain and real Chromium verified draft colourways, tasks, image boards, immutable source revisions, decisions, safe copy/reopen and corruption rejection in four languages. Fresh offline App Centre and 15 viewport/locale checks passed.
 - Next: Tech Pack & Spec. No live changes; two full all-app verification passes remain.
+
+## H6-05 · Tech Pack & Spec first measurement actions on phones
+
+- In a sourced synthetic tech pack, Add POM and Add Grade move y778→681 at 320 and y702→636 at 390. Desktop stays y505 and Home is unchanged. Status, 44 px controls, Code focus and all sources, units and approval gates remain.
+- Domain and Chromium checked POMs, explicit grades/tolerances, source evidence, chart discovery, revisions, exports and restore. Fresh offline App Centre, four app languages and 15 catalogue cases passed.
+- Next: Sampling & Approval. Include the owner-approved colorful 3D App Centre icon set as its own bounded patch in this same redesign before the two complete test passes. Nothing live.

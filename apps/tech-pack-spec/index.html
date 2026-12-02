@@ -115,6 +115,27 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
  .sp-report .sp-table th{white-space:normal}
  .sp-report tr{break-inside:avoid}
 }
+
+/* Compact the active tech pack command area without changing the chart,
+   draft status, source controls, keyboard order, Home or print. */
+@media screen and (max-width:540px){
+ #specMain:has(> .sp-tabs){padding-top:10px}
+ #specMain:has(> .sp-tabs) > .sp-card:nth-child(-n+2){padding:10px;margin-bottom:8px}
+ #specMain:has(> .sp-tabs) > .sp-card:nth-child(-n+2) .sp-note{
+  margin:6px 0;line-height:1.4;overflow-wrap:anywhere
+ }
+ #specMain:has(> .sp-tabs) > .sp-card:nth-child(2) > .sp-actions,
+ #specMain > .sp-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #specMain:has(> .sp-tabs) > .sp-card:nth-child(2) > .sp-actions > .sp-btn,
+ #specMain > .sp-tabs > .sp-btn{
+  min-width:0;width:100%;min-height:44px;padding:7px 6px;line-height:1.3;overflow-wrap:anywhere
+ }
+ #specMain:has(> .sp-tabs) > .sp-card:nth-child(2) > .sp-actions > [data-action="approve"]{
+  grid-column:1/-1
+ }
+}
 </style></head><body>
 <main id="specMain" tabindex="-1"><p role="status">Opening VESA Tech Pack &amp; Spec 360…</p></main>
 <dialog id="specDialog" class="sp-dialog" aria-labelledby="specDialogTitle">
