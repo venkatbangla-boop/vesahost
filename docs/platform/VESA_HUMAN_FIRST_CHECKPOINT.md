@@ -17,3 +17,8 @@ Read [the roadmap](VESA_HUMAN_FIRST_REDESIGN_ROADMAP.md) and the [unified contra
 Call flow: App Centre route -> registered catalogue -> existing explorer -> glyph and unchanged task link; root service worker caches the same versioned URLs. Validate 22 distinct glyphs and destinations, label and focus preservation, two phone widths and desktop, all five locales, task alias routing, and warm-cache/offline refresh. Compare before/after first-card and overall width; check representative existing operations. Roll back via the exact approved patch paths and a fresh cache ID. Frozen: registry IDs/URLs, auth, locale choice, app engines, records, reports, public pages/SEO and approval semantics.
 
 **Next:** lock worker, complete clean checkout, measure baseline then implement H0-01 on the redesign branch. After candidate proof, record exact outcome, then audit first-use AQL, PPM and TNA. Nothing in this phase is live yet.
+
+## 2026-12-02 · H0-01 verification update
+
+- App Centre icon candidate verified: 22 distinct cards, five locales, 320/390/1440 widths, fresh offline reload and task-search integration. This is one shared App Centre improvement, not 22 completed app redesigns. Warm upgrade and production release still pending.
+- AQL's existing stage and save/restore browser suites pass on unchanged app source. This is baseline proof, not a redesign release. AQL first-use redesign is next, then PPM and TNA. No complete app redesign released yet.
