@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v149-packing-active';
+const CACHE='vesa-v150-purchase-order-active';
 const ASSETS=[
   './',
   './index.html',

@@ -78,3 +78,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Packing Add PO Line rises by 224 px at 320 and 164 px at 390, keeping the 44 px control and Style focus. Desktop and Home are unchanged. The two-column mobile toolbar retains every existing button, source and unsaved status, with the eight section tabs in the same order.
 - Six Packing domain checks and three Chromium workflows passed: mixed cartons, immutable freeze, reload, XLSX, PDF, copy, eight sections, and local PO–packing check. App Centre fresh offline plus 15 configurations passed.
 - The unchanged Purchase Order active Add Line is y1099/y965/y563 at 320/390/1440; the editor correctly focuses Style. Prioritize this screen next, preserving the draft and source warnings. No workflow has been promoted.
+
+## H4-04 · Purchase Order active line entry
+
+- In a real synthetic PO draft, Add Line moved 206 px earlier at 320 and 165 px earlier at 390. Desktop stayed y563 and Home stayed unchanged. Native 44 px targets, Style focus, all source/draft warnings and action/tab order were retained.
+- Chromium source/order/line, acknowledgement, shipment, revision, XLSX/PDF and copy/restore passed. App Centre fresh offline and 15 locale/viewport cases passed; only active narrow-screen CSS and root cache identity changed.
+- Next: Order & Commission agreement-to-line-entry workflow, then the rest of commercial tools. Completion still requires two all-app passes; no deployment.

@@ -78,6 +78,25 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
  .po-note{color:#45546b}
  @page{size:A4 landscape;margin:12mm}
 }
+
+/* On the active draft only, reduce chrome before the existing line editor.
+   All source warnings, controls, and native tap targets stay visible. */
+@media screen and (max-width:540px) {
+  #poMain:has(> .po-tabs) {padding-top:10px}
+  #poMain:has(> .po-tabs) > .po-card:nth-child(-n+2) {padding:11px;margin-bottom:8px}
+  #poMain:has(> .po-tabs) > .po-card:first-child h1 {font-size:1.2rem}
+  #poMain:has(> .po-tabs) > .po-card:first-child > .po-alert {
+    margin:6px 0 0;padding:7px 9px;font-size:.875rem;line-height:1.4
+  }
+  #poMain:has(> .po-tabs) > .po-card:nth-child(2) > .po-actions,
+  #poMain > .po-tabs {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+  }
+  #poMain:has(> .po-tabs) > .po-card:nth-child(2) > .po-actions > .po-btn,
+  #poMain > .po-tabs > .po-btn {
+    min-width:0;width:100%;padding:7px 6px;white-space:normal;overflow-wrap:anywhere;min-height:44px
+  }
+}
 </style></head><body>
 <main id="poMain" tabindex="-1"><p role="status">Opening VESA Purchase Order 360…</p></main>
 <dialog id="poDialog" class="po-dialog" aria-labelledby="poDialogTitle">
