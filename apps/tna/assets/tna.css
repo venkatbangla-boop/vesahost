@@ -287,3 +287,24 @@ body.tna-has-active-order .tna-action-card p{display:none}
   grid-template-columns:repeat(2,minmax(0,1fr))
  }
 }
+
+/* Mobile Home only: preserve the local-storage notice and give the real New
+   command a full-width target. Do not alter the active order or printed page. */
+@media screen and (max-width:600px) {
+  body.tna-page:not(.tna-has-active-order) .tna-hero { margin: 2px 0 8px; }
+  body.tna-page:not(.tna-has-active-order) .tna-hero-card { padding: 11px 12px; }
+  body.tna-page:not(.tna-has-active-order) .tna-hero h1 {
+    font-size: 1.25rem;
+    margin: 3px 0 5px;
+  }
+  body.tna-page:not(.tna-has-active-order) .tna-hero :is(.tna-lead,.tna-note) {
+    margin-top: 5px;
+    line-height: 1.35;
+  }
+  body.tna-page:not(.tna-has-active-order) .tna-hero .tna-note { padding: 7px 9px; }
+  body.tna-page:not(.tna-has-active-order) .tna-action-card:has(> [data-action="new"]) {
+    grid-column: 1 / -1;
+    padding: 7px;
+    gap: 5px;
+  }
+}

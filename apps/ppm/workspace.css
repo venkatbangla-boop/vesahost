@@ -122,3 +122,36 @@ html:not([lang="en"]) .cp-title{font-size:14px;font-weight:600}html:not([lang="e
     outline:3px solid var(--vesa-focus,#c8a33a);outline-offset:2px
   }
 }
+
+/* Home-only task hierarchy for narrow screens. Continue and every saved or
+   training entry remain in their original keyboard and reading order. */
+@media (max-width: 600px) {
+  #homeScreen main { padding: 16px 14px 32px; }
+  #homeScreen .home-intro h1 {
+    font-size: clamp(23px, 5vw, 28px);
+    line-height: 1.15;
+    letter-spacing: -.45px;
+    margin: 5px 0 7px;
+  }
+  #homeScreen .home-intro p { font-size: 14px; line-height: 1.45; margin: 0; }
+  #homeScreen .home-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 15px 0 21px; }
+  #homeScreen .home-cards > button {
+    min-width: 0;
+    min-height: 68px;
+    padding: 9px 10px;
+    overflow-wrap: anywhere;
+  }
+  #homeScreen .home-cards > button b { margin: 0 0 3px; }
+  #homeScreen .home-cards > button span { line-height: 1.4; }
+  #homeScreen .home-cards > [data-command="new"] {
+    grid-column: 1 / -1;
+    background: var(--vesa-action,#0b6b6d);
+    border: 1px solid var(--vesa-action,#0b6b6d);
+    color: var(--vesa-action-text,#fff);
+  }
+  #homeScreen .home-cards > [data-command="new"] span { color: inherit; }
+  #homeScreen .home-cards > button:focus-visible {
+    outline: 3px solid var(--vesa-focus,#2664c9);
+    outline-offset: 2px;
+  }
+}
