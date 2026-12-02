@@ -27,7 +27,7 @@ class TnaOfflineManifestAudit {
       }
     };
     const Worker=vm.runInNewContext(workerCode+'\nTnaOfflineBundle;',sandbox);
-    assert.equal(Worker.CACHE,'vesa-tna-20261202-home-density');
+    assert.equal(Worker.CACHE,'vesa-tna-20261202-compact-header');
     assert(Worker.FILES.length>=25,'Fully specified offline dependency set');
     const urls=Worker.FILES.map(asset=>new URL(asset,scope).href);
     const cacheSet=new Set(urls);

@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v142-responsive-density';
+const CACHE='vesa-v143-compact-app-header';
 const ASSETS=[
   './',
   './index.html',
@@ -246,7 +246,7 @@ const ASSETS=[
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(asset=>asset.startsWith('./css/vesa-workspace.css') ? new Request(asset,{cache:'reload'}) : asset))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.map(key => /^vesa-v\d+-/.test(key) && key !== CACHE ? caches.delete(key) : null))).then(() => self.clients.claim()));
@@ -292,7 +292,8 @@ self.addEventListener('fetch', event => {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+    // Scope shared-shell CSS to this release; older app-specific caches may keep the same URL.
+    (path === '/css/vesa-workspace.css' ? caches.open(CACHE).then(cache=>cache.match(event.request)) : caches.match(event.request)).then(cached => cached || fetch(event.request).then(response => {
       const copy = response.clone();
       if (response.ok) {
         event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request, copy)));
