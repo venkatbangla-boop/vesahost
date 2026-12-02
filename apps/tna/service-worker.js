@@ -13,7 +13,7 @@
  */
 class TnaOfflineBundle {
   // Refresh the Home layout bundle; precache paths and offline strategy are unchanged.
-  static VERSION='20261202-compact-header';
+  static VERSION='20261202-aql-first-action';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',
