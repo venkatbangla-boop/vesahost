@@ -84,3 +84,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a real synthetic PO draft, Add Line moved 206 px earlier at 320 and 165 px earlier at 390. Desktop stayed y563 and Home stayed unchanged. Native 44 px targets, Style focus, all source/draft warnings and action/tab order were retained.
 - Chromium source/order/line, acknowledgement, shipment, revision, XLSX/PDF and copy/restore passed. App Centre fresh offline and 15 locale/viewport cases passed; only active narrow-screen CSS and root cache identity changed.
 - Next: Order & Commission agreement-to-line-entry workflow, then the rest of commercial tools. Completion still requires two all-app passes; no deployment.
+
+## H5-01 · Order & Commission active agreement entry
+
+- In a real synthetic order, Edit Agreement moves y960→802 at 320 and y831→768 at 390, with desktop steady at y581. The Summary agreement action rises equally. Home is unchanged; all sources, notices, control order, 44 px targets and native source-field focus remain.
+- Domain and Chromium covered agreement, earning/invoice/receipt differences, amendments, exports and restore; guided workflow opened all ten actual sections at three widths without record writes. Fresh offline App Centre and 15 viewport/locale cases passed.
+- Next: LC & Payment first sourced action, then Costing and Buyer CRM. Nothing live; two all-app release passes remain.

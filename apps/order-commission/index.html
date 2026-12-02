@@ -103,6 +103,25 @@ body{margin:0;color:var(--ink,#17263d);background:var(--canvas,#f3f6fa);font:14p
  .com-report .com-table :is(th,td){padding:4px 6px}
  .com-report tr{break-inside:avoid}
 }
+
+/* Active mobile records keep their evidence and save state above a more
+   compact command grid. Source order, preview, reports and Home stay intact. */
+@media screen and (max-width:540px) {
+ #commissionMain:has(> .com-tabs) {padding-top:10px}
+ #commissionMain:has(> .com-tabs) > .com-card:nth-child(-n+2) {padding:10px;margin-bottom:8px}
+ #commissionMain:has(> .com-tabs) > .com-card:first-child h1 {font-size:1.16rem;line-height:1.25}
+ #commissionMain:has(> .com-tabs) > .com-card:nth-child(-n+2) > .com-muted {
+   margin:5px 0;font-size:.86rem;line-height:1.4;overflow-wrap:anywhere
+ }
+ #commissionMain:has(> .com-tabs) > .com-card:nth-child(2) > .com-actions,
+ #commissionMain > .com-tabs {
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #commissionMain:has(> .com-tabs) > .com-card:nth-child(2) > .com-actions > .com-btn,
+ #commissionMain > .com-tabs > .com-btn {
+   min-width:0;width:100%;padding:7px 6px;white-space:normal;overflow-wrap:anywhere;min-height:44px
+ }
+}
 </style></head>
 <body><main id="commissionMain" tabindex="-1"><p role="status">Opening VESA Order &amp; Commission 360…</p></main>
 <dialog id="comDialog" class="com-dialog" aria-labelledby="comDialogTitle">
