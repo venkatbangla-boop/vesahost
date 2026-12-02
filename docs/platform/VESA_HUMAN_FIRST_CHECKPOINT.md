@@ -96,3 +96,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - New LC moves y522→360 at 320 and y464→341 at 390. Active Add Event moves y1109→896 and y921→822. Desktop stays y320 and y552. Warnings, 44 px actions and native Event Type focus remain.
 - Domain and Chromium verified sourced LC dates, bank amendments, disputed documents, partial settlements and separate charges, XLSX/PDF, save/restore, corrupt-copy rejection, and four language/viewport checks. Fresh offline App Centre and 15 language/viewport checks passed. No live changes.
 - Next: Costing and Buyer CRM. Two complete all-app passes still gate release.
+
+## H5-03 · Costing editor first actions on mobile
+
+- In a real new synthetic Costing draft, Style Number moves y1276→993 at 320 and y1159→945 at 390. Add Cost Line moves y1117→834 and y1000→786. Home and desktop are unchanged; the draft warning, command order, labels and 44 px action heights are retained. Style entry still requires scrolling.
+- Domain and real Chromium verified source-backed rate edits, XLSX import/export, margin rejection, draft reports, saved records, locale and offline reload. Fresh App Centre offline and 15 locale/viewport checks passed. No live changes.
+- Next: Buyer CRM first due action; the two full 22-app verification passes are still pending.
