@@ -122,6 +122,24 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   .pack-report .pack-table th{background:#edf2f8;color:#182232}
 }
 
+
+/* Active mobile workspace: keep source and save status visible while bringing
+   the real order controls closer. Preserve every action and its tab order. */
+@media screen and (max-width:540px) {
+  #packingMain:has(> .pack-tabs) {padding-top:10px}
+  #packingMain:has(> .pack-tabs) > .pack-title {margin-bottom:10px}
+  #packingMain:has(> .pack-tabs) > .pack-title h1 {font-size:1.16rem;line-height:1.25}
+  #packingMain:has(> .pack-tabs) > .pack-title p {font-size:.84rem;line-height:1.4}
+  #packingMain:has(> .pack-tabs) > .pack-title + .pack-card {padding:10px;margin-bottom:8px}
+  #packingMain:has(> .pack-tabs) > .pack-title + .pack-card > .pack-toolbar,
+  #packingMain > .pack-tabs {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+  }
+  #packingMain:has(> .pack-tabs) > .pack-title + .pack-card > .pack-toolbar > .pack-btn,
+  #packingMain > .pack-tabs > button {
+    min-width:0;width:100%;padding:7px 5px;min-height:44px;white-space:normal;overflow-wrap:anywhere
+  }
+}
 </style>
 </head>
 <body>
