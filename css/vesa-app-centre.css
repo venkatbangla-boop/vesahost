@@ -116,7 +116,18 @@ body.app-centre-page {
  text-decoration:none;
 }
 .app-tile-open:hover {border-color:var(--vesa-action,#0b6b6d)}
-.app-tile-content {min-width:0;overflow-wrap:anywhere}
+/* Reserve a small fixed cue, not a second target. Text keeps the remaining width. */
+.app-tile-icon {
+ flex:none;
+ width:28px;
+ height:28px;
+ padding:4px;
+ box-sizing:border-box;
+ border:1px solid var(--vesa-border,#d5dce6);
+ border-radius:7px;
+ color:var(--vesa-action,#0b6b6d);
+}
+.app-tile-content {flex:1;min-width:0;overflow-wrap:anywhere}
 .app-tile h3 {display:inline;margin:0;font-size:1rem;font-weight:750;line-height:1.35}
 .app-tile-name {
  display:inline-block;
@@ -160,6 +171,8 @@ body.app-centre-page {
  .app-centre-categories,.app-centre-categories[open] summary {grid-column:1;grid-row:auto;max-width:none}
  .app-centre-categories summary {min-height:44px;padding:11px}
  .app-grid {grid-template-columns:1fr}
+ .app-tile-open {gap:8px}
+ .app-tile-icon {width:26px;height:26px}
  .app-group {margin-bottom:16px}
 }
 @media print {

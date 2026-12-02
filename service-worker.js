@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v143-compact-app-header';
+const CACHE='vesa-v144-human-first-icons';
 const ASSETS=[
   './',
   './index.html',
@@ -194,6 +194,7 @@ const ASSETS=[
   './css/style.css?v=20261129-home-globe',
   './css/vesa-app-centre.css?v=20261018-u02',
   './css/vesa-app-centre.css?v=20261130-task-search',
+  './css/vesa-app-centre.css?v=20261202-human-first-icons',
   './css/vesa-workspace.css?v=20261013-platform-g09',
   './css/vesa-workspace.css',
   './js/main.js',
@@ -206,6 +207,7 @@ const ASSETS=[
   './js/vesa-app-centre.js?v=20261018-u03',
   './js/vesa-app-centre.js?v=20261130-task-search',
   './js/vesa-app-centre.js?v=20261130-operations-v1',
+  './js/vesa-app-centre.js?v=20261202-human-first-icons',
   './js/vesa-app-centre.js?v=20261018-egenva-v2',
   './js/vesa-app-centre.js?v=20261018-egenva-v2&rollback=20261019-20',
   './js/app-catalogue.js',
