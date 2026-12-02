@@ -168,3 +168,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Add Finding moves y1389→1009 at 320 and y1107→911 at 390; Add Source Evidence moves y1389→1009 and y1142→946. Desktop stays y677 and Home is unchanged. Narrow screens still require some scrolling. Both notices, native focus, action order and 44 px targets remain.
 - Three Node suites and real Chromium verified separate allegations, documentary evidence, signed-source agreements, receipts, partial balances, case decisions, save/reopen, exports and four languages. Fresh offline App Centre and all 15 catalogue checks passed.
 - Next: Chess. No production change; approved 3D icons and two full QA rounds remain.
+
+## H6-11 · Chess Beast board-first touch controls
+
+- Phone Start/New, More tools, review, 3D, and Save now have at least 44 × 44 px targets. Board size remains 276/346 px on 320/390 px screens, and start position moves only 16 px lower. Desktop screenshot is unchanged. No rules, AI, camera, clock or saved-game changes.
+- Touch gameplay, translations, replay and save verified at four phone sizes. Rules/worker parity, native 2D and real-3D offline restore, and 15 App Centre cases plus fresh offline passed. This is browser emulation, not physical handset UAT.
+- All 22 apps now have staged improvements; this is not full acceptance. Next: approved colorful 3D App Centre icons, then two documented all-app mobile and desktop QA passes before release.

@@ -39,6 +39,13 @@ class ChessCasualMobileQA {
     const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,width:r.width}};
     return {scrollWidth:document.documentElement.scrollWidth,board:rect('#boardFrame'),player:rect('#bottomPlayerCard'),bar:rect('#chessCasualBar'),screen:innerWidth};
    });
+   // App-owned phone controls must remain large enough for touch, including
+   // migrated 3D controls and the review/save proxies, not the chess squares.
+   const undersized=await page.evaluate(()=>[...document.querySelectorAll(
+    '.power-dock-grid .btn, #btnMobileMore, #btn3DDirect, #chessCasualBar button'
+   )].filter(node=>{const rect=node.getBoundingClientRect();return rect.height>0&&(rect.height<44||rect.width<44);})
+     .map(node=>node.id||node.textContent.trim()));
+   assert.deepEqual(undersized,[],'Visible play and review touch targets');
    assert.ok(data.scrollWidth<=width+5,'No horizontal overflow '+JSON.stringify(data));
    assert.ok(data.board.bottom<=data.player.top+5,'Board/player order '+JSON.stringify(data));
    assert.ok(data.player.bottom<=data.bar.top+5,'Player/review order '+JSON.stringify(data));

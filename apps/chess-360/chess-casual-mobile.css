@@ -110,3 +110,13 @@
   }
  }
 }
+
+/* Size primary and review targets for touch without changing board scale or
+   action ownership. Hidden commands retain their existing visibility rules. */
+@media screen and (max-width:767px){
+ body.chess-beast-v2.chess-casual-mobile-active .power-dock-grid .btn,
+ body.chess-beast-v2.chess-casual-mobile-active #btn3DDirect{height:44px;min-height:44px}
+ body.chess-beast-v2.chess-casual-mobile-active #btnMobileMore,
+ body.chess-beast-v2.chess-casual-mobile-active #chessCasualSave,
+ body.chess-beast-v2.chess-casual-mobile-active .chess-casual-bar button{min-height:44px}
+}
