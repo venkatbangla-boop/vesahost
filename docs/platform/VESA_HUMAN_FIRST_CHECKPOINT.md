@@ -65,3 +65,10 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Seven domain checks and real browser login, save/reopen, shortage blocking, hold/cancel, concurrent booking protection, copy, XLSX and printed PDF passed; five locales at seven widths had no overflow. App Centre's 15 layout/locale cases and fresh offline reload passed.
 - TNA follow-up: the existing Edit Activity command opens and closes the real editor at all three widths, but its first row sits at y2212/y1805/y1426 after a Quick Draft. That is separate from the As Of Date filter; an earlier, accessible activity-edit path still needs work.
 - Next: baseline Production Tracker and Purchase Order, then Packing Container. Continue full workflow and release gates; nothing promoted.
+
+## H4-02 · Production Tracker entry and Purchase Order baseline
+
+- Production Tracker's New Production Record rises from y446 to y319 at 320 and from y387 to y300 at 390; desktop remains y293. The 44 px target, editable PO focus on Enter, action order, and demo warning remain. Change is mobile Home CSS only plus the root cache identity.
+- Production domain, saved copy and report/reference checks passed; Chromium confirmed daily/WIP corrections, reviewed PO/TNA guards, native XLSX/PDF, portable copy and keyboard interaction. App Centre fresh offline and 15 viewport/language cases passed.
+- Purchase Order baseline: New is already at y209/y185/y178 at 320/390/1440, and Enter focuses PO Number. Unmodified PO logic passed Chromium source/line, acknowledgement, shipment, immutable revision, export and restore. Prioritize its active edit flow rather than recosmetizing the Home CTA.
+- Next: audit the active PO first action and Packing Container. All 22 workflows and two full passes still gate production.

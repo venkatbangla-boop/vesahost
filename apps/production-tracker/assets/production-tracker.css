@@ -53,3 +53,21 @@
   .pt-report .pt-table th,.pt-report .pt-table td{white-space:normal;overflow-wrap:anywhere;padding:4px 5px;border:1px solid #cbd6e4}
   .pt-report .pt-table th{background:#edf2f8;color:#182232}
 }
+
+/* Narrow-screen Home: retain the demo warning but reduce the space before New.
+   The active order, dialogs and printed output keep their existing layout. */
+@media screen and (max-width:540px) {
+  #ptMain:has(> .pt-card > .pt-actions > [data-action="new"]) {padding-top:10px}
+  #ptMain:has(> .pt-card > .pt-actions > [data-action="new"]) > .pt-card:first-child {
+    margin-bottom:9px;padding:11px
+  }
+  #ptMain:has(> .pt-card > .pt-actions > [data-action="new"]) > .pt-card:first-child h1 {
+    font-size:1.24rem;line-height:1.2
+  }
+  #ptMain:has(> .pt-card > .pt-actions > [data-action="new"]) > .pt-card:first-child .pt-note {
+    margin:5px 0;font-size:.9rem;line-height:1.4
+  }
+  #ptMain:has(> .pt-card > .pt-actions > [data-action="new"]) > .pt-card:first-child .pt-warning {
+    margin:6px 0 0;padding:7px 9px;font-size:.875rem;line-height:1.4
+  }
+}
