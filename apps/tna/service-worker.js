@@ -12,14 +12,14 @@
  * This is an offline personal synthetic demo, not server-side authentication.
  */
 class TnaOfflineBundle {
-  // Refresh the Home layout bundle; precache paths and offline strategy are unchanged.
-  static VERSION='20261202-tna-human-first-active';
+  // Keep the print header stylesheet in the complete versioned offline bundle.
+  static VERSION='20261202-tna-merch-print-header';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',
     './index.html',
     './service-worker.js',
-    './assets/tna.css?v=0.12.7-human-first-active',
+    './assets/tna.css?v=0.12.8-merch-print-header',
     './src/domain.js?v=1.1.2-merch-g16',
     './src/scheduling.js?v=0.3.0',
     './src/operations.js?v=0.4.0',

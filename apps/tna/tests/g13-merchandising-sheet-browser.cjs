@@ -147,6 +147,9 @@ async function run(){
   const revisions=XLSX.utils.sheet_to_json(book.Sheets['Planning Revisions'],{header:1,raw:true});
   assert.equal(revisions.length,4,'All dated before/after human revisions appear');
   const localBeforePrint=JSON.stringify(await stored());
+  const firstHeading=sheet.locator('.tna-merch-table thead th').first();
+  assert.equal(await firstHeading.evaluate(node=>getComputedStyle(node).position),'sticky',
+    'The activity header stays sticky on screens');
   const breakdown=sheet.locator('.tna-merch-sizes');
   assert.equal(await breakdown.evaluate(el=>el.open),false);
   await sheet.locator('[data-tna-merch-print]').click();
@@ -156,6 +159,8 @@ async function run(){
   assert.match(await breakdown.innerText(),/Black \/ L/);
   assert.equal(await sheet.locator('.tna-merch-header + .tna-merch-warning').count(),1,'Print puts the draft warning before the order and activities');
   await page.emulateMedia({media:'print'});
+  assert.equal(await firstHeading.evaluate(node=>getComputedStyle(node).position),'static',
+    'Repeating headers stay in flow on every printed page');
   const paper=await page.evaluate(()=>{
    const visible=el=>!!el&&getComputedStyle(el).display!=='none'&&el.getClientRects().length>0;
    const target=document.getElementById('tnaMerchSheet');

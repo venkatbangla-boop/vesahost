@@ -111,7 +111,7 @@ class CatalogueVisualProof {
               const paths=await page.evaluate(async ()=>{
                 await navigator.serviceWorker.register('/service-worker.js',{scope:'/'});
                 await navigator.serviceWorker.ready;
-                const cache=await caches.open('vesa-v166-approved-3d-icons');
+                const cache=await caches.open('vesa-v167-tna-merch-print-header');
                 return (await cache.keys()).map(req=>new URL(req.url).pathname+new URL(req.url).search);
               });
               for(const name of ['/apps/','/css/vesa-app-centre.css?v=20261202-approved-3d-icons','/js/vesa-app-centre.js?v=20261202-approved-3d-icons']) assert.ok(paths.includes(name),name);

@@ -180,3 +180,10 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Added 22 individually packaged, distinct transparent WebP icons from the two approved preview boards. All 22 total 92,806 bytes; native cards render them at 44 px on phones and 54 px on desktop. Existing link names, all catalogue destinations and app toolbar icons remain.
 - Actual Chromium decoded and verified all icons in 15 light locale/viewport cases, two dark cases at 390/1440, and App Centre cold offline. Verified unique image hashes, 44 px minimum links and no page overflow. Visually reviewed all 22 packaged subjects and both themes.
 - Staged only. Next: two documented full mobile and desktop QA passes on the complete release candidate. Physical handset/operator acceptance is separate from browser emulation.
+
+### H8-02 · TNA print header and scoped cache
+
+- Round 1 found that the screen's sticky TNA Master Sheet header overlapped rows in actual multi-page A4 landscape output. Print-only header positioning now flows with each repeated header, while screen stickiness stays unchanged.
+- Verified synthetic workbook and report identities, 101 activity rows, local save/reopen, Chromium 320/390 and desktop workflows, and nine-page generated PDFs with repeated headings separated from the activity rows. No changes to planning data, formulas, output schema, approvals or online access.
+- Version-matched TNA's scoped offline bundle and root cache. Verified that the actual new stylesheet is available after disconnected reload and that offline XLSX, edit/save/reopen and neighbouring app caches still work. App Centre icon and offline checks passed.
+- This correction is staging only; complete the whole-system release gate before any production promotion.

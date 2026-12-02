@@ -146,6 +146,8 @@ body.tna-has-active-order .tna-action-card p{display:none}
  body.tna-printing-merch-sheet .tna-merch-table th:nth-child(11){width:105px}
  body.tna-printing-merch-sheet .tna-merch-table .tna-merch-stage{font-size:inherit}
  body.tna-printing-merch-sheet .tna-merch-table thead{display:table-header-group}
+ /* Repeated print headers must participate in page layout, not stick to the viewport. */
+ body.tna-printing-merch-sheet .tna-merch-table thead th{position:static;top:auto;z-index:auto}
  body.tna-printing-merch-sheet .tna-merch-table tr{break-inside:avoid}
  body.tna-printing-merch-sheet .tna-merch-scroll{display:block!important;overflow:visible!important;
  max-width:none!important;border:0!important}
