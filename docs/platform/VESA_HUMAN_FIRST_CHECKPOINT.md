@@ -138,3 +138,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a sourced synthetic tech pack, Add POM and Add Grade move y778→681 at 320 and y702→636 at 390. Desktop stays y505 and Home is unchanged. Status, 44 px controls, Code focus and all sources, units and approval gates remain.
 - Domain and Chromium checked POMs, explicit grades/tolerances, source evidence, chart discovery, revisions, exports and restore. Fresh offline App Centre, four app languages and 15 catalogue cases passed.
 - Next: Sampling & Approval. Include the owner-approved colorful 3D App Centre icon set as its own bounded patch in this same redesign before the two complete test passes. Nothing live.
+
+## H6-06 · Sampling & Approval request entry on phones
+
+- In a sourced synthetic request, Add Buyer Category and Add Sample Round both move y1143→868 at 320 and y922→786 at 390. Desktop stays y559 and Home is unchanged. The full notice, keyboard order, first fields and 44 px controls are retained; the 320 px view still needs scrolling.
+- Domain and real Chromium cover dispatch and receipt, rejection/resubmission, immutable records and source revisions, reviewed references, XLSX/PDF, copy/reopen and four languages. Fresh App Centre offline and 15 catalogue cases passed.
+- Next: Label & Artwork Approval. Nothing live; approved icon integration and two full all-app verification passes remain.

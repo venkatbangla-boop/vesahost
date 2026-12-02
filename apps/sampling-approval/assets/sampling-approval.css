@@ -69,3 +69,27 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   .sa-print .sa-table th,.sa-print .sa-table td{white-space:normal;overflow-wrap:anywhere;padding:3px 5px;border:1px solid #cbd6e4}
   .sa-print .sa-table th{background:#edf2f8;color:#182232}
 }
+
+/* Keep a sourced request's next actions closer on narrow screens without
+   removing the evidence notice, changing keyboard order, or affecting print. */
+@media screen and (max-width:540px){
+ #saMain:has(> .sa-tabs){padding-top:10px}
+ #saMain:has(> .sa-tabs) > .sa-card:nth-child(-n+2){padding:10px;margin-bottom:8px}
+ #saMain:has(> .sa-tabs) > .sa-card:nth-child(-n+2) .sa-note{
+  margin:6px 0;line-height:1.4;overflow-wrap:anywhere
+ }
+ #saMain:has(> .sa-tabs) > .sa-card:first-child .sa-alert{
+  margin:8px 0;padding:8px 9px;font-size:.9rem;line-height:1.45
+ }
+ #saMain:has(> .sa-tabs) > .sa-card:nth-child(2) > .sa-actions,
+ #saMain > .sa-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #saMain:has(> .sa-tabs) > .sa-card:nth-child(2) > .sa-actions > .sa-btn,
+ #saMain > .sa-tabs > .sa-btn{
+  min-width:0;width:100%;min-height:44px;padding:7px 6px;line-height:1.3;overflow-wrap:anywhere
+ }
+ #saMain:has(> .sa-tabs) > .sa-card:nth-child(2) > .sa-actions > [data-action="reference-export"]{
+  grid-column:1/-1
+ }
+}
