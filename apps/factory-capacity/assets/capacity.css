@@ -55,3 +55,14 @@
   .cap-report-detail {break-inside:avoid}
   .cap-report :is(th,td) {border-color:#c6cfdb;font-size:10pt}
 }
+
+/* Keep the first task and local-only notice visible on narrow screens.
+   This changes screen spacing only, not data rules or the printed report. */
+@media screen and (max-width:540px) {
+  #capacityMain {padding-top:10px}
+  #capacityMain .cap-intro {gap:8px;padding:11px;margin-bottom:10px}
+  #capacityMain .cap-intro h1 {font-size:1.23rem;line-height:1.2}
+  #capacityMain .cap-intro p:not(.cap-eyebrow) {margin:5px 0 0;font-size:.9rem;line-height:1.4}
+  #capacityMain .cap-local {font-size:.84rem;line-height:1.4}
+  #capacityMain .cap-intro .cap-primary {min-width:0}
+}

@@ -58,3 +58,10 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - At 320px/390px the Master Sheet starts at y446/y405, previously y707/y611; at 1440px y510 remains unchanged. The existing draft save warning, plan identity, metrics and their reading order stay visible. The first editable As Of Date filter is not the Order Master.
 - Real synthetic Quick Draft screenshots at all three widths, same 27-asset offline graph, Quick/Full and 32 assortment rows, offline XLSX, sourced-date revisions, and browser save/reopen passed. Active mobile screen CSS and exact scoped cache updates only. No app logic, other apps, print styles or production changed.
 - Next: review actual activity-edit affordance and baseline the Factory Capacity Booking and production/orders wave. Core improvements staged do not constitute full apps or release certification. Two full desktop/mobile passes remain required.
+
+## H4-01 · Factory Capacity Booking first action
+
+- At 320/390 widths, Add factory week moves from y241/y212 to y162/y142; desktop remains y129. The existing 44 px action, native focus on the factory field, and local-only and unconfirmed-capacity guidance are retained. Only narrow-screen app CSS and the root offline cache identity changed.
+- Seven domain checks and real browser login, save/reopen, shortage blocking, hold/cancel, concurrent booking protection, copy, XLSX and printed PDF passed; five locales at seven widths had no overflow. App Centre's 15 layout/locale cases and fresh offline reload passed.
+- TNA follow-up: the existing Edit Activity command opens and closes the real editor at all three widths, but its first row sits at y2212/y1805/y1426 after a Quick Draft. That is separate from the As Of Date filter; an earlier, accessible activity-edit path still needs work.
+- Next: baseline Production Tracker and Purchase Order, then Packing Container. Continue full workflow and release gates; nothing promoted.
