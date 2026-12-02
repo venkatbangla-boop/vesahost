@@ -102,3 +102,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a real new synthetic Costing draft, Style Number moves y1276→993 at 320 and y1159→945 at 390. Add Cost Line moves y1117→834 and y1000→786. Home and desktop are unchanged; the draft warning, command order, labels and 44 px action heights are retained. Style entry still requires scrolling.
 - Domain and real Chromium verified source-backed rate edits, XLSX import/export, margin rejection, draft reports, saved records, locale and offline reload. Fresh App Centre offline and 15 locale/viewport checks passed. No live changes.
 - Next: Buyer CRM first due action; the two full 22-app verification passes are still pending.
+
+## H5-04 · Buyer CRM active contact and follow-up entry
+
+- In a real synthetic buyer record, Add Contact rises y1096→819 at 320 and y1009→763 at 390. Add Follow-up rises y1130→845 and y1009→763; As-of moves earlier by the same amount. Home and desktop remain unchanged. Privacy/source warnings stay visible; order, 44 px targets and keyboard field focus are preserved.
+- Three domain/restore/reference groups and Chromium passed contact privacy, duplicate prevention, sourced pipeline, local follow-ups and backup handling. Local-date checks passed yesterday/today/tomorrow and exported states. Fresh offline App Centre and 15 cases passed.
+- Next: Materials and development, starting Fabric Supplier Comparison. Entire-suite verification and live release are still pending.

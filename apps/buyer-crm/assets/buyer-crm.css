@@ -52,3 +52,25 @@
 @media(max-width:900px){.crm-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:470px){.crm-journey{grid-template-columns:1fr}}
 @media print{.crm-journey{display:none}}
+
+/* Keep the active buyer's privacy notice and next actions together on phones.
+   Home, print, DOM order and the local follow-up model are unchanged. */
+@media screen and (max-width:540px){
+ #crmMain:has(> .crm-tabs){padding-top:10px}
+ #crmMain:has(> .crm-tabs) > .crm-card:nth-child(-n+2){
+  padding:10px;margin-bottom:8px
+ }
+ #crmMain:has(> .crm-tabs) > .crm-card:nth-child(-n+2) :is(.crm-note,.crm-warning){
+  margin:6px 0;font-size:.875rem;line-height:1.4
+ }
+ #crmMain:has(> .crm-tabs) > .crm-card:first-child .crm-warning{padding:7px 9px}
+ #crmMain:has(> .crm-tabs) > .crm-card:nth-child(2) > .crm-actions,
+ #crmMain > .crm-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #crmMain:has(> .crm-tabs) > .crm-card:nth-child(2) > .crm-actions > .crm-btn,
+ #crmMain > .crm-tabs > .crm-btn{
+  min-width:0;width:100%;min-height:44px;padding:7px 6px;line-height:1.3
+ }
+ #crmMain > .crm-tabs ~ .crm-card > .crm-actions:first-child h2{margin:0}
+}
