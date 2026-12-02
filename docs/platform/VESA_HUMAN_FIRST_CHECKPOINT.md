@@ -108,3 +108,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a real synthetic buyer record, Add Contact rises y1096→819 at 320 and y1009→763 at 390. Add Follow-up rises y1130→845 and y1009→763; As-of moves earlier by the same amount. Home and desktop remain unchanged. Privacy/source warnings stay visible; order, 44 px targets and keyboard field focus are preserved.
 - Three domain/restore/reference groups and Chromium passed contact privacy, duplicate prevention, sourced pipeline, local follow-ups and backup handling. Local-date checks passed yesterday/today/tomorrow and exported states. Fresh offline App Centre and 15 cases passed.
 - Next: Materials and development, starting Fabric Supplier Comparison. Entire-suite verification and live release are still pending.
+
+## H6-01 · Fabric Supplier Comparison first actions on phones
+
+- A new sourced comparison brings Add Supplier Offer from y1154→831 at 320 and y947→725 at 390. Comparison As-of moves y1189→866 and y982→760. Desktop stays y562/y597; Home and 44 px action targets, full warnings and native field focus remain unchanged.
+- Three Node suites and real Chromium covered sourced offers, incompatible GSM/specs, explicit landed charges, manual decisions, copy/restore, exports and four locales. Roomier desktop layout and the underlying evidence gates were not changed. Fresh offline App Centre plus 15 cases passed.
+- Next: Fabric & Trims. No live changes; two all-app passes remain required.
