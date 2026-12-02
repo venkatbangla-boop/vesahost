@@ -53,3 +53,22 @@
  .fv-table tr{break-inside:avoid}
  @page{size:A4 landscape;margin:12mm}
 }
+
+/* Bring document actions into view while retaining the certification notice,
+   original controls and local evidence behavior. Home and print are unchanged. */
+@media screen and (max-width:540px){
+ #fvMain:has(> .fv-tabs){padding-top:10px}
+ #fvMain:has(> .fv-tabs) > .fv-card:nth-child(-n+2){padding:10px;margin-bottom:8px}
+ #fvMain:has(> .fv-tabs) > .fv-card:nth-child(-n+2) :is(.fv-note,.fv-warning){
+  margin:6px 0;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere
+ }
+ #fvMain:has(> .fv-tabs) > .fv-card:first-child .fv-warning{padding:7px 9px}
+ #fvMain:has(> .fv-tabs) > .fv-card:nth-child(2) > .fv-actions,
+ #fvMain > .fv-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #fvMain:has(> .fv-tabs) > .fv-card:nth-child(2) > .fv-actions > .fv-btn,
+ #fvMain > .fv-tabs > .fv-btn{
+  min-width:0;width:100%;min-height:44px;padding:7px 6px;line-height:1.3;overflow-wrap:anywhere
+ }
+}

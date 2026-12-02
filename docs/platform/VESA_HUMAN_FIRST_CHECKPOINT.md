@@ -120,3 +120,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a new sourced register, Add Material moves from y1208→895 at 320 and y975→831 at 390. Add Booking moves y1244→931 and y975→831. Home and desktop stay unchanged. Full warning, source rules, control order, 44 px targets and native Material Type focus remain.
 - Node and Chromium verified BOM, booking, receipt QC holds, lots, allocation, reservations, stale BOM rejection, XLSX/PDF, portable copy and reviewed local references. Four languages, fresh App Centre offline and 15 catalogue cases passed.
 - Next: Factory & Vendor. Nothing live; two complete all-app verification passes remain required.
+
+## H6-03 · Factory & Vendor certificate entry on phones
+
+- Documents Add Factory Site moves y1185→825 at 320 and y904→746 at 390. Once a site exists, Add Certificate moves y1185→825 and y939→780. Desktop stays y577 and Home is unchanged. The full certification notice, site prerequisite, 44 px controls and native focus remain.
+- Three Node suites and Chromium cover sourced declarations, date-only expiry, internal onboarding, reviewed reference, asymmetric authority, save/restore and XLSX/PDF. App Centre fresh offline and 15 language/viewport cases passed.
+- Next: Product Development. Nothing published; two full all-app verification passes still gate release.
