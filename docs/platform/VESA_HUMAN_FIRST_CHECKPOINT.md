@@ -22,3 +22,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 
 - App Centre icon candidate verified: 22 distinct cards, five locales, 320/390/1440 widths, fresh offline reload and task-search integration. This is one shared App Centre improvement, not 22 completed app redesigns. Warm upgrade and production release still pending.
 - AQL's existing stage and save/restore browser suites pass on unchanged app source. This is baseline proof, not a redesign release. AQL first-use redesign is next, then PPM and TNA. No complete app redesign released yet.
+
+## 2026-12-02 · Staged H0-01 and release gate
+
+- Exact staged implementation commit: `73d8bca1db668927915be42eb942d6c48ff014b8`. Same-origin Chromium warm upgrade from root cache v143 to v144 passed: existing 22 cards gain icons after update; all 22 icons remain on offline reload. Main and production remain unchanged.
+- Product acceptance: feel like one premium app, not a collection of websites. A common compact application shell, purposeful app identities, action-first workspace, coherent state/controls and calm visual density. Icons pair with text, repeated guidance moves behind on-demand Help, motion is purposeful/reduced-motion friendly, and forms fit phone and desktop without harming access. No decorative content before the operator's core task. Use original brand, data and business gates.
+- Next AQL: decide the UI change against the actual app entry and inspection flow screenshots; do not remove warning/approval text or change sampling. Then PPM, TNA and all other roadmap apps. Do not promote a partial milestone: owner requests two documented complete desktop/mobile verification passes across all 22 before going live.
