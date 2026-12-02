@@ -114,3 +114,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - A new sourced comparison brings Add Supplier Offer from y1154→831 at 320 and y947→725 at 390. Comparison As-of moves y1189→866 and y982→760. Desktop stays y562/y597; Home and 44 px action targets, full warnings and native field focus remain unchanged.
 - Three Node suites and real Chromium covered sourced offers, incompatible GSM/specs, explicit landed charges, manual decisions, copy/restore, exports and four locales. Roomier desktop layout and the underlying evidence gates were not changed. Fresh offline App Centre plus 15 cases passed.
 - Next: Fabric & Trims. No live changes; two all-app passes remain required.
+
+## H6-02 · Fabric & Trims active material actions on phones
+
+- In a new sourced register, Add Material moves from y1208→895 at 320 and y975→831 at 390. Add Booking moves y1244→931 and y975→831. Home and desktop stay unchanged. Full warning, source rules, control order, 44 px targets and native Material Type focus remain.
+- Node and Chromium verified BOM, booking, receipt QC holds, lots, allocation, reservations, stale BOM rejection, XLSX/PDF, portable copy and reviewed local references. Four languages, fresh App Centre offline and 15 catalogue cases passed.
+- Next: Factory & Vendor. Nothing live; two complete all-app verification passes remain required.

@@ -69,3 +69,25 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   .ft-report .ft-table th,.ft-report .ft-table td{white-space:normal;overflow-wrap:anywhere;padding:4px 5px;border:1px solid #cbd6e4}
   .ft-report .ft-table th{background:#edf2f8;color:#182232}
 }
+
+/* Keep the active register notice and commands together on phones. The
+   original control order, QA/stock evidence, Home and print are unchanged. */
+@media screen and (max-width:540px){
+ #ftMain:has(> .ft-tabs){padding-top:10px}
+ #ftMain:has(> .ft-tabs) > .ft-card:nth-child(-n+2){padding:10px;margin-bottom:8px}
+ #ftMain:has(> .ft-tabs) > .ft-card:nth-child(-n+2) :is(.ft-note,.ft-alert){
+  margin:6px 0;font-size:.875rem;line-height:1.4;overflow-wrap:anywhere
+ }
+ #ftMain:has(> .ft-tabs) > .ft-card:first-child .ft-alert{padding:7px 9px}
+ #ftMain:has(> .ft-tabs) > .ft-card:nth-child(2) > .ft-actions,
+ #ftMain > .ft-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #ftMain:has(> .ft-tabs) > .ft-card:nth-child(2) > .ft-actions > .ft-btn,
+ #ftMain > .ft-tabs > .ft-btn{
+  min-width:0;width:100%;min-height:44px;padding:7px 6px;line-height:1.3;overflow-wrap:anywhere
+ }
+ #ftMain:has(> .ft-tabs) > .ft-card:nth-child(2) > .ft-actions > [data-action="reference-export"]{
+  grid-column:1/-1
+ }
+}
