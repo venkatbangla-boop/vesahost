@@ -12,7 +12,7 @@ main{padding-top:15px}.wrap{width:min(960px,calc(100% - 24px))}header .wrap{padd
 <tr><th scope="row" class="crit">Critical</th><td>Not allowed</td><td id="critical-ac">0</td><td id="critical-re">1</td></tr>
 <tr><th scope="row" class="maj">Major</th><td><select id="major" name="major" aria-label="Major AQL"><option>0.65</option><option>1.0</option><option>1.5</option><option selected>2.5</option><option>4.0</option><option>6.5</option></select></td><td id="major-ac">5</td><td id="major-re">6</td></tr>
 <tr><th scope="row" class="min">Minor</th><td><select id="minor" name="minor" aria-label="Minor AQL"><option>0.65</option><option>1.0</option><option>1.5</option><option>2.5</option><option selected>4.0</option><option>6.5</option></select></td><td id="minor-ac">7</td><td id="minor-re">8</td></tr>
-</tbody></table><p id="plan-note" class="hint muted">Normal single sampling reference · Level I is the starting selection. Use the buyer-approved level and AQL.</p></fieldset></form><noscript><p>JavaScript is required to recalculate. The displayed example and guide are still available.</p></noscript></section>
+</tbody></table><p id="plan-note" class="hint muted">Normal single sampling · Selected direct cells from ISO 2859-1:1999, not the 2026 edition. Use the buyer-approved edition, level and AQL.</p></fieldset></form><noscript><p>JavaScript is required to recalculate. The displayed example and guide are still available.</p></noscript></section>
 
 <article id="guide"><h2>What is AQL?</h2><p><strong>Acceptance Quality Limit</strong> is an index used to select a sampling plan for a series of lots. A randomly selected sample helps decide whether a lot meets the agreed inspection criteria. AQL 2.5 does <strong>not</strong> mean 2.5% of the order may be defective, and a passed sample does not prove every piece is good.</p>
 <h2>Final goods inspection: visual storyboard</h2>
@@ -48,10 +48,10 @@ main{padding-top:15px}.wrap{width:min(960px,calc(100% - 24px))}header .wrap{padd
 </div>
 <section class="panel"><h3>Worked example: 10,000 polo shirts</h3><p>With the example settings (Normal, Level I), code <strong>J</strong> gives <strong>80 pieces</strong>. Critical not allowed is <strong>0/1</strong>, Major 2.5 is <strong>5/6</strong>, and Minor 4.0 is <strong>7/8</strong>.</p><div class="decision"><span>0 critical, 5 major, 7 minor: within these sampling limits</span><span>1 critical, 6 major or 8 minor: rejection limit reached</span></div><p class="hint muted">Example only. It assumes the approved counting basis and all 80 pieces were checked. A separate measurement, packing or safety failure still matters.</p></section>
 <section style="margin-top:20px" class="panel"><h3>Example of a clear inspection record</h3><p><strong>Training example only:</strong> PO DEMO-01, Polo P01; lot 10,000; normal single sampling Level I; code J; 80 planned / 80 checked. Example basis: defective garments, counted once at their highest applicable severity under the approved rule.</p><ul><li><strong>Trace one finding:</strong> Carton C12 · piece P036 · navy M · side seam open · Major · photo 03. Link the image to the record rather than counting the same garment again.</li><li><strong>Workmanship:</strong> Critical 0, Major 5, Minor 7. These counts are within the example limits.</li><li><strong>Final disposition:</strong> If a required measurement or packing check is still missing, record it as pending rather than releasing the lot based only on workmanship.</li></ul></section><h2>Method, history and limits</h2><p>Acceptance sampling became established through the work of Harold Dodge and Harry Romig. It balances the effort of inspecting everything against the risk of a wrong decision. A sound plan has both producer risk (rejecting a good lot) and consumer risk (accepting a poor lot). It is a lot-disposition tool, not a substitute for process control.</p><p>ISO 2859-1 and ANSI/ASQ Z1.4 cover attribute sampling systems. Switching between normal, tightened and reduced inspection follows the selected standard and the approved lot history. This page only looks up direct numeric cells in VESA's limited normal single-sampling reference. It does not run switching rules, arrow plans or double/multiple sampling. Use the buyer's named edition as the authority.</p>
-<ul class="sources"><li><a href="https://www.iso.org/standard/2859-1">ISO 2859-1:2026 overview</a></li><li><a href="https://asq.org/quality-resources/z14-z19">ASQ: ANSI/ASQ Z1.4 sampling standard</a></li><li><a href="https://www.itl.nist.gov/div898/handbook/pmc/section2/pmc21.htm">NIST: acceptance sampling and its history</a></li></ul><p><a href="#title">↑ Back to the calculator</a></p></article></main>
+<ul class="sources"><li><a href="https://www.bsp.gov.ph/Lists/Procurement09/Attachments/10948/ZIPIB-2022-746-Sensitized%20Bond%20Paper%20JTF-BSPMD.pdf#page=73">ISO 2859-1:1999 Tables 1 and 2-A (calculator reference)</a></li><li><a href="https://www.iso.org/standard/2859-1">ISO 2859-1:2026 overview (not implemented here)</a></li><li><a href="https://asq.org/quality-resources/z14-z19">ASQ: ANSI/ASQ Z1.4 sampling standard</a></li><li><a href="https://www.itl.nist.gov/div898/handbook/pmc/section2/pmc21.htm">NIST: acceptance sampling and its history</a></li></ul><p><a href="#title">↑ Back to the calculator</a></p></article></main>
 <footer><div class="wrap">VESA Enterprise Inc. · Training and planning reference. No inspection data is collected by this calculator.</div></footer>
 <script>
-/** Standalone training route. The lookup uses VESA's frozen direct-cell reference,
+/** Standalone training route. The lookup uses the verified direct cells from the 1999 reference,
  * not a full standards implementation. No workspace state, network or persistence. */
 class TrainingSamplingPlan {
 static CODES=['A','B','C','D','E','F','G','H','J','K','L','M','N','P','Q','R'];
@@ -61,7 +61,8 @@ static LOTS=[
   ];
 static LEVELS=['S-1','S-2','S-3','S-4','I','II','III'];
 static AQLS=['0.65','1.0','1.5','2.5','4.0','6.5'];
-static AC={A:[null,null,null,null,null,null],B:[null,null,null,null,null,0],C:[null,null,null,null,0,0],D:[null,null,0,0,1,1],E:[null,0,0,1,1,2],F:[0,0,1,1,2,3],G:[0,1,1,2,3,5],H:[1,1,2,3,5,7],J:[1,2,3,5,7,10],K:[2,3,5,7,10,14],L:[3,5,7,10,14,21],M:[5,7,10,14,21,null],N:[7,10,14,21,null,null],P:[10,14,21,null,null,null],Q:[14,21,null,null,null,null],R:[21,null,null,null,null,null]};
+// Direct cells only: ISO 2859-1:1999, Table 2-A; null means follow the buyer-approved table, not Ac=0.
+static AC={A:[null,null,null,null,null,0],B:[null,null,null,null,0,null],C:[null,null,null,0,null,null],D:[null,null,0,null,null,1],E:[null,0,null,null,1,2],F:[0,null,null,1,2,3],G:[null,null,1,2,3,5],H:[null,1,2,3,5,7],J:[1,2,3,5,7,10],K:[2,3,5,7,10,14],L:[3,5,7,10,14,21],M:[5,7,10,14,21,null],N:[7,10,14,21,null,null],P:[10,14,21,null,null,null],Q:[14,21,null,null,null,null],R:[21,null,null,null,null,null]};
   /** Read a whole-number lot and return an explicit display state; never substitute a plan for a missing cell. */
   static lookup(raw,level,major,minor) {
     if(!raw.trim()) return {mode:'empty',message:'Enter the finished lot quantity.'};
@@ -75,7 +76,7 @@ static AC={A:[null,null,null,null,null,null],B:[null,null,null,null,null,0],C:[n
     const n=this.SIZES[this.CODES.indexOf(code)];
     const majorAc=this.AC[code][mi],minorAc=this.AC[code][ni];
     if(n>=lot) return {mode:'review',message:'The reference sample equals or exceeds your lot. Check the approved full-inspection rule. No sampling limits are shown.'};
-    if(majorAc===null||minorAc===null) return {mode:'review',message:'Code '+code+' has a reference sample of '+n+' pieces, but at least one selected AQL has no direct limit. Confirm the approved plan and sample size before use.'};
+    if(majorAc===null||minorAc===null) return {mode:'review',message:'Plan review required for code '+code+': at least one selected AQL points to another sample size. Use the buyer-approved chart to confirm the sample size and Ac/Re.'};
     return {mode:'ready',lot,level,code,n,limits:[[0,1],[majorAc,majorAc+1],[minorAc,minorAc+1]]};
   }
 }
