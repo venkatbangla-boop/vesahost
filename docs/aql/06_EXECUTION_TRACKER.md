@@ -6,6 +6,14 @@
 
 **Free-only denominator:** 12 active gates; A-G10 is excluded. A-G09 and A-G12 retain one active local unit each while provider/deployment portions are deferred. Current accepted numerator: 11. See `docs/platform/VESA_GITHUB_FREE_ONLY_ELIGIBILITY.md`.
 
+### 2026-12-02 — Quality Centre built-in reference review candidate (local only)
+
+BASE: `78b90db19380fe8612c5d3e2fdfb3ead280a9bb1`; approved scope: correct and test built-in reference lookup without rewriting previous approvals or issued reports. `SamplingEngine` owns the operational review guard, `PlanApproval` binds active reference sign-off to the lookup revision, `ResultEngine` draws results from those owners, and existing report/UI paths render unresolved instead of a guessed sample. The comparison used the independently reviewed direct cells of ISO 2859-1:1999 Table 2-A; this is not a full table, arrow/redirection implementation, or certification against ISO 2859-1:2026. Twelve legacy-only numeric cells are withheld, three already unsupported cells remain unsupported; the lot code, checked observations and explicit buyer-defined plans are not changed. No real inspection records were accessed.
+
+COMPATIBILITY: 7,560 boundary/level/major-minor combinations checked; supported cells preserve historical numbers, unsupported cases withhold sample and both Ac/Re outputs, and explicit custom/tightened/reduced/full fixture plans are unchanged. Draft reference approvals cannot silently carry forward from the old lookup, but stored evidence is not migrated. Existing locked projects use their historical path; a released-source / candidate Chromium comparison reproduced byte-identical sampling sections for the old 70-piece plan on 390px and 1440px, while the editable copy showed unresolved and refused allocation. A-G00 24/24; A-G03, final Ac/Re threshold and report at 390/1280, stage report set, portable restore, worker replacement/offline, cross-app domain contracts and original blueprint integrity passed. The stale legacy entry-screen tests and two static legacy-string checks failed identically on the base; no unrelated fixture was rewritten to disguise pre-existing failures.
+
+ROLLBACK / NEXT: no remote changes or production publication in this step. Candidate may be reverted as a single patch if later deployed; no history rewrite and no record migrations to roll back. Prior to a future release, obtain express approval for this exact candidate at `vesaent.com/apps/aql/`; verify Pages success, exact app/worker bytes and a synthetic live smoke without loading customer records. Roll back the patch on a confirmed smoke regression.
+
 ## Starting snapshot — 2026-10-10
 | Field | Current reality |
 |---|---|

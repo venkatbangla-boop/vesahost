@@ -85,6 +85,8 @@ const {
 
 function baseProject(overrides = {}) {
   return {
+    // Frozen reproduction fixture, not a fresh operational sampling decision.
+    meta: { locked: true },
     info: { buyer: 'Buyer', factory: 'Factory', inspector: 'Inspector', date: '2026-10-10', production: '100', packed: '100' },
     rules: {
       groupBy: 'combined', basis: 'occurrences', unitClass: 'highest', level: 'III', plan: 'reference',
@@ -109,7 +111,7 @@ function referenceRules(level = 'III', major = '6.5', minor = '6.5') {
 }
 
 function planFor(lot, level, major = '6.5', minor = '6.5') {
-  return SamplingEngine.plan({ key: 'ALL', lot, lines: [] }, referenceRules(level, major, minor));
+  return SamplingEngine.plan({ key: 'ALL', lot, lines: [] }, referenceRules(level, major, minor), true);
 }
 
 function portableRoundTrip(value) {

@@ -63,7 +63,7 @@ function rules(overrides = {}) {
 }
 
 function planFor(lot, level = 'III', overrides = {}) {
-  return SamplingEngine.plan({ key: 'ALL', lot, lines: [] }, rules({ level, ...overrides }));
+  return SamplingEngine.plan({ key: 'ALL', lot, lines: [] }, rules({ level, ...overrides }), true);
 }
 
 // Verify both sides of every lot-band boundary, including the open-ended band,
@@ -109,7 +109,7 @@ expectThrow(() => AllocationEngine.distribute([{ qty: 2 }], 3), 'Sample exceeds 
 
 const project = {
   scope: { minimumCoverage: 0, minCartons: '' },
-  orders: [{ id: 'L1', po: 'PO-1', item: 'STYLE-1', color: 'Navy', size: 'M', qty: 8, group: '' }],
+  orders: [{ id: 'L1', po: 'PO-1', item: 'STYLE-1', color: 'Navy', size: 'M', qty: 1200, group: '' }],
   rules: rules(),
   planApproval: {
     standard: 'Buyer legacy table',
@@ -128,6 +128,60 @@ expect(project.planApproval.approvedBy === 'Quality Reviewer', 'A-G03 reviewer w
 expect(project.planApproval.approvedAt, 'A-G03 approval time was not stored');
 expect(project.planApproval.signature, 'A-G03 approval signature was not stored');
 expect(PlanApproval.issues(project).length === 0, 'A-G03 approved plan still reports provenance issues');
+
+// Operational checks use the intersection of the frozen reference and the independently
+// reviewed direct cells. This test does not authorize additional or redirected cells.
+const reviewedPublic=fs.readFileSync('aql-table/index.html','utf8');
+const publicSource=reviewedPublic.slice(reviewedPublic.indexOf('class TrainingSamplingPlan'),reviewedPublic.indexOf('/** Reads the form'));
+const publicLookup=vm.runInNewContext(publicSource+'\nTrainingSamplingPlan');
+let compared=0,last=1;
+for(const [upper] of SamplingEngine.LOTS){
+  const high=Number.isFinite(upper)?upper:1000000;
+  for(const lot of [last,high])for(const level of expectedLevels)for(const major of expectedAqls)for(const minor of expectedAqls){
+    const input=rules({level,major,minor});
+    const group={key:'ALL',lot,lines:[]};
+    const next=SamplingEngine.plan(group,input),old=SamplingEngine.plan(group,input,true);
+    const publicPlan=publicLookup.lookup(String(lot),level,major,minor);
+    if(old.issues.length||publicPlan.mode!=='ready'){
+      assert.equal(next.review,true);
+      assert.equal(next.n,0);
+      assert.equal(next.major,null);
+      assert.equal(next.minor,null);
+    }else {
+      assert.equal(next.n,publicPlan.n);
+      assert.equal(next.major,publicPlan.limits[1][0]);
+      assert.equal(next.minor,publicPlan.limits[2][0]);
+      assert.equal(next.issues.length,0);
+    }
+    compared++;
+  }
+  last=high+1;
+}
+const small={...project,orders:[{...project.orders[0],qty:70}],rules:rules({level:'II',major:'2.5',minor:'4.0'}),planApproval:{...project.planApproval}};
+const smallGroup=SamplingEngine.groups(small)[0];
+const activeSignature=PlanApproval.signature(small);
+const issued={...small,meta:{locked:true}};
+issued.planApproval={...small.planApproval,signature:PlanApproval.signature(issued)};
+small.planApproval={...issued.planApproval};
+const before=JSON.stringify(small);
+assert.equal(SamplingEngine.forProject(smallGroup,issued).n,13);
+assert.equal(SamplingEngine.forProject(smallGroup,issued).major,1);
+assert.equal(PlanApproval.issues(issued).length,0);
+assert.notEqual(PlanApproval.signature(issued),activeSignature);
+assert.equal(SamplingEngine.forProject(smallGroup,small).review,true);
+assert.ok(PlanApproval.issues(small).length);
+expectThrow(()=>PlanApproval.approve(small,'Fictional Reviewer'),'unsupported plan');
+assert.equal(JSON.stringify(small),before,'Failed approval must preserve historical evidence');
+expectThrow(()=>PlanApproval.approve(issued,'Fictional Reviewer'),'Locked inspections');
+assert.equal(SamplingEngine.forProject(smallGroup,{...issued,meta:{locked:true,referenceLookupRevision:SamplingEngine.REFERENCE_REVISION}}).review,true);
+for(const plan of ['custom','tightened','reduced','full']){
+  const standard=rules({plan,custom:{ALL:{n:plan==='full'?70:20,majorAc:1,majorRe:2,minorAc:2,minorRe:3,reference:'FICTIONAL APPROVED TABLE'}}});
+  const current=SamplingEngine.plan(smallGroup,standard);
+  assert.equal(current.n,plan==='full'?70:20);
+  assert.equal(current.issues.length,0);
+  assert.equal(JSON.stringify(current),JSON.stringify(SamplingEngine.plan(smallGroup,standard,true)));
+}
+console.log(`Operational direct-cell review: ${compared} boundary/level/AQL comparisons passed`);
 
 for (const requiredText of [
   'Sampling authorisation',

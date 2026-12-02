@@ -81,7 +81,7 @@ async function run() {
         const line = { ...ProjectSchema.order(), po: 'PO-A-G05-FINAL-BOUNDARY', item: 'STYLE-A-G05-BOUNDARY', description: 'Fictional Final AQL fixture only', color: 'NAVY', size: 'M', orderQty: 90, qty: 90, available: 90, allocated: 0, checked: 0, group: '', source: 'Synthetic browser fixture' };
         p.orders = [line];
         Object.assign(p.info, { kind: 'Final random inspection', production: 100, packed: 100, publicNote: 'Synthetic A-G05 <boundary> & fixture only; not buyer approval or shipment release.' });
-        Object.assign(p.rules, { groupBy: 'combined', basis: 'units', unitClass: 'highest', level: 'III', plan: 'reference', major: '1.5', minor: '6.5', critical: 0, confirmed: false, reference: 'FICTIONAL-A-G05-APPROVED-PLAN-REV-1', requirePhotos: false });
+        Object.assign(p.rules, { groupBy: 'combined', basis: 'units', unitClass: 'highest', level: 'III', plan: 'reference', major: '2.5', minor: '6.5', critical: 0, confirmed: false, reference: 'FICTIONAL-A-G05-APPROVED-PLAN-REV-1', requirePhotos: false });
         p.stageSuite.reference = 'FICTIONAL-FINAL-CRITERIA-REV-1';
         p.stageSuite.approvedBy = 'Fictional Final Criteria Reviewer';
         p.stageSuite.sampling = 'Frozen level III direct-cell plan; 20 fictional pieces from a 90-piece lot';
@@ -104,7 +104,7 @@ async function run() {
       return { id: p.meta.id, lineId: p.orders[0].id, unitIds: p.units.map(unit => unit.code), plan, planApproval: JSON.parse(JSON.stringify(p.planApproval)), result: result.result, failures: result.failures.map(item => item.text), pending: result.pending.map(item => item.text), locked: p.meta.locked, disposition: p.disposition.status };
     });
 
-    assert.deepEqual({ code: prepared.plan.code, n: prepared.plan.n, majorAc: prepared.plan.major, majorRe: prepared.plan.major + 1 }, { code: 'F', n: 20, majorAc: 1, majorRe: 2 }, 'frozen level III / lot 90 / Major 1.5 cell changed');
+    assert.deepEqual({ code: prepared.plan.code, n: prepared.plan.n, majorAc: prepared.plan.major, majorRe: prepared.plan.major + 1 }, { code: 'F', n: 20, majorAc: 1, majorRe: 2 }, 'verified direct level III / lot 90 / Major 2.5 cell changed');
     assert.equal(prepared.unitIds.length, 20, 'complete inspected sample was not registered');
     assert.ok(prepared.planApproval.signature, 'synthetic plan approval signature is missing');
     assert.equal(prepared.result, 'PENDING', 'unresolved Final controls must remain pending before findings');
