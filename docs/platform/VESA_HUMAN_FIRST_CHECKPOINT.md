@@ -162,3 +162,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a sourced local demo, Add Quote moves y456→353 at 320 and y427→311 at 390; Record Booking Evidence moves y560→403 and y531→361. Compare submit moves y1295→1093 and y1133→1022, so still needs scrolling. Home and desktop are unchanged. The full no-contact warning, 44 px minimum, native focus and offer prerequisite remain.
 - Node, real Chromium and five locales verified typed XLSX, PDF, match/currency/cutoff gates, evidence, restore and stale revisions. Fresh App Centre offline and 15 catalogue cases passed.
 - Next: Claims & Disputes. Freight is staged only; icons and two complete QA passes remain.
+
+## H6-10 · Claims & Disputes actions on phones
+
+- Add Finding moves y1389→1009 at 320 and y1107→911 at 390; Add Source Evidence moves y1389→1009 and y1142→946. Desktop stays y677 and Home is unchanged. Narrow screens still require some scrolling. Both notices, native focus, action order and 44 px targets remain.
+- Three Node suites and real Chromium verified separate allegations, documentary evidence, signed-source agreements, receipts, partial balances, case decisions, save/reopen, exports and four languages. Fresh offline App Centre and all 15 catalogue checks passed.
+- Next: Chess. No production change; approved 3D icons and two full QA rounds remain.
