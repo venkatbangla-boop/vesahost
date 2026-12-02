@@ -174,6 +174,24 @@
     #services .aql-placement-button:hover{background:#fff2cd}
     #services .aql-placement-button:focus-visible{outline:2px solid #fff;outline-offset:3px}
   </style>
+  <style id="vesa-home-compact">
+    /* Homepage-only visual density and native disclosures; shared styles and application layouts remain unchanged. */
+    body[data-version="v32-premium-editorial-sourcing"] #top > .section{padding-block:54px}
+    body[data-version="v32-premium-editorial-sourcing"] #top > .section.tight{padding-block:42px}
+    #top .home-disclosure{margin-top:16px}
+    #top .home-disclosure > summary{box-sizing:border-box;min-height:44px;padding:10px 16px;border:1px solid #c6ba9d;border-radius:10px;background:#f8f5ee;color:#14253d;font-weight:700;cursor:pointer}
+    #top .home-disclosure > summary:hover{background:#f3ebda}
+    #top .home-disclosure > summary:focus-visible{outline:2px solid #183b63;outline-offset:3px}
+    #top .home-disclosure > :is(.matrix-grid,.case-grid,.insight-grid){margin-top:16px}
+    @media(max-width:640px){
+      body[data-version="v32-premium-editorial-sourcing"] #top > .section{padding-block:30px}
+      body[data-version="v32-premium-editorial-sourcing"] #top > .section.tight{padding-block:24px}
+      #contact .contact-grid,#contact .form-grid{grid-template-columns:minmax(0,1fr)}
+      #contact .rfq-helper{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #contact .rfq-helper span,#contact .contact-grid > div{min-width:0;overflow-wrap:anywhere}
+      #contact .form-grid :is(input,select,textarea){min-width:0;max-width:100%}
+    }
+  </style>
 </head>
 <body data-version="v32-premium-editorial-sourcing" class="v30-premium-header-egenva v31-hero-video-loop v32-premium-editorial">
 <!-- Complete 10-second opening film overlays (but never replaces) the original homepage. -->
@@ -429,7 +447,9 @@
       <span class="kicker reveal">Category matrix</span>
       <h2 class="reveal">Clear garment programs for buyer planning.</h2>
       <p class="lead reveal delay-1">These are capability examples for apparel sourcing discussions. Final product acceptance depends on technical details, supplier selection, compliance route, MOQ, target FOB and delivery window.</p>
-      <div class="matrix-grid" style="margin-top:28px">
+      <details class="home-disclosure">
+        <summary>Browse garment categories</summary>
+      <div class="matrix-grid">
         <article class="panel matrix-card reveal">
           <h3>Men’s Apparel</h3>
           <ul class="list">
@@ -465,6 +485,7 @@
           </ul>
         </article>
       </div>
+      </details>
     </div>
   </section>
 
@@ -472,7 +493,9 @@
     <div class="container">
       <span class="kicker reveal">Capability examples</span>
       <h2 class="reveal">Representative sourcing programs.</h2>
-      <div class="case-grid" style="margin-top:26px">
+      <details class="home-disclosure">
+        <summary>View sourcing examples</summary>
+      <div class="case-grid">
         <article class="panel case-card reveal">
           <div class="eyebrow">Case study 01</div>
           <h3>Men’s polo & tee program</h3>
@@ -489,6 +512,7 @@
           <p>Boys, girls and selected baby garment basics with QC follow-up, pack coordination and shipment readiness across buyer programs.</p>
         </article>
       </div>
+      </details>
     </div>
   </section>
 
@@ -562,7 +586,9 @@
     <div class="container">
       <span class="kicker reveal">Insights</span>
       <h2 class="reveal">A sourcing website that also reads like industry intelligence.</h2>
-      <div class="insight-grid" style="margin-top:28px">
+      <details class="home-disclosure">
+        <summary>Read sourcing insights</summary>
+      <div class="insight-grid">
         <article class="panel insight-card reveal">
           <img src="assets/insight-sourcing.jpg" alt="Fashion studio collaboration representing apparel sourcing insight and market understanding">
           <h3>Buyer-oriented market reading</h3>
@@ -579,6 +605,7 @@
           <p>Show that VESA can translate insight into sourcing execution—sampling, quality follow-up and shipment readiness—not just marketing language.</p>
         </article>
       </div>
+      </details>
     </div>
   </section>
 

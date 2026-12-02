@@ -270,17 +270,19 @@ self.addEventListener('fetch', event => {
        path === '/assets/hero-background-globe-360.webm') && event.request.headers.has('Range')) return;
   // The original garment applications keep their own offline/caching behavior.
   if (path.startsWith('/apps/ppm') || path.startsWith('/apps/aql') || path.startsWith('/apps/tna')) return;
-  if (ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  // Homepage navigations revalidate independently of app routes, retaining the saved offline home.
+  const isHomeNavigation = event.request.mode === 'navigate' && (path === '/' || path === '/index.html');
+  if (isHomeNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
-        if (!response.ok) throw new Error('Fresh VESA discovery unavailable');
+        if (!response.ok) throw new Error('Fresh VESA page unavailable');
         const copy=response.clone();
         event.waitUntil(caches.open(CACHE).then(cache=>cache.put(event.request,copy)));
         return response;
       }).catch(async () => {
         // Do not fall back to v113-v115 caches containing the removed apps.
         const cache=await caches.open(CACHE);
-        return (await cache.match(event.request)) || Response.error();
+        return (await cache.match(event.request)) || (isHomeNavigation && await cache.match('./index.html')) || Response.error();
       })
     );
     return;
