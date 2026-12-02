@@ -114,10 +114,10 @@ input[type=file]{display:none}
         <div class="brand-copy"><strong>VESA Enterprise Inc.</strong><span>PPM 360 · Universal Apparel Control</span></div>
       </div>
       <div class="quick-meta">
-        <div class="top-field"><label>Factory</label><input id="quickFactory" data-bind="meta.factory" autocomplete="off"></div>
-        <div class="top-field"><label>Buyer</label><input id="quickBuyer" data-bind="meta.buyer" autocomplete="off"></div>
-        <div class="top-field"><label>Style</label><input id="quickStyle" data-bind="meta.style" autocomplete="off"></div>
-        <div class="top-field"><label>PO / Order</label><input id="quickPo" data-bind="meta.po" autocomplete="off"></div>
+        <div class="top-field"><label for="quickFactory">Factory</label><input id="quickFactory" data-bind="meta.factory" autocomplete="off"></div>
+        <div class="top-field"><label for="quickBuyer">Buyer</label><input id="quickBuyer" data-bind="meta.buyer" autocomplete="off"></div>
+        <div class="top-field"><label for="quickStyle">Style</label><input id="quickStyle" data-bind="meta.style" autocomplete="off"></div>
+        <div class="top-field"><label for="quickPo">PO / Order</label><input id="quickPo" data-bind="meta.po" autocomplete="off"></div>
       </div>
       <div class="top-actions">
         <button class="icon-btn" id="draftsBtn" title="Drafts" aria-label="Drafts">☰</button>
@@ -187,35 +187,35 @@ input[type=file]{display:none}
 
       <section class="summary-card" id="styleSummary">
         <div class="summary-grid">
-          <div class="field identity-field"><label>Factory</label><input data-bind="meta.factory"></div>
-          <div class="field identity-field"><label>Buyer / Customer</label><input data-bind="meta.buyer"></div>
-          <div class="field identity-field"><label>Style No.</label><input data-bind="meta.style"></div>
-          <div class="field identity-field"><label>PO / Order Ref.</label><input data-bind="meta.po"></div>
-          <div class="field"><label>Garment Profile</label><select data-bind="meta.profile" id="garmentProfileSelect"></select></div>
-          <div class="field"><label>Product / Garment</label><input data-bind="meta.product" placeholder="Auto-filled from profile; editable"></div>
-          <div class="field"><label>Order Qty</label><input data-bind="meta.orderQty" inputmode="numeric"></div>
-          <div class="field"><label>PPM Date</label><input data-bind="meta.ppmDate" type="date"></div>
-          <div class="field"><label>Delivery / Ex-Factory</label><input data-bind="meta.deliveryDate" type="date"></div>
-          <div class="field"><label>Destination / Market</label><input data-bind="meta.market"></div>
-          <div class="field"><label>Construction Base</label><select data-bind="meta.construction"><option value="">Select</option><option value="knit">Knit</option><option value="woven">Woven</option><option value="denim">Denim</option><option value="sweater">Sweater / Fully Fashioned</option><option value="other">Other / Mixed</option></select></div>
-          <div class="field"><label>Product Group</label><select data-bind="meta.productClass"><option value="">Select</option><option value="top">Top / T-shirt / Shirt / Polo</option><option value="bottom">Bottom / Pant / Short</option><option value="dress">Dress / Skirt</option><option value="outerwear">Outerwear / Jacket</option><option value="activewear">Activewear / Performance</option><option value="intimate">Intimate / Lingerie</option><option value="kids">Kidswear</option><option value="uniform">Uniform / Workwear</option><option value="other">Other</option></select></div>
-          <div class="field"><label>Size Range</label><input data-bind="meta.sizeRange"></div>
+          <div class="field identity-field"><label for="ppm-detail-factory">Factory</label><input data-bind="meta.factory" id="ppm-detail-factory"></div>
+          <div class="field identity-field"><label for="ppm-detail-buyer">Buyer / Customer</label><input data-bind="meta.buyer" id="ppm-detail-buyer"></div>
+          <div class="field identity-field"><label for="ppm-detail-style">Style No.</label><input data-bind="meta.style" id="ppm-detail-style"></div>
+          <div class="field identity-field"><label for="ppm-detail-po">PO / Order Ref.</label><input data-bind="meta.po" id="ppm-detail-po"></div>
+          <div class="field"><label for="garmentProfileSelect">Garment Profile</label><select data-bind="meta.profile" id="garmentProfileSelect"></select></div>
+          <div class="field"><label for="ppm-detail-product">Product / Garment</label><input data-bind="meta.product" placeholder="Auto-filled from profile; editable" id="ppm-detail-product"></div>
+          <div class="field"><label for="ppm-detail-orderQty">Order Qty</label><input data-bind="meta.orderQty" inputmode="numeric" id="ppm-detail-orderQty"></div>
+          <div class="field"><label for="ppm-detail-ppmDate">PPM Date</label><input data-bind="meta.ppmDate" type="date" id="ppm-detail-ppmDate"></div>
+          <div class="field"><label for="ppm-detail-deliveryDate">Delivery / Ex-Factory</label><input data-bind="meta.deliveryDate" type="date" id="ppm-detail-deliveryDate"></div>
+          <div class="field"><label for="ppm-detail-market">Destination / Market</label><input data-bind="meta.market" id="ppm-detail-market"></div>
+          <div class="field"><label for="ppm-detail-construction">Construction Base</label><select data-bind="meta.construction" id="ppm-detail-construction"><option value="">Select</option><option value="knit">Knit</option><option value="woven">Woven</option><option value="denim">Denim</option><option value="sweater">Sweater / Fully Fashioned</option><option value="other">Other / Mixed</option></select></div>
+          <div class="field"><label for="ppm-detail-productClass">Product Group</label><select data-bind="meta.productClass" id="ppm-detail-productClass"><option value="">Select</option><option value="top">Top / T-shirt / Shirt / Polo</option><option value="bottom">Bottom / Pant / Short</option><option value="dress">Dress / Skirt</option><option value="outerwear">Outerwear / Jacket</option><option value="activewear">Activewear / Performance</option><option value="intimate">Intimate / Lingerie</option><option value="kids">Kidswear</option><option value="uniform">Uniform / Workwear</option><option value="other">Other</option></select></div>
+          <div class="field"><label for="ppm-detail-sizeRange">Size Range</label><input data-bind="meta.sizeRange" id="ppm-detail-sizeRange"></div>
           <div class="field full"><div class="scope-intel" id="profileScopeIntel"></div></div>
-          <div class="field"><label>Fabric / Yarn Composition</label><input data-bind="meta.fabricComposition"></div>
-          <div class="field"><label>Structure / Weave / Gauge</label><input data-bind="meta.fabricStructure"></div>
-          <div class="field"><label>GSM / Weight / Yarn Count</label><input data-bind="meta.fabricWeight"></div>
-          <div class="field"><label>Usable Width / Dia</label><input data-bind="meta.fabricWidth"></div>
-          <div class="field"><label>Colorways / Shade Ref.</label><input data-bind="meta.colorways"></div>
-          <div class="field"><label>Tech Pack Rev. / Date</label><input data-bind="meta.techPackRev"></div>
-          <div class="field"><label>Measurement Spec Rev.</label><input data-bind="meta.measurementRev"></div>
-          <div class="field"><label>BOM / Trim Card Rev.</label><input data-bind="meta.bomRev"></div>
-          <div class="field"><label>PP / Sealed Sample Ref.</label><input data-bind="meta.ppSampleRef"></div>
-          <div class="field"><label>Inspection / AQL Ref.</label><input data-bind="meta.aqlRef"></div>
-          <div class="field"><label>Wash / Finish</label><input data-bind="meta.washFinish"></div>
-          <div class="field"><label>PPM Location / Line</label><input data-bind="meta.locationLine"></div>
+          <div class="field"><label for="ppm-detail-fabricComposition">Fabric / Yarn Composition</label><input data-bind="meta.fabricComposition" id="ppm-detail-fabricComposition"></div>
+          <div class="field"><label for="ppm-detail-fabricStructure">Structure / Weave / Gauge</label><input data-bind="meta.fabricStructure" id="ppm-detail-fabricStructure"></div>
+          <div class="field"><label for="ppm-detail-fabricWeight">GSM / Weight / Yarn Count</label><input data-bind="meta.fabricWeight" id="ppm-detail-fabricWeight"></div>
+          <div class="field"><label for="ppm-detail-fabricWidth">Usable Width / Dia</label><input data-bind="meta.fabricWidth" id="ppm-detail-fabricWidth"></div>
+          <div class="field"><label for="ppm-detail-colorways">Colorways / Shade Ref.</label><input data-bind="meta.colorways" id="ppm-detail-colorways"></div>
+          <div class="field"><label for="ppm-detail-techPackRev">Tech Pack Rev. / Date</label><input data-bind="meta.techPackRev" id="ppm-detail-techPackRev"></div>
+          <div class="field"><label for="ppm-detail-measurementRev">Measurement Spec Rev.</label><input data-bind="meta.measurementRev" id="ppm-detail-measurementRev"></div>
+          <div class="field"><label for="ppm-detail-bomRev">BOM / Trim Card Rev.</label><input data-bind="meta.bomRev" id="ppm-detail-bomRev"></div>
+          <div class="field"><label for="ppm-detail-ppSampleRef">PP / Sealed Sample Ref.</label><input data-bind="meta.ppSampleRef" id="ppm-detail-ppSampleRef"></div>
+          <div class="field"><label for="ppm-detail-aqlRef">Inspection / AQL Ref.</label><input data-bind="meta.aqlRef" id="ppm-detail-aqlRef"></div>
+          <div class="field"><label for="ppm-detail-washFinish">Wash / Finish</label><input data-bind="meta.washFinish" id="ppm-detail-washFinish"></div>
+          <div class="field"><label for="ppm-detail-locationLine">PPM Location / Line</label><input data-bind="meta.locationLine" id="ppm-detail-locationLine"></div>
           <div class="field full mobile-photo-inline"><label>Style / Approved Sample Photo</label><div class="mobile-photo-row"><div class="photo-box" id="mobileStylePhotoBox"><div class="photo-placeholder"><b>Add approved style / PP sample</b><span>Camera or gallery</span></div></div><button class="soft-btn" id="mobileAddStylePhoto" type="button">ADD / REPLACE PHOTO</button></div></div>
           <div class="field full"><label>Processes - tap all that apply</label><div id="processList" class="process-list"></div><div id="processPrintSummary" class="process-print"></div></div>
-          <div class="field full"><label>Meeting Objective / Special Buyer Instruction</label><textarea data-bind="meta.specialInstruction"></textarea></div>
+          <div class="field full"><label for="ppm-detail-specialInstruction">Meeting Objective / Special Buyer Instruction</label><textarea data-bind="meta.specialInstruction" id="ppm-detail-specialInstruction"></textarea></div>
         </div>
       </section>
 
