@@ -44,3 +44,38 @@
  .la-table tr{break-inside:avoid}
  @page{size:A4 landscape;margin:12mm}
 }
+
+/* Narrow active artwork layout only. Keep preview, revision and buyer
+   review in their original order with distinct evidence and actions. */
+@media screen and (max-width:540px){
+ #laMain:has(> .la-tabs){padding-top:10px}
+ #laMain:has(> .la-tabs) > .la-card:nth-child(-n+2){padding:10px;margin-bottom:8px}
+ #laMain:has(> .la-tabs) > .la-card:nth-child(-n+2) .la-note{
+  margin:6px 0;font-size:.9rem;line-height:1.4;overflow-wrap:anywhere
+ }
+ #laMain:has(> .la-tabs) > .la-card:first-child .la-warning{
+  margin:8px 0;padding:8px 9px;font-size:.9rem;line-height:1.45
+ }
+ #laMain:has(> .la-tabs) > .la-card:nth-child(2) > .la-actions,
+ #laMain > .la-tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0
+ }
+ #laMain:has(> .la-tabs) > .la-card:nth-child(2) > .la-actions > .la-btn,
+ #laMain > .la-tabs > .la-btn{
+  min-width:0;width:100%;min-height:44px;padding:7px 6px;line-height:1.3
+ }
+ #laMain:has(> .la-tabs) > .la-card:nth-child(2) > .la-actions > [data-action="download"]{
+  grid-column:1/-1
+ }
+ #laMain > .la-tabs ~ .la-card > .la-journey{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+ }
+ #laMain > .la-tabs ~ .la-card .la-journey-card{
+  padding:9px;gap:6px;overflow-wrap:anywhere
+ }
+ #laMain > .la-tabs ~ .la-card .la-journey-card[data-artwork-stage="review"]{grid-column:1/-1}
+ #laMain > .la-tabs ~ .la-card .la-journey-card > .la-actions{gap:6px;margin:5px 0 0}
+ #laMain > .la-tabs ~ .la-card .la-journey-card > .la-actions > .la-btn{
+  min-height:44px;padding:7px 6px;line-height:1.3
+ }
+}

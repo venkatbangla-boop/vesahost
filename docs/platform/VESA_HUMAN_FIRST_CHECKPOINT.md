@@ -144,3 +144,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - In a sourced synthetic request, Add Buyer Category and Add Sample Round both move y1143→868 at 320 and y922→786 at 390. Desktop stays y559 and Home is unchanged. The full notice, keyboard order, first fields and 44 px controls are retained; the 320 px view still needs scrolling.
 - Domain and real Chromium cover dispatch and receipt, rejection/resubmission, immutable records and source revisions, reviewed references, XLSX/PDF, copy/reopen and four languages. Fresh App Centre offline and 15 catalogue cases passed.
 - Next: Label & Artwork Approval. Nothing live; approved icon integration and two full all-app verification passes remain.
+
+## H6-07 · Label & Artwork Approval actions on phones
+
+- Summary Add Revision moves y1434→1108 at 320 and y1272→990 at 390. Reviews Add Decision moves y1101→868 and y969→826. Home and desktop screenshots are unchanged. These actions still require some scrolling. The full notice, separate preview/version/review, controls at least 44 px, native focus and buyer evidence gate are retained.
+- All three Node suites and real Chromium cover immutable revisions, stale approvals, barcode notices, ephemeral preview, local restore and reviewed references. Fresh App Centre offline and 15 catalogue cases passed.
+- Next: Shipment & Documentation. Staged only; approved icon integration and both all-app QA passes remain.
