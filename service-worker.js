@@ -270,9 +270,11 @@ self.addEventListener('fetch', event => {
        path === '/assets/hero-background-globe-360.webm') && event.request.headers.has('Range')) return;
   // The original garment applications keep their own offline/caching behavior.
   if (path.startsWith('/apps/ppm') || path.startsWith('/apps/aql') || path.startsWith('/apps/tna')) return;
-  // Homepage navigations revalidate independently of app routes, retaining the saved offline home.
-  const isHomeNavigation = event.request.mode === 'navigate' && (path === '/' || path === '/index.html');
-  if (isHomeNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  // Revalidate the public homepage and standalone calculator only; app cache rules stay unchanged.
+  const isNavigation = event.request.mode === 'navigate';
+  const isHomeNavigation = isNavigation && (path === '/' || path === '/index.html');
+  const isPublicAqlNavigation = isNavigation && (path === '/aql-table' || path === '/aql-table/' || path === '/aql-table/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -282,7 +284,8 @@ self.addEventListener('fetch', event => {
       }).catch(async () => {
         // Do not fall back to v113-v115 caches containing the removed apps.
         const cache=await caches.open(CACHE);
-        return (await cache.match(event.request)) || (isHomeNavigation && await cache.match('./index.html')) || Response.error();
+        return (await cache.match(event.request)) || (isHomeNavigation && await cache.match('./index.html')) ||
+          (isPublicAqlNavigation && await cache.match('/aql-table/')) || Response.error();
       })
     );
     return;
