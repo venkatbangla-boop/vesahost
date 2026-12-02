@@ -52,3 +52,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Commit `43f13dd95fbd6371baab187eb536566c53f7377f`. In a new synthetic Final Inspection, the criteria control is 56px sooner at 320 and 34px sooner at 390; desktop stays unchanged. Keyboard opens the real criteria dialog and all three existing companion actions and save warning stay visible. No sampling, status, data or approval behavior changed.
 - Actual AQL stage, restore, worker rollback/upgrade, shared-shell and 15 App Centre language/width checks passed. Main unchanged.
 - Next H3-03: active TNA Quick Plan, not the practice example. The synthetic real plan's order sheet begins at y707/611/510 at 320/390/1440; its first editable input is y1833/1532/1092. Compact active mobile identity/metrics and create an obvious route to real editable details while keeping order identity and unsaved indicator visible, preserving reading order, local storage and print behavior. Continue to Phase 2 after the core gate.
+
+## H3-03 · TNA active Quick Plan on mobile
+
+- At 320px/390px the Master Sheet starts at y446/y405, previously y707/y611; at 1440px y510 remains unchanged. The existing draft save warning, plan identity, metrics and their reading order stay visible. The first editable As Of Date filter is not the Order Master.
+- Real synthetic Quick Draft screenshots at all three widths, same 27-asset offline graph, Quick/Full and 32 assortment rows, offline XLSX, sourced-date revisions, and browser save/reopen passed. Active mobile screen CSS and exact scoped cache updates only. No app logic, other apps, print styles or production changed.
+- Next: review actual activity-edit affordance and baseline the Factory Capacity Booking and production/orders wave. Core improvements staged do not constitute full apps or release certification. Two full desktop/mobile passes remain required.

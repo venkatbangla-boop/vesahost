@@ -13,13 +13,13 @@
  */
 class TnaOfflineBundle {
   // Refresh the Home layout bundle; precache paths and offline strategy are unchanged.
-  static VERSION='20261202-tna-human-first-home';
+  static VERSION='20261202-tna-human-first-active';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',
     './index.html',
     './service-worker.js',
-    './assets/tna.css?v=0.12.6-human-first-home',
+    './assets/tna.css?v=0.12.7-human-first-active',
     './src/domain.js?v=1.1.2-merch-g16',
     './src/scheduling.js?v=0.3.0',
     './src/operations.js?v=0.4.0',

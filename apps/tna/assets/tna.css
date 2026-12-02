@@ -308,3 +308,30 @@ body.tna-has-active-order .tna-action-card p{display:none}
     gap: 5px;
   }
 }
+
+/* Keep active plan identity and save state readable above the mobile sheet.
+   The compact metrics stay in source order; desktop and print are unchanged. */
+@media screen and (max-width:540px) {
+  body.tna-has-active-order #tnaMain > .tna-plan-panel { padding:12px; }
+  .tna-has-active-order .tna-plan-head {
+    display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
+  }
+  .tna-has-active-order .tna-plan-head h2 {
+    font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere;
+  }
+  .tna-has-active-order .tna-plan-head p {
+    margin:4px 0 0;font-size:.83rem;line-height:1.35;overflow-wrap:anywhere;
+  }
+  .tna-has-active-order .tna-plan-head .tna-status-pill {
+    justify-self:start;white-space:normal;
+  }
+  .tna-has-active-order .tna-plan-panel > .tna-metrics {
+    grid-template-columns:repeat(2,max-content minmax(0,1fr));
+    gap:4px 7px;margin:8px 0;font-size:.82rem;
+  }
+  .tna-has-active-order .tna-plan-panel > .tna-metrics b { font-size:1rem; }
+  .tna-has-active-order .tna-plan-panel > .tna-metrics span { overflow-wrap:anywhere; }
+  .tna-has-active-order .tna-plan-panel > .tna-note {
+    margin:8px 0;padding:8px 10px;font-size:.83rem;line-height:1.35;
+  }
+}

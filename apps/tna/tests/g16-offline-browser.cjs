@@ -88,12 +88,12 @@ class TnaOfflineChromiumProof {
         await aql.put('/synthetic-tna-worker-aql-preservation',new Response('aql preserved'));
       });
       const pre=await page.evaluate(async()=>{
-        const cache=await caches.open('vesa-tna-20261202-tna-human-first-home');
+        const cache=await caches.open('vesa-tna-20261202-tna-human-first-active');
         return (await cache.keys()).map(request=>request.url);
       });
       assert(pre.length>=25,'Install must precache complete bundle before claiming clients');
       assert(pre.some(x=>x.includes('/apps/tna/src/merchandising-sheet.js?v=0.3.1-merch-g17')));
-      assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.12.6-human-first-home')),
+      assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.12.7-human-first-active')),
         'G3 active-workbench CSS must be installed in the NEW app cache');
       // Represent an existing visitor's old named cache, without installing
       // a legacy worker or altering any record. New HTML must not use this CSS.
@@ -139,7 +139,7 @@ class TnaOfflineChromiumProof {
         rail:[...document.querySelectorAll('#tnaMain > .tna-grid [data-action]')]
           .map(el=>Math.round(el.getBoundingClientRect().height))
       }));
-      assert.equal(newAppearance.css,'./assets/tna.css?v=0.12.6-human-first-home',
+      assert.equal(newAppearance.css,'./assets/tna.css?v=0.12.7-human-first-active',
         'New offline HTML must reference the versioned G3 CSS');
       assert.equal(newAppearance.hero,'none',
         'An old installed CSS cache must not hide the premium sheet-first layout');
