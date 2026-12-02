@@ -150,3 +150,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Summary Add Revision moves y1434→1108 at 320 and y1272→990 at 390. Reviews Add Decision moves y1101→868 and y969→826. Home and desktop screenshots are unchanged. These actions still require some scrolling. The full notice, separate preview/version/review, controls at least 44 px, native focus and buyer evidence gate are retained.
 - All three Node suites and real Chromium cover immutable revisions, stale approvals, barcode notices, ephemeral preview, local restore and reviewed references. Fresh App Centre offline and 15 catalogue cases passed.
 - Next: Shipment & Documentation. Staged only; approved icon integration and both all-app QA passes remain.
+
+## H6-08 · Shipment & Documentation entry on phones
+
+- In a sourced synthetic shipment, Add Invoice Line moves y1124→909 at 320 and y899→787 at 390; Add Document moves y1160→945 and y899→787. Desktop stays y561 and Home is unchanged. The notice, native field focus, order and 44 px targets remain. 320 px still needs scrolling.
+- Domain and real Chromium covered invoice, carton/CBM, partial dispatch, documentary evidence and acknowledgement, immutable history, XLSX/PDF, reviewed references, corrupted copies and four languages; 15 App Centre checks and fresh offline passed.
+- Next: Freight Quote & Booking. Staged only; both full passes and approved icon patch remain before release.
