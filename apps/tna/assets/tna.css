@@ -246,8 +246,16 @@ body.tna-has-active-order .tna-action-card p{display:none}
  */
 @media screen {
  body.tna-page:not(.tna-has-active-order) .tna-hero {
-  margin:6px 0 12px;gap:10px
+  margin:6px 0 12px;gap:10px;grid-template-columns:minmax(0,1fr)
  }
+ /* The Home disclosure contains guidance only. It writes no plan state. */
+ body.tna-page:not(.tna-has-active-order) .tna-home-status {
+  display:block;margin:10px 0;padding:0 12px
+ }
+ .tna-home-status summary {
+  cursor:pointer;min-height:44px;padding:10px 0;font-weight:700
+ }
+ .tna-home-status p:last-child {margin-bottom:10px}
  body.tna-page:not(.tna-has-active-order) :is(.tna-hero-card,.tna-status-card) {
   padding:14px 16px
  }

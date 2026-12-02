@@ -405,13 +405,15 @@ html { scroll-behavior:auto; }
 @media(max-width:900px) {
   .vesa-login-page .auth-shell {
     width:min(548px,calc(100% - 32px));
-    min-height:100dvh;
+    /* Preference controls should follow the form, not the viewport bottom. */
+    min-height:0;
     grid-template-columns:minmax(0,1fr);
     padding:18px 0;
   }
   .vesa-login-page .login-story {display:none;}
   .vesa-login-page .auth-card {min-height:0;padding:clamp(23px,4vw,36px);}
   .vesa-login-page .login-welcome {margin:30px 0 18px;}
+  .vesa-login-page .login-preferences {margin-top:16px;}
 }
 @media(max-width:480px) {
   .vesa-login-page .auth-shell {width:calc(100% - 20px);padding:10px 0;}

@@ -52,7 +52,7 @@ class BoundedElement {
 
 /** Own release evidence and immutable fixture inputs; no shared production state. */
 class ShowcaseReleaseVerifier {
-  static BASELINE = '350a202a863bccdcb6bf78166a41ae94f9fc838c';
+  static BASELINE = '21df3106a712a25b9d6e4b378cd19b818f330484';
 
   /** Bind repository and manifest; all later writes are stdout evidence only. */
   constructor(root) {
@@ -85,59 +85,58 @@ class ShowcaseReleaseVerifier {
 
   /**
    * Preserve the last accepted live release as the exact new-feature patch scope.
-   * The older immutable showcase baseline remains independently verified by
-   * homepage(), cache(), catalogue() and first-visit intro proof below.
+   * This release may change presentation/keyboard/cache ownership only.
+   * The preceding release remains the byte reference for every other path.
    */
   frozenFiles() {
     const scopeBaseline=ShowcaseReleaseVerifier.BASELINE;
     const oldFiles=new Set(execFileSync('git',['ls-tree','-r','--name-only',scopeBaseline],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n'));
     const changed=execFileSync('git',['diff','--name-only',scopeBaseline,'--'],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n').filter(Boolean);
-    const allowed=new Set(['index.html','service-worker.js','product-showcase/index.html','product-showcase/catalogue.js','product-showcase/catalogue.json','product-showcase/bootstrap.js','product-showcase/host.js','product-showcase/category-navigation.js','product-showcase/garment-details.js','product-showcase/product-motion.js','tests/product-showcase.test.cjs','tests/product-showcase-category.test.cjs','tests/product-showcase-assets.py','tests/product-showcase-motion.browser.cjs','tests/product-showcase-zoom.browser.cjs']);
-    const newFiles=new Set();
-    for(const id of ['K38','K48','K55','K58'])for(const dir of ['assets','alpha-motion'])allowed.add('product-showcase/'+dir+'/'+id+'.webp');
-    for(const record of this.records.slice(121))for(const dir of ['assets','alpha-motion'])newFiles.add('product-showcase/'+dir+'/'+record.id+'.webp');
+    const allowed=new Set(['index.html','service-worker.js','css/style.css',
+      'css/vesa-login.css','css/vesa-app-centre.css','aql-table/index.html',
+      'apps/purchase-order/index.html','apps/tna/assets/tna.css',
+      'apps/tna/src/bootstrap.js','apps/tna/service-worker.js','apps/tna/index.html',
+      'apps/tna/tests/g16-offline-bundle.test.cjs','apps/tna/tests/g16-offline-browser.cjs',
+      'product-showcase/experience.js','product-showcase/styles.css','tests/product-showcase.test.cjs']);
     for(const file of changed.filter(file=>oldFiles.has(file)))assert.ok(allowed.has(file),'Unexpected original-file change: '+file);
     const present=execFileSync('git',['ls-files','--cached','--others','--exclude-standard'],{cwd:this.root,encoding:'utf8',maxBuffer:4*1024*1024}).trim().split('\n').filter(Boolean);
-    for(const file of present.filter(file=>!oldFiles.has(file)))assert.ok(newFiles.has(file),'Unapproved added path: '+file);
+    for(const file of present.filter(file=>!oldFiles.has(file)))assert.fail('Unapproved added path: '+file);
     assert.equal(this.read('js/vesa-home-intro.js'),this.baseline('js/vesa-home-intro.js'),'First-visit controller is frozen');
     assert.equal(HomeIntroOnceVerifier.gate(this.read('index.html'))[1],HomeIntroOnceVerifier.gate(this.baseline('index.html'))[1],'First-visit gate is frozen');
     this.report.original_files={tracked_baseline:oldFiles.size,changed:changed.filter(file=>oldFiles.has(file)),all_other_original_paths_unchanged:true,original_intro_gate_and_controller_unchanged:true,added_paths_within_locked_scope:true};
   }
 
-  /** Recreate the exact previous homepage from its two approved substitutions. */
+  /** Freeze all homepage bytes except the approved Services link relocation. */
   homepage() {
     const html=this.read('index.html');
-    const titles=['Sleepwear &amp; lounge','Underwear, training &amp; winterwear','Underwear, active, winter &amp; swim','Boys’ sleepwear, active &amp; winter','Girls’ sleepwear, active, winter &amp; swim','Baby sleepwear, playwear &amp; winter'];
-    let restored=html.split('\n').filter(line=>!titles.some(title=>line.trimStart().startsWith('<li>'+title+': <a data-vesa-product'))).join('\n');
-    restored=HomeIntroOnceVerifier.replaceOnce(restored,'data-target="155"','data-target="121"','Product style count');
-    restored=HomeIntroOnceVerifier.replaceOnce(restored,'Product styles across Men’s, Ladies’, Boys’, Girls’ and Baby collections.','Buyer-safe garment category examples across men, ladies and kids.','Product style label');
-    restored=HomeIntroOnceVerifier.replaceOnce(restored,'/product-showcase/host.js?v=20261201-collections1','/product-showcase/host.js?v=20261128-nozoom1','Showcase host cache version');
-    assert.equal(restored,this.baseline('index.html'),'Homepage changed beyond the count and host version');
+    const link='<a class="aql-placement-button" href="/aql-table/">AQL Calculator &amp; Inspection Guide</a>';
+    let restored=HomeIntroOnceVerifier.replaceOnce(html,'and shipment readiness.</p>\n      '+link+
+      '\n      <div class="workflow" style="margin-top:22px">','and shipment readiness.</p>\n      <div class="workflow" style="margin-top:34px">','AQL link after Services introduction');
+    restored=HomeIntroOnceVerifier.replaceOnce(restored,'and delivery readiness.</p>','and delivery readiness.</p>'+link,'AQL link previously inside Quality &amp; Shipment');
+    assert.equal(restored,this.baseline('index.html'),'Homepage changed beyond approved Services link placement');
     const portfolio=html.indexOf('id="portfolio"'),section=html.indexOf('id="product-showcase"'),matrix=html.indexOf('id="capability-matrix"');
     assert.ok(portfolio>=0&&section>portfolio&&matrix>section,'Original insertion position is preserved');
     // Verify visible parent headings as well as target IDs; valid links in the wrong card still fail.
     const matrixHtml=html.slice(matrix,html.indexOf('</section>',matrix));
     const cards=[...matrixHtml.matchAll(/<article[^>]*matrix-card[^>]*>\s*<h3>([^<]+)<\/h3>([\s\S]*?)<\/article>/g)];
-    assert.deepEqual(cards.map(c=>c[1]),['Men’s Apparel','Ladies’ Apparel','Kids’ Apparel']);
-    const audiences=[['men'],['ladies'],['baby','boys','girls']];
-    for(const [i,card]of cards.entries()) {
-      const groups=[...new Set([...card[2].matchAll(/data-vesa-product href="[^"]*[?&]group=(\w+)/g)].map(m=>m[1]))].sort();
-      assert.deepEqual(groups,audiences[i],card[1]+' must only display its own audience links');
-    }
+    const baseline=this.baseline('index.html');
+    const before=baseline.slice(baseline.indexOf('id="capability-matrix"'));
+    assert.equal(matrixHtml,before.slice(0,before.indexOf('</section>')),'Category ownership matches the preceding live release');
+    assert.ok(cards.length>=3,'Portfolio audience groups must remain present');
     for(const [,markup]of html.matchAll(/<a\b([^>]*\bdata-vesa-product\b[^>]*)>/g)) {
       const attrs=this.attributes(markup),url=new URL(attrs.href.replaceAll('&amp;','&'),'https://vesaent.com/');
       const item=this.records.find(record=>record.id===url.searchParams.get('item'));
       assert.ok(item&&item.group===url.searchParams.get('group'),'Original product deep link remains valid');
     }
-    this.report.homepage={previous_source_exactly_recreated:true,only_style_count_label_matrix_and_host_version_changed:true,insertion_position_preserved:true};
+    this.report.homepage={previous_source_exactly_recreated:true,only_aql_link_placement_changed:true,insertion_position_preserved:true};
   }
 
   /** Only advance the existing cache identity; media, precache and routing stay frozen. */
   cache() {
     const after=this.read('service-worker.js');
-    const restored=HomeIntroOnceVerifier.replaceOnce(after,"const CACHE='vesa-v141-human-visuals';","const CACHE='vesa-v139-motion-first';",'Showcase cache identity');
+    const restored=HomeIntroOnceVerifier.replaceOnce(after,"// Release freshly scoped layout assets without changing any offline routes.\nconst CACHE='vesa-v142-responsive-density';","const CACHE='vesa-v141-human-visuals';",'Showcase cache identity');
     assert.equal(restored,this.baseline('service-worker.js'),'Service-worker policy changed');
-    this.report.cache={before:'vesa-v139-motion-first',after:'vesa-v141-human-visuals',all_other_bytes_unchanged:true};
+    this.report.cache={before:'vesa-v141-human-visuals',after:'vesa-v142-responsive-density',all_other_bytes_unchanged:true};
   }
 
   /** Compile actual modules without running entry points; checks current bytes only. */

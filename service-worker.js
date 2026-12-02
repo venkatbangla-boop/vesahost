@@ -2,7 +2,8 @@
 // Keep legacy rollback acceptance marker vesa-v116-rollback20-cache-refresh; login GIF rollout advances the cache.
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
-const CACHE='vesa-v141-human-visuals';
+// Release freshly scoped layout assets without changing any offline routes.
+const CACHE='vesa-v142-responsive-density';
 const ASSETS=[
   './',
   './index.html',

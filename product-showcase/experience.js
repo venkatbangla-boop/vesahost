@@ -68,6 +68,12 @@ class MotionExperience {
     this.listen(this.root.querySelector('#open-index'),'click',()=>this.openIndex());
     this.listen(this.root.querySelector('#close-index'),'click',()=>this.dialog.close());
     this.listen(this.dialog,'close',()=>{this.elapsed=0;this.reconcileMotion()});
+    // Chrome gives a focused search field first use of Escape. Close only this
+    // local dialog and retain native focus restoration and the existing close event.
+    this.listen(this.dialog,'keydown',event=>{
+      if(event.key!=='Escape'||event.isComposing||!this.dialog.open)return;
+      event.preventDefault();event.stopPropagation();this.dialog.close();
+    });
     this.listen(this.search,'input',()=>this.renderIndex(this.search.value));
     this.listen(this.grid,'click',event=>this.chooseIndexItem(event));
     this.listen(this.scene,'click',event=>this.chooseNeighbor(event));

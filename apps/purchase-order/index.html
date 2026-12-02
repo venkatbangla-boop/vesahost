@@ -678,16 +678,17 @@ class PurchaseOrderWorkspace {
    '</h2><p class="po-note">'+t('journeyLead')+'</p><div class="po-journey">'+cards.join('')+'</div></section>';
  }
  render(){
-  const t=k=>esc(this.tr(k)),title='<section class="po-card"><h1>'+t('title')+
-   '</h1><p class="po-note">'+t('lead')+'</p><p class="po-alert">'+esc(NOTICE)+'</p></section>';
+  const t=k=>esc(this.tr(k)),titleLead='<section class="po-card"><h1>'+t('title')+
+   '</h1><p class="po-note">'+t('lead')+'</p>',titleNotice='<p class="po-alert">'+esc(NOTICE)+'</p></section>';
   if(!this.current){
    const saved=this.store.list();
-   this.main.innerHTML=title+'<section class="po-card"><div class="po-actions">'+
+   // Put the existing Home actions before the notice without changing their delegated commands.
+   this.main.innerHTML=titleLead+'<div class="po-actions">'+
     '<button class="po-btn primary" data-action="new">'+t('new')+'</button>'+
     '<button class="po-btn" data-action="continue">'+t('continue')+'</button>'+
     '<button class="po-btn" data-action="upload">'+t('upload')+'</button>'+
-    '<button class="po-btn" data-action="practice">'+t('practice')+'</button></div>'+
-    '<h2>'+t('open')+'</h2>'+(saved.length?saved.map(x=>'<div class="po-record"><span><b>'+esc(x.no)+
+    '<button class="po-btn" data-action="practice">'+t('practice')+'</button></div>'+titleNotice+
+    '<section class="po-card"><h2>'+t('open')+'</h2>'+(saved.length?saved.map(x=>'<div class="po-record"><span><b>'+esc(x.no)+
      '</b> · '+esc(x.buyer)+'<small>Revision '+esc(x.revision)+'</small></span>'+
      '<button class="po-btn" data-action="open-record" data-id="'+esc(x.id)+'">'+t('open')+'</button></div>').join(''):
       '<p class="po-note">'+t('noRows')+'</p>')+'</section>'+this.journey(t);
@@ -695,7 +696,7 @@ class PurchaseOrderWorkspace {
   }
   const p=this.current,analysis=PurchaseOrderEngine.validate(p),practice=p.mode==='practice',
    names=PO_STAGES;
-  this.main.innerHTML=title+'<section class="po-card"><h2>'+esc(p.header.poNo)+' · '+esc(p.header.buyer)+
+  this.main.innerHTML=titleLead+titleNotice+'<section class="po-card"><h2>'+esc(p.header.poNo)+' · '+esc(p.header.buyer)+
    '</h2><p class="po-note">'+esc(p.header.currency)+' · '+esc(p.header.incoterm)+
    ' · '+(practice?'SYNTHETIC PRACTICE':this.dirty?'Unsaved local draft':'Saved locally, not independently buyer-approved')+'</p>'+
    '<div class="po-actions"><button class="po-btn" data-action="home">'+t('back')+'</button>'+

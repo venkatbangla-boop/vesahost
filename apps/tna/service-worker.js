@@ -12,13 +12,14 @@
  * This is an offline personal synthetic demo, not server-side authentication.
  */
 class TnaOfflineBundle {
-  static VERSION='20261130-assortment-print';
+  // Refresh the Home layout bundle; precache paths and offline strategy are unchanged.
+  static VERSION='20261202-home-density';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',
     './index.html',
     './service-worker.js',
-    './assets/tna.css?v=0.12.4-assortment-print',
+    './assets/tna.css?v=0.12.5-home-density',
     './src/domain.js?v=1.1.2-merch-g16',
     './src/scheduling.js?v=0.3.0',
     './src/operations.js?v=0.4.0',
@@ -31,7 +32,7 @@ class TnaOfflineBundle {
     './src/reports.js?v=0.7.2',
     './src/scenarios.js?v=0.8.0',
     './src/remote-api.js?v=0.11.0',
-    './src/bootstrap.js?v=0.12.2-print-assortment',
+    './src/bootstrap.js?v=0.12.3-home-density',
     './src/offline-register.js?v=0.1.0-merch-g16',
     '../../favicon.ico',
     '../../assets/vesa-logo-black.png',

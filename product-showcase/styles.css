@@ -295,6 +295,21 @@ body { margin: 0; background: #fbf8f1; }
     grid-template-rows: clamp(285px, calc(100svh - 225px), 469px) auto;
   }
 }
+/* Keep the standalone mobile garment stage and all button hit areas intact.
+   Reclaim padding above/below the stage and fit idle inspection guidance
+   alongside the existing controls. An open detail returns to normal flow. */
+@media (max-width: 700px) {
+  .vesa-showcase.with-collections[data-mode="page"] .masthead {padding-block:2px}
+  .vesa-showcase.with-collections[data-mode="page"] .collection-nav {padding-block:2px}
+  .vesa-showcase[data-mode="page"] .collection-controls {gap:3px 5px}
+  .vesa-showcase[data-mode="page"] .copy {padding-block:2px 3px}
+  .vesa-showcase[data-mode="page"] .copy:has(#detail-summary[hidden]):has(#product-motion-status[hidden]):has(#load-status[hidden]) {
+    display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:9px;align-items:center;
+  }
+  .vesa-showcase[data-mode="page"] .copy > :is(.eyebrow,.headline-mask) {grid-column:1/-1}
+  .vesa-showcase[data-mode="page"] .copy:has(#detail-summary[hidden]) .detail-slot {min-height:0;padding:0}
+  .vesa-showcase[data-mode="page"] .inspection-help {margin:0}
+}
 /* Reclaim transparent padding. Across the decoded catalogue, nonzero alpha
    remains inside x=45..386 and y=28..614 of the 432x648 animation canvas. */
 .vesa-showcase .hero img.product-motion-image { scale: 1.075; transform-origin: center center; }

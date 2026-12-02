@@ -200,11 +200,12 @@
   function render(){state.language=language();ensureWorkspaceShell();document.body.classList.toggle('tna-has-active-order',!!state.currentPlan);const records=readRecords();const offline=offlineSummary();const portfolioPlans=readSavedPlans(records);if(state.currentPlan&&!portfolioPlans.some(plan=>plan.recordId===state.currentPlan.recordId))portfolioPlans.unshift(state.currentPlan);const root=document.getElementById('tnaMain');root.innerHTML=`
     <section class="tna-hero">
       <div class="tna-hero-card"><span class="tna-kicker">${esc(text('tag'))}</span><h1>${esc(text('title'))}</h1><p class="tna-lead">${esc(text('lead'))}</p><p class="tna-note">${esc(text('privacy'))}</p></div>
-      <aside class="tna-status-card"><span class="tna-status-pill">${esc(text('mode'))}</span><p class="tna-muted">${esc(text('modeText'))}</p><p class="tna-muted">${esc(text('cloud'))}</p></aside>
+      ${state.currentPlan ? `<aside class="tna-status-card"><span class="tna-status-pill">${esc(text('mode'))}</span><p class="tna-muted">${esc(text('modeText'))}</p><p class="tna-muted">${esc(text('cloud'))}</p></aside>` : ''}
     </section>
     <section class="tna-grid" aria-label="TNA home actions">
       ${actionCard('new')}${actionCard('save',true,!state.currentPlan)}${actionCard('continue',true,records.length===0)}${actionCard('open',true)}${actionCard('download',true,!state.currentPlan)}${actionCard('copy',true)}${actionCard('practice',true)}${actionCard('orders',true)}
     </section>
+    ${state.currentPlan ? '' : `<details class="tna-home-status tna-status-card"><summary>${esc(text('mode'))}</summary><p class="tna-muted">${esc(text('modeText'))}</p><p class="tna-muted">${esc(text('cloud'))}</p></details>`}
     <section class="tna-two">
       ${offlineWorkPanel(offline)}
       <div class="tna-panel"><h2>${esc(text('recent'))}</h2><div class="tna-list">${records.length?records.map(r=>`<article><b>${esc(r.style||'Untitled TNA')}</b><p>${esc(r.buyer||'Buyer unknown')} · ${esc(r.po||'PO unknown')} · ${esc(r.updatedAt||'No saved time')}</p></article>`).join(''):`<article>${esc(text('empty'))}</article>`}</div></div>

@@ -12,10 +12,10 @@ body.app-centre-page {
 .app-centre-shell {
  width:min(1100px,calc(100% - 36px));
  margin:0 auto;
- padding:clamp(18px,3vw,38px) 0 64px;
+ padding:clamp(12px,2vw,26px) 0 48px;
  min-width:0;
 }
-.app-centre-hero {margin:0 0 18px}
+.app-centre-hero {margin:0 0 14px}
 .app-centre-hero h1 {
  margin:0 0 6px;
  font-family:var(--vesa-font-heading,inherit);
@@ -34,7 +34,7 @@ body.app-centre-page {
  grid-template-columns:minmax(0,1fr) minmax(164px,auto);
  align-items:end;
  gap:8px 16px;
- margin:0 0 22px;
+ margin:0 0 14px;
 }
 .app-centre-search label {
  display:block;
@@ -90,7 +90,7 @@ body.app-centre-page {
  line-height:1.4;
 }
 .app-catalogue {display:block;min-width:0}
-.app-group {margin:0 0 26px;min-width:0}
+.app-group {margin:0 0 20px;min-width:0}
 .app-group h2 {
  margin:0 0 9px;
  font-size:1.06rem;
@@ -106,8 +106,9 @@ body.app-centre-page {
  justify-content:space-between;
  gap:12px;
  height:100%;
- min-height:84px;
- padding:11px 13px;
+ /* A two-line result fits without reducing the link hit area. */
+ min-height:72px;
+ padding:8px 12px;
  border:1px solid var(--vesa-border,#d5dce6);
  border-radius:14px;
  background:var(--vesa-surface,#fff);
@@ -154,12 +155,12 @@ body.app-centre-page {
 }
 @media(max-width:680px) {
  .app-centre-shell {width:calc(100% - 28px);padding-bottom:46px}
- .app-centre-hero {margin-bottom:14px}
- .app-centre-tools {grid-template-columns:minmax(0,1fr);margin-bottom:17px}
+ .app-centre-hero {margin-bottom:10px}
+ .app-centre-tools {grid-template-columns:minmax(0,1fr);margin-bottom:10px}
  .app-centre-categories,.app-centre-categories[open] summary {grid-column:1;grid-row:auto;max-width:none}
  .app-centre-categories summary {min-height:44px;padding:11px}
  .app-grid {grid-template-columns:1fr}
- .app-group {margin-bottom:21px}
+ .app-group {margin-bottom:16px}
 }
 @media print {
  .app-centre-tools,.app-centre-page .vesa-workspace,.app-tile-arrow {display:none!important}
