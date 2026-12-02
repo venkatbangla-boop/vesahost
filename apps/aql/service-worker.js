@@ -1,4 +1,4 @@
-const CACHE = 'vesa-aql-2026-12-02-human-first-32';
+const CACHE = 'vesa-aql-2026-12-02-human-first-criteria-33';
 const ASSETS = [
   './',
   './index.html',

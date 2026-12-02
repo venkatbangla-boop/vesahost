@@ -188,3 +188,21 @@ body:has(> #vesa-welcome) #app .welcome h1[tabindex="-1"]:focus { outline: none;
     grid-column: 1 / -1;
   }
 }
+
+/* Active AQL only: keep the save/recovery actions visible while bringing the
+   stage criteria closer. The localized status and all controls remain in place. */
+@media (max-width:600px) {
+  body:has(> #vesa-welcome) #workspace:has([data-action="stage-criteria"]) > #qc-workspace-bar {
+    padding: 9px 10px;
+    margin-bottom: 9px;
+    gap: 7px;
+  }
+  body:has(> #vesa-welcome) #workspace:has([data-action="stage-criteria"]) > #qc-workspace-bar strong {
+    font-size: 15px;
+    margin: 1px 0 2px;
+  }
+  body:has(> #vesa-welcome) #workspace:has([data-action="stage-criteria"]) > #qc-workspace-bar .row-actions {
+    gap: 5px;
+    margin: 0;
+  }
+}
