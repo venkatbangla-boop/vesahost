@@ -311,3 +311,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Dark themes now use the correct screen colors for starting guidance and empty-record text. The full noncommercial notice stays visible with the same wording and position, without changing quote workflows or print.
 - 45 paired Chromium cases across five languages, three themes and 320/390/1440. Create and modal keyboard/touch, actual quote/currency/cutoff gates, saved-copy restore, PDF/XLSX, catalogue and exact offline worker upgrade passed.
 - Staging only; final portfolio and physical-device checks remain separate.
+
+### H8-26 · PPM Fast and 360 selected modes stay readable
+
+- Selected mode adopts the existing theme foreground for its accent. Inactive states, size, wording, mode behavior, all 168 checks, sign-off, local records, and reports stay unchanged.
+- Verified 45 paired Chromium cases at 320/390/1440 in five languages and three themes, with real keyboard and touch mode switching. Existing 168-checkpoint workflow, 40 PDF cases, mobile saved-state flows, editor, catalogue and exact previous/new offline worker CSS passed.
+- Staging only. Next: re-audit exact visual/active-screen coverage across the portfolio; record remaining workflow gaps before the two release passes. App Centre AQL transfer and physical testing remain open.

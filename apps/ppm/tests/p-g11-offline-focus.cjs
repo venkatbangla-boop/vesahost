@@ -35,11 +35,11 @@ async function run(){
   await page.waitForFunction(()=>typeof app!=='undefined'&&document.body.classList.contains('at-home'),null,{timeout:30000});
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL?.endsWith('/apps/ppm/service-worker.js'),null,{timeout:30000});
   const ready=await page.evaluate(async()=>{
-   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-15-meeting-shortcuts');
+   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-16-mode-contrast');
    return {all,urls:(await cache.keys()).map(request=>request.url)};
   });
-  assert(ready.all.includes('vesa-ppm-5.1.5-shell-15-meeting-shortcuts'),'new scoped bundle installed');
-  assert(ready.urls.some(s=>s.includes('workspace.css?v=5.1.5-human-first-home')),'new CSS precached');
+  assert(ready.all.includes('vesa-ppm-5.1.5-shell-16-mode-contrast'),'new scoped bundle installed');
+  assert(ready.urls.some(s=>s.includes('workspace.css?v=5.1.5-mode-contrast')),'new CSS precached');
   assert(ready.urls.some(s=>s.endsWith('section-focus.js?v=5.1.5-g3-fast')),'focus controller precached');
   assert(ready.urls.some(s=>s.endsWith('core.js?v=5.1.5-g3-fast')),'matching Fast controller precached');
   assert(ready.urls.some(s=>s.endsWith('report-service.js?v=5.1.5-report-audit')),'matching audited report renderer precached');
@@ -72,7 +72,7 @@ async function run(){
   for(const id of ['jumpUnreviewed','jumpActions'])assert.equal(await page.locator('.ppm-meeting-shortcuts #'+id).isVisible(),true,'meeting shortcut visible from installed offline bundle: '+id);
   assert.equal(evidence.mounted,168,'all source checkpoints remain present offline');
   assert.equal(evidence.visible,1,'new focus mode survives complete network loss');
-  assert.equal(evidence.css,'workspace.css?v=5.1.5-human-first-home','new CSS URL wins over old cache');
+  assert.equal(evidence.css,'workspace.css?v=5.1.5-mode-contrast','new CSS URL wins over old cache');
   assert.equal(evidence.actions,16,'all section-navigation buttons remain');
   assert.equal(evidence.savedRecords,true,'local browser session remains available');
   const legacy=await page.evaluate(async()=>Promise.all(

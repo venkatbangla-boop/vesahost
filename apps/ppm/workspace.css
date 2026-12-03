@@ -155,3 +155,8 @@ html:not([lang="en"]) .cp-title{font-size:14px;font-weight:600}html:not([lang="e
     outline-offset: 2px;
   }
 }
+
+/* Keep the selected Fast or 360 mode legible on the theme's accent. */
+@media screen {
+  .mode-row .mode-btn.active { color: var(--look-on-accent,#fff); }
+}
