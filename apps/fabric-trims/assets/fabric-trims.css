@@ -91,3 +91,18 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   grid-column:1/-1
  }
 }
+
+/* Read the full evidence notice without burying the first material action.
+   Apply the app's theme foregrounds on screen; keep print colors unchanged. */
+@media screen{
+ #ftMain .ft-alert,#ftDialog .ft-alert{color:var(--ink,#17263d)}
+ .ft-btn.primary,.ft-tabs [aria-current=true]{color:var(--look-on-accent,#fff)}
+}
+@media screen and (max-width:540px){
+ #ftMain:has(> .ft-card:nth-child(2) [data-action="new"]):not(:has(> .ft-tabs)){
+  padding-top:10px
+ }
+ #ftMain:has(> .ft-card:nth-child(2) [data-action="new"]):not(:has(> .ft-tabs)) > .ft-card:first-child .ft-alert{
+  margin:8px 0;padding:8px 9px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere
+ }
+}

@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v168-shipment-mobile-notice';
+const CACHE='vesa-v169-fabric-mobile-notice';
 const ASSETS=[
   './',
   './index.html',
@@ -65,6 +65,7 @@ const ASSETS=[
   './apps/fabric-trims/',
   './apps/fabric-trims/index.html',
   './apps/fabric-trims/assets/fabric-trims.css',
+  './apps/fabric-trims/assets/fabric-trims.css?v=20261203-fabric-mobile-notice',
   './apps/fabric-trims/src/bootstrap.js',
   './apps/fabric-trims/src/domain/material-engine.js',
   './apps/fabric-trims/src/data/local-record-port.js',

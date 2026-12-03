@@ -203,3 +203,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Keeps the entire personal-demo/commercial-use notice and all original actions. At 320px, New Shipment File moved from y522 to y428 in English and from y556 to y424 in Tamil. Desktop geometry and opened-record layout stay unchanged.
 - Uses the existing theme contrast tokens for notice text and selected actions. Browser measurements for Midnight Mono achieved 13.11:1 on the notice and 16.04:1 on the New action. The target stays at least 44px.
 - Verified 320/390/1440, all five interface languages and two themes, New/escape/focus return, immutable source and shipment history, spreadsheet/report/recovery, neighbouring Purchase Order workflow, App Centre icons and actual root-cache upgrade into a disconnected new tab. No engine, input, data, route or print changes. Staging only; real-device/operator and release sign-off remain separate.
+
+### H8-08 · Fabric & Trims entry readability
+
+- The full non-commercial notice remains readable while taking less space on phones. English New Material Register moved from y466 to y380 at 320px; desktop and opened-record geometry stay unchanged. Primary actions and evidence notices use the existing theme contrast colors without affecting print.
+- Verified three viewport widths, all five interface languages and three themes. Native browser tests cover booking, receipt QC, allocations, reservations, revisions, report and save/reopen. Neighbouring Sampling, all App Centre icons and the upgrade to exact new cached CSS in a disconnected tab passed.
+- Staging only. Other low-contrast entry screens found in the wider review remain separate verification items.
