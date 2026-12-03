@@ -305,3 +305,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - App-local screen colors only: dark starting guidance and theme-compatible primary text. All wording, geometry, ledger rules, records and print output stay unchanged.
 - 45 paired Chromium cases across five languages, three themes and 320/390/1440. Minimum measured contrast 6.64:1. Existing Login/App Centre, booking/shortage/cancel, concurrent edit handling, copy restore, XLSX/PDF and upgraded offline workflow passed.
 - Staging only; final portfolio and physical-device checks remain separate.
+
+### H8-25 · Freight Booking text and noncommercial notice stay readable
+
+- Dark themes now use the correct screen colors for starting guidance and empty-record text. The full noncommercial notice stays visible with the same wording and position, without changing quote workflows or print.
+- 45 paired Chromium cases across five languages, three themes and 320/390/1440. Create and modal keyboard/touch, actual quote/currency/cutoff gates, saved-copy restore, PDF/XLSX, catalogue and exact offline worker upgrade passed.
+- Staging only; final portfolio and physical-device checks remain separate.

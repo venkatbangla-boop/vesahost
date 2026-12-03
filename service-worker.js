@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v185-capacity-contrast';
+const CACHE='vesa-v186-freight-contrast';
 const ASSETS=[
   './',
   './index.html',
@@ -37,6 +37,7 @@ const ASSETS=[
   './apps/freight-booking/',
   './apps/freight-booking/index.html',
   './apps/freight-booking/assets/freight-booking.css',
+  './apps/freight-booking/assets/freight-booking.css?v=20261203-freight-contrast',
   './apps/freight-booking/src/i18n.js',
   './apps/freight-booking/src/domain/quote-book.js',
   './apps/freight-booking/src/data/local-port.js',
@@ -297,7 +298,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/fabric-supplier-comparison/', './apps/fabric-supplier-comparison/index.html',
   './apps/claims-disputes/', './apps/claims-disputes/index.html',
   './apps/product-development/', './apps/product-development/index.html',
-  './apps/factory-capacity/', './apps/factory-capacity/index.html'
+  './apps/factory-capacity/', './apps/factory-capacity/index.html',
+  './apps/freight-booking/', './apps/freight-booking/index.html'
 ]);
 
 self.addEventListener('install', event => {
