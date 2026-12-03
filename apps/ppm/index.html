@@ -42,6 +42,8 @@ button:disabled{cursor:not-allowed;opacity:.46}
 .main{max-width:var(--max);margin:auto;padding:14px 16px 100px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}
 .left-rail{position:sticky;top:115px;align-self:start;max-height:calc(100vh - 130px);overflow:auto}.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}.panel-head{padding:11px 13px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}.panel-head h2,.panel-head h3{margin:0;font-size:12px;letter-spacing:.3px}.panel-body{padding:12px}
 .mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mode-btn{min-height:40px;border-radius:10px;border:1px solid #cbd9e2;background:#f8fbfd;color:#496276;font-weight:800;font-size:11px}.mode-btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
+/* Keep routine checklist jumps near search and away from finalization controls. */
+.ppm-meeting-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}.ppm-meeting-shortcuts .footer-btn{min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.25}
 .filter-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.filter-btn{min-height:38px;border:1px solid #d5e0e7;background:#fff;border-radius:9px;font-size:11px;font-weight:700;color:#50677a}.filter-btn.active{border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,163,58,.18)}
 .searchbox{margin-top:8px}.searchbox input{width:100%;height:42px;border:1px solid #cddbe4;border-radius:10px;padding:0 12px;outline:none}.searchbox input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(11,107,109,.1)}
 .record-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:5px 0;border-bottom:1px dashed #e3e9ee}.record-line:last-child{border-bottom:0}.record-line span{color:var(--muted)}.record-line b{color:var(--navy);text-align:right}
@@ -155,6 +157,10 @@ input[type=file]{display:none}
             <button class="filter-btn" data-filter="action">Action</button><button class="filter-btn" data-filter="critical">Critical</button>
           </div>
           <div class="searchbox"><input id="checkpointSearch" type="search" placeholder="Search checkpoint..."></div>
+          <div class="ppm-meeting-shortcuts">
+            <button class="footer-btn" id="jumpUnreviewed">NEXT UNREVIEWED</button>
+            <button class="footer-btn warn" id="jumpActions">OPEN ACTIONS</button>
+          </div>
         </div>
       </div>
       <div class="panel">
@@ -262,8 +268,6 @@ input[type=file]{display:none}
   </main>
 
   <footer class="footer-bar"><div class="footer-inner">
-    <button class="footer-btn" id="jumpUnreviewed">NEXT UNREVIEWED</button>
-    <button class="footer-btn warn" id="jumpActions">OPEN ACTIONS</button>
     <button class="footer-btn" id="printBtn">PRINT / PDF</button>
     <span class="spacer"></span>
     <button class="footer-btn" id="resetAllBtn">RESET</button>

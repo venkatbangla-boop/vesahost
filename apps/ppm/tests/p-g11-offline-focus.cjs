@@ -35,10 +35,10 @@ async function run(){
   await page.waitForFunction(()=>typeof app!=='undefined'&&document.body.classList.contains('at-home'),null,{timeout:30000});
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL?.endsWith('/apps/ppm/service-worker.js'),null,{timeout:30000});
   const ready=await page.evaluate(async()=>{
-   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-14-editor-labels');
+   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-15-meeting-shortcuts');
    return {all,urls:(await cache.keys()).map(request=>request.url)};
   });
-  assert(ready.all.includes('vesa-ppm-5.1.5-shell-14-editor-labels'),'new scoped bundle installed');
+  assert(ready.all.includes('vesa-ppm-5.1.5-shell-15-meeting-shortcuts'),'new scoped bundle installed');
   assert(ready.urls.some(s=>s.includes('workspace.css?v=5.1.5-human-first-home')),'new CSS precached');
   assert(ready.urls.some(s=>s.endsWith('section-focus.js?v=5.1.5-g3-fast')),'focus controller precached');
   assert(ready.urls.some(s=>s.endsWith('core.js?v=5.1.5-g3-fast')),'matching Fast controller precached');
@@ -69,6 +69,7 @@ async function run(){
    actions:document.querySelectorAll('#sectionNav [data-target]').length,
    savedRecords:localStorage.getItem('vesa.appcentre.session.v1')!==null
   }));
+  for(const id of ['jumpUnreviewed','jumpActions'])assert.equal(await page.locator('.ppm-meeting-shortcuts #'+id).isVisible(),true,'meeting shortcut visible from installed offline bundle: '+id);
   assert.equal(evidence.mounted,168,'all source checkpoints remain present offline');
   assert.equal(evidence.visible,1,'new focus mode survives complete network loss');
   assert.equal(evidence.css,'workspace.css?v=5.1.5-human-first-home','new CSS URL wins over old cache');

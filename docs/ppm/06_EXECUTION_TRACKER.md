@@ -865,3 +865,9 @@ EMITTED AND VERIFIED: Chromium saved and resumed a synthetic 2,400-unit tee meet
 TESTS: P-G00, P-G04, P-G05, P-G07 (40 PDFs, 12 language/theme runs, stale-download rejection), G11 offline/fallback, and git diff --check passed. These are browser/local and synthetic fixture results, not production deployment, real photos/camera/gallery, screen-reader or physical handset acceptance.
 ROLLBACK: revert 49afaac; report helper, selector state and matching cache URLs flip together. No record changes or data migration.
 ```
+
+### 2026-12-03 Dhaka — Meeting Mode checklist shortcuts (H8-05)
+
+- On base `60480e05e1f08e2c6a20534918cfd557bd91d5bb`, Next Unreviewed and Open Actions were in the static footer, below thousands of pixels of checklist. Move their existing commands beside Meeting Mode search and filters. Screen top at 320/390/1440 CSS px: y9404/9060/14416 → y642/591/568 (English); each button 44px high with 12px text. No duplicate controls, no rerouting, and PDF, Reset and Finalize remain in the footer.
+- Chromium touch/desktop in English and Bengali verified the two routes, full-list behavior and unchanged 168 checkpoints and 30 bound field captions. G00/G03, G07 report, G11 mobile section and disconnected offline browser tests passed; exact previous cache fallback, AQL boundaries and TNA G15 contract also passed. No PPM state, saved-copy, approval, readiness, report logic or shared style change.
+- App-owned HTML/CSS, scoped bundle identity and the matched offline test only. Revert together. Physical handset/operator checks and the full-platform release gate remain open. Next: audit remaining PPM role/task discovery and TNA schedule wording without changing approved responsibilities or scheduling logic.

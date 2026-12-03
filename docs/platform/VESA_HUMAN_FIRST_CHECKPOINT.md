@@ -187,3 +187,8 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Verified synthetic workbook and report identities, 101 activity rows, local save/reopen, Chromium 320/390 and desktop workflows, and nine-page generated PDFs with repeated headings separated from the activity rows. No changes to planning data, formulas, output schema, approvals or online access.
 - Version-matched TNA's scoped offline bundle and root cache. Verified that the actual new stylesheet is available after disconnected reload and that offline XLSX, edit/save/reopen and neighbouring app caches still work. App Centre icon and offline checks passed.
 - This correction is staging only; complete the whole-system release gate before any production promotion.
+
+### H8-05 · Reach PPM's two everyday checklist jumps
+
+- Next Unreviewed and Open Actions move out of the finalization footer into Meeting Mode next to filters and search. On a 320px browser they now start at y642 rather than y9404. All 168 checkpoints, existing destinations, approval/sign-off and print/export controls are unchanged.
+- Verified both commands with actual Chromium touch or click at 320/390/1440 in two settings languages. PPM workflow, report, mobile focus and disconnected offline bundle passed, as did adjacent AQL/TNA contract checks. Not a production release or physical-device sign-off.
