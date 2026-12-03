@@ -3,7 +3,9 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v187-packing-empty';
+const CACHE='vesa-v188-sheetjs-0203';
+// Reload both vendored workbook assets when installing an updated release.
+const FRESH_WORKBOOK_ASSETS=new Set(['./js/vendor/xlsx.full.min.js','./apps/tna/vendor/xlsx.full.min.js']);
 const ASSETS=[
   './',
   './index.html',
@@ -303,7 +305,7 @@ const REFRESH_INLINE_HTML = new Set([
 ]);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(asset=>(asset.startsWith('./css/vesa-workspace.css') || REFRESH_INLINE_HTML.has(asset)) ? new Request(asset,{cache:'reload'}) : asset))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(asset=>(asset.startsWith('./css/vesa-workspace.css') || REFRESH_INLINE_HTML.has(asset) || FRESH_WORKBOOK_ASSETS.has(asset)) ? new Request(asset,{cache:'reload'}) : asset))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.map(key => /^vesa-v\d+-/.test(key) && key !== CACHE ? caches.delete(key) : null))).then(() => self.clients.claim()));
@@ -349,8 +351,8 @@ self.addEventListener('fetch', event => {
     return;
   }
   event.respondWith(
-    // Scope shared-shell CSS to this release; older app-specific caches may keep the same URL.
-    (path === '/css/vesa-workspace.css' ? caches.open(CACHE).then(cache=>cache.match(event.request)) : caches.match(event.request)).then(cached => cached || fetch(event.request).then(response => {
+    // Use this release for shared shell CSS and SheetJS, not any older app cache.
+    ((path === '/css/vesa-workspace.css' || path === '/js/vendor/xlsx.full.min.js') ? caches.open(CACHE).then(cache=>cache.match(event.request)) : caches.match(event.request)).then(cached => cached || fetch(event.request).then(response => {
       const copy = response.clone();
       if (response.ok) {
         event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request, copy)));

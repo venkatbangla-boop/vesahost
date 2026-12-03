@@ -13,7 +13,7 @@
  */
 class TnaOfflineBundle {
   // Keep the print header stylesheet in the complete versioned offline bundle.
-  static VERSION='20261203-order-navigation';
+  static VERSION='20261203-sheetjs-0203';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',
@@ -23,11 +23,11 @@ class TnaOfflineBundle {
     './src/domain.js?v=1.1.2-merch-g16',
     './src/scheduling.js?v=0.3.0',
     './src/operations.js?v=0.4.0',
-    './vendor/xlsx.full.min.js?v=0.18.5',
+    './vendor/xlsx.full.min.js?v=0.20.3',
     './src/cloud-contracts.js?v=0.11.0',
     './src/integration-references.js?v=0.10.0',
     './src/notification-rules.js?v=0.10.2',
-    './src/storage.js?v=0.11.0',
+    './src/storage.js?v=0.11.1-sheetjs-0203',
     './src/merchandising-sheet.js?v=0.3.1-merch-g17',
     './src/reports.js?v=0.7.2',
     './src/scenarios.js?v=0.8.0',

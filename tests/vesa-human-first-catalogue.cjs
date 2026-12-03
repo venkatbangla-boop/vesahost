@@ -111,10 +111,10 @@ class CatalogueVisualProof {
               const paths=await page.evaluate(async ()=>{
                 await navigator.serviceWorker.register('/service-worker.js',{scope:'/'});
                 await navigator.serviceWorker.ready;
-                const cache=await caches.open('vesa-v187-packing-empty');
+                const cache=await caches.open('vesa-v188-sheetjs-0203');
                 return (await cache.keys()).map(req=>new URL(req.url).pathname+new URL(req.url).search);
               });
-              for(const name of ['/apps/','/css/vesa-app-centre.css?v=20261202-approved-3d-icons','/js/vesa-app-centre.js?v=20261202-approved-3d-icons']) assert.ok(paths.includes(name),name);
+              for(const name of ['/js/vendor/xlsx.full.min.js','/apps/tna/vendor/xlsx.full.min.js','/apps/','/css/vesa-app-centre.css?v=20261202-approved-3d-icons','/js/vesa-app-centre.js?v=20261202-approved-3d-icons']) assert.ok(paths.includes(name),name);
               for(const id of this.routes.keys())assert.ok(paths.includes('/assets/app-icons-3d/'+id+'.webp'),id+' offline art');
               await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
               await context.setOffline(true);
