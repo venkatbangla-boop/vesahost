@@ -239,3 +239,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The full synthetic-use notice and original actions remain. On a 320px English screen New Sample Request moved from y471 to y356. Midnight Mono notice and action contrast improved from 1.37:1 and 1.12:1 to 13.11:1 and 16.04:1. Opened-record and desktop geometry, keyboard focus, print and business logic stay unchanged.
 - Verified 45 real opening cases across five languages, three widths and three themes, plus seven read-only practice sections and native synthetic category, dispatch, rejection/resubmission, approval, history, workbook/PDF and recovery flows. Catalogue and previous-worker upgrade to the exact CSS in a new disconnected tab passed.
 - Staging only; physical-phone and final release checks remain separate.
+
+### H8-14 · Packing & Container primary actions stay readable
+
+- The original New Plan and other primary controls use the existing theme action ink on screen. No change to layout, labels, source disclosures, print, loading calculations or saved records.
+- Verified 45 real opening cases across five languages, three widths and three themes. Native PO, carton, freeze, load, report and recovery, all eight discoverable sections, independent PO workbook checks, App Centre and prior-worker upgrade to the exact page in a new disconnected tab passed.
+- Staging only; final system and physical-phone checks remain separate.

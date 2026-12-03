@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v174-sampling-readability';
+const CACHE='vesa-v175-packing-contrast';
 const ASSETS=[
   './',
   './index.html',
@@ -278,7 +278,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/chess-360/', './apps/chess-360/index.html',
   './apps/purchase-order/', './apps/purchase-order/index.html',
   './apps/lc-payment/', './apps/lc-payment/index.html',
-  './apps/sampling-approval/', './apps/sampling-approval/index.html'
+  './apps/sampling-approval/', './apps/sampling-approval/index.html',
+  './apps/packing-container/', './apps/packing-container/index.html'
 ]);
 
 self.addEventListener('install', event => {

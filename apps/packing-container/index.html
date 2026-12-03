@@ -140,6 +140,11 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
     min-width:0;width:100%;padding:7px 5px;min-height:44px;white-space:normal;overflow-wrap:anywhere
   }
 }
+/* Use theme action ink on screen for the existing accented controls.
+   Keep the same layout, keyboard order and printed colors. */
+@media screen{
+ .pack-btn.primary,.pack-tabs button[aria-current=true]{color:var(--look-on-accent,#fff)}
+}
 </style>
 </head>
 <body>
