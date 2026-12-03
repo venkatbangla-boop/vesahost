@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v177-commission-contrast';
+const CACHE='vesa-v178-production-notice';
 const ASSETS=[
   './',
   './index.html',
@@ -86,6 +86,7 @@ const ASSETS=[
   './apps/production-tracker/',
   './apps/production-tracker/index.html',
   './apps/production-tracker/assets/production-tracker.css',
+  './apps/production-tracker/assets/production-tracker.css?v=20261203-production-notice',
   './apps/production-tracker/src/bootstrap.js',
   './apps/production-tracker/src/domain/stage-flow.js',
   './apps/production-tracker/src/domain/wip-balance.js',
@@ -281,7 +282,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/sampling-approval/', './apps/sampling-approval/index.html',
   './apps/packing-container/', './apps/packing-container/index.html',
   './apps/tech-pack-spec/', './apps/tech-pack-spec/index.html',
-  './apps/order-commission/', './apps/order-commission/index.html'
+  './apps/order-commission/', './apps/order-commission/index.html',
+  './apps/production-tracker/', './apps/production-tracker/index.html'
 ]);
 
 self.addEventListener('install', event => {

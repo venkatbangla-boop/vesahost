@@ -257,3 +257,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The expandable synthetic-use notice, primary actions and selected tabs now use the existing screen theme foregrounds. Workflows, dimensions, focus and notice text remain unchanged, as do calculation rules, records and print.
 - Verified 45 real cases across five languages, three widths and three themes. The native synthetic financial workflow, all ten practice links, workbook/PDF and saved-copy recovery passed, as did App Centre and the previous-worker upgrade to the exact new HTML in a freshly disconnected tab. No actual payments or settlement actions.
 - Staging only; final all-app and physical-device verification remain separate.
+
+### H8-17 · Production Tracker evidence notices stay readable
+
+- The existing notice now reads 13.11:1 in Midnight Mono, up from 1.37:1. Neither the wording nor layout, actions, work-in-progress figures, records, print or reports changed.
+- Verified 45 real cases across five languages, three widths and three themes. Native local production corrections, reviewed PO/TNA references, Excel/PDF, recovery, catalogue and the original root worker upgrade to exact versioned CSS in a disconnected tab passed.
+- Staging only; final portfolio and physical-device checks remain separate.

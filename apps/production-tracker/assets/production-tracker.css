@@ -71,3 +71,9 @@
     margin:6px 0 0;padding:7px 9px;font-size:.875rem;line-height:1.4
   }
 }
+
+/* Give original production notices the theme's screen ink.
+   These notices retain their content, dimensions and print presentation. */
+@media screen{
+ #ptMain .pt-warning,#ptDialog .pt-warning{color:var(--ink,#17263d)}
+}
