@@ -1,5 +1,15 @@
 # 06 — PPM 360 Continuous Execution Tracker, Gates, Tests & Resume State
 
+## 2026-12-03 — PPM opens on Home without showing the editor first
+
+**Baseline:** `113bced2d567f9b7e90307bf5de54bf90ebed8e0`. The App Centre tile navigated once to the correct PPM URL. Browser frame sampling showed the editor rendering before Home, especially while the deferred controller loaded.
+
+**Scope:** `apps/ppm/index.html` starts with the existing `at-home` state. `V5Workspace` still owns Home/editor transitions. `apps/ppm/service-worker.js` rotates only the static bundle cache; app version, route, legacy assets, storage, business rules and reports are unchanged. `p-g02-home-first-launch.cjs` and `p-g11-offline-focus.cjs` cover the launch and offline bundle.
+
+**Proof:** The same launch assertion failed on the baseline and passed after the fix at 320, 390 and 1440 CSS pixels, with a 700 ms controller delay. One same-tab navigation, no startup errors, and intentional practice editor opening all passed. Home/save/reopen, offline cache/focus, update safety, 168-checkpoint baseline, decisions, workflow, editor and reporting suites passed. Physical Android not tested.
+
+**Next:** Feature branch only pending explicit production approval. Revert this patch as one unit if needed; do not clear saved data or force-push. For an online rollback after deployment, use a fresh static cache revision to preserve coherent offline upgrades.
+
 ## 2026-11-30 — App Centre review item 2: PPM Fast boundary
 
 **Objective and approved scope:** When an operator taps OK or N/A at the end of a focused phone section, show the first unanswered applicable checkpoint in the next section. Actual mobile-touch Chromium baseline at the parent of `66bf743205498c9a82a12a5989f30fca7490ad61` showed a scroll request from Order O10 to Technical T01 while T01 had zero layout boxes; the saved status and the explicit full-list jump already worked.

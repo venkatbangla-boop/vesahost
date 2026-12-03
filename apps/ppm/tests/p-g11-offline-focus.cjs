@@ -35,10 +35,10 @@ async function run(){
   await page.waitForFunction(()=>typeof app!=='undefined'&&document.body.classList.contains('at-home'),null,{timeout:30000});
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL?.endsWith('/apps/ppm/service-worker.js'),null,{timeout:30000});
   const ready=await page.evaluate(async()=>{
-   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-17-readiness-strip');
+   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-18-home-first');
    return {all,urls:(await cache.keys()).map(request=>request.url)};
   });
-  assert(ready.all.includes('vesa-ppm-5.1.5-shell-17-readiness-strip'),'new scoped bundle installed');
+  assert(ready.all.includes('vesa-ppm-5.1.5-shell-18-home-first'),'new scoped bundle installed');
   assert(ready.urls.some(s=>s.includes('workspace.css?v=5.1.5-readiness-strip')),'new CSS precached');
   assert(ready.urls.some(s=>s.endsWith('section-focus.js?v=5.1.5-g3-fast')),'focus controller precached');
   assert(ready.urls.some(s=>s.endsWith('core.js?v=5.1.5-g3-fast')),'matching Fast controller precached');

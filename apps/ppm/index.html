@@ -107,7 +107,8 @@ input[type=file]{display:none}
 <script src="../../js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 </head>
-<body>
+<!-- PPM opens on Home; do not paint the editor while its controller initializes. -->
+<body class="at-home">
 <div id="app" class="app-shell">
   <section class="topbar" aria-label="Meeting context and actions">
     <div class="topbar-inner">
