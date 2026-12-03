@@ -99,7 +99,7 @@ input[type=file]{display:none}
 }
 
 </style>
-<link rel="stylesheet" href="workspace.css?v=5.1.5-mode-contrast">
+<link rel="stylesheet" href="workspace.css?v=5.1.5-readiness-strip">
 <link rel="stylesheet" href="../../css/vesa-workspace.css?v=20261013-platform-g09">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="../../js/preferences.js"></script>
@@ -143,6 +143,11 @@ input[type=file]{display:none}
       <div class="metric block"><small>Critical Blockers</small><strong id="metricBlockers">0</strong></div>
     </div>
   </section>
+
+  <div class="ppm-readiness-strip" id="ppmReadinessStrip" role="status" hidden>
+    <span><span data-ppm-ready-label></span> <b data-ppm-ready-value></b></span>
+    <span><span data-ppm-release-label></span> <b data-ppm-release-value></b></span>
+  </div>
 
   <div class="section-nav-wrap"><nav id="sectionNav" class="section-nav" aria-label="PPM sections"></nav></div>
 
@@ -286,7 +291,7 @@ input[type=file]{display:none}
 <script defer src="planning-panel.js?v=5.1.5"></script>
 <script defer src="vendor/pdf-lib.min.js?v=5.1.5"></script>
 <script defer src="report-service.js?v=5.1.5-report-audit"></script>
-<script defer src="workspace.js?v=5.1.5-report-audit"></script>
+<script defer src="workspace.js?v=5.1.5-readiness-strip"></script>
 <script defer src="section-focus.js?v=5.1.5-g3-fast"></script>
 
 </body>

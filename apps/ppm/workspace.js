@@ -3,6 +3,40 @@
  * relevance or release rules. Owns active-record transitions, UI shell and save queue.
  * RecordHistory/BackupCodec/RecoveryRepository/ReportService are injected owners.
  * All external communications require an explicit user click; no telemetry is sent. */
+/** Projects existing readiness and recorded release into separate, read-only labels. */
+class PpmReadinessStrip {
+  static labels=Object.freeze({
+    en:['Readiness:','Release:','Not checked','Needs review','Ready for GO review','Conditional review ready','Not decided'],
+    bn:['প্রস্তুতি:','ছাড়পত্র:','পরীক্ষা হয়নি','পর্যালোচনা প্রয়োজন','GO পর্যালোচনার জন্য প্রস্তুত','শর্তসাপেক্ষ পর্যালোচনার জন্য প্রস্তুত','সিদ্ধান্ত হয়নি'],
+    hi:['तैयारी:','रिलीज़:','जाँच नहीं हुई','समीक्षा ज़रूरी','GO समीक्षा के लिए तैयार','सशर्त समीक्षा के लिए तैयार','निर्णय नहीं हुआ'],
+    ta:['தயார்நிலை:','விடுவிப்பு:','இன்னும் பார்க்கவில்லை','மதிப்பாய்வு தேவை','GO ஆய்வுக்குத் தயார்','நிபந்தனை ஆய்வுக்குத் தயார்','முடிவில்லை'],
+    es:['Preparación:','Liberación:','Sin revisar','Revisión pendiente','Listo para revisión GO','Listo para revisión condicional','Sin decidir']
+  });
+  /** The existing engine owns eligibility; this method never writes to the meeting. */
+  static update(result,decision,language){
+    const strip=document.getElementById('ppmReadinessStrip');
+    if(!strip)return;
+    strip.dataset.readiness=result.go?'go':result.conditional?'conditional':result.c.reviewed?'review':'unchecked';
+    strip.dataset.release=['GO','CONDITIONAL GO','HOLD'].includes(decision)?decision:'';
+    this.translate(language);
+    strip.hidden=false;
+  }
+  /** Locale changes translate the displayed tokens only, not stored decisions. */
+  static translate(language){
+    const strip=document.getElementById('ppmReadinessStrip');
+    if(!strip?.dataset.readiness)return;
+    const copy=this.labels[language]||this.labels.en;
+    const status={unchecked:2,review:3,go:4,conditional:5}[strip.dataset.readiness];
+    for(const [name,value] of [
+      ['ready-label',copy[0]],['release-label',copy[1]],
+      ['ready-value',copy[status]],['release-value',strip.dataset.release||copy[6]]
+    ]){
+      const node=strip.querySelector('[data-ppm-'+name+']');
+      if(node.textContent!==value)node.textContent=value;
+    }
+  }
+}
+
 class V5Workspace extends AppController {
   constructor(){const planning=new PlanningService(),relevance=new RelevanceEngine(),coverage=new CoverageEngine(relevance),validation=new ValidationEngine(relevance,coverage,planning);super(new PpmRepository(),relevance,coverage,validation,new FormRenderer(relevance,coverage),new ImageService(),new ActionTrackerManager());this.planning=planning;this.meetingControls=new MeetingControls(this,planning);this.codec=new BackupCodec();this.history=new RecordHistory();this.recovery=new RecoveryRepository();this.locale=new LocaleService();this.reports=new ReportService(relevance,coverage,this.locale,planning);this.saveQueue=Promise.resolve();this.savedStamp=null;this.production=false;this.training=false;this.reportMode='full';this.lastSnapshot='';this.recoveryWarning=false;this.busy=false;this.pdfFile=null}
   /** Initialize storage and existing record without creating a phantom production draft. */
@@ -72,7 +106,7 @@ class V5Workspace extends AppController {
   toggleProcess(id){super.toggleProcess(id);this.customControls();this.translate()}
   applyFilter(){super.applyFilter();if(this.record.ui.hideNA)document.querySelectorAll('.checkpoint').forEach(row=>{if(this.record.statuses[row.dataset.id]==='N/A')row.style.display='none'})}
   /** Sentence translation is limited to owned checkpoint and explanatory DOM surfaces. */
-  translate(){if(!this.locale)return;document.querySelectorAll('.language-select').forEach(s=>s.value=this.locale.language);for(const s of this.relevance.sections(this.record))for(const i of s.items){const row=document.querySelector(`.checkpoint[data-id="${i[0]}"]`);if(!row)continue;const label=this.locale.checkpoint(i[0],i[1]),title=row.querySelector('.cp-title');if(title?.firstChild)title.firstChild.textContent=label+' ';row.dataset.label=(label+' '+i[1]).toLowerCase();const hint=row.querySelector('.cp-hint');if(hint)hint.textContent=this.locale.sentence('hint-'+i[0],i[3]);}for(const s of SECTION_SCHEMA){document.querySelectorAll(`[data-knowledge-body="${s.id}"] li`).forEach((li,i)=>li.textContent=this.locale.sentence(`knowledge-${s.id}-${i}`,s.knowledge[i]))}document.querySelectorAll('[data-sentence]').forEach(el=>{if(!el.dataset.english)el.dataset.english=el.textContent;el.textContent=this.locale.sentence(el.dataset.sentence,el.dataset.english)});const scope=document.querySelector('#profileScopeIntel span');if(scope){const p=PROFILE_MAP[this.record.meta.profile]||PROFILE_MAP[''];scope.textContent=this.locale.sentence('profile-'+p.id,p.summary)+' '+this.locale.sentence('scopeExtra','Construction and process selections add their own relevant checks.')}this.record.actions.forEach((a,i)=>{const text=this.locale.checkpoint(a.checkpointId,a.issue);const td=document.querySelectorAll('#actionBody tr')[i]?.children[1];if(td)td.textContent=text;const mobile=document.querySelectorAll('#actionMobile .action-mobile>b')[i];if(mobile)mobile.textContent=(i+1)+'. '+text});document.querySelectorAll('.photo-placeholder b,.photo-placeholder span,.locked-banner,.release-btn small,#modalBody p,#modalBody li,#storageBanner').forEach(el=>{if(el.children.length||el.dataset.sentence||el.hasAttribute('data-live-result')||el.hasAttribute('data-entered-text'))return;const original=el.dataset.sourceSentence||el.textContent;if(PPM_SENTENCES[original]){el.dataset.sourceSentence=original;el.textContent=this.locale.sentence(original,original)}});document.querySelectorAll('.checkpoint .cp-title,.checkpoint .cp-hint,.section-knowledge').forEach(el=>el.lang=this.locale.language)}
+  translate(){if(!this.locale)return;PpmReadinessStrip.translate(this.locale.language);document.querySelectorAll('.language-select').forEach(s=>s.value=this.locale.language);for(const s of this.relevance.sections(this.record))for(const i of s.items){const row=document.querySelector(`.checkpoint[data-id="${i[0]}"]`);if(!row)continue;const label=this.locale.checkpoint(i[0],i[1]),title=row.querySelector('.cp-title');if(title?.firstChild)title.firstChild.textContent=label+' ';row.dataset.label=(label+' '+i[1]).toLowerCase();const hint=row.querySelector('.cp-hint');if(hint)hint.textContent=this.locale.sentence('hint-'+i[0],i[3]);}for(const s of SECTION_SCHEMA){document.querySelectorAll(`[data-knowledge-body="${s.id}"] li`).forEach((li,i)=>li.textContent=this.locale.sentence(`knowledge-${s.id}-${i}`,s.knowledge[i]))}document.querySelectorAll('[data-sentence]').forEach(el=>{if(!el.dataset.english)el.dataset.english=el.textContent;el.textContent=this.locale.sentence(el.dataset.sentence,el.dataset.english)});const scope=document.querySelector('#profileScopeIntel span');if(scope){const p=PROFILE_MAP[this.record.meta.profile]||PROFILE_MAP[''];scope.textContent=this.locale.sentence('profile-'+p.id,p.summary)+' '+this.locale.sentence('scopeExtra','Construction and process selections add their own relevant checks.')}this.record.actions.forEach((a,i)=>{const text=this.locale.checkpoint(a.checkpointId,a.issue);const td=document.querySelectorAll('#actionBody tr')[i]?.children[1];if(td)td.textContent=text;const mobile=document.querySelectorAll('#actionMobile .action-mobile>b')[i];if(mobile)mobile.textContent=(i+1)+'. '+text});document.querySelectorAll('.photo-placeholder b,.photo-placeholder span,.locked-banner,.release-btn small,#modalBody p,#modalBody li,#storageBanner').forEach(el=>{if(el.children.length||el.dataset.sentence||el.hasAttribute('data-live-result')||el.hasAttribute('data-entered-text'))return;const original=el.dataset.sourceSentence||el.textContent;if(PPM_SENTENCES[original]){el.dataset.sourceSentence=original;el.textContent=this.locale.sentence(original,original)}});document.querySelectorAll('.checkpoint .cp-title,.checkpoint .cp-hint,.section-knowledge').forEach(el=>el.lang=this.locale.language)}
   /** Knowledge paragraphs use the same section dictionaries as the meeting view. */
   openKnowledge(){this.openModal('PPM 360 Knowledge',`<div class="knowledge-grid">${SECTION_SCHEMA.map(s=>`<div class="knowledge-box"><h3>${U.esc(s.title)}</h3><ul>${s.knowledge.map((k,i)=>`<li data-sentence="knowledge-${s.id}-${i}">${U.esc(k)}</li>`).join('')}</ul></div>`).join('')}</div>`)}
   /** Preserve a recovery point before destructive reset/delete actions. */
@@ -91,7 +125,7 @@ class V5Workspace extends AppController {
   /** Additive planning gates stay inside the existing release workflow. UI consumes the
    * same domain result; HOLD remains available. An accepted first GO establishes a point. */
   setRelease(value){super.setRelease(value);if(['GO','CONDITIONAL GO'].includes(value)&&this.record.release.decision===value&&!this.record.changeReview.baseline){this.planning.changes.review(this.record,'Release decision','Starting point recorded with the release decision.');this.save(true);this.meetingControls.update()}}
-  updateReadiness(result){super.updateReadiness(result);const p=result.planning;if(!p)return;const list=document.getElementById('readinessList');for(const [label,ready] of [['Required approvals complete',!p.approvals.length],['Required measurements within tolerance',!p.measurements.length],['Changes reviewed',!p.changes.length]]){const li=document.createElement('li');li.innerHTML=`<span>${label}</span><b class="${ready?'pass':'fail'}">${ready?'READY':'OPEN'}</b>`;list.append(li)}}
+  updateReadiness(result){super.updateReadiness(result);PpmReadinessStrip.update(result,this.record.release.decision,this.locale?.language);const p=result.planning;if(!p)return;const list=document.getElementById('readinessList');for(const [label,ready] of [['Required approvals complete',!p.approvals.length],['Required measurements within tolerance',!p.measurements.length],['Changes reviewed',!p.changes.length]]){const li=document.createElement('li');li.innerHTML=`<span>${label}</span><b class="${ready?'pass':'fail'}">${ready?'READY':'OPEN'}</b>`;list.append(li)}}
   openValidation(target,result){super.openValidation(target,result);const list=document.querySelector('#modalBody ul'),p=result.planning;if(!list||!p)return;for(const text of [...p.approvals.map(a=>a.label+': '+a.message),...p.measurements.map(m=>m.label+': '+m.result.status),...(p.changes.length?['Review '+p.changes.length+' changed meeting details in What Changed?.']:[])]){const li=document.createElement('li');li.textContent=text;list.append(li)}}
   async openDrafts(){await this.home()}
   openTools(){this.menu('File')}

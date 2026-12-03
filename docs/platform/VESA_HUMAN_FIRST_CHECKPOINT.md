@@ -330,3 +330,10 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Original Action view was 15,342 px down at 320 px. The new shortcut is visible 378–397 px from the top at that width; all 45 browser cases (five languages, three themes, 320/390/1440) passed touch/key, focus, and unchanged 1/0/5 counts and records.
 - Original sheet, sourced edits, save/reopen, exports and native offline flows passed. Verified the exact previous scoped worker upgrades, retained the saved order, and loaded the revised HTML/CSS/controller in a new fully disconnected tab.
 - Staging only. Continue remaining active-screen and roadmap reconciliation before integrated release tests.
+
+### H8-29 · PPM readiness and recorded release are visible together
+
+- Added a compact read-only status strip near the top of a meeting. It separates readiness for review from the recorded release, so a meeting can be eligible for GO review and still show a recorded HOLD.
+- 45 browser cases at 320/390/1440 in five languages and three themes. Existing action shortcuts, 168 checks, decision rules, sign-off and stored meeting data remain unchanged. The strip is not part of print or PDF output.
+- Native decision/applicability, 40 report cases, mobile workflow and exact previous scoped worker upgrade passed. Underlying role assignments have not been invented or changed.
+- Staging only; continue the per-app active workflow review and final whole-portfolio checks.

@@ -160,3 +160,16 @@ html:not([lang="en"]) .cp-title{font-size:14px;font-weight:600}html:not([lang="e
 @media screen {
   .mode-row .mode-btn.active { color: var(--look-on-accent,#fff); }
 }
+
+/* Display eligibility and the recorded decision separately; never a print row. */
+.ppm-readiness-strip[hidden],.at-home .ppm-readiness-strip {display:none}
+@media screen {
+  .ppm-readiness-strip {
+    display:flex;flex-wrap:wrap;gap:0 7px;max-width:var(--max,1200px);
+    margin:0 auto;padding:0 8px;overflow-wrap:anywhere;
+    color:var(--ink,#17263d);background:var(--paper,#fff);
+    border-block:1px solid var(--line,#bdc9d8);font-size:.78rem;line-height:1.4;
+  }
+  .ppm-readiness-strip > span {min-width:0}
+}
+@media print {.ppm-readiness-strip {display:none!important}}
