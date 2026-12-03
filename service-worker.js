@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v178-production-notice';
+const CACHE='vesa-v179-vendor-notice';
 const ASSETS=[
   './',
   './index.html',
@@ -100,6 +100,7 @@ const ASSETS=[
   './apps/factory-vendor/',
   './apps/factory-vendor/index.html',
   './apps/factory-vendor/assets/factory-vendor.css',
+  './apps/factory-vendor/assets/factory-vendor.css?v=20261203-vendor-notice',
   './apps/factory-vendor/src/bootstrap.js',
   './apps/factory-vendor/src/domain/vendor-profile.js',
   './apps/factory-vendor/src/domain/certification-evidence.js',
@@ -283,7 +284,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/packing-container/', './apps/packing-container/index.html',
   './apps/tech-pack-spec/', './apps/tech-pack-spec/index.html',
   './apps/order-commission/', './apps/order-commission/index.html',
-  './apps/production-tracker/', './apps/production-tracker/index.html'
+  './apps/production-tracker/', './apps/production-tracker/index.html',
+  './apps/factory-vendor/', './apps/factory-vendor/index.html'
 ]);
 
 self.addEventListener('install', event => {

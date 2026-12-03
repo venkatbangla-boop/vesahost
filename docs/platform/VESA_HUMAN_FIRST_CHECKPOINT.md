@@ -263,3 +263,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The existing notice now reads 13.11:1 in Midnight Mono, up from 1.37:1. Neither the wording nor layout, actions, work-in-progress figures, records, print or reports changed.
 - Verified 45 real cases across five languages, three widths and three themes. Native local production corrections, reviewed PO/TNA references, Excel/PDF, recovery, catalogue and the original root worker upgrade to exact versioned CSS in a disconnected tab passed.
 - Staging only; final portfolio and physical-device checks remain separate.
+
+### H8-18 · Factory & Vendor evidence notices stay readable
+
+- The original evidence notice uses the theme's screen foreground. Midnight Mono now measures 13.11:1, up from 1.37:1. Wording, layout, actions, capacity, source gates, print and stored vendor profiles remain unchanged.
+- Verified 45 real cases across five languages, three widths and three themes. Original synthetic onboarding, certificates, reviewed PO references, invalid-source rejection, report/workbook and saved-copy reopen passed, along with the catalogue and previous-worker upgrade to exact CSS in a newly disconnected browser tab.
+- Staging only; final portfolio and physical-device checks remain separate.
