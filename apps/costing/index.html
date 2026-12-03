@@ -93,6 +93,20 @@
     padding:7px 6px;white-space:normal;overflow-wrap:anywhere;line-height:1.25
   }
 }
+
+/* App-owned evidence and empty-state copy use the selected screen theme.
+   Home-only wrapping keeps the original draft warning visible above Start. */
+@media screen {
+  .costing-page .costing-warning,
+  .costing-start-actions + .costing-panel > p {
+    color:var(--ink,#17263d)
+  }
+}
+@media screen and (max-width:620px) {
+  .costing-container:has(> .costing-start-actions) > .costing-panel:first-child .costing-warning {
+    padding:8px 10px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere
+  }
+}
 </style>
 <script data-costing-module="consumption">
 (function (root, factory) {

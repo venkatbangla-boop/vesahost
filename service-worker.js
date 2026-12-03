@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v169-fabric-mobile-notice';
+const CACHE='vesa-v170-costing-warning-contrast';
 const ASSETS=[
   './',
   './index.html',
@@ -271,8 +271,11 @@ const ASSETS=[
   './assets/favicon.png'
 ];
 
+// Costing styles are inline; refresh both exact entry aliases on install.
+const REFRESH_COSTING_HTML = new Set(['./apps/costing/', './apps/costing/index.html']);
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(asset=>asset.startsWith('./css/vesa-workspace.css') ? new Request(asset,{cache:'reload'}) : asset))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(asset=>(asset.startsWith('./css/vesa-workspace.css') || REFRESH_COSTING_HTML.has(asset)) ? new Request(asset,{cache:'reload'}) : asset))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.map(key => /^vesa-v\d+-/.test(key) && key !== CACHE ? caches.delete(key) : null))).then(() => self.clients.claim()));

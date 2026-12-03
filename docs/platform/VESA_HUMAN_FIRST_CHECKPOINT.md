@@ -209,3 +209,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The full non-commercial notice remains readable while taking less space on phones. English New Material Register moved from y466 to y380 at 320px; desktop and opened-record geometry stay unchanged. Primary actions and evidence notices use the existing theme contrast colors without affecting print.
 - Verified three viewport widths, all five interface languages and three themes. Native browser tests cover booking, receipt QC, allocations, reservations, revisions, report and save/reopen. Neighbouring Sampling, all App Centre icons and the upgrade to exact new cached CSS in a disconnected tab passed.
 - Staging only. Other low-contrast entry screens found in the wider review remain separate verification items.
+
+### H8-09 · Costing warnings stay readable in dark themes
+
+- The same draft/not-buyer-approved warning and empty-list message now use the existing theme foreground. Verified warning ratios increased from 1.36:1 to 13.00:1 in Midnight Mono and from 1.11:1 to 10.84:1 in Forest Yellow. On a 320px English screen, New Costing moved from y406 to y382 without hiding warnings. The already compact editor and desktop geometry stay unchanged.
+- Verified Home and Practice at three viewport sizes, all five languages and three themes. Existing calculator, workbook, report, record/recovery and App Centre acceptance passed. The original root worker upgraded to the exact new inline Costing HTML, and a new disconnected tab could open Practice. No calculations, actual approvals, print rules or persistence changed.
+- Staging only. This does not replace the final all-app release checks or physical-device acceptance.
