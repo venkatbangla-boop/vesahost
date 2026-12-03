@@ -227,3 +227,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - A screen-only color change makes primary controls and the original evidence notices readable in the dark themes. Midnight Mono measures 16.04:1 for New PO and 13.11:1 for the notice. Layout, wording, keyboard/touch behavior and print rules are unchanged.
 - Verified five interface languages at three widths and in three themes, plus actual PO edit and reopen, acknowledgement, history, workbook/PDF, and adjoining Shipment workflow. The root worker upgraded and served the exact new PO page to a disconnected tab, where the existing dialog opened.
 - Staging only; final system/device and live checks remain separate.
+
+### H8-12 · LC & Payment dark-theme readability
+
+- The original primary actions and evidence notices now use the existing theme foreground. In Midnight Mono the New LC action measures 16.04:1 and the notice 13.11:1. Geometry, wording, focus and printed colors are unchanged.
+- Verified five languages, three widths and three themes. Synthetic mobile/desktop workflow tests covered source terms, due dates, amendments, disputed documents, settlement records, fees, workbook/report and reopening. No banking action occurred. Neighbouring PO, App Centre and root-cache upgrade to the exact LC page in a disconnected tab passed.
+- Staging only; device and release verification remain separate.

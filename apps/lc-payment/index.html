@@ -86,6 +86,12 @@
    min-width:0;width:100%;padding:7px 6px;white-space:normal;overflow-wrap:anywhere;min-height:44px
  }
 }
+
+/* Screen contrast only. Retain original LC wording, layout and print colors. */
+@media screen{
+ #lcMain .lc-alert,#lcDialog .lc-alert{color:var(--ink,#17263d)}
+ .lc-btn.primary,.lc-tabs [aria-current=true]{color:var(--look-on-accent,#fff)}
+}
 </style></head><body>
 <main id="lcMain" tabindex="-1"><p role="status">Opening VESA LC &amp; Payment 360…</p></main>
 <dialog id="lcDialog" class="lc-dialog" aria-labelledby="lcDialogTitle"><div class="lc-dialog-head">
