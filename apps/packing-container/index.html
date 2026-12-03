@@ -145,6 +145,11 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 @media screen{
  .pack-btn.primary,.pack-tabs button[aria-current=true]{color:var(--look-on-accent,#fff)}
 }
+/* Keep the original empty saved-plan message readable without changing the print palette. */
+@media screen{
+ :root:is([data-vesa-theme="midnight-mono"],[data-vesa-theme="forest-yellow"])
+  #packingMain .pack-saved-empty{color:var(--muted,#526176)}
+}
 </style>
 </head>
 <body>
@@ -667,7 +672,7 @@ class PackingWorkspace {
      '<section class="pack-card"><h2>'+safe(l('files'))+'</h2>'+
      (records.length?records.map(r=>'<div class="pack-record"><span><b>'+safe(r.po||'PO missing')+
        '</b> · '+safe(r.style||'')+'<small>'+safe(r.buyer||'')+' · Revision '+r.revision+'</small></span>'+
-       '<button class="pack-btn" data-action="open-record" data-id="'+safe(r.id)+'">'+safe(l('open'))+'</button></div>').join(''):'<p>'+safe(l('none'))+'</p>')+
+       '<button class="pack-btn" data-action="open-record" data-id="'+safe(r.id)+'">'+safe(l('open'))+'</button></div>').join(''):'<p class="pack-saved-empty">'+safe(l('none'))+'</p>')+
      '</section><p id="packNotice" class="pack-note"></p>';
      this.shell?.setSavedState('unsaved');return;
    }

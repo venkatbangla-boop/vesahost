@@ -317,3 +317,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Selected mode adopts the existing theme foreground for its accent. Inactive states, size, wording, mode behavior, all 168 checks, sign-off, local records, and reports stay unchanged.
 - Verified 45 paired Chromium cases at 320/390/1440 in five languages and three themes, with real keyboard and touch mode switching. Existing 168-checkpoint workflow, 40 PDF cases, mobile saved-state flows, editor, catalogue and exact previous/new offline worker CSS passed.
 - Staging only. Next: re-audit exact visual/active-screen coverage across the portfolio; record remaining workflow gaps before the two release passes. App Centre AQL transfer and physical testing remain open.
+
+### H8-27 · Packing saved-plan empty text stays readable
+
+- Scoped dark screen foreground for the existing empty saved-plan paragraph. Its text, position, record handling and printed outputs are unchanged.
+- 45 paired browser cases across five languages, three themes and 320/390/1440. Existing real packing workflows, workbook comparison, PDF/XLSX, save-copy restore and previous worker upgrade with exact disconnected HTML passed.
+- Repeated 150 measured entry-screen cases across 22 apps and Login, App Centre and Admin. No page errors, page overflow, or below-threshold opaque text in the measured viewport; this is not complete active-screen or handset coverage. Nothing live.
