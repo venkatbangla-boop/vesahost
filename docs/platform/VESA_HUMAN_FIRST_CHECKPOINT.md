@@ -299,3 +299,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - App and dialog warnings use the current screen foreground. The wording, layout, original concept and colourway workflows, source review, stored records and print presentation stay unchanged.
 - Verified 45 real cases across three viewport widths, five languages and three themes. Native synthetic concept, colourway, board, revisions, proposal and recovery, catalogue and the previous root worker upgrading to exact CSS in a disconnected tab passed.
 - Staging only; final portfolio and physical-device checks remain separate.
+
+### H8-24 · Factory Capacity starting guidance and controls stay readable
+
+- App-local screen colors only: dark starting guidance and theme-compatible primary text. All wording, geometry, ledger rules, records and print output stay unchanged.
+- 45 paired Chromium cases across five languages, three themes and 320/390/1440. Minimum measured contrast 6.64:1. Existing Login/App Centre, booking/shortage/cancel, concurrent edit handling, copy restore, XLSX/PDF and upgraded offline workflow passed.
+- Staging only; final portfolio and physical-device checks remain separate.

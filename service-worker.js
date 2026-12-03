@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v184-product-notice';
+const CACHE='vesa-v185-capacity-contrast';
 const ASSETS=[
   './',
   './index.html',
@@ -28,6 +28,7 @@ const ASSETS=[
   './apps/factory-capacity/',
   './apps/factory-capacity/index.html',
   './apps/factory-capacity/assets/capacity.css',
+  './apps/factory-capacity/assets/capacity.css?v=20261203-capacity-contrast',
   './apps/factory-capacity/src/domain/capacity-ledger.js',
   './apps/factory-capacity/src/data/capacity-store.js',
   './apps/factory-capacity/src/i18n/capacity-copy.js',
@@ -295,7 +296,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/buyer-crm/', './apps/buyer-crm/index.html',
   './apps/fabric-supplier-comparison/', './apps/fabric-supplier-comparison/index.html',
   './apps/claims-disputes/', './apps/claims-disputes/index.html',
-  './apps/product-development/', './apps/product-development/index.html'
+  './apps/product-development/', './apps/product-development/index.html',
+  './apps/factory-capacity/', './apps/factory-capacity/index.html'
 ]);
 
 self.addEventListener('install', event => {

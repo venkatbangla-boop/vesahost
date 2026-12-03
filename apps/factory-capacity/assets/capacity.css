@@ -66,3 +66,13 @@
   #capacityMain .cap-local {font-size:.84rem;line-height:1.4}
   #capacityMain .cap-intro .cap-primary {min-width:0}
 }
+
+/* Use theme foregrounds for the starting guidance and primary controls.
+   Scope to screen so the inspection of printed reports keeps its own palette. */
+@media screen {
+  :root:is([data-vesa-theme="midnight-mono"],[data-vesa-theme="forest-yellow"])
+    #capacityMain :is(.cap-intro h1 + p,section.cap-card:not(.cap-week,.cap-bookings,.cap-report) > h2 + p) {
+    color:var(--muted,#526176)
+  }
+  #capacityMain .cap-primary,#capacityDialog .cap-primary {color:var(--look-on-accent,#fff)}
+}
