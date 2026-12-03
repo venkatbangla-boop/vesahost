@@ -337,3 +337,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - 45 browser cases at 320/390/1440 in five languages and three themes. Existing action shortcuts, 168 checks, decision rules, sign-off and stored meeting data remain unchanged. The strip is not part of print or PDF output.
 - Native decision/applicability, 40 report cases, mobile workflow and exact previous scoped worker upgrade passed. Underlying role assignments have not been invented or changed.
 - Staging only; continue the per-app active workflow review and final whole-portfolio checks.
+
+### H8-30 · Quality Centre Plan and Inspect staged together
+
+- Plan shows a localized carton-to-piece trail with existing recorded counts and a 44 px shortcut to the original Carton Selection dialog. Inspect shows Critical / Major / Minor separately from the existing evaluator, with its approved count basis unchanged.
+- 320/390/1440, five locales, non-mutating register view, distinct workmanship/measurement-only counts and unchanged Ac/Re, 7,560 direct-cell checks, 13 report routes, offline worker upgrade and cross-app boundaries passed. Public AQL calculator untouched.
+- The all-22-app preflight completed 32/32 suites on this exact application content. It was a private integration rehearsal, not either required final release pass. Continue active-screen reconciliation and then run the two documented desktop/mobile passes on the frozen staged build. Nothing live.

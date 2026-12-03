@@ -51,6 +51,16 @@ async function addMajorFinding(page, pieceId, name) {
   await saveDialog(page);
 }
 
+/** Check the visible Inspect summary against the fixture's existing evaluated counts. */
+async function expectVisibleSeverity(page, major) {
+  for(const [label,value] of [['Critical',0],['Major',major],['Minor',0]]) {
+    const count=page.locator(`#app [data-aql-severity="${label}"]`);
+    assert.equal(await count.isVisible(),true,`${label} count must be visible in Inspect`);
+    assert.equal((await count.textContent()).trim(),String(value));
+  }
+  assert.equal((await page.locator('#app [data-aql-severity-basis]').textContent()).trim(),'Nonconforming units');
+}
+
 async function run() {
   const host = serve(); let browser;
   try {
@@ -112,9 +122,47 @@ async function run() {
     assert.equal(prepared.locked, false, 'fixture must remain an editable draft');
     assert.equal(prepared.disposition, 'Not released', 'fixture must not be released');
 
+    // Sampling trail is a read-only rendering of two separate existing registers.
+    await page.locator('#app [data-action="navigate"][data-step="1"]:visible').first().click();
+    await page.waitForFunction(() => window.__vesaApp?.step === 1);
+    const trail = page.locator('#aqlSamplingTrail');
+    const beforeTrail = await page.evaluate(() => JSON.stringify(window.__vesaApp.p));
+    const trailTitles = [];
+    for (const locale of ['en', 'bn', 'hi', 'ta', 'es']) {
+      await page.evaluate(locale => VesaPrefs.setLanguage(locale), locale);
+      trailTitles.push(await trail.locator('h3').innerText());
+      assert.equal(await trail.locator('li').count(), 3);
+      assert.deepEqual(await trail.locator('dd').allTextContents(), ['0', '0', '20', '0']);
+      assert(await trail.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    }
+    assert.equal(new Set(trailTitles).size, 5);
+    await page.evaluate(() => VesaPrefs.setLanguage('en'));
+    const cartonAction = trail.locator('[data-action="carton-selection"]');
+    assert.equal(await page.locator('#app main [data-action="carton-selection"]').count(), 1);
+    assert((await cartonAction.boundingBox()).height >= 44);
+    await cartonAction.click();
+    await page.locator('#dialog [name="sourceReference"]').waitFor();
+    await page.locator('#dialogClose').click();
+    assert.equal(await page.evaluate(() => JSON.stringify(window.__vesaApp.p)), beforeTrail);
+    const nonMutatingProbe = await page.evaluate(() => {
+      const p = structuredClone(window.__vesaApp.p);
+      p.cartons = [{ id: 'SYN-C1' }, { id: 'SYN-C2' }];
+      p.cartonSelection.selections = [{ cartonId: 'SYN-C1' }];
+      p.units.push({ role: 'measurement' });
+      const snapshot = JSON.stringify(p);
+      const template = document.createElement('template');
+      template.innerHTML = AqlSamplingTrail.render(p);
+      return { counts: [...template.content.querySelectorAll('dd')].map(el => el.textContent), unchanged: JSON.stringify(p) === snapshot };
+    });
+    assert.deepEqual(nonMutatingProbe, { counts: ['2', '1', '20', '1'], unchanged: true });
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await trail.isVisible(), false);
+    await page.emulateMedia({ media: 'screen' });
     await page.locator('#app [data-action="navigate"][data-step="2"]:visible').first().click();
     await page.waitForFunction(() => window.__vesaApp?.step === 2);
+    await expectVisibleSeverity(page, 0);
     await addMajorFinding(page, prepared.unitIds[0], 'Fictional major seam defect A');
+    await expectVisibleSeverity(page, 1);
     const atAc = await page.evaluate(() => {
       const p = window.__vesaApp.p, result = ResultEngine.evaluate(p), group = result.groups[0];
       return { result: result.result, groupResult: group.result, counts: group.counts, failures: result.failures.map(item => item.text), pending: result.pending.map(item => item.text), signature: p.planApproval.signature };
@@ -126,6 +174,7 @@ async function run() {
     assert.equal(atAc.signature, prepared.planApproval.signature, 'visible finding entry changed approved plan provenance');
 
     await addMajorFinding(page, prepared.unitIds[1], 'Fictional major seam defect B');
+    await expectVisibleSeverity(page, 2);
     const atRe = await page.evaluate(() => {
       const p = window.__vesaApp.p, result = ResultEngine.evaluate(p), group = result.groups[0];
       return { project: JSON.parse(JSON.stringify(p)), result: result.result, groupResult: group.result, counts: group.counts, failures: result.failures.map(item => item.text), pending: result.pending.map(item => item.text), plan: group.plan, signature: p.planApproval.signature };
