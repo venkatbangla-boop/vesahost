@@ -70,6 +70,8 @@ class TnaOfflineChromiumProof {
       assert.match(await page.locator('#tnaMerchSheet').innerText(),/SYN-QUICK-G16/);
       const quick=await page.evaluate(()=>JSON.parse(localStorage.getItem('vesa.tna360.autosave.qa-vesaent-com')).plan);
       assert(!quick.commitments.orderConfirmedOn,'Quick Draft must not invent a start date');
+      assert.match(await page.locator('[data-tna-action-reference]').innerText(),/No reference date/i);
+      assert.deepEqual(await page.locator('[data-tna-reference-count] b').allTextContents(),['—','—','—']);
       const ready=await page.evaluate(async()=>{
         const reg=await navigator.serviceWorker.ready;
         return {scope:reg.scope,active:reg.active?.scriptURL||''};
@@ -88,11 +90,12 @@ class TnaOfflineChromiumProof {
         await aql.put('/synthetic-tna-worker-aql-preservation',new Response('aql preserved'));
       });
       const pre=await page.evaluate(async()=>{
-        const cache=await caches.open('vesa-tna-20261202-tna-merch-print-header');
+        const cache=await caches.open('vesa-tna-20261203-action-reference');
         return (await cache.keys()).map(request=>request.url);
       });
       assert(pre.length>=25,'Install must precache complete bundle before claiming clients');
       assert(pre.some(x=>x.includes('/apps/tna/src/merchandising-sheet.js?v=0.3.1-merch-g17')));
+      assert(pre.some(x=>x.includes('/apps/tna/src/bootstrap.js?v=0.12.9-action-reference')),'current reference labels are precached');
       assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.12.8-merch-print-header')),
         'G3 active-workbench CSS must be installed in the NEW app cache');
       // Represent an existing visitor's old named cache, without installing

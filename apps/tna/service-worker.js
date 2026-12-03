@@ -13,7 +13,7 @@
  */
 class TnaOfflineBundle {
   // Keep the print header stylesheet in the complete versioned offline bundle.
-  static VERSION='20261202-tna-merch-print-header';
+  static VERSION='20261203-action-reference';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',
@@ -32,7 +32,7 @@ class TnaOfflineBundle {
     './src/reports.js?v=0.7.2',
     './src/scenarios.js?v=0.8.0',
     './src/remote-api.js?v=0.11.0',
-    './src/bootstrap.js?v=0.12.3-home-density',
+    './src/bootstrap.js?v=0.12.9-action-reference',
     './src/offline-register.js?v=0.1.0-merch-g16',
     '../../favicon.ico',
     '../../assets/vesa-logo-black.png',

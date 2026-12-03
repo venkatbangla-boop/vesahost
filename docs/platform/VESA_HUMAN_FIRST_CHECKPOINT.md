@@ -192,3 +192,8 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 
 - Next Unreviewed and Open Actions move out of the finalization footer into Meeting Mode next to filters and search. On a 320px browser they now start at y642 rather than y9404. All 168 checkpoints, existing destinations, approval/sign-off and print/export controls are unchanged.
 - Verified both commands with actual Chromium touch or click at 320/390/1440 in two settings languages. PPM workflow, report, mobile focus and disconnected offline bundle passed, as did adjacent AQL/TNA contract checks. Not a production release or physical-device sign-off.
+
+### H8-06 · TNA distinguishes reference-date counts from today
+
+- The Action view names its reference date and source before showing counts. It no longer calls a historical order start “today.” Order confirmation still takes priority over PO received; without either date, the date-relative counts show dashes.
+- Verified exact counts, authored labels in five interface languages, native save/reopen, workbook/PDF and disconnected app-scoped caching. No date or scheduling semantics changed, and no production or physical-device sign-off.
