@@ -275,3 +275,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The original locally sourced evidence notice is readable in dark themes without changing language, position, source handling, approval decisions, artwork, barcode, print or saved records.
 - Verified 45 browser cases across three viewport widths, five languages and three themes. The native artwork revision, source-link and preview flows, tamper guards, reports/recovery, catalogue and previous root-cache upgrade to exact CSS in a disconnected tab passed.
 - Staging only; final portfolio and physical-device checks remain separate.
+
+### H8-20 · Buyer CRM notices stay readable
+
+- Existing evidence notices use the theme's screen foreground. The original warnings, actions, dimensions, print, privacy and retained records are unchanged.
+- Verified 45 browser cases across five languages, three widths and three themes. Original synthetic organization, contact and consent, opportunity history, local date handling, workbook/PDF and save/reopen passed, along with App Centre and exact disconnected CSS after root-worker upgrade.
+- Staging only; final all-app and physical-device verification remain separate.

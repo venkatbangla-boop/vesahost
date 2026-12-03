@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v180-label-notice';
+const CACHE='vesa-v181-crm-notice';
 const ASSETS=[
   './',
   './index.html',
@@ -128,6 +128,7 @@ const ASSETS=[
   './apps/buyer-crm/',
   './apps/buyer-crm/index.html',
   './apps/buyer-crm/assets/buyer-crm.css',
+  './apps/buyer-crm/assets/buyer-crm.css?v=20261203-crm-notice',
   './apps/buyer-crm/src/bootstrap.js',
   './apps/buyer-crm/src/domain/buyer-directory.js',
   './apps/buyer-crm/src/domain/opportunity-state.js',
@@ -287,7 +288,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/order-commission/', './apps/order-commission/index.html',
   './apps/production-tracker/', './apps/production-tracker/index.html',
   './apps/factory-vendor/', './apps/factory-vendor/index.html',
-  './apps/label-artwork-approval/', './apps/label-artwork-approval/index.html'
+  './apps/label-artwork-approval/', './apps/label-artwork-approval/index.html',
+  './apps/buyer-crm/', './apps/buyer-crm/index.html'
 ]);
 
 self.addEventListener('install', event => {

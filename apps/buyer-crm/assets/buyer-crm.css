@@ -74,3 +74,9 @@
  }
  #crmMain > .crm-tabs ~ .crm-card > .crm-actions:first-child h2{margin:0}
 }
+
+/* Keep original evidence notices readable with the active screen palette.
+   This does not change disclosure content, position or print presentation. */
+@media screen{
+ #crmMain .crm-warning,#crmDialog .crm-warning{color:var(--ink,#17263d)}
+}
