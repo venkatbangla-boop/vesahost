@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/ppm-g3-mobile-section-focus
+      - qa/ppm-crm-closeout
       - main
     paths:
       - 'apps/ppm/index.html'
@@ -11,6 +12,7 @@ on:
       - 'apps/ppm/section-focus.js'
       - 'apps/ppm/service-worker.js'
       - 'apps/ppm/tests/p-g11-*.cjs'
+      - 'apps/ppm/tests/p-g02-home-first-launch.cjs'
       - '.github/workflows/vesa-ppm-g3-focus.yml'
   workflow_dispatch:
 permissions:
@@ -20,7 +22,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   real-mobile-and-desktop:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 supports Ubuntu 24.04; ubuntu-latest now resolves to 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +57,7 @@ jobs:
           node apps/ppm/tests/p-g11-mobile-section-focus.cjs
           node apps/ppm/tests/p-g11-offline-focus.cjs
           node apps/ppm/tests/p-g01-unified-ui.cjs
+          node apps/ppm/tests/p-g02-home-first-launch.cjs
           node apps/ppm/tests/p-g02-home.cjs
           node apps/ppm/tests/p-g03-workflow.cjs
           node apps/ppm/tests/p-g05-localization.cjs
@@ -70,3 +74,28 @@ jobs:
             output/playwright/vesa-unified-ppm-*
           if-no-files-found: ignore
           retention-days: 7
+
+  live-assets-closeout:
+    # One read-only check of the currently published assets. Never deploys.
+    if: github.ref == 'refs/heads/qa/ppm-crm-closeout'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match live Buyer CRM stylesheet and PPM offline worker
+        run: |
+          set -euo pipefail
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          base='https://vesaent.com'
+          crm='apps/buyer-crm/assets/buyer-crm.css'
+          worker='apps/ppm/service-worker.js'
+          curl --fail --silent --show-error --compressed --retry 2 --connect-timeout 8 --max-time 20 \
+            "$base/$crm?v=20261203-crm-notice" -o "$scratch/crm.css"
+          cmp "$crm" "$scratch/crm.css"
+          sha256sum "$scratch/crm.css"
+          echo 'BUYER_CRM_LIVE_CSS_EXACT_PASS'
+          curl --fail --silent --show-error --compressed --retry 2 --connect-timeout 8 --max-time 20 \
+            -H 'Cache-Control: no-cache' "$base/$worker?verify=$GITHUB_RUN_ID" -o "$scratch/ppm-worker.js"
+          cmp "$worker" "$scratch/ppm-worker.js"
+          echo 'PPM_LIVE_SERVICE_WORKER_EXACT_PASS'
