@@ -90,13 +90,13 @@ class TnaOfflineChromiumProof {
         await aql.put('/synthetic-tna-worker-aql-preservation',new Response('aql preserved'));
       });
       const pre=await page.evaluate(async()=>{
-        const cache=await caches.open('vesa-tna-20261203-action-reference');
+        const cache=await caches.open('vesa-tna-20261203-order-navigation');
         return (await cache.keys()).map(request=>request.url);
       });
       assert(pre.length>=25,'Install must precache complete bundle before claiming clients');
       assert(pre.some(x=>x.includes('/apps/tna/src/merchandising-sheet.js?v=0.3.1-merch-g17')));
-      assert(pre.some(x=>x.includes('/apps/tna/src/bootstrap.js?v=0.12.9-action-reference')),'current reference labels are precached');
-      assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.12.8-merch-print-header')),
+      assert(pre.some(x=>x.includes('/apps/tna/src/bootstrap.js?v=0.13.0-order-navigation')),'current action navigation and reference labels are precached');
+      assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.13.0-order-navigation')),
         'G3 active-workbench CSS must be installed in the NEW app cache');
       // Represent an existing visitor's old named cache, without installing
       // a legacy worker or altering any record. New HTML must not use this CSS.
@@ -142,10 +142,10 @@ class TnaOfflineChromiumProof {
         rail:[...document.querySelectorAll('#tnaMain > .tna-grid [data-action]')]
           .map(el=>Math.round(el.getBoundingClientRect().height))
       }));
-      assert.equal(newAppearance.css,'./assets/tna.css?v=0.12.8-merch-print-header',
-        'New offline HTML must reference the versioned G3 CSS');
+      assert.equal(newAppearance.css,'./assets/tna.css?v=0.13.0-order-navigation',
+        'New offline HTML must reference the exact current stylesheet');
       const cachedPrintRule=await page.evaluate(async()=>{
-        const sheet=await fetch('./assets/tna.css?v=0.12.8-merch-print-header');
+        const sheet=await fetch('./assets/tna.css?v=0.13.0-order-navigation');
         return sheet.ok && (await sheet.text()).includes('thead th{position:static;top:auto;z-index:auto}');
       });
       assert.equal(cachedPrintRule,true,'Updated print-header stylesheet is available offline');
@@ -154,6 +154,15 @@ class TnaOfflineChromiumProof {
       assert.equal(newAppearance.actions,8,
         'All eight original action buttons remain available offline');
       assert(newAppearance.rail.every(h=>h>=44),'New offline toolbar has 44px actions');
+      // Both in-page navigation controls must work without a connection,
+      // while keeping the selected order and its persisted values intact.
+      const savedBeforeJump=await page.evaluate(()=>localStorage.getItem('vesa.tna360.autosave.qa-vesaent-com'));
+      const jump=page.locator('#tnaOrderActionLink');
+      await jump.tap();
+      assert(await page.locator('#tnaActionViewTitle').evaluate(heading=>heading===document.activeElement));
+      await page.locator('#tnaOrderReturnLink').tap();
+      assert(await jump.evaluate(button=>button===document.activeElement));
+      assert.equal(await page.evaluate(()=>localStorage.getItem('vesa.tna360.autosave.qa-vesaent-com')),savedBeforeJump);
       assert.match(await sheet.innerText(),/SYN OFFLINE BUYER/);
       assert.match(await sheet.innerText(),/SYN OFFLINE FACTORY/);
       const count=await page.evaluate(()=>VesaTnaStorage.listPlans('qa-vesaent-com')[0].plan?.tasks?.length

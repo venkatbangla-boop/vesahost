@@ -323,3 +323,10 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Scoped dark screen foreground for the existing empty saved-plan paragraph. Its text, position, record handling and printed outputs are unchanged.
 - 45 paired browser cases across five languages, three themes and 320/390/1440. Existing real packing workflows, workbook comparison, PDF/XLSX, save-copy restore and previous worker upgrade with exact disconnected HTML passed.
 - Repeated 150 measured entry-screen cases across 22 apps and Login, App Centre and Admin. No page errors, page overflow, or below-threshold opaque text in the measured viewport; this is not complete active-screen or handset coverage. Nothing live.
+
+### H8-28 · TNA active orders can reach Actions & timeline in one tap
+
+- Added a localized shortcut near the active order heading. It focuses the existing Action view and a return control restores focus to the shortcut. No duplicate dashboard, calculation, record, report or route changes.
+- Original Action view was 15,342 px down at 320 px. The new shortcut is visible 378–397 px from the top at that width; all 45 browser cases (five languages, three themes, 320/390/1440) passed touch/key, focus, and unchanged 1/0/5 counts and records.
+- Original sheet, sourced edits, save/reopen, exports and native offline flows passed. Verified the exact previous scoped worker upgrades, retained the saved order, and loaded the revised HTML/CSS/controller in a new fully disconnected tab.
+- Staging only. Continue remaining active-screen and roadmap reconciliation before integrated release tests.

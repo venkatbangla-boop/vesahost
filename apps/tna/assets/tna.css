@@ -337,3 +337,20 @@ body.tna-has-active-order .tna-action-card p{display:none}
     margin:8px 0;padding:8px 10px;font-size:.83rem;line-height:1.35;
   }
 }
+
+/* Jump within the active order; no duplicated panel or printed controls. */
+@media screen {
+  #tnaMain .tna-order-jump {
+    min-height:44px;max-width:100%;padding:7px 12px;margin:2px 0;
+    border:1px solid var(--line,#bbcbd9);border-radius:8px;
+    background:var(--blue,#244fd6);color:var(--look-on-accent,#fff);
+    font:inherit;font-weight:750;text-align:start;overflow-wrap:anywhere;cursor:pointer;
+  }
+  #tnaMain :is(#tnaOrderActionLink,#tnaActionViewTitle) {scroll-margin-block-start:76px}
+  #tnaMain :is(.tna-order-jump:focus-visible,#tnaActionViewTitle:focus) {
+    outline:2px solid var(--ink,#17263d);outline-offset:2px;
+  }
+}
+@media print {
+  #tnaMain .tna-order-jump {display:none!important}
+}

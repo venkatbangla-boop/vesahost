@@ -27,7 +27,7 @@ class TnaOfflineManifestAudit {
       }
     };
     const Worker=vm.runInNewContext(workerCode+'\nTnaOfflineBundle;',sandbox);
-    assert.equal(Worker.CACHE,'vesa-tna-20261203-action-reference');
+    assert.equal(Worker.CACHE,'vesa-tna-20261203-order-navigation');
     assert(Worker.FILES.length>=25,'Fully specified offline dependency set');
     const urls=Worker.FILES.map(asset=>new URL(asset,scope).href);
     const cacheSet=new Set(urls);
@@ -40,10 +40,10 @@ class TnaOfflineManifestAudit {
     }
     // The release must version-bump every modified M1-M3 TNA source, not
     // allow old browser-cache queries to load a mismatched domain/controller.
-    const markers=['./assets/tna.css?v=0.12.8-merch-print-header',
+    const markers=['./assets/tna.css?v=0.13.0-order-navigation',
       './src/domain.js?v=1.1.2-merch-g16',
       './src/merchandising-sheet.js?v=0.3.1-merch-g17',
-      './src/bootstrap.js?v=0.12.9-action-reference',
+      './src/bootstrap.js?v=0.13.0-order-navigation',
       './src/offline-register.js?v=0.1.0-merch-g16'];
     for(const marker of markers)assert(html.includes(marker));
     const hrefs=[...html.matchAll(/\b(?:src|href)="([^"]+)"/g)]
