@@ -97,6 +97,13 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
     min-width:0;width:100%;padding:7px 6px;white-space:normal;overflow-wrap:anywhere;min-height:44px
   }
 }
+
+/* Preserve warning text and action order; use the theme's screen foregrounds.
+   Printed purchase documents keep their established color palette. */
+@media screen{
+ #poMain .po-alert,#poDialog .po-alert{color:var(--ink,#17263d)}
+ .po-btn.primary,.po-tabs [aria-current=true]{color:var(--look-on-accent,#fff)}
+}
 </style></head><body>
 <main id="poMain" tabindex="-1"><p role="status">Opening VESA Purchase Order 360…</p></main>
 <dialog id="poDialog" class="po-dialog" aria-labelledby="poDialogTitle">

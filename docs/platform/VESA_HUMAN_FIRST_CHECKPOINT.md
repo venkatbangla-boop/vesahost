@@ -221,3 +221,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The original green Review-strip Save button uses Chess's dark action ink, improving text contrast from 2.41:1 to 6.16:1. No change to its size, text, keyboard focus, gameplay, Vault format or mobile review controls.
 - Verified a desktop keyboard save of two real moves, restoration of the same board, and continuation. Mobile touch, four phone layouts, rules, worker execution, offline 3D and upgrade from the previous app cache retaining the original Vault item passed. The root App Centre cache and catalogue passed too.
 - Staging only; physical-device and final-release checks remain separate.
+
+### H8-11 · Purchase Order actions and evidence notices stay readable
+
+- A screen-only color change makes primary controls and the original evidence notices readable in the dark themes. Midnight Mono measures 16.04:1 for New PO and 13.11:1 for the notice. Layout, wording, keyboard/touch behavior and print rules are unchanged.
+- Verified five interface languages at three widths and in three themes, plus actual PO edit and reopen, acknowledgement, history, workbook/PDF, and adjoining Shipment workflow. The root worker upgraded and served the exact new PO page to a disconnected tab, where the existing dialog opened.
+- Staging only; final system/device and live checks remain separate.
