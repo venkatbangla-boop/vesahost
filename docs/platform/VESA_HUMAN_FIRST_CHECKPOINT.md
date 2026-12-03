@@ -281,3 +281,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Existing evidence notices use the theme's screen foreground. The original warnings, actions, dimensions, print, privacy and retained records are unchanged.
 - Verified 45 browser cases across five languages, three widths and three themes. Original synthetic organization, contact and consent, opportunity history, local date handling, workbook/PDF and save/reopen passed, along with App Centre and exact disconnected CSS after root-worker upgrade.
 - Staging only; final all-app and physical-device verification remain separate.
+
+### H8-21 · Fabric Supplier Comparison evidence notices stay readable
+
+- The original evidence notice uses the existing screen palette. In Midnight Mono it now reads 13.11:1 rather than 1.37:1. Position, labels, quote-comparison rules, history, export and printed reports are unchanged.
+- Verified 45 paired cases across five languages, three widths and three themes. Native sourcing, quote mismatch, charges, workbook/report, local restore, catalogue and the previous worker upgrading to exact CSS in a newly disconnected tab all passed.
+- Staging only; final portfolio and physical-device checks remain separate.

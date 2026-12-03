@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v181-crm-notice';
+const CACHE='vesa-v182-supplier-notice';
 const ASSETS=[
   './',
   './index.html',
@@ -142,6 +142,7 @@ const ASSETS=[
   './apps/fabric-supplier-comparison/',
   './apps/fabric-supplier-comparison/index.html',
   './apps/fabric-supplier-comparison/assets/fabric-supplier-comparison.css',
+  './apps/fabric-supplier-comparison/assets/fabric-supplier-comparison.css?v=20261203-supplier-notice',
   './apps/fabric-supplier-comparison/src/bootstrap.js',
   './apps/fabric-supplier-comparison/src/domain/quote-normalization.js',
   './apps/fabric-supplier-comparison/src/domain/comparability-gate.js',
@@ -289,7 +290,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/production-tracker/', './apps/production-tracker/index.html',
   './apps/factory-vendor/', './apps/factory-vendor/index.html',
   './apps/label-artwork-approval/', './apps/label-artwork-approval/index.html',
-  './apps/buyer-crm/', './apps/buyer-crm/index.html'
+  './apps/buyer-crm/', './apps/buyer-crm/index.html',
+  './apps/fabric-supplier-comparison/', './apps/fabric-supplier-comparison/index.html'
 ]);
 
 self.addEventListener('install', event => {
