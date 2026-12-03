@@ -245,3 +245,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The original New Plan and other primary controls use the existing theme action ink on screen. No change to layout, labels, source disclosures, print, loading calculations or saved records.
 - Verified 45 real opening cases across five languages, three widths and three themes. Native PO, carton, freeze, load, report and recovery, all eight discoverable sections, independent PO workbook checks, App Centre and prior-worker upgrade to the exact page in a new disconnected tab passed.
 - Staging only; final system and physical-phone checks remain separate.
+
+### H8-15 · Tech Pack & Spec evidence and actions stay readable
+
+- The expandable draft notice, existing Size Chart Lab caption and primary actions now use the theme's screen foregrounds. In Midnight Mono the notice and caption improved from 1.37:1 to 13.11:1, and New Tech Pack from 1.12:1 to 16.04:1. No change to disclosure wording or state, layout, POM/grading, revision, saved records or print.
+- Verified 45 real cases across five languages, three viewport widths and three themes, and native synthetic POMs, grading, tolerances, BOM, workbook/PDF and saved-copy recovery. Six actual practice sections, App Centre and the old root worker upgrade to the exact new HTML in a newly disconnected tab also passed.
+- Staging only; final all-app and physical-device verification remain separate.

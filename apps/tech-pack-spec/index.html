@@ -136,6 +136,12 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   grid-column:1/-1
  }
 }
+/* Use the app's active theme ink on evidence and accented controls.
+   The full notice, first-action position and print remain unchanged. */
+@media screen{
+ #specMain .sp-warning,#specDialog .sp-warning,#specMain .sp-lab-chart-title{color:var(--ink,#17263d)}
+ .sp-btn.primary,.sp-tabs [aria-current=true]{color:var(--look-on-accent,#fff)}
+}
 </style></head><body>
 <main id="specMain" tabindex="-1"><p role="status">Opening VESA Tech Pack &amp; Spec 360…</p></main>
 <dialog id="specDialog" class="sp-dialog" aria-labelledby="specDialogTitle">
