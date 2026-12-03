@@ -293,3 +293,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - Existing app and dialog warnings use the screen theme foreground. The original text, actions, case evidence, decision authority, local records, geometry and print presentation are unchanged.
 - Verified 45 real cases across five languages, three viewport widths and three themes. Native synthetic evidence, review authority and case history, reports, local restore, App Centre and previous-worker upgrade to exact disconnected CSS passed.
 - Staging only; final portfolio and physical-device checks remain separate.
+
+### H8-23 · Product Development evidence notices stay readable
+
+- App and dialog warnings use the current screen foreground. The wording, layout, original concept and colourway workflows, source review, stored records and print presentation stay unchanged.
+- Verified 45 real cases across three viewport widths, five languages and three themes. Native synthetic concept, colourway, board, revisions, proposal and recovery, catalogue and the previous root worker upgrading to exact CSS in a disconnected tab passed.
+- Staging only; final portfolio and physical-device checks remain separate.

@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v183-claims-notice';
+const CACHE='vesa-v184-product-notice';
 const ASSETS=[
   './',
   './index.html',
@@ -156,6 +156,7 @@ const ASSETS=[
   './apps/product-development/',
   './apps/product-development/index.html',
   './apps/product-development/assets/product-development.css',
+  './apps/product-development/assets/product-development.css?v=20261203-product-notice',
   './apps/product-development/src/bootstrap.js',
   './apps/product-development/src/domain/concept-register.js',
   './apps/product-development/src/domain/board-layout.js',
@@ -293,7 +294,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/label-artwork-approval/', './apps/label-artwork-approval/index.html',
   './apps/buyer-crm/', './apps/buyer-crm/index.html',
   './apps/fabric-supplier-comparison/', './apps/fabric-supplier-comparison/index.html',
-  './apps/claims-disputes/', './apps/claims-disputes/index.html'
+  './apps/claims-disputes/', './apps/claims-disputes/index.html',
+  './apps/product-development/', './apps/product-development/index.html'
 ]);
 
 self.addEventListener('install', event => {
