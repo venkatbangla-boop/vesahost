@@ -215,3 +215,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The same draft/not-buyer-approved warning and empty-list message now use the existing theme foreground. Verified warning ratios increased from 1.36:1 to 13.00:1 in Midnight Mono and from 1.11:1 to 10.84:1 in Forest Yellow. On a 320px English screen, New Costing moved from y406 to y382 without hiding warnings. The already compact editor and desktop geometry stay unchanged.
 - Verified Home and Practice at three viewport sizes, all five languages and three themes. Existing calculator, workbook, report, record/recovery and App Centre acceptance passed. The original root worker upgraded to the exact new inline Costing HTML, and a new disconnected tab could open Practice. No calculations, actual approvals, print rules or persistence changed.
 - Staging only. This does not replace the final all-app release checks or physical-device acceptance.
+
+### H8-10 · Chess inline Save is readable
+
+- The original green Review-strip Save button uses Chess's dark action ink, improving text contrast from 2.41:1 to 6.16:1. No change to its size, text, keyboard focus, gameplay, Vault format or mobile review controls.
+- Verified a desktop keyboard save of two real moves, restoration of the same board, and continuation. Mobile touch, four phone layouts, rules, worker execution, offline 3D and upgrade from the previous app cache retaining the original Vault item passed. The root App Centre cache and catalogue passed too.
+- Staging only; physical-device and final-release checks remain separate.
