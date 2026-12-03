@@ -269,3 +269,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The original evidence notice uses the theme's screen foreground. Midnight Mono now measures 13.11:1, up from 1.37:1. Wording, layout, actions, capacity, source gates, print and stored vendor profiles remain unchanged.
 - Verified 45 real cases across five languages, three widths and three themes. Original synthetic onboarding, certificates, reviewed PO references, invalid-source rejection, report/workbook and saved-copy reopen passed, along with the catalogue and previous-worker upgrade to exact CSS in a newly disconnected browser tab.
 - Staging only; final portfolio and physical-device checks remain separate.
+
+### H8-19 · Label & Artwork evidence notices stay readable
+
+- The original locally sourced evidence notice is readable in dark themes without changing language, position, source handling, approval decisions, artwork, barcode, print or saved records.
+- Verified 45 browser cases across three viewport widths, five languages and three themes. The native artwork revision, source-link and preview flows, tamper guards, reports/recovery, catalogue and previous root-cache upgrade to exact CSS in a disconnected tab passed.
+- Staging only; final portfolio and physical-device checks remain separate.

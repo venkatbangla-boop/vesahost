@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v179-vendor-notice';
+const CACHE='vesa-v180-label-notice';
 const ASSETS=[
   './',
   './index.html',
@@ -114,6 +114,7 @@ const ASSETS=[
   './apps/label-artwork-approval/',
   './apps/label-artwork-approval/index.html',
   './apps/label-artwork-approval/assets/label-artwork-approval.css',
+  './apps/label-artwork-approval/assets/label-artwork-approval.css?v=20261203-label-notice',
   './apps/label-artwork-approval/src/bootstrap.js',
   './apps/label-artwork-approval/src/domain/label-spec.js',
   './apps/label-artwork-approval/src/domain/artwork-revision.js',
@@ -285,7 +286,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/tech-pack-spec/', './apps/tech-pack-spec/index.html',
   './apps/order-commission/', './apps/order-commission/index.html',
   './apps/production-tracker/', './apps/production-tracker/index.html',
-  './apps/factory-vendor/', './apps/factory-vendor/index.html'
+  './apps/factory-vendor/', './apps/factory-vendor/index.html',
+  './apps/label-artwork-approval/', './apps/label-artwork-approval/index.html'
 ]);
 
 self.addEventListener('install', event => {
