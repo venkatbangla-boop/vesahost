@@ -13,6 +13,7 @@ on:
       - 'apps/ppm/service-worker.js'
       - 'apps/ppm/tests/p-g11-*.cjs'
       - 'apps/ppm/tests/p-g02-home-first-launch.cjs'
+      - 'apps/ppm/tests/p-g06-recovery.cjs'
       - '.github/workflows/vesa-ppm-g3-focus.yml'
   workflow_dispatch:
 permissions:

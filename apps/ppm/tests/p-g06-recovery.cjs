@@ -59,6 +59,10 @@ async function run(){
     });
     assert.ok(recovery.rows>0);await page.locator('[data-recover]',{hasText:'PG06-RECOVERY-POINT'}).first().click();await page.waitForFunction(parent=>app.record.id!==parent&&app.record.meta.style==='PG06-RECOVERY-POINT',recovery.parent);
     assert.deepEqual(await page.evaluate(()=>({locked:app.record.locked,release:app.record.release,signatures:Object.keys(app.record.signatures),parentExists:!!app.repo.get})),{locked:false,release:{decision:'',notes:''},signatures:[],parentExists:true});
+    // The recovery click opens the draft before its asynchronous save finishes.
+    // Confirm persistence before injecting a quota fault into the next save.
+    const restoredId=await page.evaluate(()=>app.record.id);
+    await page.waitForFunction(async id=>(await app.repo.get(id))?.meta?.style==='PG06-RECOVERY-POINT',restoredId);
     const failed=await page.evaluate(async()=>{const id=app.record.id,durableBefore=await app.repo.get(id),save=app.repo.save;app.record.meta.style='PG06-UNSAVED-QUOTA';app.repo.save=async()=>{throw Error('QuotaExceededError')};const ok=await app.save(true);app.repo.save=save;const durableAfter=await app.repo.get(id);await app.storage();return {ok,memory:app.record.meta.style,durableBefore:durableBefore.meta.style,durableAfter:durableAfter.meta.style,local:document.getElementById('saveState').textContent,shell:document.querySelector('[data-vesa-saved]').textContent,rescue:!!document.querySelector('#modalBody [data-command="backup"]'),doc:document.documentElement.scrollWidth,body:document.body.scrollWidth}});
     assert.equal(failed.ok,false);assert.equal(failed.memory,'PG06-UNSAVED-QUOTA');assert.equal(failed.durableAfter,failed.durableBefore);assert.match(failed.local,/SAVE FAILED/);assert.equal(failed.shell,'Could not save — download a saved copy');assert.equal(failed.rescue,true);assert.ok(failed.doc<=391&&failed.body<=391);
     assert.deepEqual(errors,[]);
