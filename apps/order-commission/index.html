@@ -122,6 +122,12 @@ body{margin:0;color:var(--ink,#17263d);background:var(--canvas,#f3f6fa);font:14p
    min-width:0;width:100%;padding:7px 6px;white-space:normal;overflow-wrap:anywhere;min-height:44px
  }
 }
+/* Use screen theme foregrounds for the original notice and actions.
+   Printed reports and the expandable notice's contents stay unchanged. */
+@media screen{
+ #commissionMain .com-local-info > p{color:var(--ink,#17263d)}
+ .com-btn.primary,.com-tabs [aria-current=true]{color:var(--look-on-accent,#fff)}
+}
 </style></head>
 <body><main id="commissionMain" tabindex="-1"><p role="status">Opening VESA Order &amp; Commission 360…</p></main>
 <dialog id="comDialog" class="com-dialog" aria-labelledby="comDialogTitle">
