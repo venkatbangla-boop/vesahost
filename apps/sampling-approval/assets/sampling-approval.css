@@ -93,3 +93,16 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   grid-column:1/-1
  }
 }
+
+/* Preserve the full evidence notice and the first action on small screens.
+   Use the active theme foregrounds without changing printed reports. */
+@media screen{
+ #saMain .sa-alert,#saDialog .sa-alert{color:var(--ink,#17263d)}
+ .sa-btn.primary,.sa-tabs [aria-current=true]{color:var(--look-on-accent,#fff)}
+}
+@media screen and (max-width:540px){
+ #saMain:has(> .sa-card:nth-child(2) [data-action="new"]):not(:has(> .sa-tabs)){padding-top:10px}
+ #saMain:has(> .sa-card:nth-child(2) [data-action="new"]):not(:has(> .sa-tabs)) > .sa-card:first-child .sa-alert{
+  margin:8px 0;padding:8px 9px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere
+ }
+}

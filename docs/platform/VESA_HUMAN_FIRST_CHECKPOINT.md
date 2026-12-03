@@ -233,3 +233,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The original primary actions and evidence notices now use the existing theme foreground. In Midnight Mono the New LC action measures 16.04:1 and the notice 13.11:1. Geometry, wording, focus and printed colors are unchanged.
 - Verified five languages, three widths and three themes. Synthetic mobile/desktop workflow tests covered source terms, due dates, amendments, disputed documents, settlement records, fees, workbook/report and reopening. No banking action occurred. Neighbouring PO, App Centre and root-cache upgrade to the exact LC page in a disconnected tab passed.
 - Staging only; device and release verification remain separate.
+
+### H8-13 · Sampling & Approval is easier to read and start
+
+- The full synthetic-use notice and original actions remain. On a 320px English screen New Sample Request moved from y471 to y356. Midnight Mono notice and action contrast improved from 1.37:1 and 1.12:1 to 13.11:1 and 16.04:1. Opened-record and desktop geometry, keyboard focus, print and business logic stay unchanged.
+- Verified 45 real opening cases across five languages, three widths and three themes, plus seven read-only practice sections and native synthetic category, dispatch, rejection/resubmission, approval, history, workbook/PDF and recovery flows. Catalogue and previous-worker upgrade to the exact CSS in a new disconnected tab passed.
+- Staging only; physical-phone and final release checks remain separate.

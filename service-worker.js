@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v173-lc-payment-contrast';
+const CACHE='vesa-v174-sampling-readability';
 const ASSETS=[
   './',
   './index.html',
@@ -56,6 +56,7 @@ const ASSETS=[
   './apps/sampling-approval/',
   './apps/sampling-approval/index.html',
   './apps/sampling-approval/assets/sampling-approval.css',
+  './apps/sampling-approval/assets/sampling-approval.css?v=20261203-sampling-readability',
   './apps/sampling-approval/src/bootstrap.js',
   './apps/sampling-approval/src/domain/sampling-engine.js',
   './apps/sampling-approval/src/data/local-record-port.js',
@@ -276,7 +277,8 @@ const REFRESH_INLINE_HTML = new Set([
   './apps/costing/', './apps/costing/index.html',
   './apps/chess-360/', './apps/chess-360/index.html',
   './apps/purchase-order/', './apps/purchase-order/index.html',
-  './apps/lc-payment/', './apps/lc-payment/index.html'
+  './apps/lc-payment/', './apps/lc-payment/index.html',
+  './apps/sampling-approval/', './apps/sampling-approval/index.html'
 ]);
 
 self.addEventListener('install', event => {
