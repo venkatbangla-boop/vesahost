@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v167-tna-merch-print-header';
+const CACHE='vesa-v168-shipment-mobile-notice';
 const ASSETS=[
   './',
   './index.html',
@@ -74,6 +74,7 @@ const ASSETS=[
   './apps/shipment-documentation/',
   './apps/shipment-documentation/index.html',
   './apps/shipment-documentation/assets/shipment-documentation.css',
+  './apps/shipment-documentation/assets/shipment-documentation.css?v=20261203-ship-mobile-notice',
   './apps/shipment-documentation/src/bootstrap.js',
   './apps/shipment-documentation/src/domain/shipment-engine.js',
   './apps/shipment-documentation/src/data/local-record-port.js',

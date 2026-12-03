@@ -9,7 +9,7 @@
 .sd-actions,.sd-tabs{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .sd-tabs{border-bottom:1px solid var(--line,#cbd6e4);padding-bottom:10px}
 .sd-btn{font:inherit;min-height:44px;padding:10px 14px;cursor:pointer;border:1px solid var(--line,#cbd6e4);border-radius:9px;color:var(--ink,#17263d);background:var(--paper,#fff);font-weight:700}
-.sd-btn.primary,.sd-tabs [aria-current=true]{background:var(--blue,#244fd6);border-color:var(--blue,#244fd6);color:#fff}
+.sd-btn.primary,.sd-tabs [aria-current=true]{background:var(--blue,#244fd6);border-color:var(--blue,#244fd6);color:var(--look-on-accent,#fff)}
 .sd-btn:disabled{opacity:.45;cursor:not-allowed}
 .sd-btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold,#ac8e4b);outline-offset:2px}
 .sd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -85,4 +85,21 @@
  #sdMain:has(> .sd-tabs) > .sd-card:nth-child(2) > .sd-actions > [data-action="reference-export"]{
   grid-column:1/-1
  }
+}
+
+/* Keep the full demo notice legible while bringing the first shipment action up.
+   Open records and print already have separate layout rules. */
+@media screen and (max-width:540px){
+ #sdMain:has(> .sd-card:nth-child(2) [data-action="new"]):not(:has(> .sd-tabs)){
+  padding-top:10px
+ }
+ #sdMain:has(> .sd-card:nth-child(2) [data-action="new"]):not(:has(> .sd-tabs)) > .sd-card:first-child .sd-alert{
+  margin:8px 0;padding:8px 9px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere
+ }
+}
+
+/* This app's notice must use the screen theme, not the global paragraph color.
+   Leave printable reports and non-shipment notice styles untouched. */
+@media screen{
+ #sdMain .sd-alert,#sdDialog .sd-alert{color:var(--ink,#17263d)}
 }

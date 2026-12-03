@@ -197,3 +197,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 
 - The Action view names its reference date and source before showing counts. It no longer calls a historical order start “today.” Order confirmation still takes priority over PO received; without either date, the date-relative counts show dashes.
 - Verified exact counts, authored labels in five interface languages, native save/reopen, workbook/PDF and disconnected app-scoped caching. No date or scheduling semantics changed, and no production or physical-device sign-off.
+
+### H8-07 · Shipment entry and dark-mode contrast
+
+- Keeps the entire personal-demo/commercial-use notice and all original actions. At 320px, New Shipment File moved from y522 to y428 in English and from y556 to y424 in Tamil. Desktop geometry and opened-record layout stay unchanged.
+- Uses the existing theme contrast tokens for notice text and selected actions. Browser measurements for Midnight Mono achieved 13.11:1 on the notice and 16.04:1 on the New action. The target stays at least 44px.
+- Verified 320/390/1440, all five interface languages and two themes, New/escape/focus return, immutable source and shipment history, spreadsheet/report/recovery, neighbouring Purchase Order workflow, App Centre icons and actual root-cache upgrade into a disconnected new tab. No engine, input, data, route or print changes. Staging only; real-device/operator and release sign-off remain separate.
