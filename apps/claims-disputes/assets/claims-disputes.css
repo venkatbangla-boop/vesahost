@@ -103,3 +103,9 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   grid-column:1/-1
  }
 }
+
+/* Keep existing evidence notices readable in the active screen theme.
+   Text, layout and print presentation stay unchanged. */
+@media screen{
+ #clmMain .clm-warning,#clmDialog .clm-warning{color:var(--ink,#17263d)}
+}

@@ -287,3 +287,9 @@ Call flow: App Centre route -> registered catalogue -> existing explorer -> glyp
 - The original evidence notice uses the existing screen palette. In Midnight Mono it now reads 13.11:1 rather than 1.37:1. Position, labels, quote-comparison rules, history, export and printed reports are unchanged.
 - Verified 45 paired cases across five languages, three widths and three themes. Native sourcing, quote mismatch, charges, workbook/report, local restore, catalogue and the previous worker upgrading to exact CSS in a newly disconnected tab all passed.
 - Staging only; final portfolio and physical-device checks remain separate.
+
+### H8-22 · Claims & Disputes evidence notices stay readable
+
+- Existing app and dialog warnings use the screen theme foreground. The original text, actions, case evidence, decision authority, local records, geometry and print presentation are unchanged.
+- Verified 45 real cases across five languages, three viewport widths and three themes. Native synthetic evidence, review authority and case history, reports, local restore, App Centre and previous-worker upgrade to exact disconnected CSS passed.
+- Staging only; final portfolio and physical-device checks remain separate.
