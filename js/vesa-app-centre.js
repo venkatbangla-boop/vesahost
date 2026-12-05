@@ -50,10 +50,17 @@ const GROUPS=Object.freeze([
  {id:'partners',members:['buyer-crm','factory-vendor']},
  {id:'games',members:['chess-360']}
 ]);
+const FILTER_LABELS=Object.freeze({
+ en:['All','Planning','Orders','Product','Shipping','Partners','Games'],
+ es:['Todas','Planificación','Pedidos','Producto','Envíos','Socios','Juegos'],
+ bn:['সব','পরিকল্পনা','অর্ডার','পণ্য','শিপিং','অংশীদার','গেম'],
+ hi:['सभी','योजना','ऑर्डर','उत्पाद','शिपिंग','साझेदार','गेम'],
+ ta:['அனைத்தும்','திட்டமிடல்','ஆர்டர்','தயாரிப்பு','ஷிப்பிங்','கூட்டாளர்கள்','விளையாட்டு']
+});
 const COPY=Object.freeze({
  en:{
   title:'App Centre',intro:'Choose what you need to do.',search:'Find an app',
-  placeholder:'Search by app, task or report…',categories:'Browse by category',
+  directory:'All apps',placeholder:'Search by app, task or report…',categories:'Browse by category',
   all:'All apps',showing:'Showing {shown} of {total} apps',
   clear:'Clear',emptyTitle:'No apps found',emptyText:'Try a different word.',
   reset:'Show all apps',
@@ -62,7 +69,7 @@ const COPY=Object.freeze({
  },
  es:{
   title:'Centro de aplicaciones',intro:'Elige lo que necesitas hacer.',search:'Buscar una aplicación',
-  placeholder:'Buscar aplicación, tarea o informe…',categories:'Explorar por categoría',
+  directory:'Todas las apps',placeholder:'Buscar aplicación, tarea o informe…',categories:'Explorar por categoría',
   all:'Todas las aplicaciones',showing:'Mostrando {shown} de {total} aplicaciones',
   clear:'Borrar',emptyTitle:'No se encontraron aplicaciones',emptyText:'Prueba con otra palabra.',
   reset:'Mostrar todas',
@@ -71,7 +78,7 @@ const COPY=Object.freeze({
  },
  bn:{
   title:'অ্যাপ সেন্টার',intro:'আপনি যে কাজটি করতে চান সেটি বেছে নিন।',search:'অ্যাপ খুঁজুন',
-  placeholder:'অ্যাপ, কাজ বা রিপোর্ট খুঁজুন…',categories:'বিভাগ অনুযায়ী দেখুন',
+  directory:'সব অ্যাপ',placeholder:'অ্যাপ, কাজ বা রিপোর্ট খুঁজুন…',categories:'বিভাগ অনুযায়ী দেখুন',
   all:'সব অ্যাপ',showing:'{total}টির মধ্যে {shown}টি অ্যাপ দেখা যাচ্ছে',
   clear:'মুছুন',emptyTitle:'কোনো অ্যাপ পাওয়া যায়নি',emptyText:'অন্য শব্দ দিয়ে খুঁজুন।',
   reset:'সব অ্যাপ দেখুন',
@@ -80,7 +87,7 @@ const COPY=Object.freeze({
  },
  hi:{
   title:'ऐप सेंटर',intro:'वह काम चुनें जो आपको करना है।',search:'ऐप खोजें',
-  placeholder:'ऐप, काम या रिपोर्ट खोजें…',categories:'श्रेणी के अनुसार देखें',
+  directory:'सभी ऐप',placeholder:'ऐप, काम या रिपोर्ट खोजें…',categories:'श्रेणी के अनुसार देखें',
   all:'सभी ऐप',showing:'{total} में से {shown} ऐप दिख रहे हैं',
   clear:'साफ करें',emptyTitle:'कोई ऐप नहीं मिला',emptyText:'दूसरे शब्द से खोजें।',
   reset:'सभी ऐप दिखाएँ',
@@ -89,7 +96,7 @@ const COPY=Object.freeze({
  },
  ta:{
   title:'ஆப் சென்டர்',intro:'நீங்க செய்ய வேண்டிய வேலையைத் தேர்வு செய்யுங்க.',search:'ஆப் தேடுங்க',
-  placeholder:'ஆப், வேலை அல்லது ரிப்போர்ட்டைத் தேடுங்க…',categories:'பிரிவு வாரியாக பார்க்க',
+  directory:'எல்லா ஆப்களும்',placeholder:'ஆப், வேலை அல்லது ரிப்போர்ட்டைத் தேடுங்க…',categories:'பிரிவு வாரியாக பார்க்க',
   all:'எல்லா ஆப்ஸும்',showing:'மொத்தம் {total} ஆப்ஸில் {shown} காட்டப்படுகின்றன',
   clear:'அழி',emptyTitle:'ஆப் கிடைக்கவில்லை',emptyText:'வேறொரு வார்த்தையைத் தேடிப் பாருங்க.',
   reset:'எல்லா ஆப்ஸையும் பார்க்க',
@@ -229,8 +236,8 @@ class VesaAppCentreExplorer {
  renderFilters(code,copy){
   if(this.renderedLocale!==code){
    const escape=VesaAppCentreExplorer.escape;
-   this.filters.innerHTML=[{id:'all'},...GROUPS].map(({id})=>{
-    const caption=id==='all'?copy.all:copy.groups[id];
+   this.filters.innerHTML=[{id:'all'},...GROUPS].map(({id},index)=>{
+    const caption=FILTER_LABELS[code]?.[index]||(id==='all'?copy.all:copy.groups[id]);
     return '<button type="button" class="app-filter" data-app-group="'+escape(id)+
      '" aria-pressed="false">'+escape(caption)+'</button>';
    }).join('');
@@ -268,23 +275,19 @@ class VesaAppCentreExplorer {
    return terms.every(term=>text.includes(term));
   });
   this.renderFilters(code,copy);
-  const sections=GROUPS.map(group=>{
-   const chosen=matched.filter(app=>VesaAppCentreExplorer.groupOf(app.id)===group.id);
-   if(!chosen.length)return '';
-   const heading=copy.groups[group.id];
-   return '<section class="app-group" aria-labelledby="app-group-'+escape(group.id)+'">'+
-    '<h2 id="app-group-'+escape(group.id)+'">'+escape(heading)+'</h2><div class="app-grid">'+chosen.map(app=>{
-     const id=escape(app.id);
-     const route=app.route+(fragment&&app.id===routeId?'#'+fragment:'');
-     const task=fragment==='po-packing-check'&&app.id===routeId?PACKING_CHECK_TASK[code]:this.task(app,code);
-     return '<article class="app-tile" data-app-id="'+id+'">'+
-      '<a class="app-tile-open" href="'+escape(route)+'" aria-labelledby="app-task-'+id+' app-name-'+id+'">'+
-      VesaAppCentreExplorer.iconFor(app.id)+'<div class="app-tile-content"><h3 id="app-task-'+id+'">'+escape(task)+'</h3>'+
-      '<span class="app-tile-name" id="app-name-'+id+'">'+escape(this.displayName(app))+'</span>'+
-      '<p>'+escape(this.summary(app,code))+'</p></div>'+
-      '<span class="app-tile-arrow" aria-hidden="true">›</span></a></article>';
-    }).join('')+'</div></section>';
+  const priority=['tna','ppm','aql','purchase-order','costing','production-tracker','packing-container','shipment-documentation'];
+  const order=id=>priority.includes(id)?priority.indexOf(id):priority.length;
+  const tiles=matched.slice().sort((a,b)=>order(a.id)-order(b.id)).map(app=>{
+   const id=escape(app.id);
+   const route=app.route+(fragment&&app.id===routeId?'#'+fragment:'');
+   const task=fragment==='po-packing-check'&&app.id===routeId?PACKING_CHECK_TASK[code]:this.task(app,code);
+   return '<article class="app-tile" data-app-id="'+id+'" data-tint="'+escape(VesaAppCentreExplorer.groupOf(app.id))+'">'+
+    '<a class="app-tile-open" href="'+escape(route)+'" aria-labelledby="app-name-'+id+' app-task-'+id+'">'+
+    '<span class="app-tile-art">'+VesaAppCentreExplorer.iconFor(app.id)+'</span>'+
+    '<h3 class="app-tile-name" id="app-name-'+id+'">'+escape(this.displayName(app))+'</h3>'+
+    '<p id="app-task-'+id+'">'+escape(task)+'</p></a></article>';
   }).join('');
+  const sections=tiles?'<div class="app-grid">'+tiles+'</div>':'';
   this.catalogue.innerHTML=sections||(
    '<div class="app-empty"><h2>'+escape(copy.emptyTitle)+'</h2><p>'+escape(copy.emptyText)+
    '</p><button type="button" data-app-reset>'+escape(copy.reset)+'</button></div>');

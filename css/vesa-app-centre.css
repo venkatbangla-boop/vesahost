@@ -1,177 +1,40 @@
-/*
- * App Centre presentation only. The shared workspace stylesheet owns logo,
- * account, menus and themes. These rules affect no sibling route or data.
- */
-body.app-centre-page {
- margin:0;
- background:var(--vesa-bg,#f3f6fa);
- color:var(--vesa-text,#17263d);
- font-family:var(--vesa-font-body,system-ui,sans-serif);
-}
+/* App Centre only: the shared shell and theme remain unchanged. */
+body.app-centre-page {margin:0;background:var(--vesa-bg,#f6f8fc);color:var(--vesa-text,#17263d);font-family:var(--vesa-font-body,system-ui,sans-serif)}
 .app-centre-page main * {box-sizing:border-box}
-.app-centre-shell {
- width:min(1100px,calc(100% - 36px));
- margin:0 auto;
- padding:clamp(12px,2vw,26px) 0 48px;
- min-width:0;
-}
-.app-centre-hero {margin:0 0 14px}
-.app-centre-hero h1 {
- margin:0 0 6px;
- font-family:var(--vesa-font-heading,inherit);
- font-size:clamp(1.65rem,3vw,2.5rem);
- line-height:1.16;
- letter-spacing:-.03em;
-}
-.app-centre-lead {
- margin:0;
- color:var(--vesa-muted,#526176);
- font-size:.98rem;
- line-height:1.5;
-}
-.app-centre-tools {
- display:grid;
- grid-template-columns:minmax(0,1fr) minmax(164px,auto);
- align-items:end;
- gap:8px 16px;
- margin:0 0 14px;
-}
-.app-centre-search label {
- display:block;
- margin-bottom:6px;
- font-size:.88rem;
- font-weight:700;
-}
-.app-search-row {display:flex;gap:8px}
-.app-centre-search input {
- width:100%;
- min-width:0;
- min-height:46px;
- padding:9px 12px;
- border:1px solid var(--vesa-border,#c9d6e2);
- border-radius:9px;
- color:var(--vesa-text,#17263d);
- background:var(--vesa-field,#fff);
- font:inherit;
-}
+.app-centre-shell {width:min(1100px,calc(100% - 32px));margin:auto;padding:18px 0 48px;min-width:0}
+.app-centre-hero {margin-bottom:14px}
+.app-centre-hero h1 {margin:0 0 5px;font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.18;letter-spacing:-.035em}
+.app-centre-lead {margin:0;color:var(--vesa-muted,#526176);font-size:.9rem;line-height:1.45}
+.app-centre-tools {margin-bottom:12px}
+.app-centre-search label {display:block;margin-bottom:5px;font-size:.78rem;font-weight:700}
+.app-search-row {display:flex;gap:7px}
+.app-centre-search input,.app-clear,.app-filter,.app-empty button {min-height:44px;border:1px solid var(--vesa-border,#d9e4ee);border-radius:9px;background:var(--vesa-surface,#fff);color:inherit;font:inherit}
+.app-centre-search input {width:100%;min-width:0;padding:9px 12px;background:var(--vesa-field,#fff)}
 .app-centre-search input::placeholder {color:var(--vesa-muted,#526176)}
-.app-clear,.app-centre-categories summary,.app-filter,.app-empty button {
- min-height:44px;
- padding:8px 12px;
- border:1px solid var(--vesa-border,#c9d6e2);
- border-radius:9px;
- background:var(--vesa-surface,#fff);
- color:var(--vesa-text,#17263d);
- font:650 .875rem/1.35 var(--vesa-font-body,inherit);
- cursor:pointer;
-}
+.app-clear,.app-filter,.app-empty button {padding:6px 10px;font-size:.77rem;font-weight:700;cursor:pointer}
 .app-clear[hidden] {display:none}
-.app-centre-categories {grid-column:2;grid-row:1;min-width:0;max-width:310px}
-.app-centre-categories summary {min-height:46px;padding:12px;overflow-wrap:anywhere}
-.app-centre-categories[open] {display:contents}
-.app-centre-categories[open] summary {grid-column:2;grid-row:1}
-.app-filters {
- grid-column:1 / -1;
- display:flex;
- flex-wrap:wrap;
- gap:6px;
- padding-top:3px;
-}
-.app-filter.is-current,.app-empty button {
- border-color:var(--vesa-action,#0b6b6d);
- background:var(--vesa-action,#0b6b6d);
- color:var(--vesa-action-text,#fff);
-}
-.app-results {
- grid-column:1 / -1;
- margin:0;
- color:var(--vesa-muted,#526176);
- font-size:.8rem;
- line-height:1.4;
-}
-.app-catalogue {display:block;min-width:0}
-.app-group {margin:0 0 20px;min-width:0}
-.app-group h2 {
- margin:0 0 9px;
- font-size:1.06rem;
- line-height:1.3;
- letter-spacing:-.01em;
- font-weight:750;
-}
-.app-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.app-tile {min-width:0;min-height:0}
-.app-tile-open {
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- height:100%;
- /* A two-line result fits without reducing the link hit area. */
- min-height:72px;
- padding:8px 12px;
- border:1px solid var(--vesa-border,#d5dce6);
- border-radius:14px;
- background:var(--vesa-surface,#fff);
- color:var(--vesa-text,#17263d);
- text-decoration:none;
-}
-.app-tile-open:hover {border-color:var(--vesa-action,#0b6b6d)}
-/* Reserve an art slot inside the native link. Names and descriptions remain text. */
-.app-tile-icon {
- flex:none;
- width:54px;
- height:54px;
- object-fit:contain;
-}
-.app-tile-content {flex:1;min-width:0;overflow-wrap:anywhere}
-.app-tile h3 {display:inline;margin:0;font-size:1rem;font-weight:750;line-height:1.35}
-.app-tile-name {
- display:inline-block;
- margin-inline-start:7px;
- font-size:.74rem;
- font-weight:700;
- color:var(--vesa-muted,#526176);
-}
-.app-tile p {
- margin:4px 0 0;
- color:var(--vesa-muted,#526176);
- font-size:.84rem;
- line-height:1.42;
-}
-.app-tile-arrow {
- flex:none;
- font-size:1.6rem;
- line-height:1;
- font-weight:500;
- color:var(--vesa-action,#0b6b6d);
-}
-.app-empty {
- max-width:520px;
- margin:18px auto;
- padding:27px 16px;
- text-align:center;
- border:1px dashed var(--vesa-border,#c9d6e2);
- border-radius:10px;
- background:var(--vesa-surface,#fff);
-}
+.app-centre-directory {display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;margin:14px 0 4px}
+.app-centre-directory h2 {margin:0;font-size:1.08rem}
+.app-results {margin:0;color:var(--vesa-muted,#526176);font-size:.76rem}
+.app-filters {display:flex;gap:6px;flex-wrap:wrap;padding:4px;margin-inline:-4px}
+.app-filter {flex:none;white-space:nowrap}
+.app-filter.is-current,.app-empty button {background:var(--vesa-action,#193451);border-color:var(--vesa-action,#193451);color:var(--vesa-action-text,#fff)}
+.app-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.app-tile {min-width:0;display:flex}
+.app-tile-open {display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;text-align:center;gap:4px;padding:7px 6px 10px;border:1px solid var(--vesa-border,#d9e4ee);border-radius:12px;background:var(--vesa-surface,#fff);color:inherit;text-decoration:none}
+.app-tile-open:hover {border-color:var(--vesa-action,#193451)}
+.app-tile-art {width:100%;min-height:74px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--vesa-surface,#fff) 83%,#7299ce)}
+.app-tile[data-tint="planning"] .app-tile-art {background:color-mix(in srgb,var(--vesa-surface,#fff) 84%,#73a7a0)}
+.app-tile[data-tint="orders"] .app-tile-art {background:color-mix(in srgb,var(--vesa-surface,#fff) 87%,#ab89cc)}
+.app-tile:nth-child(3n+2) .app-tile-art {background:color-mix(in srgb,var(--vesa-surface,#fff) 87%,#d7978a)}
+.app-tile-icon {display:block;width:clamp(54px,16.5vw,68px);height:clamp(54px,16.5vw,68px);object-fit:contain}
+.app-tile-name,.app-tile p {margin:0;max-width:100%;overflow-wrap:anywhere;line-height:1.3}
+.app-tile-name {font-size:.79rem;font-weight:750;padding-top:4px}
+.app-tile p {font-size:.72rem;color:var(--vesa-muted,#526176)}
+.app-empty {max-width:520px;margin:18px auto;padding:24px 16px;text-align:center;border:1px dashed var(--vesa-border,#d9e4ee);border-radius:10px;background:var(--vesa-surface,#fff)}
 .app-empty h2 {margin:0 0 5px;font-size:1.2rem}
 .app-empty p {margin:0 0 13px;color:var(--vesa-muted,#526176)}
-.app-centre-page main :where(a,button,input,summary):focus-visible {
- outline:3px solid var(--vesa-focus,#c8a33a);
- outline-offset:3px;
-}
-@media(max-width:680px) {
- .app-centre-shell {width:calc(100% - 28px);padding-bottom:46px}
- .app-centre-hero {margin-bottom:10px}
- .app-centre-tools {grid-template-columns:minmax(0,1fr);margin-bottom:10px}
- .app-centre-categories,.app-centre-categories[open] summary {grid-column:1;grid-row:auto;max-width:none}
- .app-centre-categories summary {min-height:44px;padding:11px}
- .app-grid {grid-template-columns:1fr}
- .app-tile-open {gap:8px}
- .app-tile-icon {width:44px;height:44px}
- .app-group {margin-bottom:16px}
-}
-@media print {
- .app-centre-tools,.app-centre-page .vesa-workspace,.app-tile-arrow {display:none!important}
- .app-tile {break-inside:avoid}
-}
+.app-centre-page main :where(a,button,input):focus-visible {outline:2px solid var(--vesa-focus,#a47715);outline-offset:2px}
+@media(min-width:580px){.app-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+@media(min-width:940px){.app-grid {grid-template-columns:repeat(6,minmax(0,1fr))}.app-tile-art {min-height:86px}.app-tile-name {font-size:.9rem}.app-tile p {font-size:.8rem}}
+@media print {.app-centre-tools,.app-centre-page .vesa-workspace {display:none!important}.app-tile {break-inside:avoid}}

@@ -6,12 +6,12 @@
   <title>App Centre | VESA Enterprise Inc</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="/css/vesa-app-centre.css?v=20261202-approved-3d-icons">
+  <link rel="stylesheet" href="/css/vesa-app-centre.css?v=option2-grid-v1">
   <script src="/js/preferences.js?v=20261015-costing-demo&amp;release=20261130-operations-v1"></script>
   <script src="/js/auth.js"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
   <script src="/js/app-catalogue.js?v=20261018-egenva-v2&amp;rollback=20261019-20&amp;release=20261130-operations-v1"></script>
-  <script src="/js/vesa-app-centre.js?v=20261202-approved-3d-icons"></script>
+  <script src="/js/vesa-app-centre.js?v=option2-grid-v1"></script>
 </head>
 <body class="app-centre-page">
   <script>VesaAuth.requireAuth();</script>
@@ -29,11 +29,12 @@
           <button id="appClear" class="app-clear" data-centre-copy="clear" type="button" hidden>Clear</button>
         </div>
       </div>
-      <details class="app-centre-categories" id="appCategories">
-        <summary id="appCategoryLabel">Browse by category</summary>
-        <div id="appFilters" class="app-filters" role="group" aria-label="Filter applications"></div>
-      </details>
-      <p id="appResults" class="app-results" role="status" aria-live="polite"></p>
+      <div class="app-centre-directory">
+        <h2 data-centre-copy="directory">All apps</h2>
+        <p id="appResults" class="app-results" role="status" aria-live="polite"></p>
+      </div>
+      <span id="appCategoryLabel" hidden>Browse by category</span>
+      <div id="appFilters" class="app-filters" role="group" aria-label="Filter applications"></div>
     </div>
     <section class="app-catalogue" aria-label="Applications" id="appCatalogue" tabindex="-1">
       <p role="status">Opening applications…</p>
