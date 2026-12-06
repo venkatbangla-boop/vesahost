@@ -30,11 +30,13 @@ const ASSETS=[
   './apps/factory-capacity/',
   './apps/factory-capacity/index.html',
   './apps/factory-capacity/assets/capacity.css',
+  './apps/factory-capacity/assets/capacity.css?v=20261206-capacity-week',
   './apps/factory-capacity/assets/capacity.css?v=20261203-capacity-contrast',
   './apps/factory-capacity/src/domain/capacity-ledger.js',
   './apps/factory-capacity/src/data/capacity-store.js',
   './apps/factory-capacity/src/i18n/capacity-copy.js',
   './apps/factory-capacity/src/application/capacity-workspace.js',
+  './apps/factory-capacity/src/application/capacity-workspace.js?v=20261206-capacity-week',
   './apps/factory-capacity/src/bootstrap.js',
   './apps/freight-booking/',
   './apps/freight-booking/index.html',
@@ -348,7 +350,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/shipment-documentation/' || path === '/apps/shipment-documentation/index.html');
   const isProductionNavigation = isNavigation && (path === '/apps/production-tracker' ||
     path === '/apps/production-tracker/' || path === '/apps/production-tracker/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isCapacityNavigation = isNavigation && (path === '/apps/factory-capacity' ||
+    path === '/apps/factory-capacity/' || path === '/apps/factory-capacity/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -363,7 +367,8 @@ self.addEventListener('fetch', event => {
           (isPurchaseOrderNavigation && await cache.match('/apps/purchase-order/')) ||
           (isPackingNavigation && await cache.match('/apps/packing-container/')) ||
           (isShipmentNavigation && await cache.match('/apps/shipment-documentation/')) ||
-          (isProductionNavigation && await cache.match('/apps/production-tracker/')) || Response.error();
+          (isProductionNavigation && await cache.match('/apps/production-tracker/')) ||
+          (isCapacityNavigation && await cache.match('/apps/factory-capacity/')) || Response.error();
       })
     );
     return;

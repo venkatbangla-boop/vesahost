@@ -287,9 +287,10 @@
       const summary='<section class="cap-card cap-week"><label for="capWeekSelect">'+h('weeks')+'</label><select id="capWeekSelect">'+options+'</select>'+
         '<div class="cap-section-head"><h2 id="capWeekHeading" tabindex="-1">'+e(week.factory)+' <small>'+e(week.start)+'</small></h2>'+this.actionButton('add-booking','addBooking',{primary:true})+'</div>'+
         '<p class="cap-source"><strong>'+h(known?'known':'unknown')+'</strong>'+((week.evidenceDate||week.source)?' · '+e([week.evidenceDate,week.source].filter(Boolean).join(' · ')):'')+'</p>'+
+        ((!known||totals.shortage)?'<p class="cap-notice cap-warning">'+(!known?h('noEvidence'):e(this.t('above',totals.shortage)))+'</p>':'')+
         '<dl class="cap-metrics">'+metrics+'</dl>'+
-        '<p class="cap-notice'+(!known||totals.shortage?' cap-warning':'')+'">'+(!known?h('noEvidence'):totals.shortage?e(this.t('above',totals.shortage)):h('confirmedNote'))+'</p>'+
-        '<div class="cap-actions">'+this.actionButton('edit-week','editWeek')+
+        ((known&&!totals.shortage)?'<p class="cap-source">'+h('confirmedNote')+'</p>':'')+
+        '<div class="cap-actions cap-week-actions">'+this.actionButton('edit-week','editWeek')+
         this.actionButton('report','report')+this.actionButton('print','print')+this.actionButton('export','export')+'</div></section>';
       const bookings='<section class="cap-card cap-bookings"><h2>'+h('bookings')+'</h2>'+
         '<p class="cap-local">'+h('guidance')+'</p>'+
