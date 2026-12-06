@@ -180,10 +180,11 @@ class SamplingWorkspace {
  journey(t){
   const cards=SamplingWorkspace.steps.map((name,index)=>{
    const hint='journey'+name.charAt(0).toUpperCase()+name.slice(1);
-   return '<article class="sa-journey-card"><span class="sa-journey-step">'+String(index+1).padStart(2,'0')+
-    '</span><h3>'+t(name)+'</h3><p>'+t(hint)+'</p>'+
-    '<button type="button" class="sa-btn" data-action="preview" data-id="'+this.escape(name)+
-    '" aria-label="'+t('journeyOpen')+' · '+t(name)+'">'+t('journeyOpen')+'</button></article>';
+   return '<button type="button" class="sa-btn sa-journey-card" data-action="preview" data-id="'+this.escape(name)+
+    '" aria-label="'+t('journeyOpen')+' · '+t(name)+'" aria-describedby="saPracticeHint'+index+'">'+
+    '<span class="sa-journey-step" aria-hidden="true">'+String(index+1).padStart(2,'0')+'</span>'+
+    '<span class="sa-journey-label"><strong>'+t(name)+'</strong><small id="saPracticeHint'+index+'">'+t(hint)+'</small></span>'+
+    '<span class="sa-journey-arrow" aria-hidden="true">→</span></button>';
   });
   return '<section class="sa-card" aria-labelledby="saJourneyTitle"><h2 id="saJourneyTitle">'+t('journeyTitle')+
    '</h2><p class="sa-note">'+t('journeyLead')+'</p><div class="sa-journey">'+cards.join('')+'</div></section>';

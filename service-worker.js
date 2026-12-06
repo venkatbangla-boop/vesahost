@@ -63,13 +63,16 @@ const ASSETS=[
   './apps/sampling-approval/',
   './apps/sampling-approval/index.html',
   './apps/sampling-approval/assets/sampling-approval.css',
+  './apps/sampling-approval/assets/sampling-approval.css?v=20261206-sampling-practice',
   './apps/sampling-approval/assets/sampling-approval.css?v=20261203-sampling-readability',
   './apps/sampling-approval/src/bootstrap.js',
   './apps/sampling-approval/src/domain/sampling-engine.js',
   './apps/sampling-approval/src/data/local-record-port.js',
   './apps/sampling-approval/src/reports/report-model.js',
   './apps/sampling-approval/src/i18n/app-copy.js',
+  './apps/sampling-approval/src/i18n/app-copy.js?v=20261206-sampling-practice',
   './apps/sampling-approval/src/application/workspace-controller.js',
+  './apps/sampling-approval/src/application/workspace-controller.js?v=20261206-sampling-practice',
   './apps/fabric-trims/',
   './apps/fabric-trims/index.html',
   './apps/fabric-trims/assets/fabric-trims.css',
@@ -365,7 +368,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/product-development/' || path === '/apps/product-development/index.html');
   const isTechPackNavigation = isNavigation && (path === '/apps/tech-pack-spec' ||
     path === '/apps/tech-pack-spec/' || path === '/apps/tech-pack-spec/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isSamplingNavigation = isNavigation && (path === '/apps/sampling-approval' ||
+    path === '/apps/sampling-approval/' || path === '/apps/sampling-approval/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -386,7 +391,8 @@ self.addEventListener('fetch', event => {
           (isCommissionNavigation && await cache.match('/apps/order-commission/')) ||
           (isLcNavigation && await cache.match('/apps/lc-payment/')) ||
           (isProductDevelopmentNavigation && await cache.match('/apps/product-development/')) ||
-          (isTechPackNavigation && await cache.match('/apps/tech-pack-spec/')) || Response.error();
+          (isTechPackNavigation && await cache.match('/apps/tech-pack-spec/')) ||
+          (isSamplingNavigation && await cache.match('/apps/sampling-approval/')) || Response.error();
       })
     );
     return;

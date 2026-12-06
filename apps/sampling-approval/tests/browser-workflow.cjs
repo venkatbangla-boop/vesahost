@@ -58,6 +58,13 @@ class SamplingBrowserProof{
    const previews=page.locator('.sa-journey [data-action="preview"]');
    const noRequest=()=>page.evaluate(()=>Object.keys(localStorage).every(k=>!k.startsWith('vesa.sampling-approval.records.v1.')));
    assert.equal(await previews.count(),7);
+   const labels=await previews.evaluateAll(buttons=>buttons.map(button=>[
+     button.getAttribute('aria-label'),
+     document.getElementById(button.getAttribute('aria-describedby'))?.textContent,
+   ]));
+   assert.equal(new Set(labels.map(([label])=>label)).size,7);
+   assert(labels.every(([label,hint])=>label&&hint),'Practice rows retain distinct names and their hints.');
+
    assert(await noRequest(),'No local request before practice');
    fs.mkdirSync(out,{recursive:true});
    for(const width of [320,390,1440]){
@@ -256,7 +263,7 @@ class SamplingBrowserProof{
    await page.screenshot({path:path.join(out,'sampling-app04-mobile.png')});
    await page.setViewportSize({width:1280,height:900});
    for(const [language,word] of [['en','Buyer Categories'],['bn','ক্রেতার স্যাম্পল বিভাগ'],
-    ['hi','खरीदार सैंपल श्रेणी'],['ta','Buyer Categories']]){
+    ['hi','खरीदार सैंपल श्रेणी'],['ta','Buyer Categories'],['es','Categorías del comprador']]){
     const records=JSON.stringify(await saved());
     await page.locator('[data-vesa-user]').click();
     const settings=page.locator('[data-vesa-settings]');
@@ -265,8 +272,8 @@ class SamplingBrowserProof{
     await page.keyboard.press('Escape');await settings.waitFor({state:'hidden'});
     assert.match(await page.locator('.sa-tabs').innerText(),new RegExp(word));
     await action('home');
-    const headings={en:'Explore seven sampling and approval steps',bn:'স্যাম্পলিং ও অনুমোদনের সাত ধাপ',
-      hi:'सैंपलिंग और मंजूरी के सात चरण',ta:'Sampling & Approval — ஏழு வேலைப் பகுதிகள்'};
+    const headings={en:'Practice with a sample request',bn:'স্যাম্পলিং ও অনুমোদনের সাত ধাপ',
+      hi:'सैंपलिंग और मंजूरी के सात चरण',ta:'Sampling & Approval — ஏழு வேலைப் பகுதிகள்',es:'Practica con una solicitud de muestra'};
     assert.equal(await page.locator('#saJourneyTitle').innerText(),headings[language]);
     assert.equal(await page.locator('.sa-journey [data-action="preview"]').count(),7);
     await action('continue');
