@@ -85,3 +85,11 @@
 @media screen{
  #laMain .la-warning,#laDialog .la-warning{color:var(--ink,#17263d)}
 }
+
+.la-journey .la-practice-row {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;align-content:center;gap:8px;width:100%;min-width:0;min-height:56px;padding:9px 11px;text-align:start;white-space:normal;background:var(--look-surface,#eef3f9);border-radius:10px}
+.la-journey .la-practice-row:hover {border-color:var(--blue,#214dcc)}
+.la-journey-step {font-size:.76rem;font-weight:800;color:var(--muted,#526176)}
+.la-journey-label {display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.la-journey-label small {font-size:.8rem;line-height:1.35;font-weight:400;color:var(--muted,#526176)}
+.la-journey-arrow {color:var(--blue,#214dcc)}
+@media(max-width:470px){.la-journey{gap:6px}}

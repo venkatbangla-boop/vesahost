@@ -228,7 +228,7 @@ async function run(){
   await page.waitForFunction(()=>document.activeElement?.dataset?.action==='new');
   await act('continue');
   await page.setViewportSize({width:1280,height:900});
-  const labels=[['en','Artwork Revisions'],['bn','আর্টওয়ার্ক সংস্করণ'],['hi','आर्टवर्क संस्करण'],['ta','Artwork பதிப்புகள்']];
+  const labels=[['en','Artwork Revisions'],['bn','আর্টওয়ার্ক সংস্করণ'],['hi','आर्टवर्क संस्करण'],['ta','Artwork பதிப்புகள்'],['es','Revisiones del diseño']];
   for(const [language,label] of labels){
    const oldData=JSON.stringify(await records());
    await page.locator('[data-vesa-user]').click();const settings=page.locator('[data-vesa-settings]');
@@ -237,12 +237,12 @@ async function run(){
    await page.keyboard.press('Escape');await settings.waitFor({state:'hidden'});
    assert((await page.locator('.la-tabs').innerText()).includes(label),'Missing localized artwork tabs for '+language);
    await act('home');
-   const expected={en:'Explore seven label and artwork steps',bn:'লেবেল ও আর্টওয়ার্কের সাতটি ধাপ',
-    hi:'लेबल और आर्टवर्क के सात चरण',ta:'Label & Artwork — ஏழு வேலைப் பகுதிகள்'};
+   const expected={en:'Practice with sample artwork',bn:'লেবেল ও আর্টওয়ার্কের সাতটি ধাপ',
+    hi:'लेबल और आर्टवर्क के सात चरण',ta:'Label & Artwork — ஏழு வேலைப் பகுதிகள்',es:'Practica con un diseño de ejemplo'};
    assert.equal(await page.locator('#laJourneyTitle').innerText(),expected[language]);
    assert.equal(await page.locator('.la-journey [data-action="guided-preview"]').count(),7);
    await act('continue');
-   assert.equal(JSON.stringify(await records()),oldData,'Four languages and Home/Continue preserve original evidence');
+   assert.equal(JSON.stringify(await records()),oldData,'Five languages and Home/Continue preserve original evidence');
   }
   await act('home');await act('new');await page.locator('#laDialog[open]').waitFor();
   await page.keyboard.press('Escape');await page.locator('#laDialog[open]').waitFor({state:'hidden'});

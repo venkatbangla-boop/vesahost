@@ -161,10 +161,11 @@ class ArtworkWorkspace{
   */
  journey(t){
   const cards=ArtworkWorkspace.steps.map(([step,hint],index)=>
-   '<article class="la-journey-card"><span class="la-journey-step">'+String(index+1).padStart(2,'0')+
-   '</span><h3>'+t(step)+'</h3><p>'+t(hint)+'</p>'+
-   '<button class="la-btn" type="button" data-action="guided-preview" data-id="'+this.e(step)+
-   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+t('journeyOpen')+'</button></article>');
+   '<button type="button" class="la-btn la-practice-row" data-action="guided-preview" data-id="'+this.e(step)+
+   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'" aria-describedby="laPracticeHint'+index+'">'+
+   '<span class="la-journey-step" aria-hidden="true">'+String(index+1).padStart(2,'0')+'</span>'+
+   '<span class="la-journey-label"><strong>'+t(step)+'</strong><small id="laPracticeHint'+index+'">'+t(hint)+'</small></span>'+
+   '<span class="la-journey-arrow" aria-hidden="true">→</span></button>');
   return '<section class="la-card" aria-labelledby="laJourneyTitle"><h2 id="laJourneyTitle">'+t('journeyTitle')+
    '</h2><p class="la-note">'+t('journeyLead')+'</p><div class="la-journey">'+cards.join('')+'</div></section>';
  }

@@ -131,6 +131,7 @@ const ASSETS=[
   './apps/label-artwork-approval/',
   './apps/label-artwork-approval/index.html',
   './apps/label-artwork-approval/assets/label-artwork-approval.css',
+  './apps/label-artwork-approval/assets/label-artwork-approval.css?v=20261206-label-practice',
   './apps/label-artwork-approval/assets/label-artwork-approval.css?v=20261203-label-notice',
   './apps/label-artwork-approval/src/bootstrap.js',
   './apps/label-artwork-approval/src/domain/label-spec.js',
@@ -141,7 +142,9 @@ const ASSETS=[
   './apps/label-artwork-approval/src/data/local-record-port.js',
   './apps/label-artwork-approval/src/reports/report-model.js',
   './apps/label-artwork-approval/src/i18n/app-copy.js',
+  './apps/label-artwork-approval/src/i18n/app-copy.js?v=20261206-label-practice',
   './apps/label-artwork-approval/src/application/workspace-controller.js',
+  './apps/label-artwork-approval/src/application/workspace-controller.js?v=20261206-label-practice',
   './apps/buyer-crm/',
   './apps/buyer-crm/index.html',
   './apps/buyer-crm/assets/buyer-crm.css',
@@ -375,7 +378,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/sampling-approval/' || path === '/apps/sampling-approval/index.html');
   const isFabricTrimsNavigation = isNavigation && (path === '/apps/fabric-trims' ||
     path === '/apps/fabric-trims/' || path === '/apps/fabric-trims/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isLabelNavigation = isNavigation && (path === '/apps/label-artwork-approval' ||
+    path === '/apps/label-artwork-approval/' || path === '/apps/label-artwork-approval/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || isLabelNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -398,7 +403,8 @@ self.addEventListener('fetch', event => {
           (isProductDevelopmentNavigation && await cache.match('/apps/product-development/')) ||
           (isTechPackNavigation && await cache.match('/apps/tech-pack-spec/')) ||
           (isSamplingNavigation && await cache.match('/apps/sampling-approval/')) ||
-          (isFabricTrimsNavigation && await cache.match('/apps/fabric-trims/')) || Response.error();
+          (isFabricTrimsNavigation && await cache.match('/apps/fabric-trims/')) ||
+          (isLabelNavigation && await cache.match('/apps/label-artwork-approval/')) || Response.error();
       })
     );
     return;
