@@ -48,3 +48,6 @@ The screenshot shows the expanded Android menu pushing the first app row below m
 
 ### PPM reopen evidence (02:06 Dhaka)
 A synthetic PPM seeded through the local repository with recorded GO and a required Pending approval was saved, browser reloaded, and reopened through the existing controller at 390px. Recorded decision remained GO; recalculated GO and CONDITIONAL GO were both false. This proves the distinction in local record state, not the exact rendered PDF or authorization. Next isolate report wording and Undo. No real records or live site changes.
+
+### PPM release PDF evidence (02:16 Dhaka)
+On an isolated 390px Chromium replay of the synthetic reopened record, the actual PR07 PDF renderer emitted `Decision: GO`, `Draft`, `None recorded` for signers, and an authentication note, while current computed GO and conditional readiness were false. It did not emit a separate effective HOLD row. The PDF blob was valid and the record remained unchanged. Round 3 submitted to define separate historical, readiness and authority fields; no deployment.
