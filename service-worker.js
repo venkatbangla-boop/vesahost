@@ -81,6 +81,7 @@ const ASSETS=[
   './apps/shipment-documentation/',
   './apps/shipment-documentation/index.html',
   './apps/shipment-documentation/assets/shipment-documentation.css',
+  './apps/shipment-documentation/assets/shipment-documentation.css?v=20261206-compact-home',
   './apps/shipment-documentation/assets/shipment-documentation.css?v=20261203-ship-mobile-notice',
   './apps/shipment-documentation/src/bootstrap.js',
   './apps/shipment-documentation/src/domain/shipment-engine.js',
@@ -88,6 +89,7 @@ const ASSETS=[
   './apps/shipment-documentation/src/reports/report-model.js',
   './apps/shipment-documentation/src/i18n/app-copy.js',
   './apps/shipment-documentation/src/application/workspace-controller.js',
+  './apps/shipment-documentation/src/application/workspace-controller.js?v=20261206-compact-home',
   './apps/production-tracker/',
   './apps/production-tracker/index.html',
   './apps/production-tracker/assets/production-tracker.css',
@@ -340,7 +342,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/purchase-order/' || path === '/apps/purchase-order/index.html');
   const isPackingNavigation = isNavigation && (path === '/apps/packing-container' ||
     path === '/apps/packing-container/' || path === '/apps/packing-container/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isShipmentNavigation = isNavigation && (path === '/apps/shipment-documentation' ||
+    path === '/apps/shipment-documentation/' || path === '/apps/shipment-documentation/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -353,7 +357,8 @@ self.addEventListener('fetch', event => {
         return (await cache.match(event.request)) || (isHomeNavigation && await cache.match('./index.html')) ||
           (isPublicAqlNavigation && await cache.match('/aql-table/')) ||
           (isPurchaseOrderNavigation && await cache.match('/apps/purchase-order/')) ||
-          (isPackingNavigation && await cache.match('/apps/packing-container/')) || Response.error();
+          (isPackingNavigation && await cache.match('/apps/packing-container/')) ||
+          (isShipmentNavigation && await cache.match('/apps/shipment-documentation/')) || Response.error();
       })
     );
     return;

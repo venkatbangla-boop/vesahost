@@ -3,6 +3,13 @@
  */
 (function(root){
 'use strict';
+const HOME_NOTICE=Object.freeze({
+ en:'Demo: use sample data only. Drafts are not customs, bank or carrier documents. Sign-in is not secure.',
+ bn:'ডেমো: শুধু নমুনা তথ্য ব্যবহার করুন। খসড়া কাস্টমস, ব্যাংক বা বাহকের নথি নয়। সাইন-ইন নিরাপদ নয়।',
+ hi:'डेमो: केवल नमूना डेटा इस्तेमाल करें। ड्राफ्ट कस्टम, बैंक या वाहक का दस्तावेज़ नहीं है। साइन-इन सुरक्षित नहीं है।',
+ ta:'டெமோ: மாதிரி தரவை மட்டும் பயன்படுத்தவும். Draft என்பது customs, bank அல்லது carrier ஆவணம் அல்ல. Login பாதுகாப்பானதல்ல.',
+ es:'Demo: usa solo datos de ejemplo. Los borradores no son documentos de aduana, del banco ni del transportista. El inicio de sesión no es seguro.'
+});
 class ShipmentWorkspace {
  // The app controller owns stage navigation. Source approvals remain domain-owned.
  static steps=Object.freeze([
@@ -60,7 +67,7 @@ class ShipmentWorkspace {
   if(!Shell){this.main.textContent='VESA shared workspace unavailable.';return;}
   const session=root.VesaAuth?.session?.()||{};
   this.shell=new Shell({root:document.body,
-   descriptor:{id:'shipment-documentation',name:'VESA Shipment & Documentation 360',
+   descriptor:{id:'shipment-documentation',name:'Shipment 360',
     route:'/apps/shipment-documentation/',contentTarget:'#sdMain',
     userLabel:session.name||session.email||'',userRole:session.role||'',
     savedState:'Unsaved changes'},callbacks:{menu:name=>this.menu(name)}});
@@ -201,11 +208,9 @@ class ShipmentWorkspace {
   * No storage, AQL, customs, carrier, buyer or bank approval is produced.
   */
  journey(t){
-  const cards=ShipmentWorkspace.steps.map(([step,hint],index)=>
-   '<article class="sd-journey-card"><span class="sd-journey-step">'+String(index+1).padStart(2,'0')+
-   '</span><h3>'+t(step)+'</h3><p>'+t(hint)+'</p>'+
-   '<button class="sd-btn" type="button" data-action="preview" data-id="'+this.e(step)+
-   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+t('journeyOpen')+'</button></article>');
+  const cards=ShipmentWorkspace.steps.map(([step])=>
+   '<button class="sd-btn sd-practice-link" type="button" data-action="preview" data-id="'+this.e(step)+
+   '" aria-label="'+t('journeyOpen')+': '+t(step)+'">'+t(step)+'</button>');
   return '<section class="sd-card" aria-labelledby="sdJourneyTitle"><h2 id="sdJourneyTitle">'+t('journeyTitle')+
    '</h2><p class="sd-note">'+t('journeyLead')+'</p><div class="sd-journey">'+cards.join('')+'</div></section>';
  }
@@ -215,10 +220,12 @@ class ShipmentWorkspace {
    t('lead')+'</p><p class="sd-alert">'+t('notice')+'</p></section>';
   if(!this.current){
    const saved=this.store.list();
-   this.main.innerHTML=banner+'<section class="sd-card"><div class="sd-actions">'+
-    this.button('new','new',true)+this.button('continue','continue')+
+   const notice=HOME_NOTICE[this.C.lang()]||HOME_NOTICE.en;
+   this.main.innerHTML='<section class="sd-card sd-home"><h1>'+t('title')+'</h1><div class="sd-actions">'+
+    this.button('new','new',true)+this.button('continue','continue',false,null,!saved.length)+
     this.button('upload','upload')+this.button('practice','practice')+'</div>'+
-    '<h2>'+t('openRecords')+'</h2>'+
+    '<p class="sd-alert sd-home-notice">'+e(notice)+'</p></section>'+
+    '<section class="sd-card"><h2>'+t('openRecords')+'</h2>'+
     (saved.length?saved.map(s=>'<div class="sd-record"><span><b>'+e(s.poNo)+'</b> · '+
        e(s.invoiceNo)+'<small>Revision '+e(s.revision)+'</small></span>'+
        this.button('open-record','open',false,s.id)+'</div>').join(''):
@@ -247,12 +254,12 @@ class ShipmentWorkspace {
   const e=v=>this.e(v??this.tr('needs')),t=k=>e(this.tr(k)),mut=p.mode==='local',
     title=(k,button)=>'<div class="sd-actions"><h2>'+t(k)+'</h2>'+button+'</div>',
     tile=(v,k)=>'<div class="sd-tile"><strong>'+e(v)+'</strong><small>'+t(k)+'</small></div>';
-  if(section==='summary')return '<section class="sd-card">'+title('summary',
+  if(section==='summary')return '<section class="sd-card sd-quantity-summary">'+title('summary',
     this.button('header','header',false,null,!mut))+
    '<div class="sd-grid">'+tile(cal.invoiceQty,'invoicePieces')+
+    tile(cal.packingQty,'packingPieces')+tile(cal.dispatchedQty,'dispatched')+
     tile(cal.invoiceAmount+' '+p.header.currency,'invoiceValue')+
-    tile(cal.packingQty,'packingPieces')+tile(cal.cartonCount,'cartons')+
-    tile(cal.dispatchedQty,'dispatched')+tile(cal.release,'sourceHold')+'</div>'+
+    tile(cal.cartonCount,'cartons')+tile(cal.release,'sourceHold')+'</div>'+
     '<div class="sd-actions">'+this.button('add-line','addLine',false,null,!mut)+
       this.button('add-carton','addCarton',false,null,!mut)+
       this.button('review-packing','packingReview',false,null,!mut)+

@@ -103,3 +103,16 @@
 @media screen{
  #sdMain .sd-alert,#sdDialog .sd-alert{color:var(--ink,#17263d)}
 }
+
+@media screen {
+ body:has(.sd-home) .vesa-workspace__saved {display:none}
+ .sd-home .sd-actions {max-width:660px;gap:7px}
+ .sd-home .sd-home-notice {margin:9px 0 0;font-size:.875rem;line-height:1.45;white-space:normal}
+ .sd-journey .sd-practice-link {width:100%;text-align:start}
+}
+@media screen and (max-width:480px) {
+ .sd-home .sd-actions,.sd-journey,.sd-quantity-summary .sd-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .sd-home .sd-btn,.sd-practice-link {padding:8px 7px}
+ .sd-quantity-summary .sd-tile {padding:8px 10px}
+ .sd-quantity-summary .sd-tile strong {font-size:1rem}
+}
