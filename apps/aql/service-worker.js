@@ -1,4 +1,4 @@
-const CACHE = 'vesa-aql-2026-12-06-compact-home';
+const CACHE = 'vesa-aql-2026-12-06-direct-app-centre';
 const ASSETS = [
   './',
   './index.html',

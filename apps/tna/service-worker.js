@@ -13,7 +13,7 @@
  */
 class TnaOfflineBundle {
   // Keep the print header stylesheet in the complete versioned offline bundle.
-  static VERSION='20261206-compact-home';
+  static VERSION='20261206-direct-app-centre';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',

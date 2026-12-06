@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>VESA Administration</title>
+<link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09"><link rel="stylesheet" href="/css/vesa-login.css?v=20261125-login-gif-fit"><script src="/js/auth.js"></script>
+</head><body class="vesa-login-page"><main class="auth-card" style="max-width:28rem;margin:3rem auto;padding:1.5rem">
+<h1>Administration</h1><form id="adminForm" class="auth-form"><label for="userId">User ID</label><input id="userId" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit" class="btn primary">Sign in</button></form><p id="notice" role="status"></p><a href="/apps/">Back to App Centre</a>
+<script>
+const form=document.getElementById('adminForm');
+if(VesaAuth.session()?.role==='admin')location.replace('/admin/');
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=form.querySelector('button');
+  if(button.disabled)return;
+  button.disabled=true;
+  try{
+    const user=await VesaAuth.login(document.getElementById('userId').value,document.getElementById('password').value);
+    location.replace(user.role==='admin'?'/admin/':'/apps/');
+  }catch(error){
+    document.getElementById('notice').textContent=error.message;
+    button.disabled=false;
+  }
+});
+</script></main></body></html>

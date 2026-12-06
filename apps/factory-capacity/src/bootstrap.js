@@ -4,8 +4,7 @@
  */
 (function start(root) {
   'use strict';
-  const user = root.VesaAuth?.session?.();
-  if (!user?.email) return; // Shared auth guard handles a logged-out route.
+  const user = root.VesaAuth?.session?.() || {email:"guest-capacity@local.invalid",name:"Guest",role:""};
   new root.VesaCapacityWorkspace({root, user, ledger:root.VesaCapacityLedger,
     store:new root.VesaCapacityStore(root.VesaCapacityLedger,user.email), copy:root.VesaCapacityCopy}).start();
 })(globalThis);

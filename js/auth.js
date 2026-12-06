@@ -84,16 +84,28 @@
     if(s?.email)writeEvent(reason,s.email);
     localStorage.removeItem(SESSION_KEY);
   }
+  // These are synthetic showcase pages, not authenticated accounts.
+  // A new catalogue entry stays outside public access until explicitly reviewed.
+  const publicDemoPaths=new Set([
+    'aql','buyer-crm','chess-360','claims-disputes','costing','fabric-supplier-comparison',
+    'fabric-trims','factory-capacity','factory-vendor','freight-booking','label-artwork-approval',
+    'lc-payment','packing-container','ppm','product-development','production-tracker',
+    'purchase-order','sampling-approval','shipment-documentation','tech-pack-spec','tna'
+  ].map(app=>'/apps/'+app+'/'));
   function requireAuth(){
     const s=session();
     if(s)return s;
-    const next=encodeURIComponent(location.pathname+location.search+location.hash);
-    location.replace(`/login/?next=${next}`);
+    const path=location.pathname.replace(/index\.html$/,'').replace(/\/?$/,'/');
+    if(path==='/apps/'||publicDemoPaths.has(path))return null;
+    location.replace('/apps/');
     return null;
   }
   function requireAdmin(){
-    const s=requireAuth();
-    if(!s)return null;
+    const s=session();
+    if(!s){
+      location.replace('/admin/sign-in/');
+      return null;
+    }
     if(s.role!=='admin'){
       location.replace('/apps/');
       return null;
@@ -122,7 +134,7 @@
     const logoutText=globalThis.VesaPrefs?.label?.('logout')||'Logout';
     const displayName=String(s.name||s.email).replace(/\bDemo\s+/ig,'').replace(/\s+Demo\b/ig,'').trim();
     bar.innerHTML=`<a class="auth-bar-brand" href="/" aria-label="VESA home"><img src="/assets/vesa-logo-black.png" alt="VESA"></a><span class="auth-bar-spacer"></span><span class="auth-bar-user">${safeText(displayName||s.email)}</span><a href="/apps/">${safeText(appCentre)}</a>${s.role==='admin'?`<a href="/admin/">${safeText(admin)}</a>`:''}<button type="button">${safeText(logoutText)}</button>`;
-    bar.querySelector('button').onclick=()=>{logout();location.href='/login/';};
+    bar.querySelector('button').onclick=()=>{logout();location.href='/apps/';};
     target.prepend(bar);
     updateAuthBarMetrics(bar);
     return bar;

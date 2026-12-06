@@ -3,9 +3,10 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v188-sheetjs-0203';
+const CACHE='vesa-v189-direct-app-centre';
 // Reload both vendored workbook assets when installing an updated release.
 const FRESH_WORKBOOK_ASSETS=new Set(['./js/vendor/xlsx.full.min.js','./apps/tna/vendor/xlsx.full.min.js']);
+const FRESH_ACCESS_ASSETS=/^\.\/(?:login(?:\/index\.html)?\/?$|js\/(?:auth|vesa-workspace-shell)\.js(?:\?|$)|apps\/(?:factory-capacity|freight-booking)\/src\/bootstrap\.js$)/;
 const ASSETS=[
   './',
   './index.html',
@@ -337,7 +338,7 @@ const REFRESH_INLINE_HTML = new Set([
 ]);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(asset=>(asset.startsWith('./css/vesa-workspace.css') || REFRESH_INLINE_HTML.has(asset) || FRESH_WORKBOOK_ASSETS.has(asset)) ? new Request(asset,{cache:'reload'}) : asset))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(asset=>(asset.startsWith('./css/vesa-workspace.css') || REFRESH_INLINE_HTML.has(asset) || FRESH_WORKBOOK_ASSETS.has(asset) || FRESH_ACCESS_ASSETS.test(asset)) ? new Request(asset,{cache:'reload'}) : asset))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.map(key => /^vesa-v\d+-/.test(key) && key !== CACHE ? caches.delete(key) : null))).then(() => self.clients.claim()));
@@ -345,8 +346,8 @@ self.addEventListener('activate', event => {
 // App Centre and its discovery scripts always try the current Pages deployment first.
 // This also defeats old HTTP and CacheStorage copies from the removed 3 apps.
 const ROLLBACK_DISCOVERY_PATHS = new Set([
-  '/apps', '/apps/', '/apps/index.html',
-  '/js/app-catalogue.js', '/js/vesa-app-centre.js'
+  '/apps', '/apps/', '/apps/index.html', '/login', '/login/', '/login/index.html',
+  '/js/auth.js', '/js/vesa-workspace-shell.js', '/js/app-catalogue.js', '/js/vesa-app-centre.js'
 ]);
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
