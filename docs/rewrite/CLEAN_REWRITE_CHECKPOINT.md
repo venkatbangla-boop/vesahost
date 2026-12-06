@@ -40,3 +40,8 @@ The screenshot shows the expanded Android menu pushing the first app row below m
 - T&A: seven research rounds consolidated. The existing report language, cross-app reference, reviewed PO revision and Chromium merchandising-sheet suites passed; this shows local editing/save/open at 320–1440 px but not current buyer authorization, verified shipment, native Android, or all report equivalence. The split-versus-wait comparison is synthetic and neither choice is presently executable. Preserve proven rules, not old code.
 - App Centre: five rounds, design recommendation bounded; physical Android, owner access and rewritten search/return checks remain open. This is not release sign-off.
 - PPM: reopened after three baseline suites passed (decision gate, reference round-trip, handoff); next trace whether record-level decision and notes can establish a quantity-limited scope or expiry with save/reopen. Preserve all existing validation outcomes. No new implementation or live changes.
+
+## PPM evidence round 2
+- The pinned 390px amendment browser suite passed confirmation, preserved the finalized parent, cleared child release/signoff, and retained history after save/reopen.
+- A separate synthetic codec test confirmed the current portable release projection keeps decision and notes only; structured lot scope, quantity cap and expiry are not retained. This does not establish actual approval or release.
+- Next: map persisted decisions and readiness after import, unlock, Undo, and evidence changes; distinguish local documentation from authoritative scoped release. No app changes or release.
