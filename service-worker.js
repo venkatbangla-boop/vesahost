@@ -162,6 +162,7 @@ const ASSETS=[
   './apps/fabric-supplier-comparison/',
   './apps/fabric-supplier-comparison/index.html',
   './apps/fabric-supplier-comparison/assets/fabric-supplier-comparison.css',
+  './apps/fabric-supplier-comparison/assets/fabric-supplier-comparison.css?v=20261206-supplier-practice',
   './apps/fabric-supplier-comparison/assets/fabric-supplier-comparison.css?v=20261203-supplier-notice',
   './apps/fabric-supplier-comparison/src/bootstrap.js',
   './apps/fabric-supplier-comparison/src/domain/quote-normalization.js',
@@ -172,7 +173,9 @@ const ASSETS=[
   './apps/fabric-supplier-comparison/src/data/local-record-port.js',
   './apps/fabric-supplier-comparison/src/reports/report-model.js',
   './apps/fabric-supplier-comparison/src/i18n/app-copy.js',
+  './apps/fabric-supplier-comparison/src/i18n/app-copy.js?v=20261206-supplier-practice',
   './apps/fabric-supplier-comparison/src/application/workspace-controller.js',
+  './apps/fabric-supplier-comparison/src/application/workspace-controller.js?v=20261206-supplier-practice',
   './apps/product-development/',
   './apps/product-development/index.html',
   './apps/product-development/assets/product-development.css',
@@ -380,7 +383,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/fabric-trims/' || path === '/apps/fabric-trims/index.html');
   const isLabelNavigation = isNavigation && (path === '/apps/label-artwork-approval' ||
     path === '/apps/label-artwork-approval/' || path === '/apps/label-artwork-approval/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || isLabelNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isSupplierComparisonNavigation = isNavigation && (path === '/apps/fabric-supplier-comparison' ||
+    path === '/apps/fabric-supplier-comparison/' || path === '/apps/fabric-supplier-comparison/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || isLabelNavigation || isSupplierComparisonNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -404,7 +409,8 @@ self.addEventListener('fetch', event => {
           (isTechPackNavigation && await cache.match('/apps/tech-pack-spec/')) ||
           (isSamplingNavigation && await cache.match('/apps/sampling-approval/')) ||
           (isFabricTrimsNavigation && await cache.match('/apps/fabric-trims/')) ||
-          (isLabelNavigation && await cache.match('/apps/label-artwork-approval/')) || Response.error();
+          (isLabelNavigation && await cache.match('/apps/label-artwork-approval/')) ||
+          (isSupplierComparisonNavigation && await cache.match('/apps/fabric-supplier-comparison/')) || Response.error();
       })
     );
     return;

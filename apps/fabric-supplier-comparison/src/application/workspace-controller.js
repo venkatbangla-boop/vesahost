@@ -148,11 +148,11 @@ class VesaSupplierWorkspace{
  journey(){
   const t=k=>this.e(this.t(k));
   const cards=VesaSupplierWorkspace.steps.map(([step,hint],index)=>
-   '<article class="fs-journey-card"><span class="fs-journey-step">'+
-   String(index+1).padStart(2,'0')+'</span><h3>'+t(step)+'</h3><p>'+t(hint)+
-   '</p><button class="fs-btn" type="button" data-action="preview" data-id="'+
-   this.e(step)+'" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+t('journeyOpen')+
-   '</button></article>');
+   '<button type="button" class="fs-btn fs-journey-card" data-action="preview" data-id="'+this.e(step)+
+   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'" aria-describedby="fsPracticeHint'+index+'">'+
+   '<span class="fs-journey-step" aria-hidden="true">'+String(index+1).padStart(2,'0')+'</span>'+
+   '<span class="fs-journey-label"><strong>'+t(step)+'</strong><small id="fsPracticeHint'+index+'">'+t(hint)+'</small></span>'+
+   '<span class="fs-journey-arrow" aria-hidden="true">→</span></button>');
   return '<section class="fs-card" aria-labelledby="fsJourneyTitle"><h2 id="fsJourneyTitle">'+
    t('journeyTitle')+'</h2><p class="fs-note">'+t('journeyLead')+'</p>'+
    '<div class="fs-journey">'+cards.join('')+'</div></section>';

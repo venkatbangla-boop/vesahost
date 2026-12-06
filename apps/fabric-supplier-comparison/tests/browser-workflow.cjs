@@ -261,7 +261,7 @@ async function run(){
   await page.waitForFunction(()=>document.activeElement?.dataset?.action==='new');
   await act('continue');
   await page.setViewportSize({width:1280,height:900});
-  const locales=[['en','Supplier Offers'],['bn','সাপ্লায়ার অফার'],['hi','सप्लायर ऑफर'],['ta','Supplier விலைகள்']];
+  const locales=[['en','Supplier Offers'],['bn','সাপ্লায়ার অফার'],['hi','सप्लायर ऑफर'],['ta','Supplier விலைகள்'],['es','Ofertas de proveedores']];
   for(const [lang,label]of locales){
    const snapshot=JSON.stringify(await records());
    await page.locator('[data-vesa-user]').click();
@@ -271,12 +271,18 @@ async function run(){
    assert((await page.locator('.fs-tabs').innerText()).includes(label),'Missing source UI language '+lang);
    assert.equal(JSON.stringify(await records()),snapshot,'Changing language may not mutate source prices');
   }
-  await act('home');await act('new');await page.locator('#fsDialog[open]').waitFor();
+  await act('home');
+  assert.equal(await page.locator('#fsJourneyTitle').innerText(),'Practica comparando ofertas de tela');
+  const links=page.locator('.fs-journey [data-action=preview]');
+  assert.equal(await links.count(),8);
+  const names=await links.evaluateAll(rows=>rows.map(row=>row.getAttribute('aria-label')));
+  assert.equal(new Set(names).size,8);
+  await act('new');await page.locator('#fsDialog[open]').waitFor();
   await page.keyboard.press('Escape');await page.locator('#fsDialog[open]').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.action),'new','Escape restores opener focus');
   assert.deepEqual(errors,[],'No uncaught browser JS errors');
   assert.deepEqual(external,[],'No hidden remote network requests or supplier data uploads');
-  console.log('FABRIC SUPPLIER M3 CHROMIUM PASS: sourced offers and GSM mismatch, explicit landed/missing charge, no automatic supplier, local Save/Open and corrupt isolation, four languages, mobile CSS, single shared VESA shell and no external requests.');
+  console.log('FABRIC SUPPLIER M3 CHROMIUM PASS: sourced offers and GSM mismatch, explicit landed/missing charge, no automatic supplier, local Save/Open and corrupt isolation, five languages, mobile CSS, single shared VESA shell and no external requests.');
  }finally{await context.close();await browser.close();await new Promise(ok=>server.close(ok));}
 }
 run().catch(err=>{console.error(err);process.exitCode=1;});
