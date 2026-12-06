@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c2a"><title>VESA 360 | T&A Critical Path</title>
+<style>
+:root{--ink:#102c2a;--muted:#476561;--paper:#f4f7f3;--line:#dbe6df;--hot:#bc462c;--cool:#187c73}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.4 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:20px}.eyebrow{font:700 11px/1.4 system-ui;letter-spacing:.15em;text-transform:uppercase}.mast{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.mast a{color:var(--ink)}.hero{background:#102c2a;color:#f8fbf7;border-radius:20px;display:flex;justify-content:space-between;gap:14px;padding:22px 25px}.hero .eyebrow{color:#b2ddd0}.hero h1{letter-spacing:-.05em;font-size:clamp(28px,5.5vw,48px);line-height:1;margin:.2em 0}.hero p{margin:0;color:#d4e8df}.score{display:grid;align-content:center;text-align:right;min-width:120px}.score strong{font-size:clamp(27px,4vw,46px);letter-spacing:-.05em;line-height:1}.score output{font-weight:700;color:#ffd5ac;margin-top:6px}.badge{background:#dcebe3;color:#234a40;padding:4px 8px;border-radius:5px;font-size:11px;font-weight:750}.panel{border:1px solid var(--line);background:#fff;border-radius:16px;padding:15px;margin-top:13px}.panel h2{font-size:19px;letter-spacing:-.025em;margin:0}p{margin:5px 0}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,270px);gap:13px}.layout-head{display:flex;align-items:start;justify-content:space-between;gap:6px;flex-wrap:wrap}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:9px 0 12px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:11px;height:8px;border-radius:3px;margin-right:3px}.critical{background:var(--hot)}.parallel{background:var(--cool)}.original{background:#d4e2dc}.axis,.row{display:grid;grid-template-columns:minmax(105px,23%) minmax(0,1fr) 36px;gap:7px;align-items:center}.axis{font-size:10px;color:var(--muted);margin:0 0 5px}.ticks{display:flex;justify-content:space-between}.rows{position:relative}.row{width:100%;font:inherit;color:inherit;text-align:left;border:0;border-top:1px solid #edf1ed;background:#fff;padding:4px 0;cursor:pointer;min-height:35px}.row:hover,.row[aria-pressed=true]{background:#f0f6f2}.row b{font-size:12px;line-height:1.15}.row strong{font-size:11px;white-space:nowrap;text-align:right}.track{height:22px;position:relative;background:repeating-linear-gradient(90deg,#eaf0e9 0 1px,transparent 1px 12.5%);border-right:1px solid #eaf0e9}.bar{position:absolute;height:8px;min-width:3px;border-radius:3px;top:9px;transition:left .15s,width .15s}.bar.original{height:4px;top:3px}.deadline{position:absolute;top:0;bottom:0;left:75%;border-left:1px dashed #8b8977;z-index:2;pointer-events:none}.controls{display:grid;gap:12px}.controls label{display:grid;gap:5px;font-size:13px;font-weight:650}.controls select{width:100%;font:inherit;min-height:40px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);padding:0 6px}.controls input{width:100%;height:20px;accent-color:var(--hot);margin:0}.controls output{font-variant-numeric:tabular-nums;color:#863c28}.btn{border:1px solid var(--line);border-radius:7px;background:#eef5ef;color:var(--ink);font:inherit;font-weight:650;padding:6px 9px;min-height:34px;cursor:pointer}.btn:focus-visible,.row:focus-visible{outline:2px solid var(--cool);outline-offset:2px}.details{border-top:1px solid var(--line);margin-top:12px;padding-top:9px}.details h3{margin:0;font-size:15px}.impact{font-size:13px;background:#f6eee3;border-left:3px solid #c36845;padding:8px;margin:8px 0;overflow-wrap:anywhere}.impact.ok{background:#e6f3ed;border-color:#257c69}.fine{color:var(--muted);font-size:11px;margin:10px 1px}.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px}.flow span{background:#e8f0eb;padding:3px 6px;border-radius:5px;font-size:11px;font-weight:650}.print-only{display:none}
+@media(max-width:680px){main{padding:10px}.hero{padding:14px;border-radius:14px}.score{min-width:91px}.hero p{font-size:12px}.grid{grid-template-columns:minmax(0,1fr);gap:0}.grid>.panel:first-child{grid-row:2}.sim{grid-row:1}.panel{padding:10px;margin-top:9px}.controls{grid-template-columns:1fr 1fr;gap:7px 10px}.controls label:first-child{grid-column:1/-1}.details{margin-top:8px}.flow{margin-top:5px}.row{min-height:32px}.axis,.row{grid-template-columns:105px minmax(0,1fr) 35px;gap:5px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+@page{size:A4;margin:11mm}@media print{body{background:white}.hide-print{display:none!important}.print-only{display:block}.hero{padding:10px 13px}.grid{display:block}.panel{margin-top:7px;padding:9px}.row{min-height:20px;padding:0}.track{height:18px}.legend{margin:4px 0}.flow{margin-top:4px}.bar,.hero,.badge,.impact,.flow span{-webkit-print-color-adjust:exact;print-color-adjust:exact}.details{border:0;margin:0;padding:0}.row{break-inside:avoid}}
+</style></head><body>
+<main>
+<header class="mast"><strong class="eyebrow">VESA / Merchandising</strong><a class="hide-print" href="./">T&amp;A workspace</a><button class="btn hide-print" id="print">Print / PDF</button></header>
+<section class="hero"><div><div class="eyebrow">PO TO SHIPMENT · SAMPLE ORDER</div><h1>Critical path</h1><p>Local-knit polo · Original shipment: Day 60</p></div><div class="score" aria-live="polite"><small>Shipment forecast</small><strong id="forecast">Day 63</strong><output id="summary">3 days late</output></div></section>
+<div class="grid">
+<section class="panel" aria-labelledby="timeTitle"><div class="layout-head"><div><h2 id="timeTitle">Order timeline</h2><p class="muted">Tap a stage for dates and dependencies.</p></div><span class="badge">DAY 0 = PO RELEASE</span></div>
+<div class="legend"><span><i class="critical"></i>Critical path</span><span><i class="parallel"></i>Other work</span><span><i class="original"></i>Original plan</span><span>┆ Day 60 target</span></div>
+<div class="axis"><span>Activity</span><div class="ticks"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div><span>Finish</span></div>
+<div id="rows" class="rows"></div>
+<div class="flow" aria-label="Key gates"><span>Materials + PP</span>›<span>PPM release</span>›<span>Pilot / QA</span>›<span>Final release</span>›<span>Seal + port</span></div>
+<div class="details" id="detail" aria-live="polite"></div>
+</section>
+<aside class="panel sim" aria-labelledby="simTitle"><h2 id="simTitle">What if it slips?</h2><p class="muted hide-print">Try a delay. The original plan stays fixed.</p>
+<div class="controls hide-print"><label>Activity<select id="activity"></select></label>
+<label for="delay"><span>Delay · <output id="delayText"></output></span><input id="delay" type="range" min="0" max="15" value="3"></label>
+<label for="recovery"><span>Recovery · <output id="recoveryText"></output></span><input id="recovery" type="range" min="0" max="3" value="0"></label></div>
+<p id="impact" class="impact" aria-live="polite"></p>
+<button type="button" id="reset" class="btn hide-print">Reset to original</button></aside>
+</div>
+<p class="fine">Simulation only · Illustrative day numbers and durations, not a factory commitment. Recovery is hypothetical. No saved orders or approvals are read or changed. Port gate-in, ETD and order closure are separate milestones.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const tasks=[
+ ['po','PO & commercial',2,[],'Confirm PO, tech pack, capacity and LC terms where applicable.'],
+ ['lab','Fabric approvals',3,['po'],'Fabric quality and lab dip approval before the bulk run in this example.'],
+ ['fit','Fit / size set',10,['po'],'Develop, submit and approve fit and size set.'],
+ ['trim','Trims ready',23,['po'],'Artwork and trim approval, procurement, receipt and inspection.'],
+ ['fabric','Bulk fabrication',18,['lab'],'Yarn booking → knitting → grey fabric → dyeing → finishing. For a real order, imported or stock fabric needs its own route.'],
+ ['fqa','Fabric ready / QC',3,['fabric'],'Bulk shade, fabric receipt, inspection and testing.'],
+ ['pp','PP sample / seal',3,['fit','trim','fqa'],'PP sample approval and buyer seal where required.'],
+ ['ppm','PPM / release',1,['pp','fqa','trim'],'PP meeting, pattern and marker sign-off, line allocation. Do not release cutting without the required approvals.'],
+ ['cut','Cut / decoration',4,['ppm'],'Cutting and print or embroidery where specified.'],
+ ['sew','Pilot / sewing / QC',12,['cut'],'First output approval, bulk sewing, inline and end-line checks.'],
+ ['pack','Finish / pack',6,['sew'],'Wash if needed, measurement, 100% packed, carton audit and packing-list verification.'],
+ ['final','Final QA / release',2,['pack'],'Final AQL and buyer release where required. Failure means hold, correct and reinspect; this sample models the pass route.'],
+ ['book','Vessel booking',12,['po'],'Start in parallel. Confirm vessel, shipping instructions, VGM and gate-in cutoffs with the carrier.'],
+ ['docs','Shipping documents',1,['pack','book'],'Finalise commercial invoice, packing list and shipping instructions.'],
+ ['ex','Ex-factory',2,['final'],'Factory dispatch after shipment release.'],
+ ['seal','Customs / seal',2,['ex','docs'],'Illustrative export clearance, stuffing and container seal. The local clearance and stuffing sequence varies by route.'],
+ ['gate','VGM / port gate-in',1,['seal'],'Verified gross mass submission and terminal gate-in before the applicable carrier cutoffs.'],
+ ['ship','Vessel ETD',1,['gate'],'Forecast only; gate-in is not evidence of loading or departure.'],
+ ['close','Order closure',5,['ship'],'Post-shipment: bill of lading, invoicing, payment and claims reconciliation.']
+];
+const by=Object.fromEntries(tasks.map(t=>[t[0],t]));
+const LIMIT=80;
+function run(key,net){
+ const data={};
+ for(const [id,,days,deps] of tasks){
+  const start=Math.max(0,...deps.map(x=>data[x].end));
+  data[id]={start,end:start+days+(id===key?net:0)};
+ }
+ return data;
+}
+const base=run();let selected='lab';
+for(const [id,label] of tasks){
+ if(id==='close')continue;
+ const el=document.createElement('option');el.value=id;el.textContent=label;$('activity').append(el);
+}
+$('activity').value='lab';
+const timeline=$('rows');
+for(const [id,label] of tasks){
+ const row=document.createElement('button');row.type='button';row.className='row';row.dataset.task=id;
+ const labelEl=document.createElement('b');labelEl.textContent=label;
+ const track=document.createElement('span');track.className='track';track.setAttribute('aria-hidden','true');
+ for(const c of ['deadline','bar original','bar']){const e=document.createElement('i');e.className=c;track.append(e);}
+ const finish=document.createElement('strong');row.append(labelEl,track,finish);timeline.append(row);
+ row.addEventListener('click',()=>{selected=id;render();if(innerWidth<=680)$('detail').scrollIntoView({block:'nearest'});});
+}
+function span(el,part){el.style.left=(part.start/LIMIT*100)+'%';el.style.width=((part.end-part.start)/LIMIT*100)+'%'}
+function render(){
+ const key=$('activity').value, delay=+$('delay').value;
+ $('recovery').max=delay;$('recovery').disabled=!delay;
+ const recovery=Math.min(delay,+$('recovery').value), net=delay-recovery;
+ const plan=run(key,net), finish=plan.ship.end, slip=finish-base.ship.end;
+ const late={ship:finish};
+ for(const [id,,,deps] of [...tasks].reverse()){
+  if(late[id]==null)continue;
+  const latestStart=late[id]-(plan[id].end-plan[id].start);
+  for(const d of deps)late[d]=Math.min(late[d]??Infinity,latestStart);
+ }
+ const float=id=>late[id]==null?null:late[id]-plan[id].end;
+ $('delayText').textContent=delay+' d';$('recoveryText').textContent=recovery+' d';
+ $('forecast').textContent='Day '+finish;$('summary').textContent=slip?slip+' day'+(slip===1?'':'s')+' late':'On plan';
+ const cut=plan.cut.start-base.cut.start, gate=plan.gate.end-base.gate.end;
+ const moved=n=>n?'+'+n+' d':'no change';
+ $('impact').textContent=by[key][1]+' · '+delay+' d delay, '+recovery+' d recovered. Cutting: '+moved(cut)+' · Gate-in: '+moved(gate)+' · ETD: '+moved(slip)+'.';
+ $('impact').classList.toggle('ok',!slip);
+ for(const row of timeline.children){
+  const id=row.dataset.task, p=plan[id], crit=float(id)===0, track=row.children[1];
+  span(track.children[1],base[id]);span(track.children[2],p);track.children[2].className='bar '+(crit?'critical':'parallel');
+  row.lastChild.textContent='D'+p.end;row.setAttribute('aria-label',by[id][1]+', forecast day '+p.end+(crit?', critical path':''));row.setAttribute('aria-pressed',String(id===selected));
+ }
+ const [id,label,,deps,note]=by[selected], p=plan[id], slack=float(id);
+ const h=document.createElement('h3');h.textContent=label+(slack===0?' · Critical':slack===null?' · After shipment':' · '+slack+' d float');
+ const desc=document.createElement('p');desc.className='muted';desc.textContent='Original D'+base[id].start+'–'+base[id].end+' · Forecast D'+p.start+'–'+p.end+'. '+note;
+ const dep=document.createElement('p');dep.className='muted';dep.textContent=deps.length?'Waits for: '+deps.map(d=>by[d][1]).join(', ')+'.':'First milestone.';
+ $('detail').replaceChildren(h,desc,dep);
+}
+for(const id of ['activity','delay','recovery'])$(id).addEventListener('input',()=>{if(id==='activity')selected=$(id).value;render()});
+$('reset').addEventListener('click',()=>{$('delay').value=0;$('recovery').value=0;render()});
+$('print').addEventListener('click',()=>window.print());
+render();
+</script></body></html>
