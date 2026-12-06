@@ -52,6 +52,13 @@ class LCBrowserProof{
    const previews=page.locator('.lc-journey [data-action="preview"]');
    const noLC=()=>page.evaluate(()=>Object.keys(localStorage).every(k=>!k.startsWith('vesa.lc-payment.records.v1.')));
    assert.equal(await previews.count(),9);
+   const labels=await previews.evaluateAll(buttons=>buttons.map(button=>({
+     name:button.getAttribute('aria-label'),
+     hint:document.getElementById(button.getAttribute('aria-describedby'))?.textContent,
+   })));
+   assert.equal(new Set(labels.map(button=>button.name)).size,9,'Every practice action has a unique accessible name.');
+   assert(labels.every(button=>button.name&&button.hint),'Every practice action retains its original guidance.');
+
    assert(await noLC(),'No saved LC before read-only practice');
    fs.mkdirSync(out,{recursive:true});
    for(const width of [320,390,1440]){
@@ -230,7 +237,7 @@ class LCBrowserProof{
    await page.screenshot({path:path.join(out,'lc-app05-mobile.png')});
    await page.setViewportSize({width:1280,height:900});
    for(const [lang,label] of [['en','Payment Obligations'],['bn','পেমেন্ট দায়'],
-     ['hi','भुगतान दायित्व'],['ta','Payment Obligations']]){
+     ['hi','भुगतान दायित्व'],['ta','Payment Obligations'],['es','Obligaciones de pago']]){
     const state=JSON.stringify(await saved());
     await page.locator('[data-vesa-user]').click();
     const settings=page.locator('[data-vesa-settings]');
@@ -239,8 +246,8 @@ class LCBrowserProof{
     await page.keyboard.press('Escape');await settings.waitFor({state:'hidden'});
     assert.match(await page.locator('.lc-tabs').innerText(),new RegExp(label));
     await act('home');
-    const headings={en:'Explore nine LC and payment work steps',bn:'LC ও পেমেন্টের নয়টি কাজের ধাপ',
-      hi:'LC और भुगतान के नौ कार्य चरण',ta:'LC & Payment-ன் ஒன்பது வேலைப் பகுதிகள்'};
+    const headings={en:'Practice with a sample LC',bn:'LC ও পেমেন্টের নয়টি কাজের ধাপ',
+      hi:'LC और भुगतान के नौ कार्य चरण',ta:'LC & Payment-ன் ஒன்பது வேலைப் பகுதிகள்',es:'Practica con una carta de crédito de ejemplo'};
     assert.equal(await page.locator('#lcJourneyTitle').innerText(),headings[lang]);
     assert.equal(await page.locator('.lc-journey [data-action="preview"]').count(),9);
     await act('continue');
@@ -249,7 +256,7 @@ class LCBrowserProof{
    await page.reload({waitUntil:'domcontentloaded'});await act('continue');
    assert.equal((await saved())[0].settlements.length,2);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-   console.log('LC-360 CHROMIUM PASS: source LC, dates/60d, bank amendment, disputed document, 2 settlements, separate bank charges, XLSX/PDF, local and backup restore, corrupt rejection, four languages and 320/390/768/1280.');
+   console.log('LC-360 CHROMIUM PASS: source LC, dates/60d, bank amendment, disputed document, 2 settlements, separate bank charges, XLSX/PDF, local and backup restore, corrupt rejection, five languages and 320/390/768/1280.');
   }finally{await context.close();await browser.close();await new Promise(done=>server.close(done));}
  }
 }
