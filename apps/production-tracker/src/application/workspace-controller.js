@@ -3,6 +3,13 @@
  */
 (function(root){
 'use strict';
+const HOME_NOTICE=Object.freeze({
+ en:'Demo: use sample data only. Local records are not factory certification, buyer approval or AQL acceptance.',
+ bn:'ডেমো: শুধু নমুনা তথ্য ব্যবহার করুন। লোকাল রেকর্ড কারখানার সনদ, ক্রেতার অনুমোদন বা AQL গ্রহণযোগ্যতা নয়।',
+ hi:'डेमो: केवल नमूना डेटा इस्तेमाल करें। स्थानीय रिकॉर्ड फ़ैक्टरी प्रमाणन, खरीदार की मंज़ूरी या AQL स्वीकृति नहीं हैं।',
+ ta:'டெமோ: மாதிரி தரவை மட்டும் பயன்படுத்தவும். Local records என்பது factory certification, buyer approval அல்லது AQL acceptance அல்ல.',
+ es:'Demo: usa solo datos de ejemplo. Un registro local no certifica a la fábrica ni confirma la aprobación del comprador o la aceptación AQL.'
+});
 class ProductionWorkspace {
  // App-owned, existing panel order. Source accounting belongs to the daily ledger.
  static steps=Object.freeze([
@@ -38,7 +45,7 @@ class ProductionWorkspace {
  start(){const Shell=root.VesaWorkspaceShell?.VesaWorkspaceShell;
   if(!Shell){this.host.textContent='Shared VESA workspace unavailable';return;}
   const user=root.VesaAuth?.session?.()||{};
-  this.shell=new Shell({root:document.body,descriptor:{id:'production-tracker',name:'VESA Production Tracker 360',
+  this.shell=new Shell({root:document.body,descriptor:{id:'production-tracker',name:'Production Tracker',
    route:'/apps/production-tracker/',contentTarget:'#ptMain',userLabel:user.name||user.email||'',
    userRole:user.role||'',savedState:'Browser-local'},callbacks:{menu:name=>this.menu(name)}});
   this.shell.mount();document.getElementById('ptDialogClose').onclick=()=>this.dialog.close();
@@ -191,18 +198,19 @@ class ProductionWorkspace {
   * triggers submit, allocation, local storage writes, or sibling app access.
   */
  journey(t){
-  const cards=ProductionWorkspace.steps.map(([step,hint],index)=>
-   '<article class="pt-journey-card"><span class="pt-journey-step">'+String(index+1).padStart(2,'0')+
-   '</span><h3>'+t(step)+'</h3><p>'+t(hint)+'</p>'+
-   '<button type="button" class="pt-button" data-action="preview" data-id="'+this.e(step)+
-   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+t('journeyOpen')+'</button></article>');
+  const cards=ProductionWorkspace.steps.map(([step])=>
+   '<button type="button" class="pt-button pt-practice-link" data-action="preview" data-id="'+this.e(step)+
+   '" aria-label="'+t('journeyOpen')+': '+t(step)+'">'+t(step)+'</button>');
   return '<section class="pt-card" aria-labelledby="ptJourneyTitle"><h2 id="ptJourneyTitle">'+t('journeyTitle')+
    '</h2><p class="pt-note">'+t('journeyLead')+'</p><div class="pt-journey">'+cards.join('')+'</div></section>';
  }
  render(){const e=x=>this.e(x??this.t('needs')),t=x=>e(this.t(x));
   const banner='<section class="pt-card"><h1>'+t('title')+'</h1><p class="pt-note">'+t('lead')+'</p><p class="pt-warning">'+t('notice')+'</p></section>';
   if(!this.current){let saved=[];try{saved=this.store.list();}catch(err){this.host.innerHTML=banner+'<p class="pt-warning" role="alert">'+e(err.message)+'</p>'+this.btn('upload','upload');return;}
-   this.host.innerHTML=banner+'<section class="pt-card"><div class="pt-actions">'+this.btn('new','new',true)+this.btn('continue','continue')+this.btn('upload','upload')+this.btn('practice','practice')+'</div><h2>'+t('openRecords')+'</h2>'+
+   const notice=HOME_NOTICE[this.T.language()]||HOME_NOTICE.en;
+   this.host.innerHTML='<section class="pt-card pt-home"><h1>'+t('title')+'</h1><div class="pt-actions">'+
+    this.btn('new','new',true)+this.btn('continue','continue',false,'',!saved.length)+this.btn('upload','upload')+this.btn('practice','practice')+
+    '</div><p class="pt-warning pt-home-notice">'+e(notice)+'</p></section><section class="pt-card"><h2>'+t('openRecords')+'</h2>'+
     (saved.length?saved.map(v=>'<div class="pt-record"><span><b>'+e(v.poNo)+'</b> · '+e(v.style)+'<small>Rev '+e(v.revision)+'</small></span>'+'<div class="pt-actions">'+this.btn('load-daily','quickDaily',true,v.id)+this.btn('load','open',false,v.id)+'</div></div>').join(''):'<p class="pt-note">'+t('none')+'</p>')+'</section>'+this.journey(t);
    this.shell?.setSavedState('unsaved');return;
   }
@@ -267,6 +275,8 @@ class ProductionWorkspace {
   }else{
    const source=oldRow||priorTarget||{},axis=source.stage?source:{stage:'cutting',line:'',lot:h.lot||'',unit:h.unit||''};
    body+=this.select('stage',this.E.stages.map(s=>[s,s]),axis.stage);
+   if(kind==='daily-form'||kind==='correct-form')
+    body+=this.field('date',source.date||'','date','required')+this.field('shift',source.shift||'','text','required maxlength="100"');
    body+=this.field('line',axis.line,'text','required maxlength="120"');
    body+=this.field('lot',axis.lot,'text','required maxlength="120"');
    body+=this.field('unit',axis.unit,'text','required maxlength="80"');
@@ -282,7 +292,6 @@ class ProductionWorkspace {
      this.field('reviewDate',priorTarget?.reviewDate||'','date','required');
     if(priorTarget)body+=this.field('amendmentReason','','text','required maxlength="200"')+this.field('amendmentSource','','text','required maxlength="200"');
    }else{
-    body+=this.field('date',source.date||'','date','required')+this.field('shift',source.shift||'','text','required maxlength="100"');
     for(const name of ['good','verifiedIn','verifiedOut','verifiedRejects','rework'])body+=this.qty(name,source[name]??'');
     body+=this.select('status',[['recorded',t('recorded')],['locally-reviewed',t('reviewed')]],source.status||'recorded');
     for(const name of ['sourceRef','actor','reviewedBy','reviewSource','handoffRef','outRef','rejectRef'])

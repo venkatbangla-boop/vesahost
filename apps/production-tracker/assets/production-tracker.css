@@ -77,3 +77,26 @@
 @media screen{
  #ptMain .pt-warning,#ptDialog .pt-warning{color:var(--ink,#17263d)}
 }
+
+@media screen {
+ body:has(.pt-home) .vesa-workspace__saved {display:none}
+ .pt-home .pt-actions {max-width:635px;gap:7px}
+ .pt-home .pt-home-notice {margin:9px 0 0;font-size:.875rem;line-height:1.45;white-space:normal}
+ .pt-journey .pt-practice-link {width:100%;text-align:start}
+}
+@media screen and (max-width:480px) {
+ .pt-home .pt-actions,.pt-journey {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .pt-home .pt-button,.pt-practice-link {padding:8px 7px}
+ .pt-dialog:has([data-form=daily-form],[data-form=correct-form]) {scroll-padding-block:62px 56px}
+ .pt-dialog:has([data-form=daily-form],[data-form=correct-form]) .pt-dialog-header {
+   position:sticky;top:0;z-index:2;background:var(--paper,#fff);padding-bottom:6px
+ }
+ .pt-dialog:has([data-form=daily-form],[data-form=correct-form]) .pt-dialog-header h2 {
+   font-size:1.16rem;line-height:1.25
+ }
+ .pt-dialog:has([data-form=daily-form],[data-form=correct-form]) #ptDialogClose {min-width:44px}
+ .pt-dialog :is([data-form=daily-form],[data-form=correct-form])>.pt-actions:last-child {
+   position:sticky;bottom:0;z-index:1;background:var(--paper,#fff);padding:8px 0;
+   border-top:1px solid var(--line,#cbd6e4)
+ }
+}

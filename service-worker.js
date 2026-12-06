@@ -93,6 +93,7 @@ const ASSETS=[
   './apps/production-tracker/',
   './apps/production-tracker/index.html',
   './apps/production-tracker/assets/production-tracker.css',
+  './apps/production-tracker/assets/production-tracker.css?v=20261206-compact-home',
   './apps/production-tracker/assets/production-tracker.css?v=20261203-production-notice',
   './apps/production-tracker/src/bootstrap.js',
   './apps/production-tracker/src/domain/stage-flow.js',
@@ -104,6 +105,7 @@ const ASSETS=[
   './apps/production-tracker/src/reports/report-model.js',
   './apps/production-tracker/src/i18n/app-copy.js',
   './apps/production-tracker/src/application/workspace-controller.js',
+  './apps/production-tracker/src/application/workspace-controller.js?v=20261206-compact-home',
   './apps/factory-vendor/',
   './apps/factory-vendor/index.html',
   './apps/factory-vendor/assets/factory-vendor.css',
@@ -344,7 +346,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/packing-container/' || path === '/apps/packing-container/index.html');
   const isShipmentNavigation = isNavigation && (path === '/apps/shipment-documentation' ||
     path === '/apps/shipment-documentation/' || path === '/apps/shipment-documentation/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isProductionNavigation = isNavigation && (path === '/apps/production-tracker' ||
+    path === '/apps/production-tracker/' || path === '/apps/production-tracker/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -358,7 +362,8 @@ self.addEventListener('fetch', event => {
           (isPublicAqlNavigation && await cache.match('/aql-table/')) ||
           (isPurchaseOrderNavigation && await cache.match('/apps/purchase-order/')) ||
           (isPackingNavigation && await cache.match('/apps/packing-container/')) ||
-          (isShipmentNavigation && await cache.match('/apps/shipment-documentation/')) || Response.error();
+          (isShipmentNavigation && await cache.match('/apps/shipment-documentation/')) ||
+          (isProductionNavigation && await cache.match('/apps/production-tracker/')) || Response.error();
       })
     );
     return;
