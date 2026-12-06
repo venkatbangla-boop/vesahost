@@ -144,10 +144,11 @@ class FactoryVendorWorkspace{
   */
  journey(t){
   const cards=FactoryVendorWorkspace.steps.map(([step,hint],index)=>
-   '<article class="fv-journey-card"><span class="fv-journey-step">'+String(index+1).padStart(2,'0')+
-   '</span><h3>'+t(step)+'</h3><p>'+t(hint)+'</p>'+
-   '<button class="fv-btn" type="button" data-action="preview" data-id="'+this.e(step)+
-   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+t('journeyOpen')+'</button></article>');
+   '<button type="button" class="fv-btn fv-journey-card" data-action="preview" data-id="'+this.e(step)+
+   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'" aria-describedby="fvPracticeHint'+index+'">'+
+   '<span class="fv-journey-step" aria-hidden="true">'+String(index+1).padStart(2,'0')+'</span>'+
+   '<span class="fv-journey-label"><strong>'+t(step)+'</strong><small id="fvPracticeHint'+index+'">'+t(hint)+'</small></span>'+
+   '<span class="fv-journey-arrow" aria-hidden="true">→</span></button>');
   return '<section class="fv-card" aria-labelledby="fvJourneyTitle"><h2 id="fvJourneyTitle">'+t('journeyTitle')+
    '</h2><p class="fv-note">'+t('journeyLead')+'</p><div class="fv-journey">'+cards.join('')+'</div></section>';
  }

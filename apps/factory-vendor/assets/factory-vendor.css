@@ -12,11 +12,14 @@
 .fv-stat strong{display:block;font-variant-numeric:tabular-nums;font-size:1.3rem}.fv-stat small{color:var(--muted,#526176)}
 /* Read-only task discovery shares original VESA flow and focus/touch tokens. */
 .fv-journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.fv-journey-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:14px;border:1px solid var(--line,#cbd6e4);border-radius:12px;background:var(--look-surface,#eef3f9)}
-.fv-journey-card h3,.fv-journey-card p{margin:0}
-.fv-journey-card p{flex:1;color:var(--muted,#526176)}
-.fv-journey-step{font-size:.76rem;font-weight:800;letter-spacing:.08em;color:var(--muted,#526176)}
-.fv-journey-card .fv-btn{width:100%}
+.fv-journey .fv-journey-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;align-content:center;gap:8px;width:100%;min-width:0;min-height:56px;padding:9px 11px;text-align:start;white-space:normal;background:var(--look-surface,#eef3f9);border-radius:10px}
+.fv-journey .fv-journey-card:hover {border-color:var(--blue,#214dcc)}
+.fv-journey-step {font-size:.76rem;font-weight:800;color:var(--muted,#526176)}
+.fv-journey-label {display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.fv-journey-label small {font-size:.8rem;line-height:1.35;font-weight:400;color:var(--muted,#526176)}
+.fv-journey-arrow {color:var(--blue,#214dcc)}
+@media(max-width:470px){.fv-journey{gap:6px}}
+
 .fv-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--line,#cbd6e4);border-radius:8px}.fv-table{border-collapse:collapse;min-width:720px;width:100%;font-size:.9rem}
 .fv-table th,.fv-table td{padding:10px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#cbd6e4);overflow-wrap:anywhere}
 .fv-table th{background:var(--look-surface,#eef3f9);white-space:nowrap}.fv-table tr:last-child td{border:0}

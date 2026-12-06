@@ -215,7 +215,7 @@ async function run(){
   await page.waitForFunction(()=>document.activeElement?.dataset?.action==='new');
   await act('continue');
   await page.setViewportSize({width:1280,height:900});
-  const languages=[['en','Factory Sites'],['bn','কারখানা সাইট'],['hi','फैक्ट्री साइट'],['ta','Factory இடங்கள்']];
+  const languages=[['en','Factory Sites'],['bn','কারখানা সাইট'],['hi','फैक्ट्री साइट'],['ta','Factory இடங்கள்'],['es','Sitios de fábrica']];
   for(const [language,label] of languages){
    const before=JSON.stringify(await rows());
    await page.locator('[data-vesa-user]').click();const settings=page.locator('[data-vesa-settings]');
@@ -224,8 +224,8 @@ async function run(){
    await page.keyboard.press('Escape');await settings.waitFor({state:'hidden'});
    assert((await page.locator('.fv-tabs').innerText()).includes(label),'Missing app localization for '+language);
    await act('home');
-   const headings={en:'Explore nine factory and vendor steps',bn:'ফ্যাক্টরি ও ভেন্ডরের নয়টি ধাপ',
-    hi:'फैक्ट्री और वेंडर के नौ चरण',ta:'Factory & Vendor — ஒன்பது வேலைப் பகுதிகள்'};
+   const headings={en:'Practice with a sample factory',bn:'ফ্যাক্টরি ও ভেন্ডরের নয়টি ধাপ',
+    hi:'फैक्ट्री और वेंडर के नौ चरण',ta:'Factory & Vendor — ஒன்பது வேலைப் பகுதிகள்',es:'Practica con una fábrica de ejemplo'};
    assert.equal(await page.locator('#fvJourneyTitle').innerText(),headings[language]);
    assert.equal(await page.locator('.fv-journey [data-action="preview"]').count(),9);
    await act('continue');
