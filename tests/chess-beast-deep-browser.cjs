@@ -223,6 +223,7 @@ class ChessBeastDeepBrowserQA {
       assert.ok(await page.locator('#statBestMoveVal').textContent(),'Hint responded');
       await page.locator('#chessMoreTools summary').click(); // Advanced controls are intentionally folded
       await page.locator('#btnAnalyzeNow').click();
+      if(!(await page.locator('#btnTopReset').isVisible()))await page.locator('#btnMobileMore').click();
       await page.locator('#btnTopReset').click();
       await page.waitForTimeout(950);
       assert.equal(await page.evaluate(()=>window.__chessBeastPerformance().aiInFlight),false);

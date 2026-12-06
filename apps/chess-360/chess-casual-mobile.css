@@ -20,6 +20,10 @@
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px
  }
  body.chess-beast-v2.chess-casual-mobile-active .power-dock-grid #btnTopReset{display:none}
+ /* Reset is secondary, but must be reachable from the visible More tools toggle. */
+ body.chess-beast-v2.chess-casual-mobile-active.chess-mobile-menu-open .power-dock-grid #btnTopReset{
+  display:inline-flex;grid-column:1/-1;justify-content:center
+ }
  body.chess-beast-v2.chess-casual-mobile-active .power-dock-grid .btn{min-height:38px;height:38px}
  body.chess-beast-v2.chess-casual-mobile-active #btnMobileMore{
   display:block;min-height:34px;font-size:12px;border:0;background:transparent;
