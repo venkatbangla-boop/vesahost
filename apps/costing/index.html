@@ -107,6 +107,24 @@
     padding:8px 10px;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere
   }
 }
+/* Keep the most useful Home and cost-line information in view on phones. */
+@media screen {
+  .costing-container > .costing-panel > h2 {font-size:clamp(1.22rem,2.2vw,1.75rem);line-height:1.22;margin:0 0 10px}
+  .costing-container > .costing-panel:first-child .costing-title {font-size:clamp(1.45rem,2.8vw,2.35rem)}
+}
+
+@media screen and (max-width:620px) {
+  .costing-container:has(> .costing-start-actions) {padding-top:10px}
+  .costing-container:has(> .costing-start-actions) > .costing-panel:first-child {padding:13px;margin-bottom:10px}
+  .costing-container:has(> .costing-start-actions) > .costing-panel:first-child .costing-title {font-size:1.45rem}
+  .costing-start-actions {gap:6px;margin-bottom:12px}
+  .costing-start-actions + .costing-panel {padding:13px}
+  .costing-start-actions + .costing-panel h2 {font-size:1.17rem;line-height:1.25}
+  .costing-start-actions + .costing-panel > p {margin:8px 0;font-size:.9rem}
+  #costingCurrentSummary:has(+ .costing-lines-grid) .costing-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #costingCurrentSummary:has(+ .costing-lines-grid) .costing-metric {padding:8px}
+  #costingCurrentSummary:has(+ .costing-lines-grid) .costing-warning {font-size:.88rem;line-height:1.4}
+}
 </style>
 <script data-costing-module="consumption">
 (function (root, factory) {
@@ -1237,7 +1255,7 @@ Tl2/qglu0QAAAF4FAAAaAAAAAAAAAAAAAACAARuRAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc1BL
   }
   function sectionMarkup(){
     if(section==='style')return `<section class="costing-panel"><h2>${esc(tr('style'))}</h2><p class="costing-lead">${esc(tr('rates'))}</p><div class="costing-form">${STYLE_FIELDS.map(styleField).join('')}</div></section>`;
-    if(section==='lines')return `<section class="costing-panel"><h2>${esc(tr('lines'))}</h2><p>${esc(tr('guide2'))}</p><p><button class="costing-btn" data-cmd="add">${esc(tr('addLine'))}</button><button class="costing-btn secondary" data-cmd="consumption">${esc(tr('tools'))}</button><button class="costing-btn secondary" data-cmd="csvImport">${esc(tr('importCsv'))}</button></p><div class="costing-table-scroll costing-lines-grid"><table class="costing-table costing-edit-table" role="table" aria-label="${esc(tr('lines'))}"><thead role="rowgroup"><tr role="row">${LINE_COLUMNS.map(([,label])=>`<th scope="col" role="columnheader">${esc(label?tr(label):'')}</th>`).join('')}</tr></thead><tbody role="rowgroup">${record.lines.map(lineRow).join('')}</tbody></table></div><div id="costingCurrentSummary" class="costing-summary"></div></section>`;
+    if(section==='lines')return `<section class="costing-panel"><h2>${esc(tr('lines'))}</h2><p>${esc(tr('guide2'))}</p><p><button class="costing-btn" data-cmd="add">${esc(tr('addLine'))}</button><button class="costing-btn secondary" data-cmd="consumption">${esc(tr('tools'))}</button><button class="costing-btn secondary" data-cmd="csvImport">${esc(tr('importCsv'))}</button></p><div id="costingCurrentSummary" class="costing-summary"></div><div class="costing-table-scroll costing-lines-grid"><table class="costing-table costing-edit-table" role="table" aria-label="${esc(tr('lines'))}"><thead role="rowgroup"><tr role="row">${LINE_COLUMNS.map(([,label])=>`<th scope="col" role="columnheader">${esc(label?tr(label):'')}</th>`).join('')}</tr></thead><tbody role="rowgroup">${record.lines.map(lineRow).join('')}</tbody></table></div></section>`;
     if(section==='commission')return `<section class="costing-panel"><h2>${esc(tr('commercial'))}</h2><div class="costing-form"><label>${esc(tr('treat'))}${select('data-policy="commissionTreatment"',[['','Choose'],['NONE',tr('none')],['IN_FOB',tr('inFob')],['SEPARATE',tr('separate')]],record.policy.commissionTreatment)}</label><label>${esc(tr('percentage'))}<input data-policy="commissionPercent" type="number" min="0" max="99.999" step="any" value="${esc(record.policy.commissionPercent??'')}"></label><label>${esc(tr('quoteRef'))}<input data-policy="commissionSourceRef" value="${esc(record.policy.commissionSourceRef??'')}"></label><label>Margin %<input value="0" disabled aria-label="No-margin pricing"></label></div><p class="costing-warning">${esc(tr('guide2'))}</p><button class="costing-btn secondary" data-cmd="commissionCompare">${esc(tr('commissionCompare'))}</button><div id="costingCurrentSummary" class="costing-summary"></div></section>`;
     if(section==='offers')return `<section class="costing-panel"><h2>${esc(tr('offers'))}</h2><p>${esc(tr('guide2'))} · Same approved fabric consumption per alternative. Landed add-ons must include a source or explicit no-charge reason.</p><button class="costing-btn" data-cmd="addOffer">${esc(tr('addOffer'))}</button><div class="costing-table-scroll"><table class="costing-table costing-edit-table"><thead><tr>${[tr('lineId'),tr('offer'),tr('origin'),tr('rate'),tr('currency'),tr('exchange'),tr('landed'),tr('source'),tr('extraSource'),'USD/pc',''].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${(record.alternatives||[]).map(offerRow).join('')}</tbody></table></div><p class="costing-warning">Changing a material offer starts a new costing revision; nothing is applied automatically.</p></section>`;
     if(section==='sources')return `<section class="costing-panel"><h2>${esc(tr('sources'))}</h2><div class="costing-table-scroll"><table class="costing-table"><thead><tr>${['Line','Description','Source','Date','Currency','Evidence'].map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${record.lines.map(l=>`<tr><td>${esc(l.id)}</td><td>${esc(l.description)}</td><td>${esc(l.sourceRef)}</td><td>${esc(l.sourceDate||'Not provided')}</td><td>${esc(l.currency)}</td><td>${esc(l.verifiedSource?'User-marked':'Not reviewed')}</td></tr>`).join('')}</tbody></table></div><p class="costing-warning">User-marked source checking is not independent approval.</p></section>`;

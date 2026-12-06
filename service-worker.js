@@ -352,7 +352,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/production-tracker/' || path === '/apps/production-tracker/index.html');
   const isCapacityNavigation = isNavigation && (path === '/apps/factory-capacity' ||
     path === '/apps/factory-capacity/' || path === '/apps/factory-capacity/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isCostingNavigation = isNavigation && (path === '/apps/costing' ||
+    path === '/apps/costing/' || path === '/apps/costing/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -368,7 +370,8 @@ self.addEventListener('fetch', event => {
           (isPackingNavigation && await cache.match('/apps/packing-container/')) ||
           (isShipmentNavigation && await cache.match('/apps/shipment-documentation/')) ||
           (isProductionNavigation && await cache.match('/apps/production-tracker/')) ||
-          (isCapacityNavigation && await cache.match('/apps/factory-capacity/')) || Response.error();
+          (isCapacityNavigation && await cache.match('/apps/factory-capacity/')) ||
+          (isCostingNavigation && await cache.match('/apps/costing/')) || Response.error();
       })
     );
     return;
