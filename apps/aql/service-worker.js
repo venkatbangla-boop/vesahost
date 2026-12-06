@@ -1,4 +1,4 @@
-const CACHE = 'vesa-aql-2026-12-03-sampling-trail-35';
+const CACHE = 'vesa-aql-2026-12-06-compact-home';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS.map(asset=>asset.startsWith('../../css/vesa-workspace.css') ? new Request(asset,{cache:'reload'}) : asset)))
+      .then(cache => cache.addAll(ASSETS.map(asset=>(asset==='./'||asset==='./index.html'||asset.startsWith('../../css/vesa-workspace.css')) ? new Request(asset,{cache:'reload'}) : asset)))
       .then(() => self.skipWaiting())
   );
 });
