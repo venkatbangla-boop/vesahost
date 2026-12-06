@@ -60,6 +60,13 @@ class FabricBrowserTest {
    const previews=page.locator('.ft-journey [data-action="preview"]');
    const noStoredRecords=()=>page.evaluate(()=>Object.keys(localStorage).every(k=>!k.startsWith('vesa.fabric-trims.records.v1.')));
    assert.equal(await previews.count(),9);
+   const labels=await previews.evaluateAll(buttons=>buttons.map(button=>[
+     button.getAttribute('aria-label'),
+     document.getElementById(button.getAttribute('aria-describedby'))?.textContent,
+   ]));
+   assert.equal(new Set(labels.map(([label])=>label)).size,9);
+   assert(labels.every(([label,hint])=>label&&hint),'Practice rows retain distinct names and hints.');
+
    assert(await noStoredRecords(),'No material record before preview');
    fs.mkdirSync(out,{recursive:true});
    for(const width of [320,390,1440]){
@@ -268,7 +275,7 @@ class FabricBrowserTest {
    await page.screenshot({path:path.join(out,'fabric-app06-mobile.png')});
    await page.setViewportSize({width:1280,height:900});
    for(const [lang,label] of [['en','BOM Requirements'],['bn','বিওএম চাহিদা'],
-    ['hi','BOM जरूरत'],['ta','BOM Requirements']]){
+    ['hi','BOM जरूरत'],['ta','BOM Requirements'],['es','Requisitos de la BOM']]){
     const history=JSON.stringify(await saved());
     await page.locator('[data-vesa-user]').click();
     const settings=page.locator('[data-vesa-settings]');
@@ -277,8 +284,8 @@ class FabricBrowserTest {
     await page.keyboard.press('Escape');await settings.waitFor({state:'hidden'});
     assert.match(await page.locator('.ft-tabs').innerText(),new RegExp(label));
     await act('home');
-    const titles={en:'Explore nine Fabric & Trims work steps',bn:'ফ্যাব্রিক ও ট্রিমসের নয়টি ধাপ',
-      hi:'फैब्रिक और ट्रिम्स के नौ चरण',ta:'Fabric & Trims — ஒன்பது வேலைப் பகுதிகள்'};
+    const titles={en:'Practice with a material register',bn:'ফ্যাব্রিক ও ট্রিমসের নয়টি ধাপ',
+      hi:'फैब्रिक और ट्रिम्स के नौ चरण',ta:'Fabric & Trims — ஒன்பது வேலைப் பகுதிகள்',es:'Practica con un registro de materiales'};
     assert.equal(await page.locator('#ftJourneyTitle').innerText(),titles[lang]);
     assert.equal(await page.locator('.ft-journey [data-action="preview"]').count(),9);
     await act('continue');
@@ -287,7 +294,7 @@ class FabricBrowserTest {
    await page.reload({waitUntil:'domcontentloaded'});await act('continue');
    assert.equal((await saved())[0].reservations.length,1);
    assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);
-   console.log('FABRIC-360 CHROMIUM PASS: BOM demand, supplier booking, pending QC hold, source approval, allocation and reservation, overstock rejection, stale BOM, XLSX/PDF, reviewed TNA/PPM reference, local/corrupt copy, EN/BN/HI/TA and 320–1280 pixels.');
+   console.log('FABRIC-360 CHROMIUM PASS: BOM demand, supplier booking, pending QC hold, source approval, allocation and reservation, overstock rejection, stale BOM, XLSX/PDF, reviewed TNA/PPM reference, local/corrupt copy, EN/BN/HI/TA/ES and 320–1280 pixels.');
   }finally{await context.close();await browser.close();await new Promise(done=>server.close(done));}
  }
 }

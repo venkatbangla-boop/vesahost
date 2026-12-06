@@ -76,13 +76,16 @@ const ASSETS=[
   './apps/fabric-trims/',
   './apps/fabric-trims/index.html',
   './apps/fabric-trims/assets/fabric-trims.css',
+  './apps/fabric-trims/assets/fabric-trims.css?v=20261206-fabric-practice',
   './apps/fabric-trims/assets/fabric-trims.css?v=20261203-fabric-mobile-notice',
   './apps/fabric-trims/src/bootstrap.js',
   './apps/fabric-trims/src/domain/material-engine.js',
   './apps/fabric-trims/src/data/local-record-port.js',
   './apps/fabric-trims/src/reports/report-model.js',
   './apps/fabric-trims/src/i18n/app-copy.js',
+  './apps/fabric-trims/src/i18n/app-copy.js?v=20261206-fabric-practice',
   './apps/fabric-trims/src/application/workspace-controller.js',
+  './apps/fabric-trims/src/application/workspace-controller.js?v=20261206-fabric-practice',
   './apps/shipment-documentation/',
   './apps/shipment-documentation/index.html',
   './apps/shipment-documentation/assets/shipment-documentation.css',
@@ -370,7 +373,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/tech-pack-spec/' || path === '/apps/tech-pack-spec/index.html');
   const isSamplingNavigation = isNavigation && (path === '/apps/sampling-approval' ||
     path === '/apps/sampling-approval/' || path === '/apps/sampling-approval/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isFabricTrimsNavigation = isNavigation && (path === '/apps/fabric-trims' ||
+    path === '/apps/fabric-trims/' || path === '/apps/fabric-trims/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -392,7 +397,8 @@ self.addEventListener('fetch', event => {
           (isLcNavigation && await cache.match('/apps/lc-payment/')) ||
           (isProductDevelopmentNavigation && await cache.match('/apps/product-development/')) ||
           (isTechPackNavigation && await cache.match('/apps/tech-pack-spec/')) ||
-          (isSamplingNavigation && await cache.match('/apps/sampling-approval/')) || Response.error();
+          (isSamplingNavigation && await cache.match('/apps/sampling-approval/')) ||
+          (isFabricTrimsNavigation && await cache.match('/apps/fabric-trims/')) || Response.error();
       })
     );
     return;

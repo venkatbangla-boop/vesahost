@@ -189,10 +189,11 @@ class FabricWorkspace{
  }
  journey(t){
   const cards=FabricWorkspace.steps.map(([step,hint],index)=>
-   '<article class="ft-journey-card"><span class="ft-journey-step">'+String(index+1).padStart(2,'0')+
-   '</span><h3>'+t(step)+'</h3><p>'+t(hint)+'</p>'+
-   '<button type="button" class="ft-btn" data-action="preview" data-id="'+this.esc(step)+
-   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+t('journeyOpen')+'</button></article>');
+   '<button type="button" class="ft-btn ft-journey-card" data-action="preview" data-id="'+this.esc(step)+
+   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'" aria-describedby="ftPracticeHint'+index+'">'+
+   '<span class="ft-journey-step" aria-hidden="true">'+String(index+1).padStart(2,'0')+'</span>'+
+   '<span class="ft-journey-label"><strong>'+t(step)+'</strong><small id="ftPracticeHint'+index+'">'+t(hint)+'</small></span>'+
+   '<span class="ft-journey-arrow" aria-hidden="true">→</span></button>');
   return '<section class="ft-card" aria-labelledby="ftJourneyTitle"><h2 id="ftJourneyTitle">'+t('journeyTitle')+
    '</h2><p class="ft-note">'+t('journeyLead')+'</p><div class="ft-journey">'+cards.join('')+'</div></section>';
  }

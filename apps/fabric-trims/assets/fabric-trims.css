@@ -19,11 +19,13 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 .ft-tile small{color:var(--muted,#526176)}
 /* App-owned task discovery; the original QC, quantity and storage owners stay separate. */
 .ft-journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.ft-journey-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:14px;border:1px solid var(--line,#cbd6e4);border-radius:12px;background:var(--look-surface,#eef3f9)}
-.ft-journey-card h3,.ft-journey-card p{margin:0}
-.ft-journey-card p{flex:1;color:var(--muted,#526176)}
-.ft-journey-step{font-size:.76rem;font-weight:800;letter-spacing:.08em;color:var(--muted,#526176)}
-.ft-journey-card .ft-btn{width:100%}
+.ft-journey .ft-journey-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;align-content:center;gap:8px;width:100%;min-width:0;min-height:56px;padding:9px 11px;text-align:start;white-space:normal;background:var(--look-surface,#eef3f9);border-radius:10px}
+.ft-journey .ft-journey-card:hover {border-color:var(--blue,#214dcc)}
+.ft-journey-step {font-size:.76rem;font-weight:800;color:var(--muted,#526176)}
+.ft-journey-label {display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.ft-journey-label small {font-size:.8rem;line-height:1.35;font-weight:400;color:var(--muted,#526176)}
+.ft-journey-arrow {color:var(--blue,#214dcc)}
+@media(max-width:470px){.ft-journey{gap:6px}}
 .ft-scroll{max-width:100%;overflow:auto;border:1px solid var(--line,#cbd6e4);border-radius:10px}
 .ft-table{border-collapse:collapse;min-width:710px;width:100%;font-size:.88rem}
 .ft-table td,.ft-table th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line,#cbd6e4);overflow-wrap:anywhere}
