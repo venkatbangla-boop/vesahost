@@ -53,14 +53,22 @@ assert.throws(()=>storage.importCopy(JSON.stringify(corrupt)),/checksum/i);
 assert.equal(localStorage.getItem('vesa.tna360.records.handoff-user'),storedBefore,'Rejected restore must preserve the good saved record.');
 
 const index=fs.readFileSync(path.join(root,'apps/tna/index.html'),'utf8');
-const worker=fs.readFileSync(path.join(root,'service-worker.js'),'utf8');
+const worker=fs.readFileSync(path.join(root,'apps/tna/service-worker.js'),'utf8');
+const registration=fs.readFileSync(path.join(root,'apps/tna/src/offline-register.js'),'utf8');
 const readiness=fs.readFileSync(path.join(root,'docs/VESA_360_RELEASE_READINESS.md'),'utf8');
 const progress=fs.readFileSync(path.join(root,'VESA_PROGRESS.md'),'utf8');
-const localAssets=[...index.matchAll(/(?:src|href)="(\.\/[^"?]+)(?:\?[^" ]*)?"/g)].map(match=>match[1]);
-assert.ok(localAssets.length>=10,'Release inventory must find the local TNA bundle assets.');
-for(const asset of localAssets)assert.ok(worker.includes(`'./apps/tna/${asset.slice(2)}'`),`Offline inventory is missing ${asset}.`);
-assert.match(worker,/vesa-v68-platform-g09/,'Release inventory must pin the tested service-worker cache.');
-const handoff=readiness.match(/\*\*Local handoff candidate:\*\* `([0-9a-f]{7})` documentation state \(full-regression baseline: `([0-9a-f]{7})`; latest runtime implementation: `([0-9a-f]{7})`\)/);
+// TNA now owns its static bundle. Verify the exact versioned URL that
+// the document requests, rather than requiring an obsolete root cache key.
+const scope=new URL('https://vesaent.com/apps/tna/');
+const localAssets=[...index.matchAll(/(?:src|href)="([^"]+)"/g)].map(([,url])=>url).filter(url=>!url.startsWith('#')).map(url=>new URL(url,scope).href);
+const entries=worker.match(/static FILES=Object\.freeze\(\[([\s\S]*?)\]\)/)?.[1];
+assert.ok(entries,'Release inventory must find the scoped static worker manifest.');
+const staticAssets=new Set([...entries.matchAll(/'([^']+)'/g)].map(([,url])=>new URL(url,scope).href));
+assert.ok(localAssets.length>=10,'Release inventory must find all TNA document assets.');
+for(const asset of localAssets)assert.ok(staticAssets.has(asset),`Scoped offline inventory is missing ${asset}.`);
+assert.match(registration,/register\('\/apps\/tna\/service-worker\.js',\s*\{\s*scope:'\/apps\/tna\/'/,'TNA must register an app-scoped worker.');
+assert.match(worker,/static CACHE='vesa-tna-'\+TnaOfflineBundle\.VERSION/,'Offline bundle must have its own versioned TNA cache.');
+const handoff=readiness.match(/\*\*Local handoff candidate:\*\* `([0-9a-f]{7})` (?:documentation|source) state \(full-regression baseline: `([0-9a-f]{7})`; latest runtime implementation: `([0-9a-f]{7})`\)/);
 assert.ok(handoff,'Runbook must pin documentation, accepted full-matrix and latest runtime SHAs.');
 for(const sha of handoff.slice(1))assert.match(progress,new RegExp('`'+sha+'`'),'Dashboard must agree with every pinned handoff SHA.');
 assert.match(readiness,/\*\*Decision:\*\* \*\*HOLD — not ready for production deployment\*\*/,'Runbook must retain the release HOLD.');

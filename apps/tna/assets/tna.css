@@ -367,3 +367,61 @@ body.tna-has-active-order .tna-action-card p{display:none}
 #tnaPORevision summary {min-height:44px;display:list-item;align-content:center;cursor:pointer}
 #tnaPOReviewForm textarea {box-sizing:border-box;width:100%;min-width:0}
 #tnaPOReviewForm input[type=checkbox] {width:18px;height:18px;min-height:0;vertical-align:middle}
+
+/* Home: present commands as a compact work surface, not a feature brochure. */
+@media screen {
+ body.tna-page:not(.tna-has-active-order) .tna-hero-card {
+  border-radius:10px;box-shadow:none;
+ }
+ body.tna-page:not(.tna-has-active-order) .tna-storage-line {
+  font-size:.84rem;line-height:1.45;margin:4px 0 0;
+ }
+ body.tna-page:not(.tna-has-active-order) .tna-action-card:not(:has(p)) {
+  padding:0;background:transparent;border:0;
+ }
+ body.tna-page:not(.tna-has-active-order) .tna-action-card:has(> [data-action="new"]) {
+  grid-column:1 / -1;
+ }
+}
+
+@media screen {
+ body.tna-page:not(.tna-has-active-order) .tna-action-card:has(> [data-action="practice"]) {
+  grid-column:1 / -1;
+ }
+ .tna-home-offline {padding:0 12px;border:1px solid var(--tna-border,#cbd5e1);border-radius:10px}
+ .tna-home-offline summary {min-height:44px;cursor:pointer;padding:10px 0;font-weight:650}
+}
+@media screen and (min-width:601px) {
+ body.tna-page:not(.tna-has-active-order) .tna-action-card:has(> [data-action="new"]) {
+  grid-column:auto;
+ }
+}
+
+/* Keep the reviewed-PO action and its feedback together on short screens. */
+@media screen {
+ #tnaPoError {margin:0 0 8px;line-height:1.35;font-weight:650}
+ #tnaPoError:empty {margin:0}
+ .tna-po-review-actions button {min-height:44px}
+ .tna-dialog:has(#tnaPOReviewForm) .tna-dialog-head {
+  position:sticky;top:0;z-index:3;background:var(--paper,#fff)
+ }
+ @media(max-width:600px) {
+  .tna-dialog:has(#tnaPOReviewForm) .tna-dialog-head {padding:8px 12px}
+  .tna-dialog:has(#tnaPOReviewForm) .tna-dialog-head button {min-width:44px;min-height:44px}
+  .tna-po-review-actions {
+   position:sticky;bottom:0;z-index:2;background:var(--paper,#fff);
+   padding:9px 0 max(9px,env(safe-area-inset-bottom));border-top:1px solid var(--line,#d5deea)
+  }
+  .tna-po-review-actions button {width:100%}
+ }
+}
+
+/* Command labels may wrap to another row; never let save status cover a button. */
+@media screen and (min-width:901px) {
+ .tna-vesa-adapted .vesa-workspace__drawer {flex:1 1 auto; min-width:0}
+ .tna-vesa-adapted .vesa-workspace__nav {flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end}
+ .tna-vesa-adapted .vesa-workspace__user {flex:0 0 auto}
+ .tna-vesa-adapted .vesa-workspace__user-label {
+  max-width:clamp(70px,10vw,160px);overflow:hidden;text-overflow:ellipsis
+ }
+}

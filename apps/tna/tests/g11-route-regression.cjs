@@ -34,11 +34,11 @@ async function run(){
     page.on('request',request=>{if(!request.url().startsWith(base))external.push(request.url());});
     await page.goto(`${base}/apps/`,{waitUntil:'domcontentloaded'});
     const routes=await page.locator('#appCatalogue a').evaluateAll(nodes=>nodes.map(node=>new URL(node.href).pathname).sort());
-    // Preserve all 19 garment apps and the separately approved Chess 360 tile.
+    // Preserve all 21 approved garment apps and the separately approved Chess 360 tile.
     // Only four original routes need per-route probes in this navigation regression.
     const expected=await page.evaluate(()=>window.VesaAppCatalogue.enabled().map(app=>app.route).sort());
-    assert.equal(expected.filter(route=>route!=='/apps/chess-360/').length,19,'all original 19 garment app routes remain registered');
-    assert.equal(expected.length,20,'19 original garment routes plus Chess Beast 360');
+    assert.equal(expected.filter(route=>route!=='/apps/chess-360/').length,21,'all 21 approved garment app routes remain registered');
+    assert.equal(expected.length,22,'21 approved garment routes plus Chess Beast 360');
     assert.deepEqual(routes,expected,'App Centre must expose every registered application exactly once.');
     const coreRoutes=['/apps/aql/','/apps/costing/','/apps/ppm/','/apps/tna/'];
     for(const route of coreRoutes)assert.ok(routes.includes(route),route+' must remain available.');
@@ -57,10 +57,10 @@ async function run(){
     }
     await page.locator('.vesa-workspace__app-centre').click();
     await page.waitForURL(url=>url.pathname==='/apps/');
-    assert.equal(await page.locator('#appCatalogue .app-tile').count(),expected.length,'the in-app App Centre link must return to all 20 approved tiles.');
+    assert.equal(await page.locator('#appCatalogue .app-tile').count(),expected.length,'the in-app App Centre link must return to all 22 approved tiles.');
     assert.deepEqual(errors,[],'route regression must have no uncaught page errors');
     assert.deepEqual(external,[],'route regression must make no external requests');
-    console.log('TNA G11 route regression passed: premium login return, 19 original apps plus Chess, four core direct routes, Home/App Centre links, zero external requests/page errors');
+    console.log('TNA G11 route regression passed: premium login return, 21 garment apps plus Chess, four core direct routes, Home/App Centre links, zero external requests/page errors');
     await context.close();
   }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 }

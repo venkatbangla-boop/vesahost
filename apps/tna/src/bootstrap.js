@@ -167,7 +167,16 @@
   function offlineWorkPanel(summary){const message=summary.error?text('offlineWorkError'):summary.total?text('offlineWorkPending').replace('{count}',String(summary.total)):text('offlineWorkEmpty');return `<div class="tna-panel tna-offline-panel"><h2>${esc(text('offlineWork'))}</h2><p>${esc(message)}</p><div class="tna-dashboard-grid"><article><b>${esc(summary.queued)}</b><span>${esc(text('offlineQueued'))}</span></article><article><b>${esc(summary.conflicts)}</b><span>${esc(text('offlineConflicts'))}</span></article><article><b>${esc(summary.rejected)}</b><span>${esc(text('offlineRejected'))}</span></article></div><p class="tna-note">${esc(text('offlineWorkText'))}</p><button type="button" class="tna-btn secondary" data-offline-work>${esc(text('offlineWorkReview'))}</button></div>`;}
   function readSavedPlans(records){return (records||[]).map(record=>{try{return storage?.loadPlan?.(record.recordId,userKey())||null}catch{return null}}).filter(Boolean)}
   function language(){const pref=globalThis.VesaPrefs?.read?.().language||document.documentElement.lang||'en';return SUPPORTED_LANGUAGES.includes(pref)?pref:'en'}
-  function actionCard(key,secondary=false,disabled=false){return `<article class="tna-action-card"><h2>${esc(text(key))}</h2><p>${esc(text(key+'Text'))}</p><button type="button" class="${secondary?'secondary':''}" data-action="${esc(key)}" ${disabled?'disabled':''}>${esc(text(key))}</button></article>`}
+  // Home labels describe the work, not the implementation. Active orders keep their existing copy.
+  const HOME_DESIGN_COPY=Object.freeze({
+    en:['Time & Action Plan','Saved in this browser only. Download a copy for backup.','Create a practice plan without changing saved orders.'],
+    bn:['টাইম অ্যান্ড অ্যাকশন প্ল্যান','শুধু এই ব্রাউজারে সেভ হয়। ব্যাকআপের জন্য একটি কপি ডাউনলোড করুন।','সেভ করা অর্ডার না বদলে অনুশীলন করুন।'],
+    hi:['टाइम ऐंड एक्शन प्लान','केवल इस ब्राउज़र में सेव होता है। बैकअप के लिए एक कॉपी डाउनलोड करें।','सेव किए गए ऑर्डर बदले बिना अभ्यास करें।'],
+    ta:['T&A திட்டம்','இந்த browser-ல் மட்டுமே சேமிக்கப்படும். Backup-க்கு ஒரு copy download செய்யலாம்.','சேமித்த ஆர்டர்களை மாற்றாமல் பயிற்சி செய்யலாம்.'],
+    es:['Plan de tiempos y acciones','Se guarda solo en este navegador. Descarga una copia de respaldo.','Practica sin modificar los pedidos guardados.']
+  });
+  function homeDesignCopy(){return HOME_DESIGN_COPY[state.language]||HOME_DESIGN_COPY.en;}
+  function actionCard(key,secondary=false,disabled=false){return `<article class="tna-action-card">${state.currentPlan?`<h2>${esc(text(key))}</h2><p>${esc(text(key+'Text'))}</p>`:key==='practice'?`<p id="tnaPracticeHint">${esc(homeDesignCopy()[2])}</p>`:''}<button type="button" class="${secondary?'secondary':''}" data-action="${esc(key)}" ${!state.currentPlan&&key==='practice'?'aria-describedby="tnaPracticeHint"':''} ${disabled?'disabled':''}>${esc(text(key))}</button></article>`}
   function templateOptions(selected='knit'){return Object.values(domain?.TEMPLATE_PROFILES||{}).map(t=>`<option value="${esc(t.id)}" ${t.id===selected?'selected':''}>${esc(t.name)}</option>`).join('')}
   function field(name,label,type='text',value='',required=false){return `<label><span>${esc(label)}${required?' *':''}</span><input name="${esc(name)}" type="${esc(type)}" value="${esc(value)}" ${required?'required':''}></label>`}
   function selectField(name,label,options,value=''){return `<label><span>${esc(label)}</span><select name="${esc(name)}">${options.map(([v,l])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`}
@@ -246,7 +255,7 @@
       openDialog(l[0],`<form class="tna-wizard" id="tnaPOReviewForm"><p class="tna-note">${esc(l[13])}</p><div class="tna-form-grid">${field('po',l[6],'text',v.id.po,true)}${field('style',l[7],'text',v.id.style,true)}${field('revision',l[8],'text','',true)}${field('source',l[9],'text','',true)}${field('reviewedBy',l[10],'text','',true)}</div>
         <label class="tna-wide"><span>${esc(l[11])}</span><textarea name="rows" rows="4" required maxlength="4800" placeholder="Navy, M, 100&#10;Navy, L, 70"></textarea></label>
         <label><input type="checkbox" name="confirmed" required> ${esc(l[12])}</label>
-        <p role="alert" id="tnaPoError"></p><button class="tna-btn" type="submit">${esc(l[21])}</button></form>`);
+        <div class="tna-po-review-actions"><p role="alert" id="tnaPoError"></p><button class="tna-btn" type="submit">${esc(l[21])}</button></div></form>`);
       document.getElementById('tnaPOReviewForm').onsubmit=event=>{
         event.preventDefault();
         const data=Object.fromEntries(new FormData(event.currentTarget).entries());
@@ -309,7 +318,7 @@
   }
   function render(){state.language=language();ensureWorkspaceShell();document.body.classList.toggle('tna-has-active-order',!!state.currentPlan);const records=readRecords();const offline=offlineSummary();const portfolioPlans=readSavedPlans(records);if(state.currentPlan&&!portfolioPlans.some(plan=>plan.recordId===state.currentPlan.recordId))portfolioPlans.unshift(state.currentPlan);const root=document.getElementById('tnaMain');root.innerHTML=`
     <section class="tna-hero">
-      <div class="tna-hero-card"><span class="tna-kicker">${esc(text('tag'))}</span><h1>${esc(text('title'))}</h1><p class="tna-lead">${esc(text('lead'))}</p><p class="tna-note">${esc(text('privacy'))}</p></div>
+      <div class="tna-hero-card">${state.currentPlan?`<span class="tna-kicker">${esc(text('tag'))}</span><h1>${esc(text('title'))}</h1><p class="tna-lead">${esc(text('lead'))}</p><p class="tna-note">${esc(text('privacy'))}</p>`: `<h1>${esc(homeDesignCopy()[0])}</h1><p class="tna-storage-line">${esc(homeDesignCopy()[1])}</p>`}</div>
       ${state.currentPlan ? `<aside class="tna-status-card"><span class="tna-status-pill">${esc(text('mode'))}</span><p class="tna-muted">${esc(text('modeText'))}</p><p class="tna-muted">${esc(text('cloud'))}</p></aside>` : ''}
     </section>
     <section class="tna-grid" aria-label="TNA home actions">
@@ -317,7 +326,7 @@
     </section>
     ${state.currentPlan ? '' : `<details class="tna-home-status tna-status-card"><summary>${esc(text('mode'))}</summary><p class="tna-muted">${esc(text('modeText'))}</p><p class="tna-muted">${esc(text('cloud'))}</p></details>`}
     <section class="tna-two">
-      ${offlineWorkPanel(offline)}
+      ${(!state.currentPlan&&!offline.total&&!offline.error)?`<details class="tna-home-offline"><summary>${esc(text('offlineWork'))}</summary>${offlineWorkPanel(offline)}</details>`:offlineWorkPanel(offline)}
       <div class="tna-panel"><h2>${esc(text('recent'))}</h2><div class="tna-list">${records.length?records.map(r=>`<article><b>${esc(r.style||'Untitled TNA')}</b><p>${esc(r.buyer||'Buyer unknown')} · ${esc(r.po||'PO unknown')} · ${esc(r.updatedAt||'No saved time')}</p></article>`).join(''):`<article>${esc(text('empty'))}</article>`}</div></div>
       ${portfolioPanel(records,portfolioPlans)}
     </section>

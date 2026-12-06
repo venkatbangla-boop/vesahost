@@ -28,7 +28,10 @@ assert(index.includes('src/bootstrap.js'), 'TNA route must load its bootstrap mo
 assert(catalogue.includes("id:'tna'"), 'App catalogue must register TNA.');
 assert(catalogue.includes("route:'/apps/tna/'"), 'App catalogue must point TNA to /apps/tna/.');
 assert(catalogue.includes("openLabelKey:'openTna'"), 'App catalogue must use the openTna preference label.');
-assert((preferences.match(/openTna/g) || []).length === 4, 'Preferences must define openTna in all supported languages.');
+for (const locale of ['en','es','ta','bn','hi']) {
+  const localeRow=preferences.split('\n').find(line=>line.trimStart().startsWith(locale+':{'));
+  assert(localeRow && /\bopenTna:\s*['"][^'"]+/.test(localeRow), `Preferences must define a non-empty openTna label in ${locale}.`);
+}
 assert(worker.includes("'./apps/tna/'"), 'Root service worker must precache the TNA route shell.');
 assert(worker.includes("'./apps/tna/assets/tna.css'"), 'Root service worker must include TNA CSS.');
 assert(worker.includes("'./apps/tna/src/domain.js'"), 'Root service worker must include TNA domain model.');

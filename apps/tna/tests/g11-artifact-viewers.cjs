@@ -7,6 +7,7 @@ const fs=require('fs');
 const http=require('http');
 const path=require('path');
 const {pathToFileURL}=require('url');
+const {execFileSync}=require('child_process');
 const {chromium}=require('playwright');
 const domain=require('../src/domain.js');
 const storage=require('../src/storage.js');
@@ -82,19 +83,37 @@ async function run(){
     const pageCount=(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;
     assert.ok(pageCount>=2,`G11 full activity report should span multiple pages; received ${pageCount}.`);
     const pdfViewer=await context.newPage();
-    await pdfViewer.goto(pathToFileURL(pdfPath).href,{waitUntil:'load'});
-    await pdfViewer.waitForTimeout(1500);
-    await pdfViewer.screenshot({path:path.join(output,'tna-g11-pdf-viewer-page-1.png')});
-    const viewerState=await pdfViewer.evaluate(()=>({url:location.href,embeds:document.querySelectorAll('embed').length,bodyText:document.body?.innerText||''}));
-    assert.ok(viewerState.url.startsWith('file:')||viewerState.embeds>0,'Chromium PDF viewer must open the generated file.');
-    await pdfViewer.bringToFront();
-    await pdfViewer.mouse.click(900,700);
-    for(let index=1;index<pageCount;index++)await pdfViewer.keyboard.press('PageDown');
-    await pdfViewer.waitForTimeout(1000);
-    await pdfViewer.screenshot({path:path.join(output,'tna-g11-pdf-viewer-last-page.png')});
-    await pdfViewer.close();
+    let viewing='Chromium PDF viewer';
+    try {
+      await pdfViewer.goto(pathToFileURL(pdfPath).href,{waitUntil:'load'});
+      await pdfViewer.waitForTimeout(1500);
+      await pdfViewer.screenshot({path:path.join(output,'tna-g11-pdf-viewer-page-1.png')});
+      const viewerState=await pdfViewer.evaluate(()=>({url:location.href,embeds:document.querySelectorAll('embed').length}));
+      assert.ok(viewerState.url.startsWith('file:')||viewerState.embeds>0,'Chromium PDF viewer must open the generated file.');
+      await pdfViewer.bringToFront();
+      await pdfViewer.mouse.click(900,700);
+      for(let index=1;index<pageCount;index++)await pdfViewer.keyboard.press('PageDown');
+      await pdfViewer.waitForTimeout(1000);
+      await pdfViewer.screenshot({path:path.join(output,'tna-g11-pdf-viewer-last-page.png')});
+    } catch(error) {
+      // Some headless Chromium bundles download local PDFs instead of
+      // displaying them. Decode the same first and last pages independently.
+      if(!String(error.message).includes('Download is starting'))throw error;
+      viewing='Poppler renderer (Chromium downloads local files)';
+      for(const [label,number] of [['1',1],['last',pageCount]]){
+        const target=path.join(output,'tna-g11-pdf-viewer-'+(label==='1'?'page-1':'last-page'));
+        execFileSync('pdftoppm',['-f',String(number),'-l',String(number),'-r','105','-singlefile','-png',pdfPath,target]);
+        const image=fs.readFileSync(target+'.png');
+        assert.equal(image.subarray(1,4).toString(),'PNG','The PDF renderer must decode the page as a PNG.');
+        assert.ok(image.length>3000&&image.readUInt32BE(16)>600&&image.readUInt32BE(20)>400,'The rendered page must have readable dimensions.');
+        const words=execFileSync('pdftotext',['-f',String(number),'-l',String(number),pdfPath,'-'],{encoding:'utf8'});
+        assert.ok(words.trim().length>35,'The PDF page must contain report text.');
+      }
+    } finally {
+      await pdfViewer.close();
+    }
     assert.deepEqual(errors,[]);
-    console.log(`TNA G11 browser artifacts passed: migrated reload, ${activityRows.length-1} Excel activities, ${pageCount}-page PDF opened in Chromium viewer, no horizontal clipping or page errors`);
+    console.log(`TNA G11 browser artifacts passed: migrated reload, ${activityRows.length-1} Excel activities, ${pageCount}-page PDF opened in ${viewing}, no horizontal clipping or page errors`);
   }finally{await context.close();await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
