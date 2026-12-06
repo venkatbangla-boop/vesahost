@@ -117,7 +117,11 @@ class BuyerCRMWorkspace{
  }
  /** Home previews open only the original eight panel renderers. */
  journey(){const t=k=>this.e(this.t(k));
-  return '<section class="crm-card" aria-labelledby="crmJourneyTitle"><h2 id="crmJourneyTitle">'+t('journeyTitle')+'</h2><p class="crm-note">'+t('journeyLead')+'</p><div class="crm-journey">'+BuyerCRMWorkspace.steps.map(([step,hint],i)=>'<article class="crm-journey-card"><span class="crm-journey-step">'+String(i+1).padStart(2,'0')+'</span><h3>'+t(step)+'</h3><p>'+t(hint)+'</p><button class="crm-btn" type="button" data-action="preview" data-id="'+this.e(step)+'" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+t('journeyOpen')+'</button></article>').join('')+'</div></section>';
+  return '<section class="crm-card" aria-labelledby="crmJourneyTitle"><h2 id="crmJourneyTitle">'+t('journeyTitle')+'</h2><p class="crm-note">'+t('journeyLead')+'</p><div class="crm-journey">'+BuyerCRMWorkspace.steps.map(([step,hint],i)=>'<button type="button" class="crm-btn crm-journey-card" data-action="preview" data-id="'+this.e(step)+
+   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'" aria-describedby="crmPracticeHint'+i+'">'+
+   '<span class="crm-journey-step" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'+
+   '<span class="crm-journey-label"><strong>'+t(step)+'</strong><small id="crmPracticeHint'+i+'">'+t(hint)+'</small></span>'+
+   '<span class="crm-journey-arrow" aria-hidden="true">→</span></button>').join('')+'</div></section>';
  }
  table(headers,rows){return '<div class="crm-scroll"><table class="crm-table"><thead><tr>'+headers.map(k=>'<th>'+this.e(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+this.e(v??this.t('needs'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
  render(){const e=v=>this.e(v??this.t('needs')),t=k=>e(this.t(k));

@@ -44,11 +44,14 @@
 
 /* G4 Buyer CRM: section discovery is app content, never a duplicate header. */
 .crm-journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.crm-journey-card{display:flex;flex-direction:column;min-width:0;padding:14px;border:1px solid var(--line,#cbd6e4);border-radius:11px;background:var(--look-surface,#eef3f9)}
-.crm-journey-card h3{font-size:1rem;margin:6px 0}
-.crm-journey-card p{color:var(--muted,#526176);margin:0 0 12px;flex:1}
-.crm-journey-step{font-size:.8rem;font-weight:800;letter-spacing:.06em;color:var(--muted,#526176)}
-.crm-journey-card .crm-btn{width:100%}
+.crm-journey .crm-journey-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;align-content:center;gap:8px;width:100%;min-width:0;min-height:56px;padding:9px 11px;text-align:start;white-space:normal;background:var(--look-surface,#eef3f9);border-radius:10px}
+.crm-journey .crm-journey-card:hover {border-color:var(--blue,#214dcc)}
+.crm-journey-step {font-size:.76rem;font-weight:800;color:var(--muted,#526176)}
+.crm-journey-label {display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.crm-journey-label small {font-size:.8rem;line-height:1.35;font-weight:400;color:var(--muted,#526176)}
+.crm-journey-arrow {color:var(--blue,#214dcc)}
+@media(max-width:470px){.crm-journey{gap:6px}}
+
 @media(max-width:900px){.crm-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:470px){.crm-journey{grid-template-columns:1fr}}
 @media print{.crm-journey{display:none}}

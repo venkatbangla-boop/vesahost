@@ -163,7 +163,7 @@ async function run(){
   await page.waitForFunction(()=>document.activeElement?.dataset?.action==='new');
   await act('continue');
   await page.setViewportSize({width:1280,height:900});
-  const translations=[['en','Buyer Contacts'],['bn','বায়ার যোগাযোগ'],['hi','बायर संपर्क'],['ta','Buyer தொடர்புகள்']];
+  const translations=[['en','Buyer Contacts'],['bn','বায়ার যোগাযোগ'],['hi','बायर संपर्क'],['ta','Buyer தொடர்புகள்'],['es','Contactos del comprador']];
   for(const [lang,label]of translations){const old=JSON.stringify(await records());await page.locator('[data-vesa-user]').click();
    const panel=page.locator('[data-vesa-settings]');await panel.locator('[data-pref-language]').selectOption(lang);
    await page.waitForFunction(l=>document.documentElement.lang===l,lang);
@@ -171,11 +171,16 @@ async function run(){
    assert((await page.locator('.crm-tabs').innerText()).includes(label),'Missing CRM locale tab '+lang);
    assert.equal(JSON.stringify(await records()),old,'Language must not mutate buyer records');
   }
-  await act('home');await act('new');await page.locator('#crmDialog[open]').waitFor();await page.keyboard.press('Escape');
+  await act('home');
+  assert.equal(await page.locator('#crmJourneyTitle').innerText(),'Practica con un comprador de ejemplo');
+  const previews=page.locator('.crm-journey [data-action=preview]');
+  const labels=await previews.evaluateAll(rows=>rows.map(row=>row.getAttribute('aria-label')));
+  assert.equal(new Set(labels).size,8);
+  await act('new');await page.locator('#crmDialog[open]').waitFor();await page.keyboard.press('Escape');
   await page.locator('#crmDialog[open]').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.action),'new','Modal should restore opener focus');
   assert.deepEqual(errors,[],'No unhandled browser JS errors');assert.deepEqual(external,[],'No off-host requests');
-  console.log('BUYER CRM M3 CHROMIUM PASS: synthetic org/contact privacy, duplicate guard, enquiry/opportunity sourced amount, immutable stage, local overdue followup, save/restore/corruption, four languages, 320-1440 no overflow, no outside requests.');
+  console.log('BUYER CRM M3 CHROMIUM PASS: synthetic org/contact privacy, duplicate guard, enquiry/opportunity sourced amount, immutable stage, local overdue followup, save/restore/corruption, five languages, 320-1440 no overflow, no outside requests.');
  }finally{await context.close();await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

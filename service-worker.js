@@ -149,6 +149,7 @@ const ASSETS=[
   './apps/buyer-crm/',
   './apps/buyer-crm/index.html',
   './apps/buyer-crm/assets/buyer-crm.css',
+  './apps/buyer-crm/assets/buyer-crm.css?v=20261206-crm-practice',
   './apps/buyer-crm/assets/buyer-crm.css?v=20261203-crm-notice',
   './apps/buyer-crm/src/bootstrap.js',
   './apps/buyer-crm/src/domain/buyer-directory.js',
@@ -159,7 +160,9 @@ const ASSETS=[
   './apps/buyer-crm/src/data/local-record-port.js',
   './apps/buyer-crm/src/reports/report-model.js',
   './apps/buyer-crm/src/i18n/app-copy.js',
+  './apps/buyer-crm/src/i18n/app-copy.js?v=20261206-crm-practice',
   './apps/buyer-crm/src/application/workspace-controller.js',
+  './apps/buyer-crm/src/application/workspace-controller.js?v=20261206-crm-practice',
   './apps/fabric-supplier-comparison/',
   './apps/fabric-supplier-comparison/index.html',
   './apps/fabric-supplier-comparison/assets/fabric-supplier-comparison.css',
@@ -393,7 +396,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/freight-booking/' || path === '/apps/freight-booking/index.html');
   const isClaimsNavigation = isNavigation && (path === '/apps/claims-disputes' ||
     path === '/apps/claims-disputes/' || path === '/apps/claims-disputes/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || isLabelNavigation || isSupplierComparisonNavigation || isFreightNavigation || isClaimsNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isBuyerCrmNavigation = isNavigation && (path === '/apps/buyer-crm' ||
+    path === '/apps/buyer-crm/' || path === '/apps/buyer-crm/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || isLabelNavigation || isSupplierComparisonNavigation || isFreightNavigation || isClaimsNavigation || isBuyerCrmNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -420,7 +425,8 @@ self.addEventListener('fetch', event => {
           (isLabelNavigation && await cache.match('/apps/label-artwork-approval/')) ||
           (isSupplierComparisonNavigation && await cache.match('/apps/fabric-supplier-comparison/')) ||
           (isFreightNavigation && await cache.match('/apps/freight-booking/')) ||
-          (isClaimsNavigation && await cache.match('/apps/claims-disputes/')) || Response.error();
+          (isClaimsNavigation && await cache.match('/apps/claims-disputes/')) ||
+          (isBuyerCrmNavigation && await cache.match('/apps/buyer-crm/')) || Response.error();
       })
     );
     return;
