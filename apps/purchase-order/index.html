@@ -61,6 +61,25 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 .po-report section{margin:15px 0;break-inside:avoid}
 @media(max-width:750px){.po-grid,.po-journey{grid-template-columns:repeat(2,minmax(0,1fr))}.po-card{padding:13px}}
 @media(max-width:480px){.po-grid,.po-journey,.po-form{grid-template-columns:1fr}.po-form label.wide,.po-form .wide{grid-column:1}.po-actions>.po-btn{flex:1 1 auto}}
+body:has(#poMain .po-home) .vesa-workspace__saved{display:none}
+.po-home .po-actions{gap:7px;max-width:625px;margin:10px 0}
+.po-home .po-home-notice{margin:9px 0 0;font-size:.875rem;line-height:1.45;white-space:normal}
+@media(max-width:480px){
+ .po-home .po-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .po-home .po-actions .po-btn{padding:8px 6px}
+}
+@media screen and (max-width:480px) {
+ .po-summary .po-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .po-summary .po-tile {padding:9px 10px}
+ .po-summary .po-tile strong {font-size:1rem;line-height:1.35}
+ .po-summary .po-tile small {font-size:.76rem}
+ .po-summary>.po-actions:first-child>.po-btn {flex:0 0 auto;margin-left:auto}
+}
+.po-journey .po-practice-link {width:100%;text-align:start}
+@media screen and (max-width:480px) {
+ .po-journey {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .po-journey .po-practice-link {padding:7px 9px}
+}
 @media print{
  html,body{background:#fff!important;color:#17263d!important;min-height:0}
  .vesa-workspace,.app-user-bar,.po-tabs,.po-actions,.po-dialog,#poMain:has(>.po-print-card)>.po-card:not(.po-print-card){display:none!important}
@@ -116,6 +135,14 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 const VERSION='VESA-PO360-PLAN-1',COPY_VERSION='VESA-PO360-COPY-1',PREFIX='vesa.purchase-order.records.v1.';
 const MAX_BYTES=2097152;
 const NOTICE='NON-COMMERCIAL PERSONAL DEMO. Synthetic inputs only. Browser login is not secure authentication. A locally recorded PO revision or buyer/factory acknowledgment is NOT a verified external buyer approval or shipment release.';
+const HOME_NOTICE=Object.freeze({
+ en:['Demo: use sample data only.','Saved records do not confirm buyer approval or release a shipment. Sign-in is not secure.'],
+ ta:['டெமோ: மாதிரி தரவை மட்டும் பயன்படுத்தவும்.','இங்கே சேமிப்பது buyer approval அல்லது shipment release அல்ல. Login பாதுகாப்பானதல்ல.'],
+ bn:['ডেমো: শুধু নমুনা তথ্য ব্যবহার করুন।','সেভ করা রেকর্ড ক্রেতার অনুমোদন বা চালান ছাড়ের প্রমাণ নয়। সাইন-ইন নিরাপদ নয়।'],
+ hi:['डेमो: केवल नमूना डेटा इस्तेमाल करें।','सेव किया गया रिकॉर्ड खरीदार की मंज़ूरी या शिपमेंट रिलीज़ का प्रमाण नहीं है। साइन-इन सुरक्षित नहीं है।'],
+ es:['Demo: usa solo datos de ejemplo.','Un registro guardado no confirma la aprobación del comprador ni libera un envío. El inicio de sesión no es seguro.']
+});
+
 const trim=x=>String(x??'').trim(),deep=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const sheetSafe=x=>typeof x==='number'&&Number.isFinite(x)?x:/^[=+\-@\t\r]/.test(String(x??''))?"'"+String(x):String(x??'');
@@ -606,7 +633,7 @@ class PurchaseOrderWorkspace {
   if(!Shell){this.main.textContent='VESA shared shell is unavailable.';return;}
   const session=global.VesaAuth?.session?.()||{};
   this.shell=new Shell({root:document.body,
-    descriptor:{id:'purchase-order',name:'VESA Purchase Order 360',route:'/apps/purchase-order/',
+    descriptor:{id:'purchase-order',name:'Purchase Order',route:'/apps/purchase-order/',
       contentTarget:'#poMain',userLabel:session.name||session.email||'',userRole:session.role||'',
       savedState:'Unsaved changes'},callbacks:{menu:menu=>this.menu(menu)}});
   this.shell.mount();
@@ -694,12 +721,8 @@ class PurchaseOrderWorkspace {
   this.update('Removed unsigned '+kind,p=>p[field]=p[field].filter(x=>x.id!==id));
  }
  journey(t){
-  const cards=PO_STAGES.map((name,index)=>{
-   const hint='journey'+name.charAt(0).toUpperCase()+name.slice(1);
-   return '<article class="po-journey-card"><span class="po-journey-step">'+String(index+1).padStart(2,'0')+
-    '</span><h3>'+t(name)+'</h3><p>'+t(hint)+'</p><button class="po-btn" type="button" data-action="preview" data-id="'+esc(name)+
-    '" aria-label="'+t('journeyOpen')+' · '+t(name)+'">'+t('journeyOpen')+'</button></article>';
-  });
+  const cards=PO_STAGES.map(name=>'<button class="po-btn po-practice-link" type="button" data-action="preview" data-id="'+esc(name)+
+    '" aria-label="'+t('journeyOpen')+': '+t(name)+'">'+t(name)+'</button>');
   return '<section class="po-card" aria-labelledby="poJourneyTitle"><h2 id="poJourneyTitle">'+t('journeyTitle')+
    '</h2><p class="po-note">'+t('journeyLead')+'</p><div class="po-journey">'+cards.join('')+'</div></section>';
  }
@@ -709,11 +732,13 @@ class PurchaseOrderWorkspace {
   if(!this.current){
    const saved=this.store.list();
    // Put the existing Home actions before the notice without changing their delegated commands.
-   this.main.innerHTML=titleLead+'<div class="po-actions">'+
+   const notice=HOME_NOTICE[document.documentElement.lang]||HOME_NOTICE.en;
+   this.main.innerHTML='<section class="po-card po-home"><h1>'+t('title')+'</h1><div class="po-actions">'+
     '<button class="po-btn primary" data-action="new">'+t('new')+'</button>'+
-    '<button class="po-btn" data-action="continue">'+t('continue')+'</button>'+
+    '<button class="po-btn" data-action="continue"'+(saved.length?'':' disabled')+'>'+t('continue')+'</button>'+
     '<button class="po-btn" data-action="upload">'+t('upload')+'</button>'+
-    '<button class="po-btn" data-action="practice">'+t('practice')+'</button></div>'+titleNotice+
+    '<button class="po-btn" data-action="practice">'+t('practice')+'</button></div>'+
+    '<div class="po-alert po-home-notice"><strong>'+esc(notice[0])+'</strong> '+esc(notice[1])+'</div></section>'+
     '<section class="po-card"><h2>'+t('open')+'</h2>'+(saved.length?saved.map(x=>'<div class="po-record"><span><b>'+esc(x.no)+
      '</b> · '+esc(x.buyer)+'<small>Revision '+esc(x.revision)+'</small></span>'+
      '<button class="po-btn" data-action="open-record" data-id="'+esc(x.id)+'">'+t('open')+'</button></div>').join(''):
@@ -751,7 +776,7 @@ class PurchaseOrderWorkspace {
     '</strong><small>'+t(name)+'</small></div>';
    const known=calc.balances.every(x=>x.unshipped!==null)&&calc.balances.length?
     calc.balances.reduce((s,x)=>s+x.unshipped,0):null;
-   return '<section class="po-card">'+title('summary','meta','edit')+
+   return '<section class="po-card po-summary">'+title('summary','meta','edit')+
     '<div class="po-grid">'+tile('quantity',calc.quantity)+tile('declaredAmount',
      calc.amount===null?null:calc.amount+' '+p.header.currency)+tile('due',known)+
     tile('lines',p.lines.length)+tile('amendments',p.amendments.length)+tile('revisions',p.revisions.length)+

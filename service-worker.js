@@ -334,7 +334,10 @@ self.addEventListener('fetch', event => {
   const isNavigation = event.request.mode === 'navigate';
   const isHomeNavigation = isNavigation && (path === '/' || path === '/index.html');
   const isPublicAqlNavigation = isNavigation && (path === '/aql-table' || path === '/aql-table/' || path === '/aql-table/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  // The Purchase Order UI is inline; favor current HTML while retaining its offline entry.
+  const isPurchaseOrderNavigation = isNavigation && (path === '/apps/purchase-order' ||
+    path === '/apps/purchase-order/' || path === '/apps/purchase-order/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -345,7 +348,8 @@ self.addEventListener('fetch', event => {
         // Do not fall back to v113-v115 caches containing the removed apps.
         const cache=await caches.open(CACHE);
         return (await cache.match(event.request)) || (isHomeNavigation && await cache.match('./index.html')) ||
-          (isPublicAqlNavigation && await cache.match('/aql-table/')) || Response.error();
+          (isPublicAqlNavigation && await cache.match('/aql-table/')) ||
+          (isPurchaseOrderNavigation && await cache.match('/apps/purchase-order/')) || Response.error();
       })
     );
     return;
