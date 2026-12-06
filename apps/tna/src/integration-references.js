@@ -95,7 +95,79 @@
     return {ok:true,plan:next,removed:copy(removed)};
   }
 
-  const api={CONTRACT_VERSION,MAX_REFERENCES,SOURCE_POLICIES,orderIdentity,normalizeReference,assessReference,displayStatus,attachReference,removeReference};
+  // Commercial PO evidence is independent of the original PPM/AQL link contract.
+  // The operator supplies each reviewed snapshot; this never reads another app's store.
+  const PO_SNAPSHOT_FORMAT='TNA360-REVIEWED-PO-1';
+  const PO_LIMIT=20;
+  function poIdentity(plan){
+    const pos=plan?.order?.poNumbers||[], styles=plan?.order?.styles||[];
+    if(plan?.mode==='practice'||pos.length!==1||styles.length!==1||!String(pos[0]||'').trim()||!String(styles[0]?.styleNo||'').trim())
+      throw new Error('Use a saved T&A with one PO number and one style.');
+    return {po:clean(pos[0],130),style:clean(styles[0].styleNo,130)};
+  }
+  function poText(value,max,label){
+    const s=clean(value,max);if(!s||/[\x00-\x1f\x7f]/.test(s))throw new Error(label+' is required; use one line.');
+    return s.normalize('NFC');
+  }
+  function poRows(value){
+    if(!Array.isArray(value)||value.length<1||value.length>60)throw new Error('Enter 1 to 60 colour and size rows.');
+    const keys=new Set();
+    return value.map(row=>{
+      const color=poText(row?.color,55,'Colour'),size=poText(row?.size,25,'Size');
+      const raw=String(row?.qty??'').trim(),qty=Number(raw);
+      if(!/^\d{1,7}$/.test(raw)||!Number.isSafeInteger(qty)||qty<=0)throw new Error('Each quantity must be a positive whole number of pieces.');
+      const id=JSON.stringify([color.toLowerCase(),size.toLowerCase()]);
+      if(keys.has(id))throw new Error('The same colour and size appears more than once.');keys.add(id);
+      return {color,size,qty};
+    });
+  }
+  function poRevisionNumber(raw){
+    const rev=String(raw??'').trim().match(/^R?([1-9]\d{0,5})$/i);
+    if(!rev)throw new Error('Enter a numbered revision such as R1 or R2.');
+    return Number(rev[1]);
+  }
+  function poStoredSnapshot(x){
+    const number=poRevisionNumber(x?.number),rows=poRows(x?.rows);
+    if(x.number!==number)throw new Error('Stored PO revision number is not valid.');
+    const source=poText(x.source,180,'PO document reference');
+    const reviewedBy=poText(x.reviewedBy,120,'Reviewer');
+    const reviewedAt=dateTime(x.reviewedAt);
+    return {number,source,reviewedBy,reviewedAt,rows,total:rows.reduce((acc,row)=>acc+row.qty,0)};
+  }
+  function poState(plan){
+    const id=poIdentity(plan), saved=plan.poRevisionEvidence;
+    if(saved==null)return {id,snapshots:[],active:null,latest:null,stale:false,mismatchedTotal:false};
+    if(saved.format!==PO_SNAPSHOT_FORMAT||!saved.identity||saved.identity.po!==id.po||saved.identity.style!==id.style)
+      throw new Error('Existing PO evidence does not match this T&A’s PO and style.');
+    if(!Array.isArray(saved.snapshots)||saved.snapshots.length<1||saved.snapshots.length>PO_LIMIT)
+      throw new Error('Saved PO evidence cannot be read.');
+    const snapshots=saved.snapshots.map(poStoredSnapshot);
+    if(snapshots.some((x,i)=>i>0&&snapshots[i-1].number>=x.number))throw new Error('Saved PO revisions are not in source order.');
+    const active=snapshots.find(x=>x.number===saved.activeNumber),latest=snapshots.at(-1);
+    if(!active)throw new Error('The selected revision is not in the reviewed history.');
+    return {id,snapshots,active,latest,stale:active.number!==latest.number,
+      mismatchedTotal:/^(pcs|pieces)$/i.test(plan.order.unit||'pcs')&&Number.isFinite(plan.order.totalQty)&&active.total!==plan.order.totalQty};
+  }
+  function poRecord(plan,input,when=new Date().toISOString()){
+    const v=poState(plan);
+    if(input?.confirmed!==true)throw new Error('Confirm that you checked the PO revision and quantities against the source.');
+    if(identityValue(input.po)!==identityValue(v.id.po)||identityValue(input.style)!==identityValue(v.id.style))
+      throw new Error('The supplied PO number or style does not match this T&A.');
+    const number=poRevisionNumber(input.revision);
+    if(v.latest&&number<=v.latest.number)throw new Error('Enter a revision newer than the latest one already reviewed.');
+    if(v.snapshots.length>=PO_LIMIT)throw new Error('This T&A has reached its reviewed PO history limit.');
+    const entry=poStoredSnapshot({number,source:input.source,reviewedBy:input.reviewedBy,reviewedAt:when,rows:input.rows});
+    return {...plan,poRevisionEvidence:{format:PO_SNAPSHOT_FORMAT,identity:v.id,
+      activeNumber:v.active?.number??number,snapshots:[...v.snapshots,entry]}};
+  }
+  function poSelect(plan,expectedRevision){
+    const v=poState(plan);
+    if(!v.stale||v.latest.number!==expectedRevision)throw new Error('Review the current latest revision before selecting it.');
+    return {...plan,poRevisionEvidence:{...plan.poRevisionEvidence,activeNumber:expectedRevision}};
+  }
+  const poRevisions=Object.freeze({view:poState,record:poRecord,selectLatest:poSelect});
+
+  const api={poRevisions,CONTRACT_VERSION,MAX_REFERENCES,SOURCE_POLICIES,orderIdentity,normalizeReference,assessReference,displayStatus,attachReference,removeReference};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.VesaTnaIntegrationReferences=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

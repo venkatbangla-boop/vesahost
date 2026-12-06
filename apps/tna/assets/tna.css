@@ -354,3 +354,16 @@ body.tna-has-active-order .tna-action-card p{display:none}
 @media print {
   #tnaMain .tna-order-jump {display:none!important}
 }
+
+/* Reviewed PO snapshots: compact, isolated Order Master section. */
+#tnaPORevision {margin-block:12px;padding:14px;overflow-wrap:anywhere}
+#tnaPORevision h3 {margin:0 0 6px}
+#tnaPORevision p {margin:5px 0}
+#tnaPORevision ul {margin:4px 0 8px;padding-inline-start:20px}
+#tnaPORevision .tna-po-meta {font-size:.85rem;line-height:1.4;color:var(--vesa-muted,#536780)}
+#tnaPORevision .tna-po-next {padding:9px 10px;border:1px solid var(--vesa-border,#cbd8e7);border-radius:9px;margin:9px 0;background:var(--vesa-bg,#edf2f8)}
+#tnaPORevision [data-po-stale] {color:var(--vesa-warning-text,#81581b)}
+#tnaPORevision button {min-height:44px;max-width:100%;white-space:normal}
+#tnaPORevision summary {min-height:44px;display:list-item;align-content:center;cursor:pointer}
+#tnaPOReviewForm textarea {box-sizing:border-box;width:100%;min-width:0}
+#tnaPOReviewForm input[type=checkbox] {width:18px;height:18px;min-height:0;vertical-align:middle}

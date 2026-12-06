@@ -196,6 +196,77 @@
     const alerts=notifications.buildInAppAlerts(plan,{asOfDate,upcomingDays:7}),counts=alerts.reduce((out,alert)=>{out[alert.rule]=(out[alert.rule]||0)+1;return out},{});
     return `<section class="tna-panel" aria-label="In-app action alerts"><h3>In-app action alerts</h3><div class="tna-dashboard-grid"><article><b>${esc(counts['blocked-action']||0)}</b><span>Blocked</span></article><article><b>${esc(counts['overdue-action']||0)}</b><span>Overdue</span></article><article><b>${esc(counts['due-today']||0)}</b><span>Due today</span></article><article><b>${esc(counts['upcoming-action']||0)}</b><span>Next 7 days</span></article></div>${alerts.length?`<div class="tna-list">${alerts.slice(0,8).map(alert=>`<article data-tna-alert="${esc(alert.rule)}"><b>${esc(alert.templateRef)} · ${esc(alert.title)}</b><p>${esc(alert.message)}</p><small>Owner ${esc(alert.ownerParty)} · ${esc(alert.severity)} · as of ${esc(alert.asOfDate)}</small></article>`).join('')}</div>`:'<p>No due or blocked actions for the explicit as-of date.</p>'}<p class="tna-note">Visible only while this TNA is open. No email, push, SMS or WhatsApp was sent; external delivery remains blocked until an authorized provider and recipient permissions are verified.</p></section>`;
   }
+  const PO_REVISION_COPY=Object.freeze({
+    en:['Reviewed PO revision','Record reviewed revision','No PO revision recorded.','Active revision','Newer reviewed revision','Use latest as reference','PO number','Style','Revision (e.g. R2)','PO document reference','Reviewed by','Colour, size, pieces (one row per line)','I checked this revision and quantities against the PO document.','The T&A plan is unchanged. This is not an approval or live PO sync.','Out of date','T&A quantity differs from the selected PO.','Review history','Save the T&A as it is before recording PO evidence.','Document','Pieces','Latest reviewed is kept separately until you select it.','Save reviewed revision','Reviewed on','Use a saved T&A with one PO and one style.','Check the revision number, source, reviewer, rows and confirmation.'],
+    bn:['পর্যালোচিত PO সংস্করণ','পর্যালোচিত সংস্করণ যোগ করুন','কোনো PO সংস্করণ যোগ করা হয়নি।','সক্রিয় সংস্করণ','নতুন পর্যালোচিত সংস্করণ','নতুনটি রেফারেন্স করুন','PO নম্বর','স্টাইল','সংস্করণ (যেমন R2)','PO নথির রেফারেন্স','পর্যালোচক','রং, সাইজ, পিস (প্রতি লাইনে এক সারি)','আমি নথির সঙ্গে সংস্করণ ও পরিমাণ মিলিয়েছি।','T&A বদলাবে না। এটি অনুমোদন বা লাইভ সিঙ্ক নয়।','পুরোনো','T&A ও নির্বাচিত PO-এর পরিমাণ আলাদা।','পর্যালোচনার ইতিহাস','PO তথ্য যোগ করার আগে T&A সেভ করুন।','নথি','পিস','নতুনটি বেছে না নেওয়া পর্যন্ত আলাদা থাকবে।','পর্যালোচিত সংস্করণ সেভ করুন','পর্যালোচনার তারিখ','একটি PO ও একটি স্টাইলের সেভ করা T&A ব্যবহার করুন।','সংস্করণ, উৎস, পর্যালোচক, সারি ও নিশ্চিতকরণ পরীক্ষা করুন।'],
+    hi:['समीक्षित PO संस्करण','समीक्षित संस्करण दर्ज करें','कोई PO संस्करण दर्ज नहीं है।','सक्रिय संस्करण','नया समीक्षित संस्करण','नए संस्करण को संदर्भ बनाएँ','PO नंबर','स्टाइल','संस्करण (जैसे R2)','PO दस्तावेज़ संदर्भ','समीक्षक','रंग, साइज़, पीस (हर लाइन में एक पंक्ति)','मैंने PO दस्तावेज़ में संस्करण और मात्रा जाँची है।','T&A योजना नहीं बदलेगी। यह मंज़ूरी या लाइव सिंक नहीं है।','पुराना संस्करण','T&A और चुने गए PO की मात्रा अलग है।','समीक्षा इतिहास','PO साक्ष्य जोड़ने से पहले T&A सहेजें।','दस्तावेज़','पीस','चुनने तक नया संस्करण अलग रहेगा।','समीक्षित संस्करण सहेजें','समीक्षा दिनांक','एक PO और एक स्टाइल वाला सहेजा गया T&A खोलें।','संस्करण, स्रोत, समीक्षक, पंक्तियाँ और पुष्टि जाँचें।'],
+    ta:['சரிபார்த்த PO revision','Review செய்த revision சேர்க்க','PO revision இன்னும் சேர்க்கவில்லை.','தற்போதைய reference','புதிய reviewed revision','புதியதை reference ஆகத் தேர்வு செய்','PO எண்','ஸ்டைல்','Revision (உதா. R2)','PO ஆவணக் குறிப்பு','சரிபார்த்தவர்','நிறம், சைஸ், எண்ணிக்கை (வரிக்கு ஒன்று)','PO ஆவணத்தோடு revision, எண்ணிக்கையைச் சரிபார்த்தேன்.','T&A திட்டம் மாறாது. இது approval அல்லது live sync இல்லை.','பழைய revision','தேர்ந்தெடுத்த PO எண்ணிக்கையும் T&A எண்ணிக்கையும் வேறு.','Review வரலாறு','PO விவரம் சேர்ப்பதற்கு முன் T&A-ஐ save செய்யுங்கள்.','ஆவணம்','பீஸ்','நீங்கள் தேர்வு செய்யும் வரை புதிய revision தனியாக இருக்கும்.','Reviewed revision சேமி','சரிபார்த்த தேதி','ஒரே PO, ஒரே ஸ்டைல் உள்ள saved T&A-ஐத் திறக்கவும்.','Revision, ஆவணம், reviewer, வரிகள், உறுதிப்படுத்தலைச் சரிபார்க்கவும்.'],
+    es:['Revisión de PO verificada','Registrar revisión verificada','No hay una revisión registrada.','Revisión activa','Revisión verificada más reciente','Usar la última como referencia','Número de PO','Estilo','Revisión (p. ej., R2)','Referencia del documento PO','Revisado por','Color, talla, piezas (una fila por línea)','Comprobé la revisión y las cantidades en el documento.','El T&A no cambia. No es aprobación ni sincronización en vivo.','Desactualizada','La cantidad del T&A difiere de la PO seleccionada.','Historial de revisión','Guarde el T&A antes de registrar la evidencia.','Documento','Piezas','La última revisión queda separada hasta seleccionarla.','Guardar revisión verificada','Fecha de revisión','Abra un T&A guardado con una PO y un estilo.','Revise la revisión, fuente, revisor, filas y confirmación.']
+  });
+  function poCopy(){return PO_REVISION_COPY[state.language]||PO_REVISION_COPY.en;}
+  function poView(plan){return integrations?.poRevisions?.view(plan);}
+  function poSnapshotHtml(item,l){
+    return `<p><strong>R${esc(item.number)} · ${esc(item.total)} ${esc(l[19])}</strong></p><p class="tna-po-meta">${esc(l[18])}: ${esc(item.source)} · ${esc(l[10])}: ${esc(item.reviewedBy)} · ${esc(l[22])}: ${esc(item.reviewedAt.slice(0,10))}</p><ul>${item.rows.map(row=>`<li>${esc(row.color)} · ${esc(row.size)}: ${esc(row.qty)}</li>`).join('')}</ul>`;
+  }
+  function poRevisionPanel(plan){
+    if(!integrations?.poRevisions||plan.mode==='practice')return '';
+    const l=poCopy();
+    let v;try{v=poView(plan);}catch{return `<section class="tna-panel" aria-labelledby="tnaPORevisionTitle"><h3 id="tnaPORevisionTitle">${esc(l[0])}</h3><p>${esc(l[23])}</p></section>`;}
+    return `<section class="tna-panel" id="tnaPORevision" aria-labelledby="tnaPORevisionTitle"><h3 id="tnaPORevisionTitle">${esc(l[0])}</h3>
+      <p class="tna-po-meta">${esc(v.id.po)} · ${esc(v.id.style)} · ${esc(l[13])}</p>
+      ${v.active?`<p><b>${esc(l[3])}</b>${v.stale?' · <b data-po-stale>'+esc(l[14])+'</b>':''}</p>${poSnapshotHtml(v.active,l)}`:`<p>${esc(l[2])}</p>`}
+      ${v.mismatchedTotal?`<p><strong>${esc(l[15])}</strong> (T&A: ${esc(plan.order.totalQty)})</p>`:''}
+      ${v.stale?`<div class="tna-po-next"><b>${esc(l[4])}</b>${poSnapshotHtml(v.latest,l)}<p class="tna-po-meta">${esc(l[20])}</p><button class="tna-btn secondary" type="button" data-po-use="${esc(v.latest.number)}">${esc(l[5])}</button></div>`:''}
+      ${v.snapshots.length>1?`<details><summary>${esc(l[16])}</summary>${v.snapshots.slice().reverse().map(item=>poSnapshotHtml(item,l)).join('')}</details>`:''}
+      <p><button class="tna-btn secondary" type="button" data-po-review>${esc(l[1])}</button></p>
+    </section>`;
+  }
+  function exactSavedPOPlan(expected){
+    const plan=state.currentPlan;if(!plan||plan.mode==='practice'||plan.recordId!==expected)return false;
+    const persisted=storage.loadPlan(expected,userKey());
+    return persisted&&JSON.stringify(persisted)===JSON.stringify(plan);
+  }
+  function poCommit(id,change){
+    const l=poCopy();
+    if(!exactSavedPOPlan(id))throw new Error(l[17]);
+    const next=change(state.currentPlan);
+    storage.savePlan(next,userKey());
+    state.currentPlan=next;
+    state.dialog.close();render();
+    document.querySelector('[data-po-review]')?.focus({preventScroll:true});
+  }
+  function poLocalError(error,l){
+    return state.language==='en'||error.message===l[17]?error.message:l[24];
+  }
+  function openPOReview(){
+    const id=state.currentPlan?.recordId,l=poCopy();
+    try{
+      if(!exactSavedPOPlan(id))throw new Error(l[17]);
+      const v=poView(state.currentPlan);
+      openDialog(l[0],`<form class="tna-wizard" id="tnaPOReviewForm"><p class="tna-note">${esc(l[13])}</p><div class="tna-form-grid">${field('po',l[6],'text',v.id.po,true)}${field('style',l[7],'text',v.id.style,true)}${field('revision',l[8],'text','',true)}${field('source',l[9],'text','',true)}${field('reviewedBy',l[10],'text','',true)}</div>
+        <label class="tna-wide"><span>${esc(l[11])}</span><textarea name="rows" rows="4" required maxlength="4800" placeholder="Navy, M, 100&#10;Navy, L, 70"></textarea></label>
+        <label><input type="checkbox" name="confirmed" required> ${esc(l[12])}</label>
+        <p role="alert" id="tnaPoError"></p><button class="tna-btn" type="submit">${esc(l[21])}</button></form>`);
+      document.getElementById('tnaPOReviewForm').onsubmit=event=>{
+        event.preventDefault();
+        const data=Object.fromEntries(new FormData(event.currentTarget).entries());
+        try{
+          const rows=String(data.rows||'').split(/\r?\n/).filter(row=>row.trim()).map(line=>{
+            const cols=line.split(',');
+            if(cols.length!==3)throw new Error(l[11]);
+            const [color,size,qty]=cols;return {color,size,qty};
+          });
+          poCommit(id,plan=>integrations.poRevisions.record(plan,{...data,confirmed:data.confirmed==='on',rows}));
+        }catch(error){document.getElementById('tnaPoError').textContent=poLocalError(error,l);}
+      };
+    }catch(error){openDialog(l[0],`<p role="alert">${esc(poLocalError(error,l))}</p>`);}
+  }
+  function useLatestPO(number){
+    const l=poCopy();
+    try{poCommit(state.currentPlan?.recordId,plan=>integrations.poRevisions.selectLatest(plan,number));}
+    catch(error){openDialog(l[0],`<p role="alert">${esc(poLocalError(error,l))}</p>`);}
+  }
+
   function orderMasterPanel(plan){
     const order=plan.order||{},commitments=plan.commitments||{},breakdown=order.colorSizeBreakdown||[];
     const rows=breakdown.map(row=>`<div role="row"><span>${esc(row.color)}</span><span>${esc(row.size)}</span><span>${esc(row.quantity)} ${esc(order.unit||'pcs')}</span></div>`).join('');
@@ -210,6 +281,7 @@
       <p class="tna-note">${esc(savedNote)}</p>
       ${globalThis.VesaTnaMerchandisingSheet?.render(plan,planSchedule(plan),{language:state.language,filter:state.merchFilter,asOf:state.merchAsOf})||'<p class="tna-note">Master sheet renderer is unavailable. Original TNA activities are preserved.</p>'}
       ${orderMasterPanel(plan)}
+      ${poRevisionPanel(plan)}
       ${unknown.length?`<h3>${esc(text('unknown'))}</h3><ul>${unknown.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:''}
       ${errors.length?`<h3>Errors</h3><ul>${errors.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:''}
       ${warnings.length?`<h3>Warnings</h3><ul>${warnings.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:''}
@@ -257,6 +329,8 @@
     window.__tnaWorkspaceShell?.setSavedState(state.currentPlan?(currentPlanSaved(state.currentPlan)?'saved':'unsaved'):'saved');
     root.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>openAction(btn.dataset.action));
     root.querySelectorAll('[data-offline-work]').forEach(btn=>btn.onclick=openOfflineWork);
+    root.querySelector('[data-po-review]')?.addEventListener('click',openPOReview);
+    root.querySelector('[data-po-use]')?.addEventListener('click',event=>useLatestPO(Number(event.currentTarget.dataset.poUse)));
     root.querySelectorAll('[data-filter-owner]').forEach(btn=>btn.onclick=()=>{state.workspaceFilter={...(state.workspaceFilter||{}),owner:btn.dataset.filterOwner||null};render();});
     root.querySelectorAll('[data-filter-stage]').forEach(btn=>btn.onclick=()=>{state.workspaceFilter={...(state.workspaceFilter||{}),stage:btn.dataset.filterStage||null};render();});
     root.querySelectorAll('[data-clear-filters]').forEach(btn=>btn.onclick=()=>{state.workspaceFilter={owner:null,stage:null};render();});
