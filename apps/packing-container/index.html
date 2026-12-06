@@ -13,7 +13,7 @@
 <script src="/js/vendor/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="/apps/packing-container/po-packing-check.css">
 <script src="/apps/packing-container/po-packing-check-locale.js"></script>
-<script src="/apps/packing-container/po-packing-check.js"></script>
+<script src="/apps/packing-container/po-packing-check.js?v=compact-results-1"></script>
 <style>
 /* APP-01: app-owned page content only; shared VESA header/tokens stay external. */
 *{box-sizing:border-box}
@@ -69,6 +69,20 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 .pack-hidden{display:none!important}
 @media(max-width:750px){.pack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pack-form{grid-template-columns:1fr}.pack-toolbar{align-items:stretch}.pack-toolbar .pack-btn{flex:1 1 auto}}
 @media(max-width:420px){.pack-grid{grid-template-columns:1fr}.pack-card{padding:13px}.pack-title{margin:0 0 10px}.pack-dialog{padding:13px}.pack-table{min-width:600px}}
+@media screen {
+ body:has(.pack-home-actions) .vesa-workspace__saved {display:none}
+ .pack-home-actions {gap:7px;margin:0}
+ #ppc-results {scroll-margin-top:calc(var(--vesa-workspace-height,64px) + 12px)}
+ .ppc-priority {margin:6px 0 12px;padding:0;list-style:none}
+ .ppc-priority li {display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line,#cbd6e4)}
+ .ppc-priority strong {color:var(--action,#a22643);font-variant-numeric:tabular-nums}
+
+}
+@media screen and (max-width:480px) {
+ .pack-home-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pack-home-actions>[data-action="po-packing-check"] {grid-column:1 / -1}
+ .pack-home-actions>.pack-btn {padding:8px 6px}
+}
 @media print{.vesa-workspace,.pack-toolbar,.pack-tabs,.pack-actions,.pack-dialog,.pack-noprint,.app-user-bar{display:none!important}body{background:#fff;color:#111}#packingMain{width:100%;padding:0}.pack-card{box-shadow:none;border:0;padding:0}.pack-report{display:block!important}.pack-report section{break-inside:avoid}.pack-table{font-size:10px}.pack-table th,.pack-table td{padding:5px 6px} @page{size:A4 landscape;margin:12mm}}
 
 .pack-local-info{margin:7px 0 0;font-size:11px;color:var(--muted,#526176)}
@@ -537,7 +551,7 @@ class PackingWorkspace {
    if(!root.VesaWorkspaceShell?.VesaWorkspaceShell){this.main.textContent='VESA shared workspace shell missing.';return;}
    const session=root.VesaAuth?.session?.()||{};
    this.shell=new root.VesaWorkspaceShell.VesaWorkspaceShell({root:document.body,
-     descriptor:{id:'packing-container',name:'VESA Packing & Container 360',route:'/apps/packing-container/',
+     descriptor:{id:'packing-container',name:'Packing 360',route:'/apps/packing-container/',
        contentTarget:'#packingMain',userLabel:session.name||session.email||'',userRole:session.role||'',
        savedState:'Unsaved changes'},
      callbacks:{menu:name=>this.menu(name)}});
@@ -647,7 +661,7 @@ class PackingWorkspace {
  render(){
    const l=k=>this.tr(k),records=this.store.list();
    const checkButton=this.check?'<button type="button" class="pack-btn" data-action="po-packing-check">'+safe(this.check.tr('title'))+'</button>':'';
-   const title='<div class="pack-title"><div><h1>'+safe(l('title'))+'</h1><p>'+safe(l('lead'))+'</p><p class="pack-note">'+safe(l('privacy'))+'</p>'+
+   const title='<div class="pack-title"><div><h1>'+safe(l('title'))+'</h1>'+(this.current?'<p>'+safe(l('lead'))+'</p>':'')+'<p class="pack-note">'+safe(l('privacy'))+'</p>'+
      '<details class="pack-local-info"><summary>'+safe(l('localInfo'))+'</summary>'+
      '<p><b>NON-COMMERCIAL PERSONAL DEMO.</b> Use synthetic examples only. Do not enter actual buyer/factory orders, personal information, payments or passwords. Browser-local login is not secure authentication, and this app cannot certify physical loading.</p></details></div></div>';
    if(!this.current){
@@ -664,11 +678,11 @@ class PackingWorkspace {
          '<span class="pack-explore-arrow" aria-hidden="true">→</span></button>').join('')+
        '</div></section>';
      this.main.innerHTML=title+'<section class="pack-card">'+
-     '<div class="pack-toolbar"><button class="pack-btn primary" data-action="new">'+safe(l('new'))+'</button>'+
-     '<button class="pack-btn" data-action="continue">'+safe(l('continue'))+'</button>'+
+     '<div class="pack-toolbar pack-home-actions">'+(this.check?checkButton.replace('class="pack-btn"','class="pack-btn primary"'):'')+
+     '<button class="pack-btn'+(this.check?'':' primary')+'" data-action="new">'+safe(l('new'))+'</button>'+
+     '<button class="pack-btn" data-action="continue"'+(records.length?'':' disabled')+'>'+safe(l('continue'))+'</button>'+
      '<button class="pack-btn" data-action="upload">'+safe(l('upload'))+'</button>'+
-     '<button class="pack-btn" data-action="practice">'+safe(l('practice'))+'</button></div>'+
-     checkButton+'</section>'+explorer+
+     '<button class="pack-btn" data-action="practice">'+safe(l('practice'))+'</button></div></section>'+explorer+
      '<section class="pack-card"><h2>'+safe(l('files'))+'</h2>'+
      (records.length?records.map(r=>'<div class="pack-record"><span><b>'+safe(r.po||'PO missing')+
        '</b> · '+safe(r.style||'')+'<small>'+safe(r.buyer||'')+' · Revision '+r.revision+'</small></span>'+

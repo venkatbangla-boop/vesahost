@@ -47,6 +47,7 @@ const ASSETS=[
   './apps/freight-booking/src/application/workspace.js',
   './apps/freight-booking/src/bootstrap.js',
   './apps/packing-container/po-packing-check.js',
+  './apps/packing-container/po-packing-check.js?v=compact-results-1',
   './apps/packing-container/po-packing-check-locale.js',
   './apps/packing-container/po-packing-check.css',
   './apps/order-commission/',
@@ -337,7 +338,9 @@ self.addEventListener('fetch', event => {
   // The Purchase Order UI is inline; favor current HTML while retaining its offline entry.
   const isPurchaseOrderNavigation = isNavigation && (path === '/apps/purchase-order' ||
     path === '/apps/purchase-order/' || path === '/apps/purchase-order/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isPackingNavigation = isNavigation && (path === '/apps/packing-container' ||
+    path === '/apps/packing-container/' || path === '/apps/packing-container/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -349,7 +352,8 @@ self.addEventListener('fetch', event => {
         const cache=await caches.open(CACHE);
         return (await cache.match(event.request)) || (isHomeNavigation && await cache.match('./index.html')) ||
           (isPublicAqlNavigation && await cache.match('/aql-table/')) ||
-          (isPurchaseOrderNavigation && await cache.match('/apps/purchase-order/')) || Response.error();
+          (isPurchaseOrderNavigation && await cache.match('/apps/purchase-order/')) ||
+          (isPackingNavigation && await cache.match('/apps/packing-container/')) || Response.error();
       })
     );
     return;

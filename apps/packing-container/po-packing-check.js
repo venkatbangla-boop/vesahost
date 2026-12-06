@@ -271,11 +271,14 @@ class PackingCheckWorkspace{
      const values=[row.style,row.colour,row.size,row.po,row.packed,this.signed(row.diff),row.pct===null?'—':this.signed(row.pct,2)+'%',this.tr(row.status)];
      return '<tr role="row" data-result-status="'+row.status+'">'+values.map((value,i)=>'<td role="cell" class="'+(i>=3&&i<=6?'numeric':'')+'"><span aria-hidden="true" class="ppc-row-label">'+t(headers[i])+'</span>'+html(value)+'</td>').join('')+'</tr>';
    }).join('');
+   const priority=rows.filter(row=>!['exact','within'].includes(row.status)).slice(0,2);
+   const priorityList=priority.length?'<ul class="ppc-priority" aria-label="'+t('attention')+'">'+priority.map(row=>
+     '<li><span>'+html([row.style,row.colour,row.size].join(' / '))+'</span><strong>'+html(this.signed(row.diff))+'</strong></li>').join('')+'</ul>':'';
    target.innerHTML='<section class="pack-card ppc-report" aria-labelledby="ppc-results"><h2 id="ppc-results" tabindex="-1">'+t('result')+'</h2>'+
     '<p class="ppc-draft">'+t('draft')+'</p>'+
+    '<div class="ppc-metrics" aria-label="'+t('totals')+'">'+this.mark('ordered',totals.po)+this.mark('actual',totals.packed)+this.mark('shortageTotal',totals.shortage)+this.mark('excessTotal',totals.excess)+this.mark('attention',totals.attention)+'</div>'+priorityList+
     '<dl class="ppc-sources-report">'+['po','packed'].map(kind=>'<dt>'+t(kind)+'</dt><dd>'+html(this.source[kind].file)+' / '+html(this.source[kind].sheet)+' · '+t('header')+' '+this.source[kind].header+'</dd>').join('')+
       '<dt>'+t('reportDate')+'</dt><dd>'+html(at)+'</dd><dt>'+t('tolerance')+'</dt><dd>'+html(tolerance?this.tr('short')+': '+tolerance.short/100+'% · '+this.tr('excess')+': '+tolerance.excess/100+'% · '+tolerance.source:this.tr('noTol'))+'</dd></dl>'+
-    '<div class="ppc-metrics" aria-label="'+t('totals')+'">'+this.mark('ordered',totals.po)+this.mark('actual',totals.packed)+this.mark('shortageTotal',totals.shortage)+this.mark('excessTotal',totals.excess)+this.mark('attention',totals.attention)+'</div>'+
     '<p class="pack-note">'+t('policy')+'</p>'+
     '<div class="ppc-table-wrap" tabindex="0" role="region" aria-label="'+t('result')+'"><table class="pack-table" role="table"><thead role="rowgroup"><tr role="row">'+headers.map(key=>'<th scope="col" role="columnheader">'+t(key)+'</th>').join('')+'</tr></thead><tbody role="rowgroup">'+tbody+'</tbody></table></div>'+
     '<div class="ppc-actions ppc-output-actions">'+(rows.length>LIMIT.visible&&!all?'<p class="pack-note">'+html(this.tr('reportPreview',LIMIT.visible))+'</p>'+this.btn('showAll'):'')+
@@ -298,7 +301,10 @@ class PackingCheckWorkspace{
        const {short,excess,source}=this.rule;
        const tolerance=PackingComparison.tolerance(short,excess,source);
        this.result={...PackingComparison.compare(this.source.po.rows,this.source.packed.rows,tolerance),at:new Date().toISOString()};
-       this.renderResult();this.element.querySelector('#ppc-results').focus();return;
+       this.renderResult();
+       const heading=this.element.querySelector('#ppc-results');
+       heading?.focus({preventScroll:true});
+       heading?.scrollIntoView({block:'start',behavior:'instant'});return;
      }
      if(!this.result)return;
      if(action==='showAll'){this.showAll=true;this.renderResult();this.element.querySelector('#ppc-results').focus();return;}
