@@ -173,3 +173,20 @@ html:not([lang="en"]) .cp-title{font-size:14px;font-weight:600}html:not([lang="e
   .ppm-readiness-strip > span {min-width:0}
 }
 @media print {.ppm-readiness-strip {display:none!important}}
+
+/* Only Home uses this compact launcher. The production editor stays unchanged. */
+@media screen {
+ #homeScreen main {padding-top:20px}
+ #homeScreen .home-intro h1 {font-size:clamp(23px,3.1vw,36px);line-height:1.16;margin:2px 0 12px}
+ #homeScreen .home-cards {gap:8px;margin:8px 0 20px}
+ #homeScreen .home-cards>button {
+  min-height:56px;padding:9px 12px;box-shadow:none;transform:none;border-radius:9px;
+  color:var(--vesa-text,#172431);background:var(--vesa-surface,#fff)
+ }
+ #homeScreen .home-cards>button b {font-size:14px;margin:0}
+ #homeScreen .local-note {background:var(--vesa-surface-soft,#eef3f9);color:var(--vesa-text,#172431)}
+ #homeScreen .home-cards>button span {display:block;margin-top:3px}
+ #homeScreen .home-cards>[data-command="new"] {
+  color:var(--vesa-action-text,#fff);background:var(--vesa-action,#0b6b6d)
+ }
+}

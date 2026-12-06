@@ -35,16 +35,16 @@ async function run(){
   await page.waitForFunction(()=>typeof app!=='undefined'&&document.body.classList.contains('at-home'),null,{timeout:30000});
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL?.endsWith('/apps/ppm/service-worker.js'),null,{timeout:30000});
   const ready=await page.evaluate(async()=>{
-   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-18-home-first');
+   const all=await caches.keys(),cache=await caches.open('vesa-ppm-5.1.5-shell-19-compact-home');
    return {all,urls:(await cache.keys()).map(request=>request.url)};
   });
-  assert(ready.all.includes('vesa-ppm-5.1.5-shell-18-home-first'),'new scoped bundle installed');
-  assert(ready.urls.some(s=>s.includes('workspace.css?v=5.1.5-readiness-strip')),'new CSS precached');
+  assert(ready.all.includes('vesa-ppm-5.1.5-shell-19-compact-home'),'new scoped bundle installed');
+  assert(ready.urls.some(s=>s.includes('workspace.css?v=5.1.5-compact-home')),'new CSS precached');
   assert(ready.urls.some(s=>s.endsWith('section-focus.js?v=5.1.5-g3-fast')),'focus controller precached');
   assert(ready.urls.some(s=>s.endsWith('core.js?v=5.1.5-g3-fast')),'matching Fast controller precached');
   assert(ready.urls.some(s=>s.endsWith('report-service.js?v=5.1.5-report-audit')),'matching audited report renderer precached');
-  assert(ready.urls.some(s=>s.endsWith('languages.js?v=5.1.5-report-audit')),'matching report translations precached');
-  assert(ready.urls.some(s=>s.endsWith('workspace.js?v=5.1.5-readiness-strip')),'matching report dialog precached');
+  assert(ready.urls.some(s=>s.endsWith('languages.js?v=5.1.5-compact-home')),'matching report translations precached');
+  assert(ready.urls.some(s=>s.endsWith('workspace.js?v=5.1.5-compact-home')),'matching report dialog precached');
   // An old visitor can retain older caches. A legacy stylesheet may NEVER
   // override the new focused-section workflow after the new worker activates.
   await page.evaluate(async()=>{
@@ -72,7 +72,7 @@ async function run(){
   for(const id of ['jumpUnreviewed','jumpActions'])assert.equal(await page.locator('.ppm-meeting-shortcuts #'+id).isVisible(),true,'meeting shortcut visible from installed offline bundle: '+id);
   assert.equal(evidence.mounted,168,'all source checkpoints remain present offline');
   assert.equal(evidence.visible,1,'new focus mode survives complete network loss');
-  assert.equal(evidence.css,'workspace.css?v=5.1.5-readiness-strip','new CSS URL wins over old cache');
+  assert.equal(evidence.css,'workspace.css?v=5.1.5-compact-home','new CSS URL wins over old cache');
   assert.equal(evidence.actions,16,'all section-navigation buttons remain');
   assert.equal(evidence.savedRecords,true,'local browser session remains available');
   const legacy=await page.evaluate(async()=>Promise.all(

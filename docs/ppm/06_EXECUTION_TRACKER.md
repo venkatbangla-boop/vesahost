@@ -1,5 +1,13 @@
 # 06 — PPM 360 Continuous Execution Tracker, Gates, Tests & Resume State
 
+## 2026-12-06 — Compact PPM Home and mobile Home navigation
+
+**Scope:** Home presentation and authored words only. A short title, primary New PPM action, local-storage and training hints remain visible. The mobile drawer closes after Home so it no longer covers the launcher. Production-editor workflows, 168 checkpoint definitions, calculations, approvals, release decisions, roles and records are unchanged. Scoped PPM bundle stamps only; no shared files or record stores changed.
+
+**Evidence:** Existing PPM workflow, save/reopen, localization, reports, mobile focus, offline and sibling tests passed in Chromium; 40 draft report PDFs exercised in the report suite. Reviewed mobile and desktop screenshots and walked Home → practice → New → save/reopen in five Home locales. A real previous scoped worker upgraded without deleting its cache; both offline aliases rendered the new Home and reopened the original synthetic record. No physical phone or real production record used.
+
+**Release gate:** Eligible for an independent presentation release under Venkat’s scoped instruction. Verify deployed entry, versioned assets and scoped worker by exact bytes; preserve earlier caches and unrelated releases on rollback. Hosted provider and operational acceptance are not included.
+
 ## 2026-12-03 — PPM opens on Home without showing the editor first
 
 **Baseline:** `113bced2d567f9b7e90307bf5de54bf90ebed8e0`. The App Centre tile navigated once to the correct PPM URL. Browser frame sampling showed the editor rendering before Home, especially while the deferred controller loaded.
