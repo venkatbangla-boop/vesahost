@@ -59,11 +59,13 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 
 /* G4 app-owned discovery. One shared shell owns all global header and navigation. */
 .pd-journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.pd-journey-card{display:flex;flex-direction:column;min-width:0;padding:14px;border:1px solid var(--line,#cbd6e4);border-radius:11px;background:var(--look-surface,#eef3f9)}
-.pd-journey-step{font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--muted,#526176)}
-.pd-journey-card h3{font-size:1rem;margin:7px 0}
-.pd-journey-card p{color:var(--muted,#526176);flex:1;margin:0 0 12px;overflow-wrap:anywhere}
-.pd-journey-card .pd-btn{width:100%}
+.pd-journey .pd-journey-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;align-content:center;gap:8px;width:100%;min-width:0;min-height:56px;padding:9px 11px;text-align:start;white-space:normal;background:var(--look-surface,#eef3f9);border-radius:10px}
+.pd-journey .pd-journey-card:hover {border-color:var(--blue,#214dcc)}
+.pd-journey-step {font-size:.76rem;font-weight:800;color:var(--muted,#526176)}
+.pd-journey-label {display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.pd-journey-label small {font-size:.8rem;line-height:1.35;font-weight:400;color:var(--muted,#526176)}
+.pd-journey-arrow {color:var(--blue,#214dcc)}
+@media(max-width:470px){.pd-journey{gap:6px}}
 @media(max-width:900px){.pd-journey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:470px){.pd-journey{grid-template-columns:1fr}}
 @media print{.pd-journey{display:none!important}}

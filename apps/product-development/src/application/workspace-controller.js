@@ -201,11 +201,11 @@ class VesaProductWorkspace{
   return '<section class="pd-card" aria-labelledby="pdJourneyTitle"><h2 id="pdJourneyTitle">'+
    t('journeyTitle')+'</h2><p class="pd-muted">'+t('journeyLead')+'</p>'+
    '<div class="pd-journey">'+VesaProductWorkspace.steps.map(([step,hint],index)=>
-    '<article class="pd-journey-card"><span class="pd-journey-step">'+
-    String(index+1).padStart(2,'0')+'</span><h3>'+t(step)+'</h3><p>'+t(hint)+
-    '</p><button class="pd-btn" type="button" data-action="preview" data-id="'+
-    this.e(step)+'" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+
-    t('journeyOpen')+'</button></article>').join('')+'</div></section>';
+    '<button class="pd-btn pd-journey-card" type="button" data-action="preview" data-id="'+
+    this.e(step)+'" aria-label="'+t('journeyOpen')+' · '+t(step)+'" aria-describedby="pdPracticeHint'+index+'">'+
+    '<span class="pd-journey-step" aria-hidden="true">'+String(index+1).padStart(2,'0')+'</span>'+
+    '<span class="pd-journey-label"><strong>'+t(step)+'</strong><small id="pdPracticeHint'+index+'">'+t(hint)+'</small></span>'+
+    '<span class="pd-journey-arrow" aria-hidden="true">→</span></button>').join('')+'</div></section>';
  }
  excel(){
   if(!this.current)throw Error(this.t('none'));

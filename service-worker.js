@@ -167,6 +167,7 @@ const ASSETS=[
   './apps/product-development/',
   './apps/product-development/index.html',
   './apps/product-development/assets/product-development.css',
+  './apps/product-development/assets/product-development.css?v=20261206-product-practice',
   './apps/product-development/assets/product-development.css?v=20261203-product-notice',
   './apps/product-development/src/bootstrap.js',
   './apps/product-development/src/domain/concept-register.js',
@@ -177,7 +178,9 @@ const ASSETS=[
   './apps/product-development/src/data/local-record-port.js',
   './apps/product-development/src/reports/report-model.js',
   './apps/product-development/src/i18n/app-copy.js',
+  './apps/product-development/src/i18n/app-copy.js?v=20261206-product-practice',
   './apps/product-development/src/application/workspace-controller.js',
+  './apps/product-development/src/application/workspace-controller.js?v=20261206-product-practice',
   './apps/claims-disputes/',
   './apps/claims-disputes/index.html',
   './apps/claims-disputes/assets/claims-disputes.css',
@@ -358,7 +361,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/order-commission/' || path === '/apps/order-commission/index.html');
   const isLcNavigation = isNavigation && (path === '/apps/lc-payment' ||
     path === '/apps/lc-payment/' || path === '/apps/lc-payment/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isProductDevelopmentNavigation = isNavigation && (path === '/apps/product-development' ||
+    path === '/apps/product-development/' || path === '/apps/product-development/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -377,7 +382,8 @@ self.addEventListener('fetch', event => {
           (isCapacityNavigation && await cache.match('/apps/factory-capacity/')) ||
           (isCostingNavigation && await cache.match('/apps/costing/')) ||
           (isCommissionNavigation && await cache.match('/apps/order-commission/')) ||
-          (isLcNavigation && await cache.match('/apps/lc-payment/')) || Response.error();
+          (isLcNavigation && await cache.match('/apps/lc-payment/')) ||
+          (isProductDevelopmentNavigation && await cache.match('/apps/product-development/')) || Response.error();
       })
     );
     return;
