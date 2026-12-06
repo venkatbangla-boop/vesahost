@@ -99,6 +99,12 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 .sp-lab-action:hover{border-color:var(--blue,#244fd6)}
 .sp-lab-action:focus-visible{outline:3px solid var(--tna-gold,#a87623);outline-offset:2px}
 .sp-lab-action-arrow{color:var(--blue,#244fd6);font-size:17px;font-weight:850}
+@media screen and (max-width:480px) {
+ .sp-lab-table :is(th,td):first-child {width:39%;overflow-wrap:normal}
+ .sp-lab-table th,.sp-lab-table td {padding:8px 4px}
+ .sp-lab-chart {padding:10px}
+ .sp-local-info summary {min-height:44px}
+}
 @media(max-width:850px){.sp-lab-grid{grid-template-columns:minmax(0,1fr)}
  .sp-lab{padding:17px}}
 @media(max-width:400px){.sp-lab{padding:14px 12px}.sp-lab-chart{padding:10px}
@@ -559,16 +565,21 @@ const TECH_ACTIVE_FLOW=Object.freeze({
 const TECH_LAB_COPY={
  en:{info:'About local data',kicker:'MEASUREMENT WORKBENCH',title:'See the size chart in action',
   lead:'Real calculation using a fictional T-shirt. Open any work area without changing saved specs.',
-  chart:'Source-reviewed fictional CHEST width · flat · cm',hint:'Illustration only; actual buyer size grading must have its own documented approval.'},
+  measure:'Point of measure',chart:'Sample chest width · flat · cm',hint:'Illustration only; actual buyer size grading must have its own documented approval.'},
  bn:{info:'স্থানীয় তথ্য সম্পর্কে',kicker:'মাপের কাজের ক্ষেত্র',title:'সাইজ চার্ট দেখে নিন',
   lead:'কাল্পনিক টি-শার্টে গণনা দেখুন। সংরক্ষিত স্পেসিফিকেশন অপরিবর্তিত থাকবে।',
-  chart:'কাল্পনিক CHEST মাপ · ফ্ল্যাট · সেমি',hint:'শুধু উদাহরণ; প্রকৃত ক্রেতার গ্রেডিংয়ের অনুমোদিত উৎস প্রয়োজন।'},
+  measure:'মাপের অংশ',chart:'কাল্পনিক CHEST মাপ · ফ্ল্যাট · সেমি',hint:'শুধু উদাহরণ; প্রকৃত ক্রেতার গ্রেডিংয়ের অনুমোদিত উৎস প্রয়োজন।'},
  hi:{info:'स्थानीय डेटा के बारे में',kicker:'माप कार्यक्षेत्र',title:'साइज़ चार्ट कैसे बनता है',
   lead:'काल्पनिक टी-शर्ट पर माप की गणना देखें। सहेजे हुए स्पेक नहीं बदलेंगे।',
-  chart:'उदाहरण CHEST चौड़ाई · फ्लैट · सेमी',hint:'केवल उदाहरण; असली खरीदार की ग्रेडिंग के लिए स्वीकृत स्रोत चाहिए।'},
+  measure:'माप बिंदु',chart:'उदाहरण CHEST चौड़ाई · फ्लैट · सेमी',hint:'केवल उदाहरण; असली खरीदार की ग्रेडिंग के लिए स्वीकृत स्रोत चाहिए।'},
  ta:{info:'உள்ளூர் தரவு விவரம்',kicker:'அளவீட்டு வேலைப்பகுதி',title:'சைஸ் சார்ட் எப்படி வருகிறது?',
   lead:'கற்பனை டி-ஷர்ட்டில் கணக்கிட்ட அளவுகளைப் பாருங்கள். சேமித்த ஸ்பெக் மாறாது.',
-  chart:'மாதிரி CHEST அகலம் · ஃபிளாட் · செ.மீ.',hint:'இது மாதிரி மட்டும்; உண்மையான Buyer grading-க்கு அங்கீகரித்த ஆதாரம் தேவை.'}
+  measure:'அளவுப் புள்ளி',chart:'மாதிரி CHEST அகலம் · ஃபிளாட் · செ.மீ.',hint:'இது மாதிரி மட்டும்; உண்மையான Buyer grading-க்கு அங்கீகரித்த ஆதாரம் தேவை.'},
+ es:{info:'Acerca de los datos locales',kicker:'PRÁCTICA DE MEDICIÓN',title:'Prueba la tabla de tallas',
+  lead:'Consulta medidas calculadas para una camiseta ficticia. No se modifican las fichas guardadas.',
+  measure:'Punto de medida',chart:'Ancho de pecho de ejemplo · en plano · cm',
+  hint:'Solo como ejemplo. El escalado real requiere la aprobación documentada del comprador.',
+  disclaimer:'Borrador técnico local con referencias introducidas por el usuario. No implica aprobación del comprador ni de muestras. DEMOSTRACIÓN PERSONAL NO COMERCIAL. Usa solo datos ficticios. No introduzcas fichas técnicas confidenciales ni datos sensibles.'}
 };
 const TECH_LAB_TABS=['summary','poms','grades','bom','revisions','reports'];
 /** Single application controller for local record editing, saved-copy and six VESA menus. */
@@ -699,7 +710,7 @@ class TechSpecWorkspace{
   const copy=TECH_LAB_COPY[language]||TECH_LAB_COPY.en;
   const title='<section class="sp-card"><h1>'+t('title')+'</h1><p class="sp-note">'+t('subtitle')+'</p>'+
     '<details class="sp-local-info"><summary>'+escape(copy.info)+'</summary>'+
-    '<p class="sp-warning">'+escape(DISCLAIMER)+'</p></details></section>';
+    '<p class="sp-warning">'+escape(copy.disclaimer||DISCLAIMER)+'</p></details></section>';
   const demo=GarmentSpecEngine.practice();
   const sampleProjection=GarmentSpecEngine.project(demo);
   const demoPOM=demo.poms[0];
@@ -712,7 +723,7 @@ class TechSpecWorkspace{
     '<h2 id="techLabTitle">'+escape(copy.title)+'</h2><p>'+escape(copy.lead)+'</p></header>'+
     '<div class="sp-lab-grid"><div class="sp-lab-chart">'+
     '<p class="sp-lab-chart-title">'+escape(copy.chart)+'</p>'+
-    '<table class="sp-lab-table"><thead><tr><th scope="col">'+t('poms')+'</th>'+
+    '<table class="sp-lab-table"><thead><tr><th scope="col">'+escape(copy.measure)+'</th>'+
     demo.meta.sizes.map(size=>'<th scope="col">'+escape(size)+'</th>').join('')+'</tr></thead>'+
     '<tbody><tr><th scope="row">'+escape(demoPOM.code)+'</th>'+chartRow+'</tr></tbody></table>'+
     '<p class="sp-lab-chart-note">'+escape(copy.hint)+'</p></div>'+
@@ -722,16 +733,17 @@ class TechSpecWorkspace{
       '</button>').join('')+'</nav></div></section>';
   if(!this.current){
    const list=this.store.list();
-   this.main.innerHTML=title+'<section class="sp-card"><div class="sp-actions">'+
+   const head=title+'<section class="sp-card"><div class="sp-actions">'+
     '<button class="sp-btn primary" data-action="new">'+t('new')+'</button>'+
     '<button class="sp-btn" data-action="continue">'+t('continue')+'</button>'+
     '<button class="sp-btn" data-action="upload">'+t('upload')+'</button>'+
-    '<button class="sp-btn" data-action="practice">'+t('practice')+'</button></div></section>'+lab+
-    '<section class="sp-card"><h2>'+t('open')+'</h2>'+
+    '<button class="sp-btn" data-action="practice">'+t('practice')+'</button></div></section>';
+   const saved='<section class="sp-card sp-home-saved"><h2>'+t('open')+'</h2>'+
     (list.length?list.map(x=>'<div class="sp-record"><span><b>'+escape(x.style)+'</b> · '+
      escape(x.category)+'<small>Revision '+escape(x.revision)+'</small></span>'+
      '<button class="sp-btn" data-action="open-record" data-id="'+escape(x.id)+'">'+t('open')+'</button></div>').join('')
      :'<p class="sp-note">'+t('none')+'</p>')+'</section>';
+   this.main.innerHTML=head+(list.length?saved+lab:lab+saved);
    this.shell?.setSavedState('unsaved');return;
   }
   const p=this.current,projection=GarmentSpecEngine.project(p),
