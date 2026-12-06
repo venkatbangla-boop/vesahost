@@ -76,3 +76,19 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:1em
   #freightMain > .fb-card:first-child > :is(h1 + p,h2 + p) {color:var(--muted,#526176)}
  #freightMain .fb-warning,#freightDialog .fb-warning {color:var(--ink,#17263d)}
 }
+
+/* Compact the record picker and keep the offline-only notice easy to scan. */
+@media screen {
+ #freightMain > .fb-card:first-child:has([data-act="create"]) > h2 {font-size:clamp(1.1rem,2vw,1.4rem);line-height:1.25}
+ #freightMain > .fb-card:first-child:has([data-act="create"]) .fb-warning {border-radius:7px}
+}
+@media screen and (max-width:540px) {
+ #freightMain:has(> .fb-card [data-act="create"]) {padding-top:10px}
+ #freightMain > .fb-card:first-child:has([data-act="create"]) > :is(p,.fb-warning) {font-size:.9rem;line-height:1.45}
+ #freightMain > .fb-card:first-child:has([data-act="create"]) > .fb-actions {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:10px
+ }
+ #freightMain > .fb-card:first-child:has([data-act="create"]) > .fb-actions .fb-btn {
+  min-width:0;padding-inline:6px;white-space:normal;overflow-wrap:anywhere
+ }
+}

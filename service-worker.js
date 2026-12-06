@@ -41,6 +41,7 @@ const ASSETS=[
   './apps/freight-booking/',
   './apps/freight-booking/index.html',
   './apps/freight-booking/assets/freight-booking.css',
+  './apps/freight-booking/assets/freight-booking.css?v=20261206-freight-home',
   './apps/freight-booking/assets/freight-booking.css?v=20261203-freight-contrast',
   './apps/freight-booking/src/i18n.js',
   './apps/freight-booking/src/domain/quote-book.js',
@@ -385,7 +386,9 @@ self.addEventListener('fetch', event => {
     path === '/apps/label-artwork-approval/' || path === '/apps/label-artwork-approval/index.html');
   const isSupplierComparisonNavigation = isNavigation && (path === '/apps/fabric-supplier-comparison' ||
     path === '/apps/fabric-supplier-comparison/' || path === '/apps/fabric-supplier-comparison/index.html');
-  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || isLabelNavigation || isSupplierComparisonNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
+  const isFreightNavigation = isNavigation && (path === '/apps/freight-booking' ||
+    path === '/apps/freight-booking/' || path === '/apps/freight-booking/index.html');
+  if (isHomeNavigation || isPublicAqlNavigation || isPurchaseOrderNavigation || isPackingNavigation || isShipmentNavigation || isProductionNavigation || isCapacityNavigation || isCostingNavigation || isCommissionNavigation || isLcNavigation || isProductDevelopmentNavigation || isTechPackNavigation || isSamplingNavigation || isFabricTrimsNavigation || isLabelNavigation || isSupplierComparisonNavigation || isFreightNavigation || ROLLBACK_DISCOVERY_PATHS.has(path)) {
     event.respondWith(
       fetch(event.request, {cache:'no-store'}).then(response => {
         if (!response.ok) throw new Error('Fresh VESA page unavailable');
@@ -410,7 +413,8 @@ self.addEventListener('fetch', event => {
           (isSamplingNavigation && await cache.match('/apps/sampling-approval/')) ||
           (isFabricTrimsNavigation && await cache.match('/apps/fabric-trims/')) ||
           (isLabelNavigation && await cache.match('/apps/label-artwork-approval/')) ||
-          (isSupplierComparisonNavigation && await cache.match('/apps/fabric-supplier-comparison/')) || Response.error();
+          (isSupplierComparisonNavigation && await cache.match('/apps/fabric-supplier-comparison/')) ||
+          (isFreightNavigation && await cache.match('/apps/freight-booking/')) || Response.error();
       })
     );
     return;
