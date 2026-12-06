@@ -176,11 +176,11 @@ class VesaClaimsWorkspace{
  journey(){
   const t=k=>this.e(this.t(k));
   const cards=VesaClaimsWorkspace.steps.map(([step,hint],i)=>
-   '<article class="clm-journey-card"><span class="clm-journey-step">'+
-   String(i+1).padStart(2,'0')+'</span><h3>'+t(step)+'</h3><p>'+t(hint)+
-   '</p><button class="clm-btn" type="button" data-action="preview" data-id="'+
-   this.e(step)+'" aria-label="'+t('journeyOpen')+' · '+t(step)+'">'+t('journeyOpen')+
-   '</button></article>');
+   '<button type="button" class="clm-btn clm-journey-card" data-action="preview" data-id="'+this.e(step)+
+   '" aria-label="'+t('journeyOpen')+' · '+t(step)+'" aria-describedby="clmPracticeHint'+i+'">'+
+   '<span class="clm-journey-step" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'+
+   '<span class="clm-journey-label"><strong>'+t(step)+'</strong><small id="clmPracticeHint'+i+'">'+t(hint)+'</small></span>'+
+   '<span class="clm-journey-arrow" aria-hidden="true">→</span></button>');
   return '<section class="clm-card" aria-labelledby="clmJourneyTitle"><h2 id="clmJourneyTitle">'+
    t('journeyTitle')+'</h2><p class="clm-muted">'+t('journeyLead')+'</p>'+
    '<div class="clm-journey">'+cards.join('')+'</div></section>';

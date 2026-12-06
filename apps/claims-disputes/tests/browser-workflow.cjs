@@ -255,7 +255,7 @@ async function run(){
   await page.waitForFunction(()=>document.activeElement?.dataset?.action==='new');
   await action('continue');
   await page.setViewportSize({width:1280,height:900});
-  for(const [lang,expected]of [['en','Alleged Findings'],['bn','অভিযোগের তথ্য'],['hi','दावे के तथ्य'],['ta','Claim Findings']]){
+  for(const [lang,expected]of [['en','Alleged Findings'],['bn','অভিযোগের তথ্য'],['hi','दावे के तथ्य'],['ta','Claim Findings'],['es','Supuestas conclusiones']]){
    const state=JSON.stringify(await records());
    await page.locator('[data-vesa-user]').click();
    const settings=page.locator('[data-vesa-settings]');await settings.locator('[data-pref-language]').selectOption(lang);
@@ -264,12 +264,17 @@ async function run(){
    assert((await page.locator('.clm-tabs').innerText()).includes(expected),'Incomplete '+lang+' Claims locale');
    assert.equal(JSON.stringify(await records()),state,'Language cannot mutate source amounts/claims');
   }
-  await action('home');await action('new');await page.locator('#clmDialog[open]').waitFor();
+  await action('home');
+  assert.equal(await page.locator('#clmJourneyTitle').innerText(),'Practica con una reclamación de ejemplo');
+  const previews=page.locator('.clm-journey [data-action=preview]');
+  const names=await previews.evaluateAll(rows=>rows.map(row=>row.getAttribute('aria-label')));
+  assert.equal(new Set(names).size,10);
+  await action('new');await page.locator('#clmDialog[open]').waitFor();
   await page.keyboard.press('Escape');await page.locator('#clmDialog[open]').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.action),'new','Escape restores opener focus');
   assert.deepEqual(errors,[],'No uncaught Chromium errors');
   assert.deepEqual(external,[],'No outside requests or uploads of case records');
-  console.log('CLAIMS M4 REAL CHROMIUM PASS: case/finding/AQL evidence and disputed reply, separate signed agreement/draft credit/documented partial receipt, explicit decision, no auto-close, Save/Open/corrupt copy, four languages, 320–1440px, shared shell, zero remote providers.');
+  console.log('CLAIMS M4 REAL CHROMIUM PASS: case/finding/AQL evidence and disputed reply, separate signed agreement/draft credit/documented partial receipt, explicit decision, no auto-close, Save/Open/corrupt copy, five languages, 320–1440px, shared shell, zero remote providers.');
  }finally{await context.close();await browser.close();await new Promise(ok=>server.close(ok));}
 }
 run().catch(err=>{console.error(err);process.exitCode=1;});
