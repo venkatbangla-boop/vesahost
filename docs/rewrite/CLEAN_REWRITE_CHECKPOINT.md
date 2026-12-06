@@ -45,3 +45,6 @@ The screenshot shows the expanded Android menu pushing the first app row below m
 - The pinned 390px amendment browser suite passed confirmation, preserved the finalized parent, cleared child release/signoff, and retained history after save/reopen.
 - A separate synthetic codec test confirmed the current portable release projection keeps decision and notes only; structured lot scope, quantity cap and expiry are not retained. This does not establish actual approval or release.
 - Next: map persisted decisions and readiness after import, unlock, Undo, and evidence changes; distinguish local documentation from authoritative scoped release. No app changes or release.
+
+### PPM reopen evidence (02:06 Dhaka)
+A synthetic PPM seeded through the local repository with recorded GO and a required Pending approval was saved, browser reloaded, and reopened through the existing controller at 390px. Recorded decision remained GO; recalculated GO and CONDITIONAL GO were both false. This proves the distinction in local record state, not the exact rendered PDF or authorization. Next isolate report wording and Undo. No real records or live site changes.
