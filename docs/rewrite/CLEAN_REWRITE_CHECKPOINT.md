@@ -51,3 +51,9 @@ A synthetic PPM seeded through the local repository with recorded GO and a requi
 
 ### PPM release PDF evidence (02:16 Dhaka)
 On an isolated 390px Chromium replay of the synthetic reopened record, the actual PR07 PDF renderer emitted `Decision: GO`, `Draft`, `None recorded` for signers, and an authentication note, while current computed GO and conditional readiness were false. It did not emit a separate effective HOLD row. The PDF blob was valid and the record remained unchanged. Round 3 submitted to define separate historical, readiness and authority fields; no deployment.
+
+## AQL handoff and final sign-off rules
+- Each of the 22 blueprints uses its own High Thinking research chat. Question count is evidence-led, not the sign-off criterion. Track research specification, evidence, any owner decision, implementation and live acceptance separately.
+- PPM round 3 finished the decision contract: historical GO, current readiness and effective permission must be distinct. Approval of business authority and acceptance across remaining paths are open.
+- AQL round 1 reopened in High Thinking. Pinned baseline sampling test passed 7,560 internal comparisons; carton test passed selection and replacement provenance checks. This is not independent edition/licensing parity. Next compare public calculator against inspection at the same inputs and verify fail-closed behavior.
+- Returning-device QA: in isolated PPM Chromium at 390px, a saved meeting and recovery snapshot were invisible in the guest view after an accelerated eight-hour expiration. Both reappeared after signing back into the same synthetic demo identity via the reserved sign-in. This is not verification on the owner's actual Android, nor on T&A or Shipment. No data was migrated or deleted.
