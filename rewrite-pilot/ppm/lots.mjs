@@ -35,8 +35,9 @@ export function reviewLots({basis,active,lots,at}){
   if(!exact(meeting.scope,active)||meeting.lot!==lot.id||!Array.isArray(meeting.rows)||totals(factoryQuantities(meeting.rows))!==totals(lot.rows)){
    return {lot:lot.id,quantity:lot.quantity,...stateHold(meeting.recorded,'Recorded evidence belongs to a different lot, revision or size scope.')};
   }
-  const bound={...basis,quantity:lot.quantity};
-  const result=reviewMeeting({basis:bound,active:{...active,quantity:lot.quantity},recorded:meeting.recorded,criteria:meeting.criteria,condition:meeting.condition,quantity:lot.quantity,at});
+  const eligible=lot.rows.reduce((sum,line)=>sum+available.get(variant(line)),0);
+  const bound={...basis,quantity:eligible};
+  const result=reviewMeeting({basis:bound,active:{...active,quantity:eligible},recorded:meeting.recorded,criteria:meeting.criteria,condition:meeting.condition,quantity:lot.quantity,at});
   return {lot:lot.id,quantity:lot.quantity,...result};
  });
  return {lots:results,unallocated:current.map(r=>({...r,quantity:r.quantity-(allocated.get(variant(r))??0)})).filter(r=>r.quantity>0),productionAuthorised:0};
