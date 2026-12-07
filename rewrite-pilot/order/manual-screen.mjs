@@ -71,7 +71,7 @@ function showCheck(result,focus=true){
  }));
  byId('factory-preview').hidden=!match;
  byId('open-plan').hidden=!match;
- byId('open-packing').hidden=byId('open-capacity').hidden=byId('open-production').hidden=byId('open-materials').hidden=!match;
+ byId('open-packing').hidden=byId('open-capacity').hidden=byId('open-production').hidden=byId('open-materials').hidden=byId('open-sampling').hidden=!match;
  byId('ack-panel').hidden=!match;
  if(match)showAcknowledgment(result.copy);
  byId('review').hidden=false;
@@ -109,6 +109,7 @@ function openCheckedRoute(route){
  }catch(error){notice.textContent=error.message;}
 }
 byId('open-plan').addEventListener('click',()=>openCheckedRoute('../tna/'));
+byId('open-sampling').addEventListener('click',()=>openCheckedRoute('../sampling/checked.html'));
 byId('open-materials').addEventListener('click',()=>openCheckedRoute('../materials/checked.html'));
 byId('open-production').addEventListener('click',()=>openCheckedRoute('../production/checked.html'));
 byId('open-capacity').addEventListener('click',()=>openCheckedRoute('../capacity/checked.html'));
