@@ -1,5 +1,11 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: current sample status in T&A and PPM (Dec 7, 23:49 UTC)
+
+- A sample can open a redacted reference bound to its current checked PO/site, exact variant and type. Later evidence updates the card to a recorded withdrawal; a new physical sample for that scope withholds the former reference and starts with Request recorded only. Frozen older reports do not change and never serve as live evidence. The card does not apply an event to the plan or unlock PPM.
+- Five domain checks and four Chromium sizes verified live-in-browser status refresh, withdrawn/superseded/stale proof, recipient PDF privacy and unchanged milestones. New-only T&A and PPM browser/output regressions passed. 89 runtime hashes and 13 separate-origin entry routes checked; visual snapshots checked at 390 and 1440, not a physical handset.
+- Tech Pack & Spec domain started: exact checked variant, missing tolerances stay unknown, 1,500 rows stay intact and >1,500 rejected explicitly, no inferred production authorisation (three tests). Next: checked-PO screen, saved revisions and actual PDF/Excel readback.
+
 ### Latest checkpoint: checked PO → Sampling & Approval (Dec 7, 23:39 UTC)
 
 - Exact PO/site, variant, physical sample ID, specification revision and sample type. Request, dispatch, receipt, feedback, practice decision, change request and withdrawal are recorded separately. Effective and known UTC cutoffs exclude future or not-yet-known entries. Approval before receipt and same-minute ambiguity are blocked; a resubmission requires a new physical sample ID and does not inherit the former approval.
