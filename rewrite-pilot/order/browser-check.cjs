@@ -23,7 +23,7 @@ const {chromium}=require('playwright');
    if(width===390||width===1440) await page.screenshot({path:'po-'+width+'.png',fullPage:true});
    if(width===390) await page.pdf({path:'factory-practice.pdf',format:'A4'});
    await page.reload();
-   await page.getByRole('button',{name:'Open copy 1'}).click();
+   await page.getByRole('button',{name:/Open copy 1/}).click();
    await page.getByText('M · +5 pieces',{exact:false}).waitFor();
    assert.deepEqual(errors,[]);
    console.log(width+'px: mismatch, save/reopen, corrected quantities, preview and no overflow PASS');
