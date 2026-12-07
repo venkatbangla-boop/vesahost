@@ -108,13 +108,44 @@ async function order(p,site){
   await btn(p,'Review shipment draft').click();
   assert.equal(await metric('Invoice R2'),'Current acknowledgment recorded');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+  assert.ok(await p.evaluate(()=>{
+   const edge=document.querySelector('#entry').getBoundingClientRect();
+   return [...document.querySelectorAll('#entry input')].filter(el=>el.offsetWidth).every(el=>{
+    const rect=el.getBoundingClientRect();return rect.left>=edge.left+10&&rect.right<=edge.right-10;
+   });
+  }),'Shipment controls stay inside their card');
   const shipPDF=execFileSync('pdftotext',['-layout','-','-'],{input:await p.pdf({format:'A4'}),encoding:'utf8'});
   assert.match(shipPDF,/Departure not verified/);assert.match(shipPDF,/Not authorised/);
-  assert.doesNotMatch(shipPDF,/PRIVATE-EVIDENCE-1|Report as recorded|Back to Packing/);
-  const q=await cx.newPage();await order(q,'Practice B');
+  assert.doesNotMatch(shipPDF,/PRIVATE-EVIDENCE-1|Report as recorded|Back to Packing|Save draft copy/);
+  if(process.env.VESA_SCREENSHOT_DIR&&[390,1440].includes(width))await p.screenshot({path:process.env.VESA_SCREENSHOT_DIR+'/shipment-'+width+'.png',fullPage:true});
+  await btn(p,'Save draft copy').click();
+  await p.getByText('Draft 1 saved in this browser.',{exact:true}).waitFor();
+  await p.reload();
+  await btn(p,'Open saved draft').click();
+  await p.getByText(/Draft 1 reopened/).waitFor();
+  assert.equal(await metric('Invoice R2'),'Current acknowledgment recorded');
+  await p.getByLabel('Current invoice revision',{exact:true}).fill('R3');
+  await btn(p,'Review shipment draft').click();
+  assert.equal(await metric('Invoice R3'),'Current acknowledgment pending');
+  await btn(p,'Save draft copy').click();
+  await p.getByText('Draft 2 saved in this browser.',{exact:true}).waitFor();
+  await p.locator('#draft-version').selectOption('1');
+  await btn(p,'Open saved draft').click();
+  assert.equal(await metric('Invoice R2'),'Current acknowledgment recorded');
+
+  const opened=p.waitForEvent('popup');
+  await p.evaluate(()=>open('../packing/checked.html','_blank'));
+  const q=await opened;await btn(q,'Open packing copy').click();
+  await q.getByLabel('Physical carton ID',{exact:true}).first().fill('Navy-replacement-07');
+  await btn(q,'Check packing and loading').click();
+  await btn(q,'Open Shipment draft').click();
+  await q.locator('#scope').filter({hasText:/60 packed pieces · 2 cartons/}).waitFor();
+  assert.equal(await btn(q,'Open saved draft').count(),0);
   await p.getByText(/packing list is no longer current/).waitFor();
   assert.equal(await btn(p,'Print / Save as PDF').count(),0);
+  await order(p,'Practice B');
+  await q.getByText(/packing list is no longer current/).waitFor();
   assert.deepEqual(errors,[]);await cx.close();
-  console.log(width+'x'+height+': packing xlsx/PDF, shipment evidence/PDF, stale scope');
+  console.log(width+'x'+height+': packing Excel/PDF, Shipment save/reopen/PDF, same-total carton and site invalidation');
  }}finally{await br.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
