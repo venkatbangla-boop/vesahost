@@ -21,3 +21,14 @@ test('other practice scope is not listed, and recovered references do not grant 
  assert.equal(reviewMinutes(saved,{...basis,revision:'R3'}).readiness,'HOLD');
  assert.equal(reviewMinutes(saved,basis).release,'Not authorised');
 });
+test('an expired limit on saved minutes keeps the recorded decision but returns current HOLD',()=>{
+ const all=Object.fromEntries(Object.keys(input.criteria).map(key=>[key,'Passed in practice']));
+ const item=buildMinutes({...input,id:'conditional',recorded:'Conditional GO',criteria:all,quantity:40,
+  condition:{limit:40,by:'Synthetic lead',reason:'Exact scope',expires:'2026-12-07T12:00:00Z'}});
+ assert.equal(reviewMinutes(item,basis).readiness,'Conditional in practice');
+ const later=reviewMinutes(item,basis,{asOf:'2026-12-07T12:00:00Z'});
+ assert.equal(later.recorded,'Conditional GO');
+ assert.equal(later.readiness,'HOLD');
+ assert.equal(later.release,'Not authorised');
+ assert.equal(item.recorded,'Conditional GO');
+});
