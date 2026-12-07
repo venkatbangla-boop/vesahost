@@ -179,3 +179,7 @@ Built a static PO–T&A–PPM practice ZIP with 40 SHA-256 manifest entries. On 
 ### 20:56 UTC checkpoint
 
 Started the next clean Packing scope while the first group's public preview remains gated. Packing now distinguishes missing dimensions from door/payload/volume failures. The new tested scope guard rejects earlier PO revisions, site replacements and changed variant quantities; mixed SKU lines count once per physical box, and no checks release inspection or shipment. Six domain cases passed; existing practice browser regression at 320/390/1440 and PDF readback passed. Next: real editable packing table linked to the checked PO. No production changes.
+
+### 21:06 UTC checkpoint
+
+Checked PO opens the new editable packing page. Two cartons sharing printed label 07 stay distinct; the mixed carton counts once. At 320/390/844/1440 widths, a net-zero variant mismatch remained visible, gross/volume unknown blocked only those measurements, PDF reopened with separate physical carton IDs, and replacing the factory invalidated stale output. Next: save/reopen and workbook import, then evidence-safe handoff. No public changes; earlier linked practice ZIP unchanged.
