@@ -39,7 +39,8 @@ function refresh(){
   li.className='tile';li.dataset.group=app.group;title.textContent=language==='ta'?app.ta:app.title;
   icon.className='icon';icon.textContent=app.icon;icon.setAttribute('aria-hidden','true');
   if(app.href){
-   const link=document.createElement('a');link.href=app.href;link.append(icon,title);link.addEventListener('click',keepVisit);
+   const packingIntent=app.id==='pack'&&app.aliases.includes(el('query').value.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' '));
+   const link=document.createElement('a');link.href=app.id==='pack'&&!packingIntent?app.href.split('#')[0]:app.href;link.append(icon,title);link.addEventListener('click',keepVisit);
    const detail=document.createElement('small');detail.textContent=app.detail;link.append(detail);li.append(link);
   }else{
    const name=document.createElement('div'), status=document.createElement('small');
