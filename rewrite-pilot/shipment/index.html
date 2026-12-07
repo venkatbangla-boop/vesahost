@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Shipment Documents | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="shipment.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Shipment documents</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Review shipment evidence</h1><p>PRACTICE-01 · PO R2 · Shipment S1 · 60 pieces</p></section>
+<section class="card"><h2>Shipment details</h2><form id="shipment">
+<p><label for="carton">Current physical carton</label><select id="carton"><option value="Navy-07">Navy 07</option><option value="Navy-08">Navy 08 (replacement)</option></select></p>
+<p><label for="invoice">Current invoice</label><select id="invoice"><option>V1</option><option selected>V2</option></select></p>
+<p><label for="reported">Pieces reported dispatched</label><input id="reported" type="number" min="0" step="1" value="20" required></p>
+<p><label for="vgm">Recorded VGM time</label><select id="vgm"><option value="">Not recorded</option><option value="12">12:00 Bangladesh time</option><option selected value="14">14:00 Bangladesh time</option></select></p>
+<p class="quiet">Practice records: the review covers carton 07 and invoice V1. Gate-in: 15:00 / cutoff 18:00. VGM cutoff: 12:00. Carrier acceptance not recorded.</p>
+<button class="primary">Review shipment</button></form><p id="notice" role="status"></p></section>
+<section id="report" class="card" hidden><h2 id="report-title" tabindex="-1">Practice shipment summary</h2><p>PRACTICE-01 · PO R2 · Shipment S1</p>
+<dl><dt>Ordered / Packed</dt><dd id="total"></dd><dt>Reported dispatched</dt><dd id="dispatch"></dd><dt>Not reported dispatched</dt><dd id="remaining"></dd><dt>Packing review</dt><dd id="pack-status"></dd><dt>Invoice</dt><dd id="invoice-status"></dd><dt>Gate-in</dt><dd id="gate-status"></dd><dt>VGM</dt><dd id="vgm-status"></dd><dt>Customs</dt><dd id="customs"></dd><dt>Departure</dt><dd id="departure"></dd><dt>Release</dt><dd id="release"></dd></dl>
+<button id="print" type="button">Print / Save as PDF</button></section></main><footer>Powered by EGENVA</footer></body></html>
