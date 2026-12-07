@@ -1,5 +1,7 @@
 import {compareOrder, compareAcknowledgment, factoryQuantities} from './order.mjs';
 
+import {freezeCheck, reopenCheck, makePlanningReference} from './snapshot.mjs';
+
 const el = id => document.getElementById(id);
 const practice = (size, quantity) => ({style:'Practice tee',colour:'Navy',size,quantity});
 const expected = [practice('M',30),practice('L',30)];
@@ -10,7 +12,7 @@ let checked = null;
 
 function checkedResult(rows) {
   const check = compareOrder(expected, rows);
-  return {rows,check};
+  return {rows,check,scope:order,current:true};
 }
 function show(result) {
   checked = result;
@@ -24,8 +26,11 @@ function show(result) {
     li.textContent=x.size+' · '+(x.difference>0?'+':'')+x.difference+' pieces (PO '+x.planned+', entered '+x.actual+')';
     return li;
   }));
-  el('ack').textContent=compareAcknowledgment(order,ack);
-  el('prepare-print').hidden=!matched;
+  el('ack').textContent=compareAcknowledgment(result.scope,ack);
+  el('source-revision').textContent=result.scope.revision;
+  el('historical').hidden=result.current;
+  el('save').hidden=!result.current;
+  el('prepare-print').hidden=!matched||!result.current;
   el('result-title').focus();
 }
 function records() {
@@ -41,10 +46,18 @@ function updateSaved() {
       const li=document.createElement('li');
       const button=document.createElement('button');
       button.type='button';
-      button.textContent='Open copy '+(i+1);
+      button.textContent='Open copy '+(i+1)+(copy?.format===2?' · '+copy.revision:'');
       button.addEventListener('click',()=>{
         try{
-          if(!Number.isInteger(copy.m)||!Number.isInteger(copy.l)||copy.m<0||copy.l<0||copy.m>999999||copy.l>999999) throw new Error('Invalid copy');
+          if(copy?.format===2){
+            const saved=reopenCheck(copy);
+            const current=makePlanningReference(saved,order).state!=='Out of date';
+            if(saved.draft.length!==2||saved.draft[0].size!=='M'||saved.draft[1].size!=='L') throw new Error('Invalid practice copy');
+            if(current){el('m').value=saved.draft[0].quantity;el('l').value=saved.draft[1].quantity;}
+            show({rows:saved.draft,check:saved.check,current,scope:{orderId:saved.orderId,revision:saved.revision,site:saved.site,rows:saved.original}});
+            return;
+          }
+          if(!Number.isInteger(copy?.m)||!Number.isInteger(copy.l)||copy.m<0||copy.l<0||copy.m>999999||copy.l>999999) throw new Error('Invalid copy');
           el('m').value=copy.m;
           el('l').value=copy.l;
           show(checkedResult([practice('M',copy.m),practice('L',copy.l)]));
@@ -64,16 +77,17 @@ el('quantities').addEventListener('input',()=>{
   checked=null; el('result').hidden=true; el('report').hidden=true; el('notice').textContent='';
 });
 el('save').addEventListener('click',()=>{
-  if(!checked)return;
+  if(!checked?.current)return;
   try{
     const old=records();
-    localStorage.setItem(storeKey,JSON.stringify([...old,{m:checked.rows[0].quantity,l:checked.rows[1].quantity}]));
+    const copy=freezeCheck(checked.scope,checked.rows,{id:crypto.randomUUID(),checkedAt:new Date().toISOString()});
+    localStorage.setItem(storeKey,JSON.stringify([...old,copy]));
     el('notice').textContent='Checked copy saved in this browser.';
     updateSaved();
   }catch{el('notice').textContent='This browser could not save a copy.';}
 });
 el('prepare-print').addEventListener('click',()=>{
-  if(checked?.check.status!=='Quantities match')return;
+  if(!checked?.current||checked.check.status!=='Quantities match')return;
   el('report-rows').replaceChildren(...factoryQuantities(checked.rows).map(row=>{
     const tr=document.createElement('tr');
     for (const value of [row.style,row.colour,row.size,row.quantity]){
