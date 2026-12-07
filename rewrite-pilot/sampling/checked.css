@@ -16,3 +16,5 @@
 @media(max-width:480px){.sampling-desk .pairs p:has(input[type=datetime-local]){grid-column:1/-1}}
 @media(min-width:1000px){.sampling-desk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.sampling-desk #report .actions{display:none!important}}
+
+@media(max-width:480px){.sampling-desk .pairs p:has(#kind-event){grid-column:1/-1}}
