@@ -10,4 +10,3 @@
 .date-row[data-kind=forecast] .date-axis:after{background:#08776c}
 .date-row[data-kind=target] .date-axis:after{background:#fff;border:2px solid #6b526e;border-radius:2px}
 #date-scale{margin-top:.48rem}
-#old-plan dd{margin:0 0 .35rem;overflow-wrap:anywhere}
