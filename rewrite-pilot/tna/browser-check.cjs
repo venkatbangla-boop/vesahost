@@ -22,11 +22,21 @@ const {chromium}=require('playwright');
    assert.equal(await page.locator('#milestones li').count(),14);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    await page.screenshot({path:'tna-'+width+'.png',fullPage:true});
+   await page.getByLabel('Milestone',{exact:true}).selectOption('procure');
+   await page.getByLabel('Reported completion date').fill('2026-12-10');
+   await page.getByLabel('Date reported',{exact:true}).fill('2026-12-11');
+   await page.getByLabel('Practice source note').fill('Practice material log');
+   await page.getByRole('button',{name:'Record reported date'}).click();
+   await page.getByText('Plan: 2026-12-08 · Forecast: 2026-12-08 · Reported: 2026-12-10 · 2 days late').waitFor();
+   await page.getByRole('button',{name:'Compare two practice options'}).click();
+   await page.getByText('Split · USD 1,100 extra',{exact:false}).waitFor();
+   await page.getByText('Wait · USD 400 extra',{exact:false}).waitFor();
+   assert.equal(await page.locator('#options').getByText('Needs review',{exact:false}).count(),2);
    await page.getByLabel('Sewing output (pieces per workday)').fill('');
    await page.getByRole('button',{name:'Build draft plan'}).click();
    await page.getByText('Finish not available. Add a sewing output rate.').waitFor();
    assert.deepEqual(errors,[]);
-   console.log(width+'px: draft PO gate, saved current reference, 14 milestones and no assumed finish PASS');
+   console.log(width+'px: draft PO gate, saved current reference, 14 milestones, actual delay, recovery and no assumed finish PASS');
    await page.close();
   }
  } finally {await browser.close();}
