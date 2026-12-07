@@ -9,7 +9,7 @@ try{await lstat(output);throw Error('Output path already exists. Choose a new di
 const groups={
  order:['index.html','pilot.css','screen.mjs','order.mjs','snapshot.mjs','practice.mjs','factory-xlsx.mjs','read-xlsx.mjs','ratio.mjs','backup.mjs','manual.html','manual.css','manual.mjs','manual-screen.mjs','manual-handoff.mjs','acknowledgment.mjs'],
  tna:['index.html','progress.css','screen.mjs','plan.mjs','progress.mjs','copies.mjs','cutoffs.mjs','cutoff-panel.mjs','recovery-copies.mjs'],
- ppm:['index.html','print.css','screen.mjs','minutes.mjs','minutes-store.mjs','readiness.mjs','draft-copy.mjs'],
+ ppm:['index.html','print.css','screen.mjs','minutes.mjs','minutes-store.mjs','readiness.mjs','draft-copy.mjs','lots.mjs','lot-panel.mjs'],
  workbook:['zip.mjs']
 };
 const files=Object.entries(groups).flatMap(([app,names])=>names.map(name=>[app+'/'+name,app+'/'+name]));
