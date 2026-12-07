@@ -152,3 +152,6 @@ All 22 destinations now have a baseline observation in this checkpoint. This is 
 | 22 | App Centre | Confirm compact guest navigation and return state from actual mobile destinations. |
 
 For final sign-off, record user objective, smallest workflow, input provenance, rules/authority, output, negative cases, dependencies and actual acceptance evidence per report. Owner decisions and independent evidence that cannot be supplied by the demo stay explicit. After every report qualifies, verify the clean rewrite at staging before any live cutover; verify signed-out access boundaries and rollback, never clear legacy storage.
+
+### Claims cutoff confirmed by synthetic execution
+The unchanged domain suite passed. A separate report-model replay using the same fixture showed the Oct 18 report balance move from USD 80 to USD 50 when rerun after adding a receipt recorded and reviewed Oct 19. The Oct 18 rows also displayed the Oct 19 event. This confirms the cutoff issue in report data, not a delivered PDF, live data or reconciliation with a bank.
