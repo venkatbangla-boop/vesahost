@@ -1,3 +1,4 @@
+import {writeDraftCopy,readDraftCopy,maxDraftBytes} from './draft-copy.mjs';
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildMinutes,reviewMinutes,blankAmendment,listMinutes} from './minutes.mjs';
@@ -101,7 +102,7 @@ el('meeting').addEventListener('submit',event=>{
   show(reviewNow(current));
  }catch(error){el('notice').textContent=error.message;}
 });
-el('meeting').addEventListener('input',()=>{if(!opened)el('result').hidden=true;current=null;});
+el('meeting').addEventListener('input',()=>{if(!opened)el('result').hidden=true;current=null;invalidateDraftUndo();});
 el('save').addEventListener('click',async()=>{
  if(!current||!currentScope())return;
  try{const saving=current;await versions.put(saving);show(reviewNow(saving),saving);current=null;await displayHistory();}
@@ -112,6 +113,7 @@ el('amend').addEventListener('click',async()=>{
  if(!await versions.exists(opened.id,basis)){blockRemoved();return;}
  parent=opened;opened=null;current=null;
  el('meeting-lot').value=parent.lot??'Navy practice lot';el('meeting-lot').readOnly=true;
+ el('load-draft').hidden=true;
  const blank=blankAmendment();
  el('meeting-signer').value='';
  el('recorded').value=blank.recorded;clearCondition();
@@ -133,7 +135,7 @@ function blockRemoved(){
  current=null;opened=null;parent=null;
  delete document.body.dataset.printAllowed;
  el('result').hidden=true;el('work').hidden=true;
- el('meeting-lot').readOnly=false;el('new-draft').hidden=false;
+ el('meeting-lot').readOnly=false;el('load-draft').hidden=false;el('new-draft').hidden=false;
  el('notice').textContent='This saved version was removed. Start a new draft to keep working.';
  displayHistory();
 }
@@ -168,3 +170,48 @@ async function initialise(){
  await displayHistory();
 }
 initialise();
+
+
+let draftToken=0,importedDraft=null,draftUndo=null;
+function invalidateDraftUndo(){draftUndo=null;el('undo-draft').hidden=true;}
+function discardImport(){++draftToken;importedDraft=null;el('apply-draft').hidden=true;invalidateDraftUndo();el('draft-note').textContent='';}
+const inputKeys=['meeting-lot','meeting-signer','recorded',...Object.keys(names),...conditionInputs.map(k=>'condition-'+k)];
+el('download-draft').addEventListener('click',async()=>{
+ if(!currentScope()||el('result').hidden)return;
+ try{
+  const record=opened??current;if(!record)return;
+  if(opened&&!await versions.exists(opened.id,basis)){blockRemoved();return;}
+  if(!currentScope())return;
+  const blob=new Blob([writeDraftCopy(record)],{type:'application/octet-stream'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='practice-meeting.vesappm-draft';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(error){el('notice').textContent=error.message;}
+});
+el('draft-file').addEventListener('change',async()=>{
+ const file=el('draft-file').files[0];el('draft-file').value='';
+ discardImport();const token=draftToken;
+ if(!file||parent||!currentScope())return;
+ try{
+  if(file.size>maxDraftBytes)throw Error('This practice draft is too large.');
+  const copy=readDraftCopy(await file.text(),basis);
+  if(token!==draftToken||!currentScope()||parent)return;
+  importedDraft=copy;el('draft-note').textContent='Earlier recorded decision: '+copy.previousDecision+'. Nothing applied. Signer and clearances do not carry over.';
+  el('apply-draft').hidden=false;
+ }catch(error){if(token===draftToken)el('draft-note').textContent=error.message;}
+});
+el('apply-draft').addEventListener('click',()=>{
+ if(!currentScope()||!importedDraft||parent||opened)return;
+ draftUndo=Object.fromEntries(inputKeys.map(id=>[id,el(id).value]));
+ const blank=blankAmendment();
+ el('meeting-lot').value=importedDraft.lot;el('meeting-signer').value='';
+ el('recorded').value=blank.recorded;clearCondition();
+ for(const key of Object.keys(names))el(key).value=blank.criteria[key];
+ current=null;el('result').hidden=true;el('apply-draft').hidden=true;el('undo-draft').hidden=false;
+ importedDraft=null;el('draft-note').textContent='Draft fields loaded. Review each prerequisite again before saving.';
+});
+el('undo-draft').addEventListener('click',()=>{
+ if(!currentScope()||!draftUndo||parent||opened)return;
+ for(const [id,value] of Object.entries(draftUndo))el(id).value=value;
+ syncCondition();current=null;el('result').hidden=true;invalidateDraftUndo();
+ el('draft-note').textContent='Previous unsaved fields restored. No saved minutes changed.';
+});
