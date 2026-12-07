@@ -10,3 +10,12 @@
 .date-row[data-kind=forecast] .date-axis:after{background:#08776c}
 .date-row[data-kind=target] .date-axis:after{background:#fff;border:2px solid #6b526e;border-radius:2px}
 #date-scale{margin-top:.48rem}
+.narrow-date-label{display:none}
+@media screen and (max-width:520px){
+ #report table,#report tbody{display:block}
+ #report thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ #report tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem .5rem;padding:.55rem 0;border-bottom:1px solid #dde2e8}
+ #report td{border:0;padding:0;font-size:.8rem;font-variant-numeric:tabular-nums}
+ #report td:first-child{grid-column:1/-1;font-size:.92rem;font-weight:730}
+ .narrow-date-label{display:block;color:#47617b;font-size:.74rem;font-weight:650}
+}
