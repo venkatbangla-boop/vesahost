@@ -77,3 +77,5 @@ The staged T&A now shows original shipment date, current forecast and buyer targ
 
 ### T&A status date and past departure
 A forecast earlier than the latest recorded status date is not current if departure was not reported. A domain fixture kept the Dec 10 baseline/target against a Dec 11 status date; browser and actual PDF verified the equivalent Dec 25 / Dec 26 scenario after save and reopen at 390/1440. Original and target remain visible, current departure shows Needs update, and recovery does not reuse the stale forecast. A reported departure remains unverified. Run `node tna/status-browser-check.cjs` on port 8778; 93 domain tests pass. No production or live change.
+
+Ratio-only intake safety check: a synthetic 1,200 + 300 = 1,500 workbook with a ratio and totals footer showed “Size order needed” at 390/1440 and did not change order inputs or enable Apply. It explains one named size per row, preserving original/proposed totals and leaving the totals footer out. The existing checked named-size workbook still opens, previews and applies. This does not implement ratio mapping or admit real records.
