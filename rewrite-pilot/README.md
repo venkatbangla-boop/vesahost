@@ -1,5 +1,13 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: Packing → carton inspection practice (Dec 7, 22:20 UTC)
+
+- Current checked PO and the same immutable physical carton snapshot feed both Inspection and Shipment. Unchanged physical cartons and quantities retain the snapshot when navigation only changes input row IDs/order. Replacing one carton at the same totals invalidates the old saved report in both routes.
+- Navy-07 and Maroon-07 each retain printed label 07 without sharing identity. The mixed Navy carton records 8 of 40 Navy M and 2 of 10 Maroon L checked, two defective pieces, and four observations. A defective count larger than total defect findings is refused. Three of 20 measurement points sits outside the practice threshold, independently of packing.
+- A saved journal entry disables only the previously recorded physical carton. Reload and open the actual saved observation before printing. No numerical plan, workmanship pass, authenticated buyer disposition, or downstream release. Prior observations have no authority on a replacement snapshot.
+- Nine targeted domain checks passed. Linked workflow, actual PDF readback and 60-file isolated build with nine entry points passed at 320/390/844/1440 in Chromium. Mobile and desktop images reviewed, not a physical handset.
+- Next: pass only a scoped, immutable practice evidence summary into Shipment, never a release or standard sampling plan. Licensed sampling applicability, buyer evidence, hosted origin and production deployment remain unverified.
+
 ### Latest checkpoint: shipment document references and held cartons (Dec 7, 22:09 UTC)
 
 - **Held carton:** In the 60-piece, two-carton test, the mixed physical Navy carton holds 50 pieces; the separate Maroon carton supplies 10. The draft refuses 20 when 50 are held, accepts 10 as *reported* only, and leaves verified departure and its balance unknown.
