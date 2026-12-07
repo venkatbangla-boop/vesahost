@@ -12,7 +12,7 @@ const rows=[
  ['ship','Shipment Documents','ஷிப்மெண்ட் ஆவணங்கள்','shipment','SD','Prepare shipment documents','./../shipment/',['packing list','invoice','shipment']],
  ['production','Production Tracker','உற்பத்தி கண்காணிப்பு','orders','PR','Track production movement','./../production/'],
  ['vendor','Factory & Vendor','ஃபேக்டரி மற்றும் விற்பனையாளர்','business','FV','Review vendor evidence'],
- ['label','Label & Artwork','லேபிள் மற்றும் ஆர்ட்வொர்க்','product','LA','Review label revisions'],
+ ['label','Label & Artwork','லேபிள் மற்றும் ஆர்ட்வொர்க்','product','LA','Review label revisions','./../artwork/'],
  ['crm','Buyer CRM','பயர் CRM','business','BC','Organise buyer records'],
  ['supply','Fabric Supplier Compare','துணி சப்ளையர் ஒப்பீடு','product','FC','Compare fabric quotes'],
  ['claims','Claims & Disputes','கோரிக்கைகள்','business','CD','Track claim evidence'],
