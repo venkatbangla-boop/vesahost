@@ -21,7 +21,7 @@
 <div class="line heading"><span>Size</span><span>Buyer PO</span><span>Factory entry</span></div>
 <div class="line"><strong>M</strong><span id="expected-m">30</span><input type="number" id="m" aria-label="Factory quantity for size M" min="0" max="999999" step="1" required value="35"></div>
 <div class="line"><strong>L</strong><span id="expected-l">30</span><input type="number" id="l" aria-label="Factory quantity for size L" min="0" max="999999" step="1" required value="25"></div>
-<button class="primary">Check order</button>
+<button id="check-order" class="primary" disabled>Check order</button>
 </form><p class="quiet" id="revision-note"></p><button id="review-next" type="button">Review practice revision R3</button></section>
 <section class="card" aria-labelledby="result-title" id="result" hidden>
 <h2 id="result-title" tabindex="-1">Order check</h2><div id="summary" role="status"></div><ul id="differences"></ul>
