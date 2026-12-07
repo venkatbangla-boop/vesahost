@@ -1,5 +1,12 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: checked-PO Tech Pack with frozen PDF and Excel (Dec 8, 00:00 UTC)
+
+- The selected PO variant, site, spec revision, date, state and exact units are visible. Add/edit a point, or paste the five measurement columns from Excel. Unknown tolerances stay blank in Excel, and the 1,501-row input is refused without changing the draft. Materials and workmanship remain separate. A newer spec requires a distinct revision; older frozen drafts reopen unchanged.
+- Actual browser exports independently reopened: PDF retains Point 1500 and instructions; Excel contains all 1,500 rows across the visible Measurements, Materials and Workmanship tabs, no hidden content or formula cells, and neither export contains the private review reference. No external approval or production release. Earlier PO/site hides export controls.
+- Four domain tests and four Chromium sizes (320/390/844/1440) passed; screenshots reviewed, not a physical handset. 95 staged file hashes and 14 separate-origin entry points checked. Nothing deployed.
+- Next: scoped frozen Tech Pack context in Materials and Sampling, and quantity-basis-only handoff to Costing. Exact current variant and spec revisions must gate each context; never transfer price, prior approval or private reference.
+
 ### Latest checkpoint: current sample status in T&A and PPM (Dec 7, 23:49 UTC)
 
 - A sample can open a redacted reference bound to its current checked PO/site, exact variant and type. Later evidence updates the card to a recorded withdrawal; a new physical sample for that scope withholds the former reference and starts with Request recorded only. Frozen older reports do not change and never serve as live evidence. The card does not apply an event to the plan or unlock PPM.
