@@ -21,6 +21,7 @@ test('variant scope caps pieces checked; local findings do not release',()=>{
  assert.equal(out.shipmentReleased,false);
  assert.throws(()=>inspectCheckedCarton(packing,{...input,checked:[0,11]}),/packed quantity/);
  assert.throws(()=>inspectCheckedCarton(packing,{...input,defective:11}),/cannot exceed/);
+ assert.throws(()=>inspectCheckedCarton(packing,{...input,defects:{critical:0,major:1,minor:0}}),/counts agree/);
 });
 test('saved carton observations persist without duplicating one box or carrying to a replacement snapshot',async()=>{
  const {saveCartonObservation,inspectionHistory}=await import('./carton-journal.mjs');
