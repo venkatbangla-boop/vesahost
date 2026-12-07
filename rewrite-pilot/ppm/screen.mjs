@@ -1,3 +1,4 @@
+import {mountLotPanel} from './lot-panel.mjs';
 import {writeDraftCopy,readDraftCopy,maxDraftBytes} from './draft-copy.mjs';
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {manualHandoffKey,resolvePracticeTransfer} from '../order/manual-handoff.mjs';
@@ -30,13 +31,21 @@ try{
 function currentScope(){
  if(!basis)return false;
  try{if(resolvePracticeTransfer(localStorage,transfer,currentPracticeOrder(localStorage))?.sourceCheckId===basis.sourceCheckId)return true;}catch{}
- for(const id of ['work','result','history'])el(id).hidden=true;
+ for(const id of ['work','result','history','lot-review'])el(id).hidden=true;
  el('start-guide').hidden=false;
   el('notice').textContent=transfer?.kind==='manual-po'?'This meeting uses an earlier checked PO. Recheck the current PO before review.':'This meeting uses an earlier PO revision. Recheck the current PO before review.';
  return false;
 }
 window.addEventListener('storage',event=>{if(event.key===revisionKey||event.key===manualHandoffKey||event.key===null)currentScope();});
 window.addEventListener('beforeprint',currentScope);
+if(basis&&transfer?.kind==='manual-po'&&active.rows.length){
+ const openBasis={...basis,rows:active.rows.filter(row=>row.quantity>0)};
+ if(openBasis.rows.length){
+  mountLotPanel(el('lot-panel'),openBasis,()=>currentScope()?{...active,rows:openBasis.rows}:null);
+  el('lot-review').hidden=false;
+ }
+}
+
 for(const [key,label] of Object.entries(names)){
  const p=document.createElement('p'),caption=document.createElement('label'),select=document.createElement('select');
  caption.htmlFor=key;caption.textContent=label;select.id=key;
