@@ -99,7 +99,10 @@ async function order(p,site){
   await p.getByLabel('Physical carton',{exact:true}).selectOption('Navy-07');
   await fill(p,{'Polo / Navy / M · pieces checked (packed 40)':'8','Polo / Maroon / L · pieces checked (packed 10)':'2','Pieces with one or more defects':'2'});
   await p.getByText('Defects, measurements and packing',{exact:true}).click();
-  await fill(p,{'Major defects':'3','Minor defects':'1','Measurement points checked':'20','Points outside tolerance':'3'});
+  await fill(p,{'Major defects':'1','Minor defects':'0','Measurement points checked':'20','Points outside tolerance':'3'});
+  await btn(p,'Review carton observation').click();
+  await p.getByText('Check that defective pieces and defect counts agree.',{exact:true}).waitFor();
+  await fill(p,{'Major defects':'3','Minor defects':'1'});
   await p.getByLabel('Packing observation',{exact:true}).selectOption('Difference recorded');
   await btn(p,'Review carton observation').click();
   await p.getByText('Outside practice limit · 3/20 points',{exact:true}).waitFor();
@@ -200,6 +203,6 @@ async function order(p,site){
   await order(p,'Practice B');
   await q.getByText(/packing list is no longer current/).waitFor();
   assert.deepEqual(errors,[]);await cx.close();
-  console.log(width+'x'+height+': packing Excel/PDF, Shipment save/reopen/PDF, same-total carton and site invalidation');
+  console.log(width+'x'+height+': Packing Excel, Inspection and Shipment save/reopen/PDF, stale snapshot guards');
  }}finally{await br.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
