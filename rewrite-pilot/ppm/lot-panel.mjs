@@ -1,3 +1,4 @@
+import {listLotCopies,saveLotCopy,openLotCopy} from './lot-copies.mjs';
 import {reviewLots} from './lots.mjs';
 
 const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text});
@@ -6,7 +7,7 @@ const field=(label,control)=>{const wrap=make('p',''),caption=make('label',label
 
 export function mountLotPanel(root,basis,getCurrent,report){
  const form=document.createElement('form'), rows=document.createElement('div');
- const notice=make('p',''), output=make('div','');
+ const notice=make('p',''), output=make('div',''), copyList=make('div','');
  notice.setAttribute('role','status');output.setAttribute('aria-live','polite');
  const add=make('button','Add lot');add.type='button';
  const run=make('button','Check lots');run.type='submit';run.className='primary';
@@ -35,7 +36,7 @@ export function mountLotPanel(root,basis,getCurrent,report){
  window.addEventListener('beforeprint',()=>{if(document.body.dataset.printLots==='yes'&&!getCurrent())clearPrint();});
  window.addEventListener('afterprint',clearPrint);
 
- const append=()=>{
+ const append=(prior=null)=>{
   if(entries.length>=60)return;
   reset();
   const box=make('fieldset','');box.append(make('legend','Lot '+(entries.length+1)));
@@ -60,13 +61,49 @@ export function mountLotPanel(root,basis,getCurrent,report){
    const lot=id.value.trim().toUpperCase(), lines=[{...basis.rows[Number(sku.value)],quantity:pieces.valueAsNumber}];
    return {id:lot,rows:lines,meeting:decision.value==='Not recorded'?null:{scope:basis,lot,rows:lines,recorded:decision.value,criteria:Object.fromEntries(Object.entries(checks).map(([k,v])=>[k,v.input.value])),condition:decision.value==='Conditional GO'?{limit:limit.valueAsNumber,expires:until.value+'T23:59:59.999+06:00',by:by.value,reason:reason.value}:null}};
   };
+  if(prior){
+   id.value=prior.id;
+   const [line]=prior.rows;
+   const index=basis.rows.findIndex(r=>['style','colour','size'].every(k=>r[k]===line[k]));
+   if(index===-1||prior.rows.length!==1)throw Error('This copy does not match the available lot fields.');
+   sku.value=String(index);pieces.value=String(line.quantity);
+   decision.value=prior.meeting?.recorded??'Not recorded';
+   for(const [k,v] of Object.entries(checks))v.input.value=prior.meeting?.criteria?.[k]??'Pending';
+   const c=prior.meeting?.condition;
+   if(c){limit.value=String(c.limit);until.value=c.expires.slice(0,10);by.value=c.by;reason.value=c.reason;}
+   sync();
+  }
   const entry={box,read};
-  remove.addEventListener('click',()=>{entries.splice(entries.indexOf(entry),1);box.remove();entries.forEach((e,i)=>e.box.firstChild.textContent='Lot '+(i+1));reset();run.disabled=!entries.length;add.disabled=false;add.focus();});
+  remove.addEventListener('click',()=>{entries.splice(entries.indexOf(entry),1);box.remove();dirty=true;entries.forEach((e,i)=>e.box.firstChild.textContent='Lot '+(i+1));reset();run.disabled=!entries.length;add.disabled=false;add.focus();});
   box.append(field('Lot reference',id),field('Style / colour / size',sku),field('Pieces',pieces),field('Recorded decision',decision),...Object.values(checks).map(v=>field(v.label,v.input)),condition,remove);
   entries.push(entry);rows.append(box);run.disabled=false;add.disabled=entries.length>=60;return id;
  };
  form.addEventListener('input',reset);
- add.addEventListener('click',()=>append()?.focus());
+ add.addEventListener('click',()=>{dirty=true;append()?.focus();});
+ let dirty=false;
+ form.addEventListener('input',()=>{dirty=true;});
+ function showCopies(){
+  const active=getCurrent();if(!active)return;
+  try{
+   const copied=listLotCopies(localStorage,basis,active);
+   copyList.replaceChildren();
+   if(!copied.length)return;
+   const selector=document.createElement('select');
+   for(const [i,copy] of copied.entries()){const option=make('option','Copy '+(copied.length-i)+' · '+copy.savedAt.slice(0,19).replace('T',' ')+' UTC');option.value=copy.id;selector.append(option);}
+   const open=make('button','Open saved lot review');open.type='button';
+   open.addEventListener('click',()=>{
+    const active=getCurrent();if(!active)return;
+    if(dirty&&!window.confirm('Replace the unsaved lot entries with the saved copy?'))return;
+    try{
+     const record=openLotCopy(localStorage,{basis,active,at:new Date().toISOString(),id:selector.value});
+     if(record.lots.some(l=>l.rows.length!==1))throw Error('Some saved lot fields are not supported in this version.');
+     entries.splice(0);rows.replaceChildren();for(const lot of record.lots)append(lot);
+     dirty=false;form.requestSubmit(run);notice.textContent='Saved copy opened. Readiness recalculated now.';
+    }catch(error){notice.textContent=error.message;}
+   });
+   copyList.append(field('Saved practice lot reviews',selector),open);
+  }catch{notice.textContent='Saved lot reviews are not available in this browser.';}
+ }
  form.addEventListener('submit',event=>{
   event.preventDefault();reset();
   const active=getCurrent();if(!active)return;
@@ -75,9 +112,17 @@ export function mountLotPanel(root,basis,getCurrent,report){
    const list=make('ul','');
    for(const row of result.lots)list.append(make('li',row.lot+' · '+row.quantity+' pieces · Recorded: '+row.recorded+' · Readiness: '+row.readiness+' · '+row.release+(row.reasons.length?' · '+row.reasons.join(' '):'')));
    const print=make('button','Print lot review');print.type='button';print.addEventListener('click',printReport);
-   output.append(make('h3','Lot results'),list,make('p','Unallocated pieces: '+result.unallocated.reduce((n,r)=>n+r.quantity,0)),make('p','Production authorised: '+result.productionAuthorised+' pieces.'),print);
+   const save=make('button','Save lot review');save.type='button';
+   save.addEventListener('click',()=>{
+    const active=getCurrent();if(!active)return;
+    try{
+     saveLotCopy(localStorage,{basis,active,lots:entries.map(e=>e.read()),at:new Date().toISOString(),id:crypto.randomUUID()});
+     dirty=false;notice.textContent='New practice copy saved in this browser.';showCopies();
+    }catch(error){notice.textContent=error.message;}
+   });
+   output.append(make('h3','Lot results'),list,make('p','Unallocated pieces: '+result.unallocated.reduce((n,r)=>n+r.quantity,0)),make('p','Production authorised: '+result.productionAuthorised+' pieces.'),print,save);
   }catch(error){notice.textContent=error.message;}
  });
- form.append(rows,add,run);root.append(form,notice,output);append();
+ form.append(rows,add,run);root.append(form,notice,output,copyList);append();showCopies();
  return reset;
 }
