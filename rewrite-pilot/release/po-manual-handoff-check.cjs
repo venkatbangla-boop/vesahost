@@ -63,6 +63,14 @@ async function enter(p,site,entered){
     await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
     assert.equal(await p.locator('#lot-print-report').textContent(),'');
    }finally{fs.rmSync(dir,{recursive:true,force:true});}
+   await get(p,'Save lot review').click();
+   await panel.getByText('New practice copy saved in this browser.').waitFor();
+   await p.reload();
+   await p.getByText('Review lots separately',{exact:true}).click();
+   await get(p,'Open saved lot review').click();
+   await panel.getByText('Saved copy opened. Readiness recalculated now.').waitFor();
+   await panel.getByText(/WHITE-01.*Ready in practice.*Not authorised/).waitFor();
+   await panel.getByText(/WHITE-02.*HOLD.*Not authorised/).waitFor();
    await second.getByLabel('Pieces',{exact:true}).fill('21');
    await get(p,'Check lots').click();
    await panel.getByText(/exceed the checked PO/).waitFor();
