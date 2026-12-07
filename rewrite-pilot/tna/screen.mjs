@@ -218,14 +218,21 @@ el('save-plan').addEventListener('click',()=>{
 el('preview-plan').addEventListener('click',()=>{
   if(el('results').hidden||!forecast?.finish||!currentScope())return;
   el('report-basis').textContent=el('basis').textContent;
-  el('report-calendar').textContent='Plan calendar: '+calendarLabel(baseline)+' · Forecast calendar: '+calendarLabel(forecast);
+  const originalCalendar=calendarLabel(baseline), currentCalendar=calendarLabel(forecast);
+  el('report-calendar').textContent=originalCalendar===currentCalendar?'Plan and forecast calendar: '+originalCalendar:
+   'Plan calendar: '+originalCalendar+' · Forecast calendar: '+currentCalendar;
   const departure=departureStatus(forecast,events);
   el('report-status').hidden=!departure.asOf;
   el('report-status').textContent=departure.asOf?'Status date: '+departure.asOf+' · Departure: '+departure.state+(departure.date?' · '+departure.date:''):'';
   el('plan-report-rows').replaceChildren(...reportRows(baseline,forecast,events).map(row=>{
-    const tr=document.createElement('tr');
-    for(const value of [row.milestone,row.plannedEnd,row.milestone==='Planned departure'&&departure.state==='Needs update'?'Needs update':row.forecastEnd,row.reportedEnd]){
-      const td=document.createElement('td');td.textContent=value??'—';tr.append(td);
+    const tr=document.createElement('tr');tr.setAttribute('role','row');
+    const cells=[row.milestone,row.plannedEnd,row.milestone==='Planned departure'&&departure.state==='Needs update'?'Needs update':row.forecastEnd,row.reportedEnd];
+    for(const [index,value] of cells.entries()){
+      const td=document.createElement('td');td.setAttribute('role','cell');
+      if(index){
+        const label=document.createElement('span');label.className='narrow-date-label';label.setAttribute('aria-hidden','true');label.textContent=['','Plan','Forecast','Reported'][index];td.append(label);
+      }
+      td.append(value??'—');tr.append(td);
     }
     return tr;
   }));
