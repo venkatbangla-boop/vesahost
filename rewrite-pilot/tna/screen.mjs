@@ -1,3 +1,4 @@
+import {connectFreightCompare} from './freight-compare.mjs';
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualPlanningInputs,resolvePracticeTransfer} from '../order/manual-handoff.mjs';
 import {saveRecovery,readRecoveries} from './recovery-copies.mjs';
@@ -186,6 +187,10 @@ el('compare').addEventListener('click',()=>{
 });
 
 const cutoffPanel=connectCutoffPanel({getReference:()=>reference,checkScope:currentScope});
+const updateFreight=connectFreightCompare({form:el('freight-compare'),output:el('freight-options'),basisLabel:el('freight-basis'),
+ getPlan:()=>saved?.kind==='manual-po'&&forecast?.finish&&!el('recovery').hidden&&currentScope()?forecast:null
+});
+
 
 function showPlan(plan){
     invalidatePpm();
@@ -207,6 +212,10 @@ function showPlan(plan){
     renderMilestones();
     el('actuals').hidden=!baseline;
     el('recovery').hidden=departure.state!=='Estimate only';
+    el('order-freight').hidden=saved?.kind!=='manual-po';
+    el('example-freight').hidden=saved?.kind==='manual-po';
+    updateFreight(plan);
+
     el('options').replaceChildren();
     clearProposal();showRecoveries();
     el('ppm').hidden=!plan.finish;
