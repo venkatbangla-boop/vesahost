@@ -13,6 +13,9 @@
 <details id="import-details"><summary>Open practice Excel</summary>
 <label for="order-file">Choose a practice workbook</label><input id="order-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
 <p id="import-status" class="quiet" role="status"></p><button id="apply-import" type="button" hidden>Use imported quantities</button></details>
+<details id="backup-details"><summary>Open saved practice copy</summary>
+<label for="backup-file">Choose saved PO copy</label><input id="backup-file" type="file" accept=".vesapo">
+<p id="backup-status" class="quiet" role="status"></p><button id="restore-backup" type="button" hidden>Restore saved copy</button></details>
 <form id="quantities">
 <div class="line heading"><span>Size</span><span>Buyer PO</span><span>Factory entry</span></div>
 <div class="line"><strong>M</strong><span id="expected-m">30</span><input type="number" id="m" aria-label="Factory quantity for size M" min="0" max="999999" step="1" required value="35"></div>
