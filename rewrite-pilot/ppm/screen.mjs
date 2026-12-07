@@ -1,19 +1,20 @@
 import {writeDraftCopy,readDraftCopy,maxDraftBytes} from './draft-copy.mjs';
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
-import {makePlanningReference} from '../order/snapshot.mjs';
+import {manualHandoffKey,resolvePracticeTransfer} from '../order/manual-handoff.mjs';
 import {buildMinutes,reviewMinutes,blankAmendment,listMinutes} from './minutes.mjs';
 import {minutesRepository} from './minutes-store.mjs';
 const el=id=>document.getElementById(id);
 const names={sample:'Approved sample',materials:'Fabric and trims',measurements:'Measurements',safety:'Safety checks'};
 const states=['Pending','Passed in practice','Failed in practice'];
-let basis=null,active=null,current=null,opened=null,parent=null;
+let basis=null,active=null,current=null,opened=null,parent=null,transfer=null;
 const versions=minutesRepository(indexedDB);
 const signaling=typeof BroadcastChannel==='function'?new BroadcastChannel('vesa-rewrite-ppm-practice-versions'):null;
 try{
  const candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');
+ transfer=candidate;
  const plan=JSON.parse(sessionStorage.getItem('vesa.rewrite.practice.ppm-reference.v1')??'null');
  if(candidate&&plan){
-  const current=makePlanningReference(candidate,currentPracticeOrder(localStorage)).reference;
+  const current=resolvePracticeTransfer(localStorage,candidate,currentPracticeOrder(localStorage));
   if(current){
    active={...current,quantity:current.rows.reduce((sum,row)=>sum+row.quantity,0)};
    if(['orderId','revision','site','sourceCheckId','quantity','practice'].every(key=>plan[key]===active[key])){
@@ -28,13 +29,13 @@ try{
 }catch{el('notice').textContent='The planning reference could not be opened.';}
 function currentScope(){
  if(!basis)return false;
- if(currentPracticeOrder(localStorage).revision===basis.revision)return true;
+ try{if(resolvePracticeTransfer(localStorage,transfer,currentPracticeOrder(localStorage))?.sourceCheckId===basis.sourceCheckId)return true;}catch{}
  for(const id of ['work','result','history'])el(id).hidden=true;
  el('start-guide').hidden=false;
-  el('notice').textContent='This meeting uses an earlier PO revision. Recheck the current PO before review.';
+  el('notice').textContent=transfer?.kind==='manual-po'?'This meeting uses an earlier checked PO. Recheck the current PO before review.':'This meeting uses an earlier PO revision. Recheck the current PO before review.';
  return false;
 }
-window.addEventListener('storage',event=>{if(event.key===revisionKey)currentScope();});
+window.addEventListener('storage',event=>{if(event.key===revisionKey||event.key===manualHandoffKey||event.key===null)currentScope();});
 window.addEventListener('beforeprint',currentScope);
 for(const [key,label] of Object.entries(names)){
  const p=document.createElement('p'),caption=document.createElement('label'),select=document.createElement('select');
