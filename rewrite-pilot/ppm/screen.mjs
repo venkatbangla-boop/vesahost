@@ -1,10 +1,13 @@
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
-import {buildMinutes,reviewMinutes,blankAmendment,saveMinutes,listMinutes} from './minutes.mjs';
+import {buildMinutes,reviewMinutes,blankAmendment,listMinutes} from './minutes.mjs';
+import {minutesRepository} from './minutes-store.mjs';
 const el=id=>document.getElementById(id);
 const names={sample:'Approved sample',materials:'Fabric and trims',measurements:'Measurements',safety:'Safety checks'};
 const states=['Pending','Passed in practice','Failed in practice'];
 let basis=null,active=null,current=null,opened=null,parent=null;
+const versions=minutesRepository(indexedDB);
+const signaling=typeof BroadcastChannel==='function'?new BroadcastChannel('vesa-rewrite-ppm-practice-versions'):null;
 try{
  const candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');
  const plan=JSON.parse(sessionStorage.getItem('vesa.rewrite.practice.ppm-reference.v1')??'null');
@@ -49,18 +52,19 @@ function show(result,version=null){
   el('reasons').replaceChildren(...result.reasons.map(reason=>{const li=document.createElement('li');li.textContent=reason;return li;}));
   el('save').hidden=Boolean(version);
   el('amend').hidden=!version;
+  el('remove').hidden=!version;
   el('notice').textContent='';el('result').hidden=false;el('result-title').focus();
 }
-function displayHistory(){
+async function displayHistory(){
  if(!basis)return;
  try{
-  const copies=listMinutes(localStorage,basis);
+  const copies=await versions.list(basis);
   el('history').hidden=!copies.length;
   el('saved').replaceChildren(...copies.map((copy,i)=>{
    const li=document.createElement('li'),button=document.createElement('button');
    button.textContent='Open minutes '+(i+1)+' · Version '+copy.revision;button.type='button';
-   button.addEventListener('click',()=>{
-    try{current=null;show(reviewMinutes(copy,active),copy);}
+   button.addEventListener('click',async()=>{
+    try{if(!await versions.exists(copy.id,basis)){blockRemoved();return;}current=null;show(reviewMinutes(copy,active),copy);}
     catch{el('notice').textContent='This copy could not be opened.';}
    });
    li.append(button);return li;
@@ -77,13 +81,14 @@ el('meeting').addEventListener('submit',event=>{
  }catch(error){el('notice').textContent=error.message;}
 });
 el('meeting').addEventListener('input',()=>{if(!opened)el('result').hidden=true;current=null;});
-el('save').addEventListener('click',()=>{
+el('save').addEventListener('click',async()=>{
  if(!current||!currentScope())return;
- try{saveMinutes(localStorage,current);show(reviewMinutes(current,active),current);current=null;displayHistory();}
- catch(error){el('notice').textContent=error.message;}
+ try{const saving=current;await versions.put(saving);show(reviewMinutes(saving,active),saving);current=null;await displayHistory();}
+ catch(error){if(error.message.includes('removed'))blockRemoved();else el('notice').textContent=error.message;}
 });
-el('amend').addEventListener('click',()=>{
+el('amend').addEventListener('click',async()=>{
  if(!opened||!currentScope())return;
+ if(!await versions.exists(opened.id,basis)){blockRemoved();return;}
  parent=opened;opened=null;current=null;
  const blank=blankAmendment();
  el('recorded').value=blank.recorded;
@@ -92,5 +97,48 @@ el('amend').addEventListener('click',()=>{
  el('notice').textContent='Amending saved version '+parent.revision+'. Review all requirements again.';
  el('recorded').focus();
 });
-el('print').addEventListener('click',()=>{if(!el('result').hidden&&currentScope())window.print();});
-displayHistory();
+el('print').addEventListener('click',async()=>{
+ if(el('result').hidden||!currentScope())return;
+ if(opened&&!await versions.exists(opened.id,basis)){blockRemoved();return;}
+ document.body.dataset.printAllowed='yes';
+ window.print();
+});
+window.addEventListener('afterprint',()=>{delete document.body.dataset.printAllowed;});
+function blockRemoved(){
+ current=null;opened=null;parent=null;
+ delete document.body.dataset.printAllowed;
+ el('result').hidden=true;el('work').hidden=true;
+ el('new-draft').hidden=false;
+ el('notice').textContent='This saved version was removed. Start a new draft to keep working.';
+ displayHistory();
+}
+el('new-draft').addEventListener('click',()=>{
+ if(!currentScope())return;
+ const blank=blankAmendment();
+ el('recorded').value=blank.recorded;
+ for(const key of Object.keys(names))el(key).value=blank.criteria[key];
+ el('work').hidden=false;el('new-draft').hidden=true;el('notice').textContent='New draft. Review all requirements again.';el('recorded').focus();
+});
+el('remove').addEventListener('click',()=>{if(opened&&currentScope()){el('removal').returnValue='';el('removal').showModal();}});
+el('removal').addEventListener('close',async()=>{
+ if(el('removal').returnValue!=='remove'||!opened||!currentScope())return;
+ try{
+  const id=opened.id;
+  await versions.remove(id,basis);
+  signaling?.postMessage({id});
+  blockRemoved();
+ }catch(error){el('notice').textContent=error.message;}
+});
+if(signaling)signaling.onmessage=event=>{
+ if(event.data?.id===opened?.id||event.data?.id===parent?.id)blockRemoved();
+ else displayHistory();
+};
+async function initialise(){
+ if(!basis)return;
+ try{
+  const prior=listMinutes(localStorage,basis).sort((a,b)=>a.revision-b.revision);
+  for(const copy of prior){reviewMinutes(copy,active);await versions.put(copy,{replay:true});}
+ }catch{el('notice').textContent='Earlier practice copies could not all be reopened; originals were left unchanged.';}
+ await displayHistory();
+}
+initialise();
