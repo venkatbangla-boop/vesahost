@@ -8,14 +8,12 @@
 - Keep private research transcripts and real records out of this public repository. Use approved research, synthetic fixtures and published implementation contracts only. Preserve saved records and their decision history; verify reversible migration or import into versioned storage before cutover. Do not erase legacy storage.
 
 ## Research to build
-| Deliverable | Evidence now | Next evidence |
-| --- | --- | --- |
-| T&A | Five research rounds. Synthetic case separates plan, actual, recovery, verified evidence and release authority. | Resolve capacity/rebooking fallbacks, signed-in workflow, and source of final release authority. |
-| App Centre | Three rounds. Pinned existing matcher misses ordinary EN/Tamil task phrases. | Verify actual carton and inspection-report destinations, then test search and return navigation. |
-| PPM, AQL, PO and Packing | Earlier draft reports available; reopened for verification. | Revalidate rules, real workflow and cross-app contracts in sequence. |
-| Remaining 16 apps | Not signed off in this reset. | Complete research one by one, including source-backed rules, output and tests. |
+All 22 baseline reviews and 22 private High Thinking research records are complete as archives. Final blueprint sign-offs remain 0/22. See the consolidated evidence handoff below for each app's next gate; old round-by-round notes remain as history. An existing app test or independent source trace is not proof of a replacement feature.
 
-All 22 research reports must be ready before implementation. A verified rule or an existing record format can be specified and preserved without reusing its implementation. Don't infer any approval, access permission, inspection pass, or actual departure from a screen label.
+No rewrite implementation can start before the 22 blueprints meet the sign-off gate. A verified rule or an existing record format can be specified and preserved without reusing its implementation. Don't infer any approval, access permission, inspection pass, or actual departure from a screen label.
+
+### Branch continuity
+Checked `main` against the pinned production baseline `667ef5b8`: identical. This research branch forked at backup `0d446ef` and its comparison to current main reports one missing production commit, with only this checkpoint changed on the research side. Keep the old backup untouched. After design sign-off, prepare staging from the then-current verified production tip and transfer the approved research contract separately. Do not cut over from the older docs branch or regress the already-released direct-entry route.
 
 ## Before live
 - Compact mobile-first UI with plain language, meaningful visuals, and visible next actions. Test what users see and can tap on mobile and desktop; do not count viewport emulation as a physical Android run.
