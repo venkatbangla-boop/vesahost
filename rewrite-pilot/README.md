@@ -167,3 +167,7 @@ Manual checked POs now compare split versus all-at-once using entered dates and 
 ### 20:16 UTC checkpoint
 
 An earlier estimate that passed without reported departure now allows a replacement freight comparison on the checked PO while the sewing-capacity trial stays hidden. The late VGM from an existing booking remains flagged and will not validate replacement cutoffs. Editing/reviewing cutoff evidence invalidates displayed comparison. Connected PO–T&A–PPM and cutoff PDF regression passed all four widths. Next: reject proposed dates before the documented as-of floor, persist scoped comparison, verify its PDF. No live change.
+
+### 20:26 UTC checkpoint
+
+PO-scoped freight comparisons save as separate copies and reopen without editing original plan or assuming authority. Replacement dates before the latest reviewed day are rejected. Four Chromium widths verified save/reload/reopen and reopened A4 report with split quantities, USD and explicit no booking; private evidence reference was excluded. Existing T&A output regression also passed. Next: verify route/build isolation and hosted acceptance without changing legacy. No live change.
