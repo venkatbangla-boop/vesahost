@@ -22,3 +22,13 @@ test('variant identity and units are explicit; similar names and fractional piec
  assert.throws(()=>reviewTechPack(po,{...sample,measurements:[...sample.measurements,{point:' chest ',unit:'in',target:'20',lower:'1',upper:'1'}]}),/twice/);
  assert.throws(()=>reviewTechPack(po,{...sample,materials:[{name:'Buttons',unit:'pcs',quantity:'30.5'}]}),/pieces must be whole/);
 });
+test('freezing preserves old revisions and rejects a same-name replacement or wrong scope',async()=>{
+ const {freezeTechPack,openTechPack}=await import('./checked-copies.mjs');
+ const store=new Map(),s={getItem:key=>store.get(key),setItem:(k,v)=>store.set(k,v)},at='2026-12-07T23:45:00Z';
+ assert.equal(freezeTechPack(s,po,sample,at),1);
+ assert.throws(()=>freezeTechPack(s,po,{...sample,spec:'tech-v1'},at),/new specification revision/);
+ assert.equal(freezeTechPack(s,po,{...sample,spec:'TECH-V2',measurements:[{...sample.measurements[0],target:'55'}]},at),2);
+ assert.equal(openTechPack(s,po,1).result.measurements[0].target,51.2);
+ assert.equal(openTechPack(s,po,2).result.measurements[0].target,55);
+ assert.throws(()=>openTechPack(s,{...po,site:'Another'},1),/do not match/);
+});
