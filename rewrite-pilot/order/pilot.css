@@ -7,3 +7,5 @@ main,footer{max-width:980px;padding:1rem;margin:auto}main{display:grid;gap:.85re
 @media print{header,footer,main>:not(#report),#print{display:none!important}body{background:white}main{display:block;padding:0}.card{border:none;box-shadow:none}}
 
 @media print{#download-excel{display:none!important}}
+
+#import-details{margin:.55rem 0}#import-details summary{cursor:pointer;font-weight:700;padding:.3rem 0}#import-details label{display:block;font-size:.84rem}
