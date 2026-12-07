@@ -163,3 +163,7 @@ All nine linked browser suites passed four Chromium widths. Release still withhe
 ### 20:06 UTC checkpoint
 
 Manual checked POs now compare split versus all-at-once using entered dates and USD extra costs, independently of the old synthetic example within the new pilot. Domain cases confirmed USD 1,100 versus 400, four days earlier for first partial shipment and two days later for all pieces. Chromium at four widths blocked excessive quantities and non-USD inputs, invalidated edited results and passed linked PPM regression. Comparison still does not book or approve shipment. Next: missed-cutoff entry, comparison persistence/report and isolated hosted acceptance. No live change.
+
+### 20:16 UTC checkpoint
+
+An earlier estimate that passed without reported departure now allows a replacement freight comparison on the checked PO while the sewing-capacity trial stays hidden. The late VGM from an existing booking remains flagged and will not validate replacement cutoffs. Editing/reviewing cutoff evidence invalidates displayed comparison. Connected PO–T&A–PPM and cutoff PDF regression passed all four widths. Next: reject proposed dates before the documented as-of floor, persist scoped comparison, verify its PDF. No live change.
