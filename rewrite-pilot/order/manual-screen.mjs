@@ -1,6 +1,7 @@
 import {checkManualOrder} from './manual.mjs';
 import {publishManualHandoff} from './manual-handoff.mjs';
 import {transferKey} from './practice.mjs';
+import {recordAcknowledgment,assessAcknowledgment} from './acknowledgment.mjs';
 import {factoryWorkbook,quantityTable} from './factory-xlsx.mjs';
 
 const byId=id=>document.getElementById(id);
@@ -13,6 +14,7 @@ let checked=null;
 function invalidate(){
  checked=null;
  byId('review').hidden=true;
+ byId('ack-panel').hidden=true;
  byId('report').hidden=true;
  notice.textContent='';
 }
@@ -50,9 +52,9 @@ function readForm(){
  })))};
 }
 
-function validate(data){
+function validate(data,time){
  if(!/^[A-Z0-9-]{1,40}$/.test(data.input.orderId)||!/^[A-Z0-9-]{1,20}$/.test(data.input.revision))throw Error('Use capital letters, numbers or hyphens for PO reference and revision.');
- return checkManualOrder(data.input,data.lines,{id:crypto.randomUUID(),checkedAt:new Date().toISOString()});
+ return checkManualOrder(data.input,data.lines,time??{id:crypto.randomUUID(),checkedAt:new Date().toISOString()});
 }
 
 function showCheck(result,focus=true){
@@ -69,6 +71,8 @@ function showCheck(result,focus=true){
  }));
  byId('factory-preview').hidden=!match;
  byId('open-plan').hidden=!match;
+ byId('ack-panel').hidden=!match;
+ if(match)showAcknowledgment(result.copy);
  byId('review').hidden=false;
  if(focus)byId('review-heading').focus();
 }
@@ -81,14 +85,14 @@ form.addEventListener('submit',event=>{
 });
 byId('save-draft').addEventListener('click',()=>{
  if(!checked)return;
- try{localStorage.setItem(draftKey,JSON.stringify(readForm()));notice.textContent='Draft saved on this device.';}
+ try{localStorage.setItem(draftKey,JSON.stringify({...readForm(),checkpoint:{id:checked.copy.id,checkedAt:checked.copy.checkedAt}}));notice.textContent='Draft saved on this device.';}
  catch{notice.textContent='This browser could not save your draft.';}
 });
 byId('open-draft').addEventListener('click',()=>{
  try{
   const raw=localStorage.getItem(draftKey);
   if(raw===null){notice.textContent='No saved draft on this device.';return;}
-  const data=JSON.parse(raw), result=validate(data);
+  const data=JSON.parse(raw), result=validate(data,data.checkpoint);
   invalidate();
   byId('po').value=data.input.orderId;byId('rev').value=data.input.revision;byId('site').value=data.input.site;
   variants.replaceChildren();data.lines.forEach(line=>addRow(line));
@@ -102,6 +106,50 @@ byId('open-plan').addEventListener('click',()=>{
   sessionStorage.setItem(transferKey,JSON.stringify({kind:'manual-po',sourceCheckId:ref.sourceCheckId}));
   window.location.assign('../tna/');
  }catch(error){notice.textContent=error.message;}
+});
+const ackState=byId('ack-state'),ackResults=byId('ack-results');
+const ackKey=copy=>'vesa.clean.manual-ack.v1:'+copy.id;
+const ackScope=copy=>Object.fromEntries(['orderId','revision','site','practice','sourceCheckId'].map(k=>[k,k==='sourceCheckId'?copy.id:copy[k]]));
+const utc=v=>v?v+'Z':'';
+const reviewUtc=()=>new Date().toISOString().slice(0,19)+'Z';
+function describeAcknowledgment(copy,saved){
+ const result=assessAcknowledgment(copy,saved,reviewUtc());
+ ackState.textContent=result.state;
+ ackResults.replaceChildren(...(result.rows??[]).map(row=>{
+  const li=document.createElement('li');
+  li.textContent=[row.style,row.colour,row.size].join(' · ')+': '+row.covered+' of '+row.quantity+' pieces recorded';
+  return li;
+ }));
+}
+function showAcknowledgment(copy){
+ try{
+  const saved=JSON.parse(localStorage.getItem(ackKey(copy))??'null');
+  for(const [id,value] of [['ack-actor',saved?.actor],['ack-source',saved?.source],['ack-at',saved?.at?.slice(0,16)],['ack-known',saved?.knownAt?.slice(0,16)]])byId(id).value=value??'';
+  const lines=byId('ack-lines');
+  lines.replaceChildren(...copy.draft.map((row,i)=>{
+   const label=document.createElement('label'),input=document.createElement('input');
+   label.textContent=[row.style,row.colour,row.size].join(' · ')+' acknowledged pieces';
+   input.type='number';input.min='0';input.max=String(row.quantity);input.step='1';input.required=true;
+   input.dataset.ackRow=String(i);
+   input.value=String(saved?.lines?.find(x=>x.style===row.style&&x.colour===row.colour&&x.size===row.size)?.quantity??0);
+   label.append(input);return label;
+  }));
+  describeAcknowledgment(copy,saved);
+ }catch{ackResults.replaceChildren();ackState.textContent='Practice acknowledgment could not be reopened.';}
+}
+byId('ack-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(!canExport())return;
+ const {copy}=checked;
+ try{
+  const lines=[...byId('ack-lines').querySelectorAll('input')].map((input,i)=>({...copy.draft[i],quantity:input.valueAsNumber})).filter(row=>row.quantity!==0);
+  const record=recordAcknowledgment(copy,{scope:ackScope(copy),actor:byId('ack-actor').value.trim(),source:byId('ack-source').value.trim(),at:utc(byId('ack-at').value),knownAt:utc(byId('ack-known').value),lines});
+  if(Date.parse(record.knownAt)>Date.now())throw Error('Time entered cannot be in the future.');
+  if(localStorage.getItem(ackKey(copy))!==null)throw Error('Acknowledgment already saved for this check. Check a new copy to record updated evidence.');
+  localStorage.setItem(ackKey(copy),JSON.stringify(record));
+  localStorage.setItem(draftKey,JSON.stringify({...readForm(),checkpoint:{id:copy.id,checkedAt:copy.checkedAt}}));
+  describeAcknowledgment(copy,record);
+ }catch(error){ackState.textContent=error.message;}
 });
 const canExport=()=>checked?.review.status==='Quantities match';
 byId('factory-preview').addEventListener('click',()=>{
