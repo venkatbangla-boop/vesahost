@@ -35,7 +35,19 @@ async function order(p,site){
   const upload=async mode=>p.getByLabel('Choose packing Excel file').setInputFiles({name:'packing-'+mode+'.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:await workbook(mode)});
   await upload('wrong');await p.getByText(/belongs to a different checked PO/).waitFor();
   await upload('conflict');await p.getByText(/Conflicting labels or measurements/).waitFor();
-  await upload('correct');await p.getByText(/2 physical cartons · 3 packing lines ready to preview/).waitFor();
+  for(const [mode,error] of [['formula',/Use values, not formulas/],['hidden',/Use one visible packing sheet/],['hidden-row',/Unhide packing rows/],['merged',/not merged cells/],['resaved',/2 physical cartons · 3 packing lines ready/]]){
+   const buf=execFileSync('python',['-c',[
+    'import openpyxl,sys,io',
+    'w=openpyxl.load_workbook(io.BytesIO(sys.stdin.buffer.read())); s=w.active; kind=sys.argv[1]',
+    "if kind=='formula': s['F3']='=20+20'",
+    "if kind=='hidden': w.create_sheet('Hidden').sheet_state='hidden'",
+    "if kind=='hidden-row': s.row_dimensions[4].hidden=True",
+    "if kind=='merged': s.merge_cells('G4:I4')",
+    'out=io.BytesIO(); w.save(out); sys.stdout.buffer.write(out.getvalue())'
+   ].join('\n'),mode],{input:await workbook('correct')});
+   await p.getByLabel('Choose packing Excel file').setInputFiles({name:mode+'.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:buf});
+   await p.getByText(error).waitFor();
+  }
   assert.equal(await p.getByLabel('Physical carton ID').count(),1);
   await btn(p,'Use previewed carton rows').click();
   assert.equal(await p.getByLabel('Physical carton ID').count(),2);
