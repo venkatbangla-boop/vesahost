@@ -204,3 +204,6 @@ Shipment expiry trigger trace: the pinned session helper checks expiry when quer
 
 ### Product Development export model replay
 Ran the unchanged pinned Product Development domain suite (pass). In a separate synthetic fixture with one locally declared image card, both the report HTML and portable saved copy contained the same image payload, and decoding the saved copy restored that payload. This verifies model behavior, not rendered PDF pixels, recipient permissions or a disclosure incident. Keep backup explicit; independently test actual safe recipient export as planned. No app or production changes.
+
+### Buyer CRM projection replay
+Unchanged pinned domain suite passed. An additional synthetic report-model replay confirmed both the fictional business email and its privacy-source marker appear in standard print HTML and workbook input rows. This is executed projection evidence, not actual recipient PDF/Excel bytes or an exposure incident. Recipient-safe outputs must be separate from this internal projection, with actual print/workbook reopen tests in staging. No real contacts, outreach or production changes.
