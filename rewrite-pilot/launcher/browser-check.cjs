@@ -8,7 +8,7 @@ const {chromium}=require('playwright');
    const errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await page.goto('http://127.0.0.1:8778/launcher/');
    assert.equal(await page.locator('#grid li').count(),21);
-   assert.equal(await page.locator('#grid a').count(),15);
+   assert.equal(await page.locator('#grid a').count(),16);
    assert.equal(await page.locator('#grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),columns);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    if(width===390||width===1440)await page.screenshot({path:'launcher-'+width+'.png',fullPage:true});
