@@ -40,3 +40,20 @@ test('proposal copies freeze source evidence and never create a commitment',asyn
  assert.throws(()=>openCapacityProposal(s,{...po,site:'B'},1),/do not match/);
  assert.throws(()=>saveCapacityProposal(s,po,{...input,rate:null},at),/missing evidence/);
 });
+test('T&A sees a redacted current proposal without applying rates, and rejects superseded or revised scope',async()=>{
+ const {saveCapacityProposal}=await import('./checked-copies.mjs');
+ const {capacityForPlan}=await import('./to-plan.mjs');
+ const m=new Map(),s={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};
+ const at='2026-12-07T22:35:00Z',ref={sourceCheckId:po.sourceCheckId,version:1};
+ saveCapacityProposal(s,po,input,at);
+ const current=capacityForPlan(s,po,ref);
+ assert.equal(current.basis,'Reviewed in practice');
+ assert.equal(current.asOf,at);assert.equal(current.booked,false);assert.equal(current.applyRate,false);
+ assert.doesNotMatch(JSON.stringify(current),/RATE-2/);
+ assert.match(capacityForPlan(s,{...po,revision:'R3',sourceCheckId:'check3'},ref).state,/current PO/);
+ saveCapacityProposal(s,po,{...input,line:'Line 3'},at);
+ assert.equal(capacityForPlan(s,po,ref).version,1);
+ saveCapacityProposal(s,po,{...input,line:'line 1',rate:11000},at);
+ assert.match(capacityForPlan(s,po,ref).state,/newer proposal/);
+ assert.equal(capacityForPlan(s,po,{...ref,version:3}).rate,11000);
+});
