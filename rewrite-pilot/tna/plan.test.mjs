@@ -25,3 +25,15 @@ test('no rollover dates, bad rates, missing/cyclic dependencies or calendars wit
  assert.throws(()=>buildDraftPlan({...input,steps:[{...steps[0],after:['fabric']}]}),TypeError);
  assert.throws(()=>buildDraftPlan({...input,steps:[steps.at(-1)]}),TypeError);
 });
+test('reported delay moves dependent estimates, not a parallel branch or the original plan',()=>{
+ const baseline=buildDraftPlan(input);
+ const forecast=buildDraftPlan({...input,reported:{fabric:'2026-12-10'}});
+ assert.equal(baseline.finish,'2026-12-15');
+ assert.equal(forecast.finish,'2026-12-16');
+ assert.equal(forecast.tasks.find(t=>t.id==='sample').plannedEnd,'2026-12-07');
+ assert.equal(forecast.tasks.find(t=>t.id==='fabric').plannedStart,null);
+ assert.equal(forecast.tasks.find(t=>t.id==='sew').plannedStart,'2026-12-11');
+});
+test('conflicting dated reports cannot produce a new forecast, even across an unreported stage',()=>{
+ assert.throws(()=>buildDraftPlan({...input,reported:{fabric:'2026-12-10',inspect:'2026-12-09'}}),/conflict/);
+});
