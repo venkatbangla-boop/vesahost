@@ -1,7 +1,7 @@
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
-import {addCompletion,compareActuals,compareRecovery} from './progress.mjs';
+import {addCompletion,compareActuals,compareRecovery,departureStatus} from './progress.mjs';
 import {makePlanCopy,putPlanCopy,planCopies,validateCopy,reportRows} from './copies.mjs';
 const el=id=>document.getElementById(id);
 const active=currentPracticeOrder(localStorage);
@@ -81,24 +81,28 @@ el('plan').addEventListener('submit',event=>{
 el('plan').addEventListener('input',()=>{invalidatePpm();el('report').hidden=true;el('results').hidden=true;el('actuals').hidden=true;el('recovery').hidden=true;el('notice').textContent='';});
 
 
-function showDateVisual(plan,projection){
+function showDateVisual(plan,projection,departure){
   const frame=el('date-visual'), rows=el('date-series');
-  const dates=[['Original plan',plan?.finish,'original'],['Current forecast',projection?.finish,'forecast'],['Buyer target',projection?.target,'target']];
-  frame.hidden=dates.some(([,date])=>!date);
+  const dates=[['Original plan',plan?.finish,'original'],[departure.state==='Reported, not verified'?'Reported departure':'Current forecast',departure.state==='Needs update'?null:projection?.finish,'forecast'],['Buyer target',projection?.target,'target']];
+  frame.hidden=!plan?.finish||!projection?.target||(!projection?.finish&&departure.state!=='Needs update');
   rows.replaceChildren();
   if(frame.hidden)return;
   const day=date=>Date.parse(date+'T00:00:00Z')/86400000;
-  const range=dates.map(([,date])=>day(date));
+  const range=dates.flatMap(([,date])=>date?[day(date)]:[]);
   const start=Math.min(...range),finish=Math.max(...range);
   const format=date=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
   for(const [name,date,kind] of dates){
     const row=document.createElement('div'), label=document.createElement('strong'), when=document.createElement('time'), axis=document.createElement('span');
-    row.className='date-row';row.dataset.kind=kind;label.textContent=name;when.dateTime=date;when.textContent=format(date);
+    row.className='date-row';row.dataset.kind=kind;label.textContent=name;
+    if(!date){
+      const text=document.createElement('span');text.textContent='Needs update';row.append(label,text);rows.append(row);continue;
+    }
+    when.dateTime=date;when.textContent=format(date);
     axis.className='date-axis';axis.setAttribute('aria-hidden','true');
     axis.style.setProperty('--date-pos',String(finish===start?50:(day(date)-start)/(finish-start)*100)+'%');
     row.append(label,when,axis);rows.append(row);
   }
-  el('date-scale').textContent=finish===start?'All three dates are the same.':'Earlier dates are on the left.';
+  el('date-scale').textContent=finish===start?'Dates shown share the same day.':'Earlier dates are on the left.';
 }
 function renderMilestones(){
   const compareFrom=baseline??forecast;
@@ -107,8 +111,9 @@ function renderMilestones(){
   el('milestones').replaceChildren(...compareActuals(compareFrom,events,{asOf:latestKnown}).map(task=>{
     const li=document.createElement('li'), title=document.createElement('strong'), detail=document.createElement('span');
     const forecastStep=forecastById.get(task.id);
+    const estimate=task.id==='ship'&&departureStatus(forecast,events).state==='Needs update'?'Needs update':forecastStep?.plannedEnd??'Unknown';
     title.textContent=task.label+(forecastStep?.critical?' · Critical path':'');
-    detail.textContent='Plan: '+(task.plannedEnd??'Unknown')+' · Forecast: '+(forecastStep?.plannedEnd??'Unknown')+
+    detail.textContent='Plan: '+(task.plannedEnd??'Unknown')+' · Forecast: '+estimate+
       ' · Reported: '+(task.actual?.actual??'Not recorded')+(task.calendarDaysLate?' · '+task.calendarDaysLate+' days late':'');
     li.append(title,detail);return li;
   }));
@@ -126,7 +131,7 @@ el('completion').addEventListener('submit',event=>{
   }catch(error){el('actual-note').textContent=error.message;}
 });
 el('compare').addEventListener('click',()=>{
-  if(!forecast?.finish||!currentScope())return;
+  if(!forecast?.finish||!currentScope()||departureStatus(forecast,events).state!=='Estimate only')return;
   const date=(base,offset)=>{const value=new Date(base+'T00:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10);};
   const total=forecast.basis.rows.reduce((sum,row)=>sum+row.quantity,0);
   if(total<2)return;
@@ -146,12 +151,13 @@ function showPlan(plan){
     invalidatePpm();
     forecast=plan;
     el('results').hidden=false;
-    el('status').textContent=plan.finish?(plan.basedOnReported?'Forecast finish: ':'Planned finish: ')+plan.finish+(plan.calendarDaysLate?' · '+plan.calendarDaysLate+' calendar days after target':' · Within target'):'Finish not available. Add a sewing output rate.';
+    const departure=departureStatus(plan,events);
+    el('status').textContent=departure.state==='Needs update'?'Departure needs an update. No departure reported as of '+departure.asOf+'.':departure.state==='Reported, not verified'?'Departure reported '+departure.date+' · Not verified':plan.finish?(plan.basedOnReported?'Forecast finish: ':'Planned finish: ')+plan.finish+(plan.calendarDaysLate?' · '+plan.calendarDaysLate+' calendar days after target':' · Within target'):'Finish not available. Add a sewing output rate.';
     el('report').hidden=true;
     el('save-plan').hidden=!plan.finish;
     el('preview-plan').hidden=!plan.finish;
     if(plan.finish&&!baseline)baseline=structuredClone(plan);
-    showDateVisual(baseline,plan);
+    showDateVisual(baseline,plan,departure);
     if(baseline){
       el('milestone').replaceChildren(...baseline.tasks.map(task=>{
         const option=document.createElement('option');option.value=task.id;option.textContent=task.label;return option;
@@ -159,7 +165,7 @@ function showPlan(plan){
     }
     renderMilestones();
     el('actuals').hidden=!baseline;
-    el('recovery').hidden=!plan.finish;
+    el('recovery').hidden=departure.state!=='Estimate only';
     el('options').replaceChildren();
     el('ppm').hidden=!plan.finish;
     el('ppm').onclick=()=>{
@@ -205,9 +211,12 @@ el('preview-plan').addEventListener('click',()=>{
   if(el('results').hidden||!forecast?.finish||!currentScope())return;
   el('report-basis').textContent=el('basis').textContent;
   el('report-calendar').textContent='Plan calendar: '+calendarLabel(baseline)+' · Forecast calendar: '+calendarLabel(forecast);
+  const departure=departureStatus(forecast,events);
+  el('report-status').hidden=!departure.asOf;
+  el('report-status').textContent=departure.asOf?'Status date: '+departure.asOf+' · Departure: '+departure.state+(departure.date?' · '+departure.date:''):'';
   el('plan-report-rows').replaceChildren(...reportRows(baseline,forecast,events).map(row=>{
     const tr=document.createElement('tr');
-    for(const value of [row.milestone,row.plannedEnd,row.forecastEnd,row.reportedEnd]){
+    for(const value of [row.milestone,row.plannedEnd,row.milestone==='Planned departure'&&departure.state==='Needs update'?'Needs update':row.forecastEnd,row.reportedEnd]){
       const td=document.createElement('td');td.textContent=value??'—';tr.append(td);
     }
     return tr;
