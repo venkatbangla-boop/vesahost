@@ -175,3 +175,7 @@ PO-scoped freight comparisons save as separate copies and reopen without editing
 ### 20:36 UTC checkpoint
 
 Built a static PO–T&A–PPM practice ZIP with 40 SHA-256 manifest entries. On four Chromium widths, six nested entry points stayed inside the artifact with no out-of-artifact requests, no service worker and no changes to synthetic records on a distinct control origin. ZIP SHA-256: fc74fd8e7b296802ecdb6e39f7d18ee2cb4886125487ba0ebd291b767bdc333f. This is local isolation evidence, not hosted or physical-device verification. No public deployment. Same-origin path alone does not isolate site storage; do not alter the production root or publish before verifying a distinct free GitHub preview origin.
+
+### 20:56 UTC checkpoint
+
+Started the next clean Packing scope while the first group's public preview remains gated. Packing now distinguishes missing dimensions from door/payload/volume failures. The new tested scope guard rejects earlier PO revisions, site replacements and changed variant quantities; mixed SKU lines count once per physical box, and no checks release inspection or shipment. Six domain cases passed; existing practice browser regression at 320/390/1440 and PDF readback passed. Next: real editable packing table linked to the checked PO. No production changes.
