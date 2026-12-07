@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Packing &amp; Container | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="packing.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Packing &amp; Container</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Check packing and loading</h1><p>Seven practice cartons for a 60-piece order.</p></section>
+<section id="po-packing-check" class="card"><h2>PO vs Packing List Check</h2><p>Practice tee · Navy · Buyer PO: 30 M / 30 L</p>
+<form id="packing">
+<div class="pairs"><p><label for="m">Size M packed</label><input id="m" type="number" min="0" max="999999" value="35" required></p>
+<p><label for="l">Size L packed</label><input id="l" type="number" min="0" max="999999" value="25" required></p>
+<p><label for="gross">Last carton weight (kg)</label><input id="gross" type="number" min=".001" max="1000" step=".001" placeholder="If known"></p>
+<p><label for="payload">Payload limit (kg)</label><input id="payload" type="number" min=".001" max="1000" step=".001" value="70" required></p>
+<p><label for="door-width">Door width (cm)</label><input id="door-width" type="number" min=".1" max="2500" step=".1" value="55" required></p>
+<p><label for="door-height">Door height (cm)</label><input id="door-height" type="number" min=".1" max="2500" step=".1" value="40" required></p></div>
+<p class="quiet">Practice measurements: cartons 60 × 40 × 30 cm. Six cartons weigh 11 kg each. Available volume: 1 m³. Cartons stay upright.</p>
+<button class="primary">Check packing</button></form></section>
+<section id="report" class="card" hidden><h2 id="result-heading" tabindex="-1">Practice packing summary</h2><p id="qty" role="status"></p><ul id="diff"></ul>
+<dl><dt>Physical cartons</dt><dd id="count"></dd><dt>Volume</dt><dd id="volume"></dd><dt>Payload</dt><dd id="weight"></dd><dt>Door size</dt><dd id="door"></dd></dl>
+<p id="disclaimer"></p><button id="print" type="button">Print / Save as PDF</button></section><p id="notice" class="quiet" role="status"></p></main><footer>Powered by EGENVA</footer></body></html>
