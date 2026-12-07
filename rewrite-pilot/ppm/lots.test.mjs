@@ -10,6 +10,7 @@ const lot=(id,colour,quantity,options={})=>({id,rows:[r(colour,quantity)],meetin
 const run=(...lots)=>reviewLots({basis,active:basis,lots,at});
 test('800 may show conditional practice readiness; 801 holds without borrowing authority',()=>{
  assert.equal(run(lot('BLACK','Black',800)).lots[0].readiness,'Conditional in practice');
+ assert.equal(run(lot('BLACK','Black',799)).lots[0].readiness,'Conditional in practice');
  assert.equal(run(lot('BLACK','Black',801)).lots[0].readiness,'HOLD');
  assert.equal(run(lot('BLACK','Black',800)).productionAuthorised,0);
 });
