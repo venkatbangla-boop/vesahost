@@ -24,9 +24,12 @@ export function mountLotPanel(root,basis,getCurrent,report){
    const result=calculate(active,at);
    const table=make('table',''),head=table.createTHead().insertRow(),tb=table.createTBody();
    for(const title of ['Lot','Pieces','Recorded decision','Readiness','Production release']){const th=make('th',title);th.scope='col';head.append(th);}
+   const allocation=new Map(entries.map(entry=>{const x=entry.read();return [x.id,x.rows];}));
    for(const row of result.lots){
     const tr=tb.insertRow();
     for(const value of [row.lot,row.quantity,row.recorded,row.readiness,row.release])tr.insertCell().textContent=value;
+    const details=tb.insertRow().insertCell();details.colSpan=5;
+    details.textContent=allocation.get(row.lot).map(r=>r.style+' / '+r.colour+' / '+r.size+': '+r.quantity).join(' · ');
    }
    const unallocated=result.unallocated.reduce((n,r)=>n+r.quantity,0);
    report.append(make('h1','Practice lot readiness report'),make('p',basis.orderId+' · '+basis.revision+' · '+basis.site),make('p','Reviewed at '+at+' (UTC)'),table,make('p','Unallocated pieces: '+unallocated),make('p','Production authorised: 0 pieces. This is not production approval.'));
@@ -41,9 +44,31 @@ export function mountLotPanel(root,basis,getCurrent,report){
   reset();
   const box=make('fieldset','');box.append(make('legend','Lot '+(entries.length+1)));
   const id=document.createElement('input');id.required=true;id.maxLength=48;id.pattern='[a-zA-Z0-9\\-]+';
-  const sku=document.createElement('select');
-  basis.rows.forEach((r,i)=>{const o=make('option',r.style+' / '+r.colour+' / '+r.size+' ('+r.quantity+' checked)');o.value=String(i);sku.append(o);});
-  const pieces=document.createElement('input');pieces.type='number';pieces.required=true;pieces.min='1';pieces.step='1';
+  const variants=[],sizeList=make('div',''),addSize=make('button','Add size to lot');addSize.type='button';
+  const updateSizes=()=>{
+   for(const [i,row] of variants.entries()){row.group.firstChild.textContent='Size row '+(i+1);row.remove.hidden=variants.length<2;}
+   addSize.hidden=basis.rows.length<2;addSize.disabled=variants.length>=basis.rows.length;
+  };
+  const addVariant=(previous=null)=>{
+   const group=make('fieldset','');group.append(make('legend',''));
+   const sku=document.createElement('select');
+   basis.rows.forEach((r,i)=>{const o=make('option',r.style+' / '+r.colour+' / '+r.size+' ('+r.quantity+' checked)');o.value=String(i);sku.append(o);});
+   const pieces=document.createElement('input');pieces.type='number';pieces.required=true;pieces.min='1';pieces.step='1';
+   if(previous){
+    const index=basis.rows.findIndex(r=>['style','colour','size'].every(k=>r[k]===previous[k]));
+    if(index===-1)throw Error('This copy contains a size outside the checked PO.');
+    sku.value=String(index);pieces.value=String(previous.quantity);
+   }else{
+    const taken=new Set(variants.map(r=>r.sku.value)),firstFree=basis.rows.findIndex((_,i)=>!taken.has(String(i)));
+    if(firstFree>=0)sku.value=String(firstFree);
+   }
+   const remove=make('button','Remove size');remove.type='button';
+   const row={group,sku,pieces,remove};
+   remove.addEventListener('click',()=>{variants.splice(variants.indexOf(row),1);group.remove();updateSizes();reset();dirty=true;addSize.focus();});
+   variants.push(row);group.append(field('Style / colour / size',sku),field('Pieces',pieces),remove);sizeList.append(group);updateSizes();return sku;
+  };
+  addSize.addEventListener('click',()=>{if(variants.length<basis.rows.length){reset();dirty=true;addVariant().focus();}});
+  if(prior)for(const line of prior.rows)addVariant(line);else addVariant();
   const decision=document.createElement('select');
   ['Not recorded','GO','HOLD','Conditional GO'].forEach(s=>decision.append(make('option',s)));
   const checks=Object.fromEntries(Object.entries({sample:'Approved sample',materials:'Fabric and trims',measurements:'Measurements',safety:'Safety checks'}).map(([k,label])=>{
@@ -58,15 +83,11 @@ export function mountLotPanel(root,basis,getCurrent,report){
   const sync=()=>{condition.hidden=condition.disabled=decision.value!=='Conditional GO';};sync();decision.addEventListener('change',sync);
   const remove=make('button','Remove lot');remove.type='button';
   const read=()=>{
-   const lot=id.value.trim().toUpperCase(), lines=[{...basis.rows[Number(sku.value)],quantity:pieces.valueAsNumber}];
+   const lot=id.value.trim().toUpperCase(), lines=variants.map(({sku,pieces})=>({...basis.rows[Number(sku.value)],quantity:pieces.valueAsNumber}));
    return {id:lot,rows:lines,meeting:decision.value==='Not recorded'?null:{scope:basis,lot,rows:lines,recorded:decision.value,criteria:Object.fromEntries(Object.entries(checks).map(([k,v])=>[k,v.input.value])),condition:decision.value==='Conditional GO'?{limit:limit.valueAsNumber,expires:until.value+'T23:59:59.999+06:00',by:by.value,reason:reason.value}:null}};
   };
   if(prior){
    id.value=prior.id;
-   const [line]=prior.rows;
-   const index=basis.rows.findIndex(r=>['style','colour','size'].every(k=>r[k]===line[k]));
-   if(index===-1||prior.rows.length!==1)throw Error('This copy does not match the available lot fields.');
-   sku.value=String(index);pieces.value=String(line.quantity);
    decision.value=prior.meeting?.recorded??'Not recorded';
    for(const [k,v] of Object.entries(checks))v.input.value=prior.meeting?.criteria?.[k]??'Pending';
    const c=prior.meeting?.condition;
@@ -75,7 +96,7 @@ export function mountLotPanel(root,basis,getCurrent,report){
   }
   const entry={box,read};
   remove.addEventListener('click',()=>{entries.splice(entries.indexOf(entry),1);box.remove();dirty=true;entries.forEach((e,i)=>e.box.firstChild.textContent='Lot '+(i+1));reset();run.disabled=!entries.length;add.disabled=false;add.focus();});
-  box.append(field('Lot reference',id),field('Style / colour / size',sku),field('Pieces',pieces),field('Recorded decision',decision),...Object.values(checks).map(v=>field(v.label,v.input)),condition,remove);
+  box.append(field('Lot reference',id),sizeList,addSize,field('Recorded decision',decision),...Object.values(checks).map(v=>field(v.label,v.input)),condition,remove);
   entries.push(entry);rows.append(box);run.disabled=false;add.disabled=entries.length>=60;return id;
  };
  form.addEventListener('input',reset);
@@ -96,7 +117,6 @@ export function mountLotPanel(root,basis,getCurrent,report){
     if(dirty&&!window.confirm('Replace the unsaved lot entries with the saved copy?'))return;
     try{
      const record=openLotCopy(localStorage,{basis,active,at:new Date().toISOString(),id:selector.value});
-     if(record.lots.some(l=>l.rows.length!==1))throw Error('Some saved lot fields are not supported in this version.');
      entries.splice(0);rows.replaceChildren();for(const lot of record.lots)append(lot);
      dirty=false;form.requestSubmit(run);notice.textContent='Saved copy opened. Readiness recalculated now.';
     }catch(error){notice.textContent=error.message;}
