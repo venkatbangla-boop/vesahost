@@ -149,3 +149,7 @@ PPM manual PO handoff now includes an independent lot readiness practice panel. 
 ### 19:36 UTC checkpoint
 
 Lot readiness now prints a separate practice report and clears its output after printing. Chromium at 320, 390, 844 landscape and 1440 reopened A4 PDFs with distinct ready and held rows, zero production authorisation, and no meeting-screen controls. Visually checked the results at 320 and 1440. No public changes. Next: persisted lot copies, multi-variant lots and hosted acceptance.
+
+### 19:46 UTC checkpoint
+
+Practice lot reviews now save as separate browser copies bound to the checked PO/site/revision. Reopening recomputes readiness, including expired conditions that remain HOLD. Four Chromium widths passed save/reload/reopen, second-site invalidation and A4 PDF regression. Multi-variant lots, expanded regression and hosted acceptance remain open. No live change.
