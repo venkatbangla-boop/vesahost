@@ -141,3 +141,7 @@ PO factory acknowledgment rules are staged. Three synthetic tests verify 800 all
 Manual PO now records variant-scoped practice factory acknowledgment in the 36-file isolated build. Four browser widths passed 800 recorded versus 801 blocked, reopen without overwrite, new revision isolation, and no private evidence in factory preview. Manual PDF/Excel and PO→T&A→PPM regressions passed at the same four widths. No external factory authority is inferred. Independent PPM lot decisions and full hosted acceptance remain; no deployment.
 
 PPM lot-level practice domain rules are now staged. Three tests pass: 800 allowed conditionally while 801 holds; qualified Black remains separate from held Navy; old revisions, wrong lots, duplicate/oversubscribed variants and unlisted sizes are rejected. No result grants release. Screen, browser/printed output and hosted acceptance still pending. No live changes.
+
+### 19:26 UTC checkpoint
+
+PPM manual PO handoff now includes an independent lot readiness practice panel. Chromium at 320, 390, 844 landscape and 1440 confirmed separate ready/held lots, excess allocation rejection, removal, unallocated quantities and stale-site blocking. Domain tests cover 799/800/801 and no release. Separate lot PDF, persistent copies and multi-variant lot entry are not complete. Not live.
