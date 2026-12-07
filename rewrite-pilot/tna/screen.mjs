@@ -3,7 +3,10 @@ import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
 const el=id=>document.getElementById(id);
 const active=practiceOrder();
+const ppmKey='vesa.rewrite.practice.ppm-reference.v1';
+const invalidatePpm=()=>{try{sessionStorage.removeItem(ppmKey);}catch{}};
 let saved=null, reference=null;
+invalidatePpm();
 try{
   const candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');
   if(candidate){
@@ -31,6 +34,7 @@ function milestones(pieces,rate){
 el('plan').addEventListener('submit',event=>{
   event.preventDefault();
   if(!reference)return;
+  invalidatePpm();
   try{
     const rate=el('rate').value===''?null:el('rate').valueAsNumber;
     const plan=buildDraftPlan({saved,active,start:el('start').value,shipTarget:el('target').value,
@@ -43,7 +47,16 @@ el('plan').addEventListener('submit',event=>{
       li.textContent=task.label+' · '+(task.plannedStart?(task.plannedStart===task.plannedEnd?task.plannedEnd:task.plannedStart+' to '+task.plannedEnd):'Waiting for duration')+(task.critical?' · Critical path':'');
       return li;
     }));
+    el('ppm').hidden=!plan.finish;
+    el('ppm').onclick=()=>{
+      if(!plan.finish)return;
+      try{
+        const {orderId,revision,site,sourceCheckId,practice}=plan.basis;
+        sessionStorage.setItem(ppmKey,JSON.stringify({orderId,revision,site,sourceCheckId,practice,quantity:plan.basis.rows.reduce((sum,row)=>sum+row.quantity,0)}));
+        window.location.assign('../ppm/');
+      }catch{el('notice').textContent='Could not open the PPM practice record.';}
+    };
     el('result-title').focus();
   }catch(error){el('notice').textContent=error.message;el('results').hidden=true;}
 });
-el('plan').addEventListener('input',()=>{el('results').hidden=true;el('notice').textContent='';});
+el('plan').addEventListener('input',()=>{invalidatePpm();el('results').hidden=true;el('notice').textContent='';});
