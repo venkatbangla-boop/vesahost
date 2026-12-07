@@ -182,3 +182,16 @@ At pinned `667ef5b8`, the monotonic clock caps each callback at 1.25 seconds, th
 
 ## Research archive milestone
 All 22 scoped High Thinking research records are indexed privately (21 apps and the public launcher); final sign-off remains 0/22. Resolve shared authority and evidence gates as design decisions before implementation; do not represent designed tests as run or historical sources as live approval. No release or production code in this checkpoint.
+
+## Cross-app sign-off review: proposed proof boundaries
+Reduce duplicate owner questions by applying one common proposal wherever the approved synthetic-only scope permits; specific buyer, regulatory, banking and reference-use rules stay independent.
+
+| Boundary | Proposed default for the public rewrite | Proof before approving the design |
+|---|---|---|
+| Demo versus operations | Guest uses clearly labelled fictional examples and local drafts only. No real approval, contact, order, booking, payment, shipment or synchronization. | Trace entry, draft, saved copy and every export path for explicit demo status and no external action. |
+| Identity and revision | Source ID, reviewed revision, applicable scope, evidence date and authority are separate. A newer, missing, expired, conflicting or revoked record never inherits release. | Run one pinned synthetic PO through the connected acceptance plan; record which checkpoints are existing behavior versus proposed. |
+| Private data | One recipient-specific allowlist per projection. Full backup/private app stays separate. Never substitute hidden columns, UI access alone or an unverified link for isolation. | Verify synthetic negative markers in visible and hidden export content; guest cannot reveal restricted data by handoff or import. |
+| Licensed references | Unsupported or conflicting AQL rows show Plan review with no limits; no public table redistribution without verified rights. | Independent scoped edition/use evidence, or an owner-approved bounded demo scope that withholds numbers for unverified cases. |
+| Stored records and rollback | Keep existing source and browser-local records intact. New storage is separately versioned. Export/import or rollback must preserve evidence and not activate stale approvals. | Document an explicit rollback and preservation path before coding; execute staged cross-version replay before publishing. |
+
+These are proposed blueprint decisions, not owner sign-off, test results or approval to code. Prioritize shared proof once rather than repeating broad research rounds app by app.
