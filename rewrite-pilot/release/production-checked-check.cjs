@@ -29,6 +29,21 @@ function pdf(p){return p.pdf({format:'A4'}).then(b=>execFileSync('pdftotext',['-
   assert.equal(await btn(p,'Print / Save as PDF').count(),0);
   await btn(p,'Save observation').click();await p.getByText('Observation saved.',{exact:true}).waitFor();
   const first=await p.getByLabel('Saved movements').inputValue();
+  const preview=async name=>{
+   const href=await p.getByRole('link',{name,exact:true}).evaluate(a=>a.href),event=p.waitForEvent('popup');
+   await p.evaluate(url=>open(url,'_blank'),href);return event;
+  };
+  const tna=await preview('View movement in T&A');
+  await tna.getByText('Review: 5 pieces not matched',{exact:true}).waitFor();
+  await tna.getByLabel('Sewing output (pieces per workday)').fill('30');
+  await btn(tna,'Build draft plan').click();const milestones=await tna.locator('#milestones').textContent();
+  const packing=await preview('View movement in Packing');
+  await packing.getByText('Review: 5 pieces not matched',{exact:true}).waitFor();
+  await fill(packing,{'Physical carton ID':'CARTON-A','Packed pieces':'60','Door width (cm)':'80','Door height (cm)':'70','Payload limit (kg)':'60','Volume limit (m³)':'1'});
+  await btn(packing,'Check packing and loading').click();
+  await packing.getByText('Quantities match',{exact:true}).waitFor();
+  const companionPdf=await pdf(packing);assert.doesNotMatch(companionPdf,/Production movement|5 pieces not matched|PRIVATE-TICKET/);
+  if(process.env.VESA_SCREENSHOT_DIR&&[390,1440].includes(width))await tna.locator('#movement-context').screenshot({path:process.env.VESA_SCREENSHOT_DIR+'/production-context-'+width+'.png'});
   const earlier=await pdf(p);assert.match(earlier,/5 pieces not matched/);assert.doesNotMatch(earlier,/PRIVATE-TICKET-R1|Correct current observation/);
   if(process.env.VESA_SCREENSHOT_DIR&&[390,1440].includes(width))await p.screenshot({path:process.env.VESA_SCREENSHOT_DIR+'/production-linked-'+width+'.png',fullPage:true});
   await p.reload();await btn(p,'Open movement').click();await p.getByText('Current saved observation',{exact:true}).waitFor();
@@ -41,12 +56,22 @@ function pdf(p){return p.pdf({format:'A4'}).then(b=>execFileSync('pdftotext',['-
   assert.equal(await metric(p,'Release'),'Not authorised');
   await btn(p,'Save observation').click();await p.getByText(/Correction saved/).waitFor();
   const current=await pdf(p);assert.match(current,/Reported quantities match/);assert.match(current,/Not authorised/);assert.doesNotMatch(current,/PRIVATE-TICKET/);
+  for(const page of [tna,packing]){
+   await page.getByText(/A newer observation replaces this one/).waitFor();
+   assert.equal(await page.locator('#movement-summary').textContent(),'');
+  }
+  assert.equal(await tna.locator('#milestones').textContent(),milestones);
+  await packing.getByText('Quantities match',{exact:true}).waitFor();
+  const corrected=await preview('View movement in Packing');
+  await corrected.getByText('Reported quantities match',{exact:true}).waitFor();
+  assert.match(await corrected.locator('#movement-summary').textContent(),/15 sent, 15 received.*transfer not verified/);
   await p.getByLabel('Saved movements').selectOption(first);await btn(p,'Open movement').click();
   await p.getByText('Earlier saved observation · history only',{exact:true}).waitFor();
   await p.getByText('Review: 5 pieces not matched',{exact:true}).waitFor();assert.equal(await btn(p,'Correct current observation').count(),0);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   const q=await cx.newPage();await makePO(q,'Practice South','R2');
+  await corrected.getByText('Open Production Tracker for the current checked PO.',{exact:true}).waitFor();
   await p.getByText(/belongs to an earlier checked PO/).waitFor();assert.equal(await btn(p,'Print / Save as PDF').count(),0);
-  assert.deepEqual(errors,[]);await cx.close();console.log(width+'x'+height+': Production 15/20 mismatch, immutable correction, redacted PDF, stale site/PO');
+  assert.deepEqual(errors,[]);await cx.close();console.log(width+'x'+height+': Production → T&A / Packing, read-only correction context and redacted PDF');
  }
 }finally{await browser.close()}})().catch(error=>{console.error(error);process.exitCode=1;});
