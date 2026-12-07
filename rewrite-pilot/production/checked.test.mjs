@@ -22,3 +22,19 @@ test('receiving before dispatch is blocked across offsets and shifts',()=>{
  assert.throws(()=>review(po,{...input,receivedAt:'2027-02-30T00:01+06:00'}),/valid event date/);
  assert.doesNotThrow(()=>review(po,{...input,receivedAt:'2026-12-07T18:00Z'}));
 });
+test('current correction preserves the first mismatch; duplicates are idempotent and stale scope is rejected',async()=>{
+ const {recordMovement,movementCopy,movementHistory}=await import('./movement-journal.mjs');
+ const m=new Map(),s={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)},at='2026-12-08T02:30:00Z';
+ const first={id:'OBS-1',at,source:'Cutting ticket',input};
+ assert.equal(recordMovement(s,po,first).result.difference,5);
+ assert.equal(recordMovement(s,po,{...first,at:'2026-12-08T02:31:00Z'}).id,'OBS-1');
+ assert.equal(movementHistory(s,po).length,1);
+ const correction={id:'OBS-2',at,source:'Confirmed count reconciliation',input:{...input,sewReceived:15,sewGood:14},supersedes:'OBS-1'};
+ assert.equal(recordMovement(s,po,correction).result.difference,0);
+ assert.equal(movementCopy(s,po,'OBS-1').result.difference,5);
+ assert.equal(movementCopy(s,po,'OBS-1').current,false);
+ assert.equal(movementCopy(s,po,'OBS-2').result.transferVerified,false);
+ assert.throws(()=>recordMovement(s,po,{...correction,id:'OBS-3'}),/current matching transfer/);
+ assert.throws(()=>recordMovement(s,po,{...correction,id:'OBS-4',supersedes:'OBS-2',input:{...correction.input,lot:'Another'}}),/current matching transfer/);
+ assert.throws(()=>movementCopy(s,{...po,site:'Other'},'OBS-1'),/do not match/);
+});
