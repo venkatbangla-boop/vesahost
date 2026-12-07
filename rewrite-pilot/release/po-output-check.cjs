@@ -4,6 +4,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const os=require('node:os');
 const {chromium}=require('playwright');
+const base=(process.env.VESA_BASE_URL||'http://127.0.0.1:8778').replace(/\/$/,'');
 const excel='import sys,openpyxl,json; w=openpyxl.load_workbook(sys.argv[1],read_only=True); a=w.active; print(json.dumps({"sheets":w.sheetnames,"rows":list(a.values)}))';
 (async()=>{
  const scratch=await fs.mkdtemp(path.join(os.tmpdir(),'vesa-po-output-'));
@@ -11,7 +12,6 @@ const excel='import sys,openpyxl,json; w=openpyxl.load_workbook(sys.argv[1],read
  try{
   for(const [width,height] of [[320,820],[390,870],[844,390],[1440,900]]){
    const p=await browser.newPage({viewport:{width,height}});
-   const base='http://127.0.0.1:8778';
    await p.goto(base+'/launcher/');
    await p.getByRole('link',{name:'Open Purchase Order'}).click();
    const check=p.getByRole('button',{name:'Check order',exact:true});
