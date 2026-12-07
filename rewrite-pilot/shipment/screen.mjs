@@ -1,3 +1,4 @@
+import {shipmentManifestKey,readShipmentSnapshot,revisionKey} from '../manifest/shipment-link.mjs';
 import {reviewShipment,manifestKey} from './documents.mjs';
 import {practiceOrder} from '../order/practice.mjs';
 const el=id=>document.getElementById(id);
@@ -20,3 +21,23 @@ el('shipment').addEventListener('submit',event=>{
 });
 el('shipment').addEventListener('input',()=>{el('report').hidden=true;el('notice').textContent='';});
 el('print').addEventListener('click',()=>{if(!el('report').hidden)window.print();});
+
+const incoming=new URLSearchParams(location.search).get('packingList');
+if(incoming!==null){
+ el('linked-packing').hidden=false;el('sample-shipment').hidden=true;el('sample-scope').hidden=true;
+ const render=()=>{
+  const current=readShipmentSnapshot(localStorage,Number(incoming));
+  el('linked-details').hidden=!current;
+  el('linked-cartons').replaceChildren();
+  if(!current){
+   el('linked-scope').textContent='Packing list changed or is not available for this PO. Reopen it from Packing.';
+   return;
+  }
+  el('linked-scope').textContent=current.orderId+' · PO '+current.revision+' · Packing list '+current.sequence+' · '+current.boxes.length+' cartons · '+current.qty+' pieces';
+  el('linked-cartons').replaceChildren(...current.boxes.map(c=>{
+   const row=document.createElement('li');row.textContent=c.id+' · Label '+c.label+' · '+c.pieces+' pieces';return row;
+  }));
+ };
+ window.addEventListener('storage',event=>{if([null,shipmentManifestKey,revisionKey].includes(event.key))render();});
+ window.addEventListener('pageshow',render);render();
+}
