@@ -1,3 +1,4 @@
+import {connectMaterialContext} from '../materials/workflow-context.mjs';
 import {connectMovementContext} from '../production/movement-context.mjs';
 import {connectCapacityContext} from './capacity-context.mjs';
 import {connectFreightCompare} from './freight-compare.mjs';
@@ -27,7 +28,7 @@ try{
   }
 }catch{el('notice').textContent='Could not open the PO reference. Return to the purchase order.';}
 
-connectCapacityContext();connectMovementContext();
+connectCapacityContext();connectMovementContext();connectMaterialContext();
 
 function currentScope(){
   if(!reference)return false;
