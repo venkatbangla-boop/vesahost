@@ -20,7 +20,7 @@ try{
     basis=plan;
     el('basis').textContent=basis.orderId+' · '+basis.revision+' · '+basis.site+' · '+basis.quantity+' pieces';
     el('source').textContent=el('basis').textContent;
-    el('work').hidden=false;
+    el('work').hidden=false;el('start-guide').hidden=true;
    }
   }
   if(!basis)el('notice').textContent='The planning reference is out of date.';
@@ -30,7 +30,8 @@ function currentScope(){
  if(!basis)return false;
  if(currentPracticeOrder(localStorage).revision===basis.revision)return true;
  for(const id of ['work','result','history'])el(id).hidden=true;
- el('notice').textContent='This meeting uses an earlier PO revision. Recheck the current PO before review.';
+ el('start-guide').hidden=false;
+  el('notice').textContent='This meeting uses an earlier PO revision. Recheck the current PO before review.';
  return false;
 }
 window.addEventListener('storage',event=>{if(event.key===revisionKey)currentScope();});
