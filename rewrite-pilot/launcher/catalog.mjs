@@ -4,7 +4,7 @@ const rows=[
  ['ppm','Pre-Production Meeting','உற்பத்தி முன் கூட்டம்','quality','PPM','Check production readiness','./../ppm/',['ppm','meeting']],
  ['aq','Quality Inspection','தர ஆய்வு','quality','AQL','Inspect quality',null,['inspection','aql','final inspection','carton verification']],
  ['cost','Costing','செலவுக் கணக்கு','business','$','Calculate garment cost'],
- ['pack','Packing & Container','பேக்கிங் மற்றும் கண்டெய்னர்','shipment','PK','Compare PO and packing list',null,['po vs packing list','பேக்கிங் லிஸ்ட் ஒப்பீடு','packing check']],
+ ['pack','Packing & Container','பேக்கிங் மற்றும் கண்டெய்னர்','shipment','PK','Compare PO and packing list','./../packing/#po-packing-check',['po vs packing list','பேக்கிங் லிஸ்ட் ஒப்பீடு','packing check']],
  ['tech','Tech Pack & Spec','தொழில்நுட்ப விவரங்கள்','product','TP','Prepare garment specifications'],
  ['lc','LC & Payment','LC மற்றும் பணம்','business','LC','Track payment records'],
  ['sample','Sampling & Approval','மாதிரி மற்றும் ஒப்புதல்','product','SA','Track sample decisions'],
