@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tech Pack practice | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><link rel="stylesheet" href="checked.css"><script type="module" src="checked-screen.mjs"></script></head><body>
+<main class="tech-desk"><section class="intro"><p><a href="../order/manual.html">Back to Purchase Order</a></p><h1>Tech Pack &amp; Spec practice</h1><p id="scope">Open Tech Pack from a current checked PO.</p></section>
+<p id="notice" role="status"></p>
+<section id="work" class="card" hidden><h2>Specify one checked variant</h2>
+<div id="history" class="actions" hidden><label for="saved">Frozen spec revisions</label><select id="saved"></select><button id="open-saved" type="button">Open revision</button></div>
+<form id="form"><div class="pairs"><p><label for="variant">Style, colour and size</label><select id="variant" required></select></p><p><label for="spec">Specification revision</label><input id="spec" maxlength="80" required></p>
+<p><label for="date">Revision date</label><input id="date" type="date" required></p><p><label for="state">Specification state</label><select id="state"><option>Draft</option><option>Reviewed in practice</option></select></p>
+<p><label for="ref">Private review reference</label><input id="ref" maxlength="100"></p></div>
+<fieldset><legend>Measurements</legend><p id="entered">0 points entered</p>
+<div class="pairs"><p><label for="point">Measurement point</label><input id="point" maxlength="80"></p><p><label for="unit">Unit</label><select id="unit"><option>cm</option><option>mm</option><option>in</option></select></p>
+<p><label for="target">Target</label><input id="target" inputmode="decimal"></p><p><label for="lower">Below target tolerance</label><input id="lower" inputmode="decimal"></p><p><label for="upper">Above target tolerance</label><input id="upper" inputmode="decimal"></p></div>
+<button id="put" type="button">Add measurement</button><button id="cancel-edit" type="button" hidden>Cancel row edit</button>
+<details><summary>Paste measurement rows from Excel</summary><p>Copy five columns: point, unit, target, below, above. Leave missing numbers blank.</p><p><label for="paste">Measurement rows</label><textarea id="paste" rows="4" maxlength="350000"></textarea></p><button id="use-rows" type="button">Use pasted measurement rows</button></details>
+<details id="row-editor" hidden><summary>Review or edit entered rows</summary><ol id="row-list"></ol><div class="actions"><button id="prev" type="button">Previous rows</button><button id="next" type="button">Next rows</button></div></details>
+</fieldset>
+<details><summary>Add materials or workmanship</summary><p>Materials: copy three columns from Excel: material, unit (kg, m, pcs), quantity.</p><p><label for="materials">Material rows</label><textarea id="materials" rows="3" maxlength="12000"></textarea></p><p><label for="instructions">Workmanship, one instruction per line</label><textarea id="instructions" rows="3" maxlength="6600"></textarea></p></details>
+<button class="primary">Review specification</button></form></section>
+<section id="report" class="card" hidden><h2 id="title" tabindex="-1">Practice tech pack</h2><p id="report-scope"></p><p id="version"></p><p id="status"></p><p id="missing"></p>
+<div class="scroll" tabindex="0" aria-label="Measurement table"><table><caption>Measurements</caption><thead><tr><th scope="col">Point</th><th scope="col">Unit</th><th scope="col">Target</th><th scope="col">Below</th><th scope="col">Above</th></tr></thead><tbody id="measurement-rows"></tbody></table></div>
+<section id="material-report" hidden><h3>Materials</h3><ul id="material-rows"></ul></section><section id="instruction-report" hidden><h3>Workmanship</h3><ul id="instruction-rows"></ul></section>
+<p>No external specification approval or production release.</p>
+<div class="actions"><button id="freeze" type="button">Freeze specification</button><button id="print" type="button">Print / Save as PDF</button><button id="excel" type="button">Download Excel</button></div>
+</section></main></body></html>
