@@ -21,13 +21,21 @@ const {chromium}=require('playwright');
    assert.equal(await page.locator('#release').textContent(),'Not authorised');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    await page.screenshot({path:'ppm-'+width+'.png',fullPage:true});
-   if(width===390)await page.pdf({path:'ppm-practice.pdf',format:'A4'});
+   if(width===390){
+    await page.evaluate(()=>{window.print=()=>{};});
+    await page.getByRole('button',{name:'Print minutes'}).click();
+    await page.locator('body[data-print-allowed=yes]').waitFor();
+    await page.pdf({path:'ppm-practice.pdf',format:'A4'});
+   }
    await page.getByRole('button',{name:'Save minutes'}).click();
+   await page.getByText('Saved version 1',{exact:true}).waitFor();
    await page.reload();
    await page.getByRole('button',{name:/Open minutes 1/}).click();
+   await page.getByText('Saved version 1',{exact:true}).waitFor();
    assert.equal(await page.locator('#decision').textContent(),'GO');
    assert.equal(await page.locator('#readiness').textContent(),'HOLD');
    await page.getByRole('button',{name:'Start amendment'}).click();
+   await page.getByText('Amending saved version 1. Review all requirements again.',{exact:true}).waitFor();
    assert.equal(await page.getByLabel('Recorded meeting decision').inputValue(),'Not recorded');
    assert.equal(await page.getByLabel('Fabric and trims').inputValue(),'Pending');
    await page.getByLabel('Recorded meeting decision').selectOption('GO');
