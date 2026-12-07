@@ -18,7 +18,7 @@ const rows=[
  ['claims','Claims & Disputes','கோரிக்கைகள்','business','CD','Track claim evidence'],
  ['dev','Product Development','தயாரிப்பு மேம்பாடு','product','PD','Develop a product brief'],
  ['capacity','Factory Capacity','ஃபேக்டரி திறன்','orders','CF','Check weekly capacity','./../capacity/'],
- ['freight','Freight Quote & Booking','சரக்குக் கட்டணம்','shipment','FQ','Compare freight options'],
+ ['freight','Freight Quote & Booking','சரக்குக் கட்டணம்','shipment','FQ','Compare freight options','./../freight/'],
  ['chess','Chess Beast','செஸ்','other','♞','Play chess'],
 ];
 export const apps=rows.map(([id,title,ta,group,icon,detail,href,aliases=[]])=>({id,title,ta,group,icon,detail,href,aliases}));
