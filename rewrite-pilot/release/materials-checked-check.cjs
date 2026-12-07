@@ -44,7 +44,7 @@ const doc=p=>p.pdf({format:'A4'}).then(b=>execFileSync('pdftotext',['-layout','-
   await lots.getByLabel('Lot unit').selectOption('m');await btn(p,'Check materials').click();await p.getByText(/uses a different unit/).waitFor();
   await lots.getByLabel('Lot unit').selectOption('kg');
   await btn(p,'Check materials').click();await p.getByText('Practice coverage recorded',{exact:true}).waitFor();
-  assert.equal(await metric(p,'Current QA-backed allocation'),'300 kg');assert.equal(await metric(p,'Remaining to issue'),'150 kg');
+  assert.equal(await metric(p,'Current QA-backed allocation'),'300 kg');assert.equal(await metric(p,'Remaining to issue on record'),'150 kg');
   assert.equal(await metric(p,'Release'),'Not authorised');
   if(process.env.VESA_SCREENSHOT_DIR&&[390,1440].includes(width))await p.screenshot({path:process.env.VESA_SCREENSHOT_DIR+'/materials-linked-'+width+'.png',fullPage:true});
   await btn(p,'Save material check').click();await p.getByText('Material check 2 saved. No material released.',{exact:true}).waitFor();
