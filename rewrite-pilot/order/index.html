@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Practice Purchase Order | VESA</title>
+<link rel="stylesheet" href="pilot.css"><script type="module" src="screen.mjs"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Purchase orders</span></div><span class="badge">Practice only</span></header>
+<main>
+<section class="intro"><div class="kicker">ORDER DESK</div><h1>Check a purchase order</h1><p>Find size differences before sharing quantities with the factory.</p></section>
+<section class="card" aria-labelledby="edit"><div class="section-title"><div><h2 id="edit">Practice tee</h2><p>Navy · PRACTICE-01 · Buyer revision R2</p></div><span class="badge">Draft</span></div>
+<form id="quantities">
+<div class="line heading"><span>Size</span><span>Buyer PO</span><span>Factory entry</span></div>
+<div class="line"><strong>M</strong><span>30</span><input type="number" id="m" aria-label="Factory quantity for size M" min="0" max="999999" step="1" required value="35"></div>
+<div class="line"><strong>L</strong><span>30</span><input type="number" id="l" aria-label="Factory quantity for size L" min="0" max="999999" step="1" required value="25"></div>
+<button class="primary">Check order</button>
+</form></section>
+<section class="card" aria-labelledby="result-title" id="result" hidden>
+<h2 id="result-title" tabindex="-1">Order check</h2><div id="summary" role="status"></div><ul id="differences"></ul>
+<p class="reference">Factory acknowledgment: <strong id="ack"></strong></p>
+<p class="quiet">This is a quantity check, not production approval.</p>
+<div class="actions"><button id="save" type="button">Save checked copy</button><button id="prepare-print" type="button" hidden>Preview factory print</button></div>
+</section>
+<section class="card" id="saved-card" hidden><h2>Saved checked copies</h2><ul id="saved-list"></ul><p class="quiet">Practice copies are saved only in this browser.</p></section>
+<p id="notice" class="quiet" role="status"></p>
+<section id="report" class="card" aria-labelledby="report-title" hidden>
+<h2 id="report-title" tabindex="-1">Factory quantity sheet</h2><p>Practice only · PRACTICE-01 · R2</p>
+<table><caption>Checked size quantities</caption><thead><tr><th scope="col">Style</th><th scope="col">Colour</th><th scope="col">Size</th><th scope="col">Pieces</th></tr></thead><tbody id="report-rows"></tbody></table>
+<button id="print" type="button">Print / Save as PDF</button>
+</section>
+</main><footer>Powered by EGENVA</footer>
+</body></html>
