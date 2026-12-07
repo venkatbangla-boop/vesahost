@@ -60,14 +60,20 @@ function milestones(pieces,rate){
     task('docs','Prepare shipment and customs documents',2,'ready'),task('cargo','Customs and cargo readiness',1,'inspect','docs'),
     task('close','Gate-in, VGM and container close',1,'cargo'),task('ship','Planned departure',1,'close')];
 }
+function recalculate(eventsForActuals){
+  const rate=el('rate').value===''?null:el('rate').valueAsNumber;
+  const known=eventsForActuals.reduce((last,event)=>event.known>last?event.known:last,'0001-01-01');
+  const reported=baseline?Object.fromEntries(compareActuals(baseline,eventsForActuals,{asOf:known}).filter(task=>task.actual).map(task=>[task.id,task.actual.actual])):{};
+  return buildDraftPlan({saved,active,start:el('start').value,shipTarget:el('target').value,
+    weekdays:dayControls.flatMap((entry,index)=>entry.checked?[index]:[]),holidays:el('closure').value?[el('closure').value]:[],
+    steps:milestones(reference.rows.reduce((sum,row)=>sum+row.quantity,0),rate),reported});
+}
 el('plan').addEventListener('submit',event=>{
   event.preventDefault();
   if(!currentScope())return;
   invalidatePpm();
   try{
-    const rate=el('rate').value===''?null:el('rate').valueAsNumber;
-    const plan=buildDraftPlan({saved,active,start:el('start').value,shipTarget:el('target').value,
-      weekdays:dayControls.flatMap((entry,index)=>entry.checked?[index]:[]),holidays:el('closure').value?[el('closure').value]:[],steps:milestones(reference.rows.reduce((sum,row)=>sum+row.quantity,0),rate)});
+    const plan=recalculate(events);
     el('notice').textContent='';
     showPlan(plan);
   }catch(error){el('notice').textContent=error.message;el('results').hidden=true;}
@@ -93,10 +99,11 @@ el('completion').addEventListener('submit',event=>{
   if(!baseline||!currentScope())return;
   try{
     const entry={milestone:el('milestone').value,actual:el('actual-date').value,known:el('known-date').value,source:el('source-note').value};
-    events=addCompletion(baseline,events,entry);
-    el('report').hidden=true;
-    renderMilestones();
-    el('actual-note').textContent='Reported date recorded; the original plan is unchanged.';
+    const next=addCompletion(baseline,events,entry);
+    const updated=recalculate(next);
+    events=next;
+    showPlan(updated);
+    el('actual-note').textContent='Reported date recorded. Dependent forecasts recalculated; the original plan is unchanged.';
   }catch(error){el('actual-note').textContent=error.message;}
 });
 el('compare').addEventListener('click',()=>{
@@ -117,9 +124,10 @@ el('compare').addEventListener('click',()=>{
 });
 
 function showPlan(plan){
+    invalidatePpm();
     forecast=plan;
     el('results').hidden=false;
-    el('status').textContent=plan.finish?'Planned finish: '+plan.finish+(plan.calendarDaysLate?' · '+plan.calendarDaysLate+' calendar days after target':' · Within target'):'Finish not available. Add a sewing output rate.';
+    el('status').textContent=plan.finish?(plan.basedOnReported?'Forecast finish: ':'Planned finish: ')+plan.finish+(plan.calendarDaysLate?' · '+plan.calendarDaysLate+' calendar days after target':' · Within target'):'Finish not available. Add a sewing output rate.';
     el('report').hidden=true;
     el('save-plan').hidden=!plan.finish;
     el('preview-plan').hidden=!plan.finish;
