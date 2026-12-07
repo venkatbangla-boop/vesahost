@@ -52,3 +52,16 @@ export function compareRecovery({quantity, alternatives}){
     readiness:reasons.length?'Needs review':'Ready to review in practice',reasons:[...new Set(reasons)],booked:false};
  });
 }
+
+/** An estimate in the past is not evidence that departure happened or missed its date. */
+export function departureStatus(plan,events){
+ const asOf=events.filter(event=>sameScope(event.basis,plan.basis)).reduce((last,event)=>{
+  calendarDay(event.known);
+  return last===null||event.known>last?event.known:last;
+ },null);
+ const actual=asOf?compareActuals(plan,events,{asOf}).find(task=>task.id==='ship')?.actual:null;
+ if(actual)return {asOf,state:'Reported, not verified',date:actual.actual};
+ if(!plan.finish)return {asOf,state:'Forecast unavailable',date:null};
+ if(asOf&&calendarDay(plan.finish)<calendarDay(asOf))return {asOf,state:'Needs update',date:null};
+ return {asOf,state:'Estimate only',date:plan.finish};
+}
