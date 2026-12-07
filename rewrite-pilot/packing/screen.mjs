@@ -1,3 +1,4 @@
+import {manifestKey,scope,readManifest} from '../manifest/recheck.mjs';
 import {practiceOrder,practiceRow} from '../order/practice.mjs';
 import {checkPacking} from './check.mjs';
 const el=id=>document.getElementById(id);
@@ -25,3 +26,15 @@ el('packing').addEventListener('submit',event=>{
 });
 el('packing').addEventListener('input',()=>{el('report').hidden=true;el('notice').textContent='';});
 el('print').addEventListener('click',()=>{if(!el('report').hidden)window.print();});
+
+const publish=revision=>localStorage.setItem(manifestKey,JSON.stringify({scope,revision}));
+el('send-manifest').addEventListener('click',()=>{
+ try{
+  const revision=readManifest(localStorage)?.revision===2?2:1;
+  publish(revision);location.href='../inspection/?practiceRecheck='+revision;
+ }catch{el('manifest-notice').textContent='This browser could not save the practice packing list.';}
+});
+el('revise-manifest').addEventListener('click',()=>{
+ try{publish(2);el('manifest-notice').textContent='Practice packing list R2 is current. Reopen it in Quality Inspection.';}
+ catch{el('manifest-notice').textContent='This browser could not save the practice packing list.';}
+});
