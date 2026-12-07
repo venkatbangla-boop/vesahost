@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>App Centre | VESA</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="launcher.mjs"></script></head>
+<body><header><div class="bar"><a class="brand" href="/" aria-label="VESA home"><b>V</b> VESA</a><button id="settings" type="button"></button></div></header>
+<main><section class="opening"><span id="badge"></span><h1 id="title"></h1><p id="intro"></p></section>
+<section class="search"><label for="query" id="search-label"></label><input type="search" id="query" maxlength="120" autocomplete="off"><button type="button" id="clear" hidden></button></section>
+<div id="categories" role="group" aria-label="App categories"></div>
+<p id="count" role="status"></p><ul id="grid"></ul><p id="empty" hidden></p></main>
+<dialog id="preferences"><form method="dialog"><h2 id="settings-title"></h2><label for="lang" id="language-label"></label><select id="lang"><option value="en">English</option><option value="ta">தமிழ்</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="es">Español</option></select><label for="theme" id="theme-label"></label><select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select><button id="done" value="done"></button></form></dialog>
+<footer>Powered by EGENVA</footer></body></html>
