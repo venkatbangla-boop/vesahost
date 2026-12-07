@@ -1,5 +1,12 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: eight linked practice flows (Dec 7, 23:09 UTC)
+
+- Production Tracker exposes the saved current observation to T&A or Packing as a redacted read-only reference. The 15/20 mismatch appears in both, but T&A milestones and Packing quantities remain unchanged. The 15/15 correction hides the outdated reference in both tabs; the exact current observation can be opened again, still with no verified transfer or release. A new PO revision/site withholds the earlier reference and print controls.
+- Five production domain checks plus a combined 16-check regression passed. Linked Chromium at 320×820, 390×870, 844×390 and 1440×900 passed Production, Capacity → T&A and Packing → Inspection → Shipment, including actual recipient PDF readback. 75 runtime hashes and 11 isolated entry points passed; reviewed mobile-width and desktop screenshots, not a physical device.
+- Private rehearsal ZIP: VESA-Eight-Linked-Practice-Workflows-20261208.zip (SHA-256 ca88bcd31c4687b1862ec4b7ce6164d0c4e8b9eb66ecb755b5b19402879a7ca8). It supersedes the six-workflow rehearsal ZIP for preview. It is not hosted or a production release.
+- Next: current PO → Fabric & Trims practice (planned requirement versus booked/released/issued), with scope-safe T&A and PPM context. Hosted origin and operational authority remain separate blockers.
+
 ### Latest checkpoint: checked PO → Production Tracker (Dec 7, 22:59 UTC)
 
 - Record one exact style/colour/size, lot, line and transfer with dated sending and receiving shifts and explicit time-zone offsets. Planned, sent, received, good, rejected, held and both balances stay separate. The 15 sent / 20 received fixture shows five not matched although both stage balances are zero; earlier receipt and future-as-actual saves are blocked.
