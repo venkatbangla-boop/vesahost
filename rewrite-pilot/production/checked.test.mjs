@@ -39,3 +39,19 @@ test('current correction preserves the first mismatch; duplicates are idempotent
  assert.throws(()=>recordMovement(s,po,{...correction,id:'OBS-4',supersedes:'OBS-2',input:{...correction.input,lot:'Another'}}),/current matching transfer/);
  assert.throws(()=>movementCopy(s,{...po,site:'Other'},'OBS-1'),/do not match/);
 });
+test('downstream context is redacted, read-only, and withholds a superseded or stale movement',async()=>{
+ const {recordMovement}=await import('./movement-journal.mjs');
+ const {movementForWorkflow}=await import('./to-workflow.mjs');
+ const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+ const at='2026-12-08T02:30:00Z';
+ recordMovement(storage,po,{id:'old',at,source:'PRIVATE-SOURCE',input});
+ const r=movementForWorkflow(storage,po,{id:'old',sourceCheckId:po.sourceCheckId});
+ assert.equal(r.difference,5);assert.equal(r.applyToPlan,false);assert.equal(r.applyToPacking,false);assert.equal(r.release,false);
+ assert.doesNotMatch(JSON.stringify(r),/PRIVATE-SOURCE/);
+ recordMovement(storage,po,{id:'new',at,source:'PRIVATE-CORRECTION',supersedes:'old',input:{...input,sewReceived:15,sewGood:14}});
+ const old=movementForWorkflow(storage,po,{id:'old',sourceCheckId:po.sourceCheckId});
+ assert.match(old.state,/newer observation/);assert.equal(old.reportedReceived,undefined);
+ const corrected=movementForWorkflow(storage,po,{id:'new',sourceCheckId:po.sourceCheckId});
+ assert.equal(corrected.reportedReceived,15);assert.equal(corrected.release,false);
+ assert.match(movementForWorkflow(storage,{...po,sourceCheckId:'new-po'},{id:'new',sourceCheckId:po.sourceCheckId}).state,/current checked PO/);
+});
