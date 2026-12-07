@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {packingCopies,savePackingCopy,openPackingCopy} from './checked-copies.mjs';
 import assert from 'node:assert/strict';
 import {checkCheckedPacking} from './checked.mjs';
 const basis={orderId:'TRY-02',revision:'R2',site:'Site A',sourceCheckId:'check-a',practice:true,rows:[{style:'Polo',colour:'Navy',size:'M',quantity:40},{style:'Polo',colour:'Maroon',size:'L',quantity:20}]};
@@ -16,4 +17,17 @@ test('actual checked variants compare without conflating box label and local che
 test('an old revision or same revision at a replacement site cannot inherit checked quantities',()=>{
  for(const key of ['site','revision','sourceCheckId'])assert.throws(()=>checkCheckedPacking({...fixture,current:{...basis,[key]:'different'}}),/earlier checked PO/);
  assert.throws(()=>checkCheckedPacking({...fixture,current:{...basis,rows:basis.rows.map(r=>({...r,quantity:r.quantity+1}))}}),/earlier checked PO/);
+});
+test('browser copies retain distinct physical cartons/mixed sizes, replay checks, no metadata leakage',()=>{
+ const d=new Map(),storage={getItem:k=>d.get(k)??null,setItem:(k,v)=>d.set(k,v)};
+ const at='2026-12-07T21:00:00Z';
+ savePackingCopy(storage,basis,basis,{...fixture,cartons:cartons.map(c=>({...c,price:'PRIVATE'}))},at);
+ savePackingCopy(storage,basis,basis,{...fixture,cartons:cartons.map(c=>({...c,grossGrams:null}))},at);
+ const first=openPackingCopy(storage,basis,basis,0),second=openPackingCopy(storage,basis,basis,1);
+ assert.equal(first.packed.length,3);assert.equal(first.cartons[0].grossGrams,9000);assert.equal(second.cartons[0].grossGrams,null);
+ assert.doesNotMatch(JSON.stringify([...d.values()]),/PRIVATE/);
+ assert.equal(checkCheckedPacking({basis,current:basis,...second}).result.payloadState,'Unknown');
+ const next={...basis,sourceCheckId:'later'};
+ assert.deepEqual(packingCopies(storage,next,next),[]);
+ assert.throws(()=>openPackingCopy(storage,basis,next,0),/current checked PO/);
 });
