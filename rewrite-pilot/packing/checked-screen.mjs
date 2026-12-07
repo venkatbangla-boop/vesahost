@@ -1,3 +1,4 @@
+import {packingWorkbook,readPackingWorkbook} from './workbook.mjs';
 import {packingCopies,savePackingCopy,openPackingCopy} from './checked-copies.mjs';
 import {transferKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualHandoff} from '../order/manual-handoff.mjs';
@@ -103,6 +104,33 @@ el('entry').addEventListener('submit',event=>{
   el('report').hidden=false;el('report-title').focus();
  }catch(error){el('notice').textContent=error.message;}
 });
+function useCartons(data){
+ fields.splice(0);el('cartons').replaceChildren();
+ for(const carton of data.cartons)addCarton({carton,packed:data.packed.filter(r=>r.cartonId.trim().toLowerCase()===carton.id.trim().toLowerCase())});
+}
+let imported=null,fileVersion=0;
+el('packing-template').addEventListener('click',()=>{
+ if(!scope())return;
+ const url=URL.createObjectURL(new Blob([packingWorkbook(basis)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ const link=node('a');link.href=url;link.download='VESA-packing-template-'+basis.orderId+'.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+el('packing-file').addEventListener('change',async()=>{
+ const version=++fileVersion;imported=null;el('apply-packing').hidden=true;el('import-notice').textContent='';
+ const file=el('packing-file').files[0];if(!file||!scope())return;
+ if(file.size>3_000_000){el('import-notice').textContent='Use a packing workbook smaller than 3 MB.';return;}
+ try{
+  const data=await readPackingWorkbook(new Uint8Array(await file.arrayBuffer()),basis);
+  if(version!==fileVersion||!scope())return;
+  imported=data;el('apply-packing').hidden=false;
+  el('import-notice').textContent=data.cartons.length+' physical cartons · '+data.packed.length+' packing lines ready to preview. Entries unchanged.';
+ }catch(error){if(version===fileVersion)el('import-notice').textContent=error.message;}
+});
+el('apply-packing').addEventListener('click',()=>{
+ if(!imported||!scope())return;
+ if(dirty&&!window.confirm('Replace the unsaved carton entries with these workbook rows?'))return;
+ useCartons(imported);imported=null;dirty=true;el('apply-packing').hidden=true;el('packing-file').value='';
+ el('import-notice').textContent='Excel rows loaded. Set container limits and run the check.';
+});
 function showCopies(){
  const current=scope(),host=el('packing-history');host.replaceChildren();if(!current)return;
  try{
@@ -113,8 +141,7 @@ function showCopies(){
    if(dirty&&!window.confirm('Replace the unsaved entries with this packing copy?'))return;
    try{
     const data=openPackingCopy(localStorage,basis,current,Number(select.value));
-    fields.splice(0);el('cartons').replaceChildren();
-    for(const carton of data.cartons)addCarton({carton,packed:data.packed.filter(r=>r.cartonId.trim().toLowerCase()===carton.id.trim().toLowerCase())});
+    useCartons(data);
     el('door-width').value=String(data.door.widthMm/10);el('door-height').value=String(data.door.heightMm/10);
     el('payload').value=String(data.payloadGrams/1000);el('volume-limit').value=String(data.volumeLimitM3);
     dirty=false;el('entry').requestSubmit();el('notice').textContent='Saved packing copy reopened and checked against this PO.';
