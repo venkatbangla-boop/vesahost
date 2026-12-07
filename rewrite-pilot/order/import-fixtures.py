@@ -15,3 +15,11 @@ for name, rev, formula, hidden in (
     if hidden:
         workbook.create_sheet('Private').sheet_state = 'hidden'
     workbook.save(name)
+
+
+ratio = Workbook()
+sheet = ratio.active
+sheet.append(['Style', 'Reference', 'Colour', 'Original Qty', 'Requested Extra', 'Final Qty', 'Size Ratio'])
+sheet.append(['Practice tee', 'SYNTHETIC', 'Navy', 1200, 300, 1500, '2-4-4-2'])
+sheet.append(['Total', None, None, 1200, 300, 1500])
+ratio.save('ratio-only-import.xlsx')
