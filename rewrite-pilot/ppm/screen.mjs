@@ -1,10 +1,10 @@
 import {practiceOrder,transferKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
-import {reviewMeeting} from './readiness.mjs';
+import {buildMinutes,reviewMinutes,blankAmendment,saveMinutes,listMinutes} from './minutes.mjs';
 const el=id=>document.getElementById(id);
 const names={sample:'Approved sample',materials:'Fabric and trims',measurements:'Measurements',safety:'Safety checks'};
 const states=['Pending','Passed in practice','Failed in practice'];
-let basis=null,active=null;
+let basis=null,active=null,current=null,opened=null,parent=null;
 try{
  const candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');
  const plan=JSON.parse(sessionStorage.getItem('vesa.rewrite.practice.ppm-reference.v1')??'null');
@@ -29,16 +29,59 @@ for(const [key,label] of Object.entries(names)){
  if(key!=='sample')select.value='Passed in practice';
  p.append(caption,select);el('checks').append(p);
 }
+
+function show(result,version=null){
+  opened=version;
+  el('work').hidden=Boolean(version);
+  el('decision').textContent=result.recorded;
+  el('readiness').textContent=result.readiness;
+  el('release').textContent=result.release;
+  el('version').textContent=version?'Saved version '+version.revision:'Unsaved practice draft';
+  el('reasons').replaceChildren(...result.reasons.map(reason=>{const li=document.createElement('li');li.textContent=reason;return li;}));
+  el('save').hidden=Boolean(version);
+  el('amend').hidden=!version;
+  el('notice').textContent='';el('result').hidden=false;el('result-title').focus();
+}
+function displayHistory(){
+ if(!basis)return;
+ try{
+  const copies=listMinutes(localStorage,basis);
+  el('history').hidden=!copies.length;
+  el('saved').replaceChildren(...copies.map((copy,i)=>{
+   const li=document.createElement('li'),button=document.createElement('button');
+   button.textContent='Open minutes '+(i+1)+' · Version '+copy.revision;button.type='button';
+   button.addEventListener('click',()=>{
+    try{current=null;show(reviewMinutes(copy,active),copy);}
+    catch{el('notice').textContent='This copy could not be opened.';}
+   });
+   li.append(button);return li;
+  }));
+ }catch{el('notice').textContent='Saved practice minutes are unavailable.';}
+}
 el('meeting').addEventListener('submit',event=>{
  event.preventDefault();
  if(!basis)return;
  try{
-  const result=reviewMeeting({basis,active,recorded:el('recorded').value,quantity:basis.quantity,
-   criteria:Object.fromEntries(Object.keys(names).map(key=>[key,el(key).value])),at:new Date().toISOString()});
-  el('decision').textContent=result.recorded;el('readiness').textContent=result.readiness;el('release').textContent=result.release;
-  el('reasons').replaceChildren(...result.reasons.map(reason=>{const li=document.createElement('li');li.textContent=reason;return li;}));
-  el('notice').textContent='';el('result').hidden=false;el('result-title').focus();
+  current=buildMinutes({basis,active,recorded:el('recorded').value,parent,id:crypto.randomUUID(),
+    criteria:Object.fromEntries(Object.keys(names).map(key=>[key,el(key).value])),at:new Date().toISOString()});
+  show(reviewMinutes(current,active));
  }catch(error){el('notice').textContent=error.message;}
 });
-el('meeting').addEventListener('input',()=>{el('result').hidden=true;});
+el('meeting').addEventListener('input',()=>{if(!opened)el('result').hidden=true;current=null;});
+el('save').addEventListener('click',()=>{
+ if(!current)return;
+ try{saveMinutes(localStorage,current);show(reviewMinutes(current,active),current);current=null;displayHistory();}
+ catch(error){el('notice').textContent=error.message;}
+});
+el('amend').addEventListener('click',()=>{
+ if(!opened)return;
+ parent=opened;opened=null;current=null;
+ const blank=blankAmendment();
+ el('recorded').value=blank.recorded;
+ for(const key of Object.keys(names))el(key).value=blank.criteria[key];
+ el('result').hidden=true;el('work').hidden=false;
+ el('notice').textContent='Amending saved version '+parent.revision+'. Review all requirements again.';
+ el('recorded').focus();
+});
 el('print').addEventListener('click',()=>{if(!el('result').hidden)window.print();});
+displayHistory();
