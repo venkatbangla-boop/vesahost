@@ -51,18 +51,45 @@ const doc=p=>p.pdf({format:'A4'}).then(b=>execFileSync('pdftotext',['-layout','-
   if(process.env.VESA_SCREENSHOT_DIR&&[390,1440].includes(width))await p.screenshot({path:process.env.VESA_SCREENSHOT_DIR+'/sampling-linked-'+width+'.png',fullPage:true});
   assert.equal(await p.getByLabel('Events through (UTC)',{exact:true}).inputValue(),date(20));
   const accepted=await doc(p);assert.match(accepted,/Sample approved in practice/);assert.match(accepted,/No authenticated buyer approval or production release/);assert.doesNotMatch(accepted,/PRIVATE-|Freeze this report/);
+  const preview=async name=>{
+   const href=await p.getByRole('link',{name,exact:true}).evaluate(a=>a.href),event=p.waitForEvent('popup');
+   await p.evaluate(url=>open(url,'_blank'),href);return event;
+  };
+  const tna=await preview('View current sample in T&A'),ppm=await preview('View current sample in PPM');
+  for(const page of [tna,ppm]){
+   await page.locator('#sample-status').filter({hasText:/^Sample approved in practice$/}).waitFor();
+   assert.match(await page.locator('#sample-context-summary').textContent(),/PPS-1.*Spec V1/);
+   assert.doesNotMatch(await page.locator('#sample-context-summary').textContent(),/PRIVATE-/);
+  }
+  assert.equal(await btn(ppm,'Review readiness').count(),0);
+  await btn(tna,'Build draft plan').click();const milestones=await tna.locator('#milestones').textContent();
+  if(process.env.VESA_SCREENSHOT_DIR&&[390,1440].includes(width))await ppm.locator('#sample-context').screenshot({path:process.env.VESA_SCREENSHOT_DIR+'/sample-context-'+width+'.png'});
   await event(p,'Approval withdrawn',17);await p.getByText(/Sample event saved/).waitFor();
+  for(const page of [tna,ppm]){
+   await page.locator('#sample-status').filter({hasText:/^Approval withdrawn$/}).waitFor();
+   assert.match(await page.locator('#sample-context-summary').textContent(),/Newer evidence/);
+  }
+  assert.equal(await tna.locator('#milestones').textContent(),milestones);
   await review(p,20,20);await p.locator('#status').filter({hasText:/^Approval withdrawn$/}).waitFor();
   await p.reload();await p.getByLabel('Frozen sample reports').selectOption('2');await btn(p,'Open frozen report').click();
   await p.locator('#status').filter({hasText:/^Sample approved in practice$/}).waitFor();
   assert.doesNotMatch(await doc(p),/Approval withdrawn|PRIVATE-/);
   await p.getByText('New sample request',{exact:true}).click();await request(p,'PPS-2','V2');
+  for(const page of [tna,ppm]){
+   await page.getByText(/newer physical sample replaces this reference/).waitFor();
+   assert.equal(await page.locator('#sample-context-summary').textContent(),'');
+  }
+  const pending=await preview('View current sample in PPM');
+  await pending.locator('#sample-status').filter({hasText:/^Request recorded$/}).waitFor();
+  assert.match(await pending.locator('#sample-context-summary').textContent(),/Spec V2/);
+  assert.equal(await btn(pending,'Review readiness').count(),0);
   await review(p,20,20);await p.locator('#status').filter({hasText:/^Request recorded$/}).waitFor();
   assert.equal(await p.locator('#events li').count(),1);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   const q=await cx.newPage();await order(q,'South Practice','R2');
+  await pending.getByText('Open Sampling for the current checked PO.',{exact:true}).waitFor();
   await p.getByText(/samples belong to an earlier checked PO/).waitFor();assert.equal(await btn(p,'Open frozen report').count(),0);
   assert.deepEqual(errors,[]);await cx.close();
-  console.log(width+'x'+height+': dated sample steps, separate cutoffs, withdrawal, V2 separation and frozen PDF');
+  console.log(width+'x'+height+': current T&A/PPM sample context, withdrawal, stale V1, frozen PDF');
  }
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
