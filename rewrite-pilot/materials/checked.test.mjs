@@ -36,3 +36,37 @@ test('old checks remain frozen and cannot reopen on a different PO or site',asyn
  assert.doesNotMatch([...m.values()][0],/OMIT/);
  assert.throws(()=>openMaterialCheck(s,{...po,site:'Other'},1),/do not match/);
 });
+test('same-site saved practice claims are flagged across orders; quantity and history stay frozen',async()=>{
+ const {saveMaterialCheck,refreshMaterialCheck,openMaterialCheck,currentMaterialCheck}=await import('./checked-copies.mjs');
+ const m=new Map(),s={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)},at='2026-12-08T00:00:00Z';
+ const other={...po,orderId:'ANOTHER',sourceCheckId:'check-other'};
+ const south={...other,site:'South',sourceCheckId:'check-south'};
+ saveMaterialCheck(s,po,input,at);
+ assert.equal(refreshMaterialCheck(s,other,input).result.state,'Review needed');
+ assert.match(refreshMaterialCheck(s,other,input).result.lots[0].notes.join(),/another saved practice/);
+ assert.equal(refreshMaterialCheck(s,south,input).result.state,'Practice coverage recorded');
+ saveMaterialCheck(s,other,input,at);
+ assert.equal(openMaterialCheck(s,po,1).result.eligible,300000);
+ assert.equal(currentMaterialCheck(s,po,1).result.eligible,0);
+ assert.equal(openMaterialCheck(s,other,1).result.unallocated,0);
+ assert.equal(openMaterialCheck(s,other,1).result.state,'Review needed');
+ assert.equal(refreshMaterialCheck(s,other,{...input,lots:[{...lot,id:'OTHER-LOT'}]}).result.state,'Practice coverage recorded');
+ saveMaterialCheck(s,other,{...input,lots:[{...lot,id:'OTHER-LOT'}]},'2026-12-08T00:01:00Z');
+ assert.equal(currentMaterialCheck(s,po,1).result.eligible,300000);
+ assert.equal(currentMaterialCheck(s,other,1),null);
+});
+test('downstream material card redacts references and cannot approve material or change a plan',async()=>{
+ const {saveMaterialCheck}=await import('./checked-copies.mjs');
+ const {materialForWorkflow}=await import('./to-workflow.mjs');
+ const m=new Map(),s={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};
+ const pk={sourceCheckId:po.sourceCheckId,version:1},at='2026-12-08T00:00:00Z';
+ saveMaterialCheck(s,po,input,at);
+ const first=materialForWorkflow(s,po,pk);
+ assert.equal(first.currentQaCoverage,300000);
+ assert.equal(first.applyToPlan,false);assert.equal(first.applyToReadiness,false);assert.equal(first.materialsReleased,false);
+ assert.doesNotMatch(JSON.stringify(first),/QA-2|USAGE-2|DYE-01/);
+ saveMaterialCheck(s,{...po,orderId:'OTHER',sourceCheckId:'other'},input,at);
+ const second=materialForWorkflow(s,po,pk);
+ assert.equal(second.currentQaCoverage,0);assert.equal(second.otherLocalClaim,true);
+ assert.equal(materialForWorkflow(s,{...po,sourceCheckId:'different'},pk).version,undefined);
+});
