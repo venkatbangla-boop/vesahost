@@ -1,5 +1,6 @@
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualPlanningInputs,resolvePracticeTransfer} from '../order/manual-handoff.mjs';
+import {saveRecovery,readRecoveries} from './recovery-copies.mjs';
 import {connectCutoffPanel} from './cutoff-panel.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
 import {addCompletion,compareActuals,compareRecovery,departureStatus,compareCapacityForecast} from './progress.mjs';
@@ -27,7 +28,7 @@ function currentScope(){
   if(!reference)return false;
   try{if(resolvePracticeTransfer(localStorage,saved,currentPracticeOrder(localStorage))?.sourceCheckId===reference.sourceCheckId)return true;}catch{}
   invalidatePpm();
-  for(const id of ['work','results','actuals','recovery','cutoffs','report','plan-history'])el(id).hidden=true;
+  for(const id of ['work','results','actuals','recovery','cutoffs','report','plan-history','recovery-history'])el(id).hidden=true;
   el('start-guide').hidden=false;
   el('notice').textContent=saved?.kind==='manual-po'?'This plan uses an earlier checked PO. Recheck the current PO before planning.':'This plan uses an earlier PO revision. Recheck the current PO before planning.';
   return false;
@@ -131,13 +132,41 @@ el('completion').addEventListener('submit',event=>{
     el('actual-note').textContent='Reported date recorded. Dependent forecasts recalculated; the original plan is unchanged.';
   }catch(error){el('actual-note').textContent=error.message;}
 });
-el('capacity-whatif').addEventListener('input',()=>{el('capacity-outcome').textContent='';});
+let trial=null;
+function clearProposal(){
+ trial=null;el('save-proposal').hidden=true;el('capacity-outcome').textContent='';el('proposal-status').textContent='';
+}
+function showRecoveries(){
+ if(!reference||!currentScope())return;
+ try{
+  const rows=readRecoveries(localStorage,reference,forecast,events,el('rate').valueAsNumber);
+  el('recovery-history').hidden=!rows.length;
+  el('saved-proposals').replaceChildren(...rows.map(row=>{
+   const li=document.createElement('li');
+   li.textContent=(row.historical?'Earlier forecast':'Matches current forecast')+' · Trial '+row.trialRate+' pcs/day · Current '+row.current+' → Proposed '+row.proposal+' · '+row.authority;
+   return li;
+  }));
+ }catch{el('proposal-status').textContent='Saved recovery proposals are unavailable.';}
+}
+el('capacity-whatif').addEventListener('input',clearProposal);
+el('plan').addEventListener('input',()=>{clearProposal();el('recovery').hidden=true;el('cutoffs').hidden=true;forecast=null;showRecoveries();});
+el('save-proposal').addEventListener('click',()=>{
+ if(!trial||!currentScope())return;
+ try{
+  saveRecovery(localStorage,{id:crypto.randomUUID(),at:new Date().toISOString(),current:forecast,projected:trial.projected,events,rate:el('rate').valueAsNumber,trialRate:trial.rate});
+  el('proposal-status').textContent='Recovery proposal saved on this device. Plan unchanged.';
+  trial=null;el('save-proposal').hidden=true;showRecoveries();
+ }catch(error){el('proposal-status').textContent=error.message;}
+});
 el('capacity-whatif').addEventListener('submit',event=>{
   event.preventDefault();
   if(!forecast?.finish||el('recovery').hidden||!currentScope())return;
+  clearProposal();
   try{
-    const projected=recalculate(events,el('proposed-rate').valueAsNumber);
+    const rate=el('proposed-rate').valueAsNumber;
+    const projected=recalculate(events,rate);
     const result=compareCapacityForecast(forecast,projected,events);
+    trial={projected,rate};el('save-proposal').hidden=false;
     const delta=result.daysGained>0?result.daysGained+(result.daysGained===1?' calendar day earlier':' calendar days earlier'):result.daysGained<0?-result.daysGained+(result.daysGained===-1?' calendar day later':' calendar days later'):'No change';
     el('capacity-outcome').textContent='Current '+result.current+' · With proposed output '+result.proposal+' · '+delta+'. Capacity not booked.';
   }catch(error){el('capacity-outcome').textContent=error.message;}
@@ -179,7 +208,7 @@ function showPlan(plan){
     el('actuals').hidden=!baseline;
     el('recovery').hidden=departure.state!=='Estimate only';
     el('options').replaceChildren();
-    el('capacity-outcome').textContent='';
+    clearProposal();showRecoveries();
     el('ppm').hidden=!plan.finish;
     el('ppm').onclick=()=>{
       if(!plan.finish||!currentScope())return;
@@ -246,3 +275,4 @@ el('preview-plan').addEventListener('click',()=>{
 });
 el('print').addEventListener('click',()=>{if(!el('report').hidden&&currentScope())window.print();});
 showCopies();
+showRecoveries();
