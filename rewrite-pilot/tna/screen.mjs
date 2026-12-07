@@ -1,7 +1,7 @@
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
-import {addCompletion,compareActuals,compareRecovery,departureStatus} from './progress.mjs';
+import {addCompletion,compareActuals,compareRecovery,departureStatus,compareCapacityForecast} from './progress.mjs';
 import {makePlanCopy,putPlanCopy,planCopies,validateCopy,reportRows} from './copies.mjs';
 const el=id=>document.getElementById(id);
 const active=currentPracticeOrder(localStorage);
@@ -60,8 +60,7 @@ function milestones(pieces,rate){
     task('docs','Prepare shipment and customs documents',2,'ready'),task('cargo','Customs and cargo readiness',1,'inspect','docs'),
     task('close','Gate-in, VGM and container close',1,'cargo'),task('ship','Planned departure',1,'close')];
 }
-function recalculate(eventsForActuals){
-  const rate=el('rate').value===''?null:el('rate').valueAsNumber;
+function recalculate(eventsForActuals,rate=el('rate').value===''?null:el('rate').valueAsNumber){
   const known=eventsForActuals.reduce((last,event)=>event.known>last?event.known:last,'0001-01-01');
   const reported=baseline?Object.fromEntries(compareActuals(baseline,eventsForActuals,{asOf:known}).filter(task=>task.actual).map(task=>[task.id,task.actual.actual])):{};
   return buildDraftPlan({saved,active,start:el('start').value,shipTarget:el('target').value,
@@ -130,15 +129,23 @@ el('completion').addEventListener('submit',event=>{
     el('actual-note').textContent='Reported date recorded. Dependent forecasts recalculated; the original plan is unchanged.';
   }catch(error){el('actual-note').textContent=error.message;}
 });
+el('capacity-whatif').addEventListener('input',()=>{el('capacity-outcome').textContent='';});
+el('capacity-whatif').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!forecast?.finish||el('recovery').hidden||!currentScope())return;
+  try{
+    const projected=recalculate(events,el('proposed-rate').valueAsNumber);
+    const result=compareCapacityForecast(forecast,projected,events);
+    const delta=result.daysGained>0?result.daysGained+(result.daysGained===1?' calendar day earlier':' calendar days earlier'):result.daysGained<0?-result.daysGained+(result.daysGained===-1?' calendar day later':' calendar days later'):'No change';
+    el('capacity-outcome').textContent='Current '+result.current+' · With proposed output '+result.proposal+' · '+delta+'. Capacity not booked.';
+  }catch(error){el('capacity-outcome').textContent=error.message;}
+});
 el('compare').addEventListener('click',()=>{
   if(!forecast?.finish||!currentScope()||departureStatus(forecast,events).state!=='Estimate only')return;
-  const date=(base,offset)=>{const value=new Date(base+'T00:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10);};
-  const total=forecast.basis.rows.reduce((sum,row)=>sum+row.quantity,0);
-  if(total<2)return;
-  const first=Math.min(total-1,Math.ceil(total*.92));
-  const options=compareRecovery({quantity:total,alternatives:[
-    {id:'Split',legs:[{quantity:first,date:forecast.finish,costCents:65000},{quantity:total-first,date:date(forecast.finish,6),costCents:45000}]},
-    {id:'Wait',legs:[{quantity:total,date:date(forecast.finish,4),costCents:40000}]}]});
+  const options=compareRecovery({quantity:10000,alternatives:[
+    {id:'Split',legs:[{quantity:9200,date:'2027-02-01',costCents:65000},{quantity:800,date:'2027-02-07',costCents:45000}]},
+    {id:'Wait',legs:[{quantity:10000,date:'2027-02-05',costCents:40000}]}
+  ]});
   el('options').replaceChildren(...options.map(option=>{
     const li=document.createElement('li');
     li.textContent=option.id+' · USD '+(option.incrementalCents/100).toLocaleString('en-US')+
@@ -167,6 +174,7 @@ function showPlan(plan){
     el('actuals').hidden=!baseline;
     el('recovery').hidden=departure.state!=='Estimate only';
     el('options').replaceChildren();
+    el('capacity-outcome').textContent='';
     el('ppm').hidden=!plan.finish;
     el('ppm').onclick=()=>{
       if(!plan.finish||!currentScope())return;
