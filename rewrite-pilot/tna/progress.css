@@ -19,3 +19,9 @@
  #report td:first-child{grid-column:1/-1;font-size:.92rem;font-weight:730}
  .narrow-date-label{display:block;color:#47617b;font-size:.74rem;font-weight:650}
 }
+
+#cutoffs form{margin:.65rem 0;padding:.65rem 0;border-top:1px solid #dde2e8}
+#cutoffs input,#cutoffs select{min-width:0;width:100%;max-width:100%}
+.cutoff-grid{display:grid;gap:.35rem;margin:.4rem 0}
+#cutoff-rows,#report-cutoff-rows{overflow-wrap:anywhere}
+@media print{#report-cutoffs{break-inside:avoid}}
