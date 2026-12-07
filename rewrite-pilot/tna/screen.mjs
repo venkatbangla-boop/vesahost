@@ -199,9 +199,11 @@ function updateFreightContext(){
  output.textContent=parts.join(' ');
 }
 const cutoffPanel=connectCutoffPanel({getReference:()=>reference,checkScope:currentScope,onChange:result=>{
- freightCutoff=result;updateFreightContext();updateFreight(forecast);
+ freightCutoff=result;updateFreightContext();freightCompare.reset(forecast);
 }});
-const updateFreight=connectFreightCompare({form:el('freight-compare'),output:el('freight-options'),basisLabel:el('freight-basis'),
+const freightCompare=connectFreightCompare({form:el('freight-compare'),output:el('freight-options'),basisLabel:el('freight-basis'),
+ history:el('freight-history'),notice:el('freight-save-status'),report:el('report-freight'),onInvalidate:()=>{el('report').hidden=true;},
+ getEarliest:()=>[forecast?.finish?departureStatus(forecast,events).asOf:null,freightCutoff?.asOf?.slice(0,10)].filter(Boolean).sort().at(-1)??null,
  getPlan:()=>saved?.kind==='manual-po'&&forecast?.finish&&!el('recovery').hidden&&currentScope()?forecast:null
 });
 
@@ -231,7 +233,7 @@ function showPlan(plan){
     el('capacity-recovery').hidden=!estimate;
     el('order-freight').hidden=!compareNew;
     el('example-freight').hidden=manual||!estimate;
-    updateFreight(plan);updateFreightContext();
+    freightCompare.reset(plan);updateFreightContext();
 
     el('options').replaceChildren();
     clearProposal();showRecoveries();
@@ -296,7 +298,7 @@ el('preview-plan').addEventListener('click',()=>{
     }
     return tr;
   }));
-  cutoffPanel.fillReport();
+  cutoffPanel.fillReport();freightCompare.fillReport();
   el('report').hidden=false;el('report-heading').focus();
 });
 el('print').addEventListener('click',()=>{if(!el('report').hidden&&currentScope())window.print();});
