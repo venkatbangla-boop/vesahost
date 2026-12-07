@@ -25,8 +25,9 @@ export function inspectCheckedCarton(packing,input,openedIds=[]){
  if(!Array.isArray(input.checked)||input.checked.length!==box.lines.length||input.checked.some((n,i)=>!whole(n,box.lines[i].quantity)))throw Error('Pieces checked cannot exceed the packed quantity for a style, colour and size.');
  const units=input.checked.reduce((a,b)=>a+b,0);
  if(!whole(input.defective,units))throw Error('Pieces with defects cannot exceed the number checked.');
- if(Object.values(input.defects??{}).every(x=>x===0)!==(input.defective===0))throw Error('Check that defective pieces and defect counts agree.');
  const observation=practiceInspection({cartons:[box],units,defects:input.defects,points:input.points,outside:input.outside,packing:input.packing});
+ const occurrences=Object.values(observation.defectOccurrences).reduce((a,b)=>a+b,0);
+ if(occurrences<input.defective||(input.defective===0&&occurrences>0))throw Error('Check that defective pieces and defect counts agree.');
  const plan=checkSampling({lot:packing.packedPieces,level:'I',major:2.5,minor:4});
  return {
   carton:box.id,label:box.label,variants:box.lines.map((r,i)=>({...r,checked:input.checked[i]})),
