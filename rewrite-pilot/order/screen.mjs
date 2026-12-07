@@ -1,3 +1,4 @@
+import {allocateRatios} from './ratio.mjs';
 import {maxBackupBytes,writeCheckedBackup,readCheckedBackup} from './backup.mjs';
 import {compareOrder, compareAcknowledgment, factoryQuantities} from './order.mjs';
 
@@ -171,16 +172,41 @@ el('download-excel').addEventListener('click',()=>{
   }catch(error){el('notice').textContent=error.message;}
 });
 
-let importEpoch=0, imported=null;
+let importEpoch=0, imported=null, ratioReview=null;
+const ratioSizes=Array.from({length:4},(_,i)=>{
+ const label=document.createElement('label'),input=document.createElement('input');
+ label.textContent='Size '+(i+1);input.required=true;input.maxLength=16;label.append(input);el('ratio-sizes').append(label);return input;
+});
+function resetRatioOutput(){
+ el('ratio-results').replaceChildren();el('ratio-status').textContent='';
+}
+el('ratio-form').addEventListener('input',resetRatioOutput);
+el('ratio-form').addEventListener('submit',event=>{
+ event.preventDefault();resetRatioOutput();
+ if(!ratioReview||!guardRevision())return;
+ try{
+  const preview=allocateRatios(ratioReview,ratioSizes.map(input=>input.value));
+  el('ratio-results').replaceChildren(...preview.map(row=>{
+   const item=document.createElement('li');
+   item.textContent=row.style+' · '+row.colour+' · '+row.size+': original '+row.original+' / proposed '+row.proposed;
+   return item;
+  }));
+  el('ratio-status').textContent='Preview only. PO quantities, approvals and T&A are unchanged.';
+ }catch(error){el('ratio-status').textContent=error.message;}
+});
+
 el('order-file').addEventListener('change',async()=>{
   const epoch=++importEpoch,file=el('order-file').files[0];
-  imported=null;el('apply-import').hidden=true;
+  imported=null;ratioReview=null;el('ratio-review').hidden=true;resetRatioOutput();for(const input of ratioSizes)input.value='';el('apply-import').hidden=true;
   if(!file){el('import-status').textContent='';return;}
   el('import-status').textContent='Reading the practice workbook…';
   try{
     if(file.size>5e6)throw new TypeError('Choose an Excel workbook under 5 MB.');
     const result=await readQuantityWorkbook(new Uint8Array(await file.arrayBuffer()));
     if(epoch!==importEpoch)return;
+    if(result.type==='ratio-practice'){
+     ratioReview=result.rows;el('ratio-review').hidden=false;el('import-status').textContent='Size order needed. Nothing was imported.';return;
+    }
     if(result.orderId!==order.orderId||result.revision!==order.revision)throw new TypeError('The workbook is for a different PO or revision.');
     if(result.rows.length!==expected.length||!expected.every(item=>result.rows.some(row=>row.style===item.style&&row.colour===item.colour&&row.size===item.size)))throw new TypeError('This practice order expects only the Navy M and L rows.');
     if(result.rows.some(row=>row.quantity>999999))throw new TypeError('A quantity exceeds this practice form limit.');
