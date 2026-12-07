@@ -1,3 +1,7 @@
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .6rem}.pairs label{display:block;font-size:.84rem;font-weight:700}.pairs p{margin:.15rem 0}dt{font-size:.85rem;color:#465775}dd{margin:0 0 .42rem;font-weight:750}#qty{font-weight:800}#disclaimer{margin:.6rem 0}
 
 @media print{#save-packing{display:none!important}}
+#vgm-accepted{width:1.2rem;min-height:1.2rem;margin:0 .3rem 0 0;vertical-align:middle}
+#report dd{overflow-wrap:anywhere}
+@media(max-width:480px){#entry .pairs:has(input[type=datetime-local]){grid-template-columns:1fr}}
+@media print{#open-shipment{display:none!important}}
