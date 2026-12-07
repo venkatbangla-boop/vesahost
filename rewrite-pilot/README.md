@@ -1,5 +1,12 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: shipment document references and held cartons (Dec 7, 22:09 UTC)
+
+- **Held carton:** In the 60-piece, two-carton test, the mixed physical Navy carton holds 50 pieces; the separate Maroon carton supplies 10. The draft refuses 20 when 50 are held, accepts 10 as *reported* only, and leaves verified departure and its balance unknown.
+- **Document scope:** Inspection, seal, customs and carrier references are recorded only after the operator clicks Record. Revision, packing snapshot, PO/site/check or held-set change makes earlier evidence out of date. Invoice acknowledgment also requires the exact invoice and held set. The report excludes private reference strings; even all four recorded references do not verify clearance, departure or release.
+- **Evidence:** 11 targeted domain checks, linked Chromium at 320×820, 390×870, 844×390 and 1440×900, actual redacted PDF readback, 390px and 1440px screenshots, and a 54-file isolated manifest with eight entry points. Native device and authenticated expiry/recovery are not proven.
+- **Next:** Build a scope-preserving handoff from current Packing into the new AQL practice screen so verified physical carton identities remain distinct, with unsupported sampling held and results kept separate from buyer release. Do not infer operational authority. No production deploy.
+
 ### Latest linked practice checkpoint: versioned Shipment drafts (Dec 7, 22:00 UTC)
 
 Packing → Shipment now saves and reopens browser-local sequential draft versions for the exact current packing snapshot and PO/site. Changing just a physical carton ID at unchanged totals invalidates the earlier draft in the other browser tab, as does a changed current PO/site. A prior invoice acknowledgment still does not carry to a new invoice revision, and the generated recipient PDF omits acknowledgment reference and controls. A visible late-cutoff notice and compact side-by-side desktop report were checked visually at 390px and 1440px. Linked tests passed at 320×820, 390×870, 844×390, 1440×900; isolated 53-file manifest and eight entry points passed at four widths. Targeted PO/Packing/Shipment domain rerun: 38/38. Browser emulation, not a physical handset. No operational release, independent carrier proof, or hosted deployment.
