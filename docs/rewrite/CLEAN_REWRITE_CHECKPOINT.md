@@ -155,3 +155,15 @@ For final sign-off, record user objective, smallest workflow, input provenance, 
 
 ### Claims cutoff confirmed by synthetic execution
 The unchanged domain suite passed. A separate report-model replay using the same fixture showed the Oct 18 report balance move from USD 80 to USD 50 when rerun after adding a receipt recorded and reviewed Oct 19. The Oct 18 rows also displayed the Oct 19 event. This confirms the cutoff issue in report data, not a delivered PDF, live data or reconciliation with a bank.
+
+## Linked PO acceptance run to carry into the blueprints
+Use a single synthetic PO, not seven disconnected sample screenshots. Save and reopen each record before handing off a reference. For every handoff show the exact source record and revision, the separately selected effective revision, applicable quantity/site/variant scope, as-of date, and what remains unverified. Keep the frozen original available. No action in this run may contact a buyer, bank, carrier, or factory.
+
+| Break to inject | Visible result required before release |
+| --- | --- |
+| Reviewed R2 shifts sizes while the overall total is unchanged; factory acknowledged only R1. | PO displays both mismatched sizes and stale acknowledgment. T&A shows its R1 basis and offers explicit review of R2, never silently changing dates. |
+| Pending approval after a previously recorded PPM GO; material allocation was full on an older BOM. | Preserve both historical records; current actionable state is HOLD with the missing approval and current material evidence called out separately. |
+| Inter-stage production transfers differ, inspection has a held lot, and a carton is replaced. | Highlight transfer variance. Exclude held quantity from the release scope and retain original inspection evidence. Replace only applicable packing evidence; rerun weight/manifest checks. |
+| Invoice is revised after acknowledgment, and carrier document cutoff is missed despite gate-in. | Keep each milestone distinct. The newer invoice shows pending acknowledgment; departure is unverified. Compare proposed recovery only after the prerequisites are known. |
+
+For each row, verify the same wording and status in mobile/desktop views and applicable report exports, plus no changes to the untouched source snapshot. Verify one permitted and one withheld transition per handoff. These are proposed acceptance cases, not a verified end-to-end pass or authority to implement.
