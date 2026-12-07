@@ -10,7 +10,7 @@ const rows=[
  ['sample','Sampling & Approval','மாதிரி மற்றும் ஒப்புதல்','product','SA','Track sample decisions'],
  ['fabric','Fabric & Trims','துணி மற்றும் ஆக்சஸரீஸ்','product','FT','Check material readiness'],
  ['ship','Shipment Documents','ஷிப்மெண்ட் ஆவணங்கள்','shipment','SD','Prepare shipment documents','./../shipment/',['packing list','invoice','shipment']],
- ['production','Production Tracker','உற்பத்தி கண்காணிப்பு','orders','PR','Track production movement'],
+ ['production','Production Tracker','உற்பத்தி கண்காணிப்பு','orders','PR','Track production movement','./../production/'],
  ['vendor','Factory & Vendor','ஃபேக்டரி மற்றும் விற்பனையாளர்','business','FV','Review vendor evidence'],
  ['label','Label & Artwork','லேபிள் மற்றும் ஆர்ட்வொர்க்','product','LA','Review label revisions'],
  ['crm','Buyer CRM','பயர் CRM','business','BC','Organise buyer records'],
