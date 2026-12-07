@@ -171,3 +171,7 @@ An earlier estimate that passed without reported departure now allows a replacem
 ### 20:26 UTC checkpoint
 
 PO-scoped freight comparisons save as separate copies and reopen without editing original plan or assuming authority. Replacement dates before the latest reviewed day are rejected. Four Chromium widths verified save/reload/reopen and reopened A4 report with split quantities, USD and explicit no booking; private evidence reference was excluded. Existing T&A output regression also passed. Next: verify route/build isolation and hosted acceptance without changing legacy. No live change.
+
+### 20:36 UTC checkpoint
+
+Built a static PO–T&A–PPM practice ZIP with 40 SHA-256 manifest entries. On four Chromium widths, six nested entry points stayed inside the artifact with no out-of-artifact requests, no service worker and no changes to synthetic records on a distinct control origin. ZIP SHA-256: fc74fd8e7b296802ecdb6e39f7d18ee2cb4886125487ba0ebd291b767bdc333f. This is local isolation evidence, not hosted or physical-device verification. No public deployment. Same-origin path alone does not isolate site storage; do not alter the production root or publish before verifying a distinct free GitHub preview origin.
