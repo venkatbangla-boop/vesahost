@@ -19,6 +19,29 @@ async function order(p,site){
   await p.goto(base+'/packing/checked.html');
   assert.equal(await btn(p,'Check packing and loading').count(),0);
   await order(p,'Practice A');
+  await p.getByText('Use an Excel packing list',{exact:true}).click();
+  const [template]=await Promise.all([p.waitForEvent('download'),btn(p,'Download packing template').click()]);
+  const downloaded=await template.path();
+  const sheet=execFileSync('python',['-c',"import openpyxl,sys; w=openpyxl.load_workbook(open(sys.argv[1],'rb')); s=w.active; print(s['A1'].value,s['C1'].value,s['J2'].value)",downloaded],{encoding:'utf8'});
+  assert.match(sheet,/Packing practice only TRY-PACK Gross kg/);
+  const workbook=async mode=>Buffer.from(await p.evaluate(async mode=>{
+   const {packingWorkbook}=await import('./workbook.mjs');
+   const {manualHandoffKey}=await import('../order/manual-handoff.mjs');
+   const {snapshot:b}=JSON.parse(localStorage.getItem(manualHandoffKey));
+   const basis={...b,sourceCheckId:b.id,site:mode==='wrong'?'Another site':b.site};
+   const rows=[['Navy-07','07','Polo','Navy','M',40,60,40,30,9],['Navy-07','','Polo','Maroon','L',10,mode==='conflict'?61:'','','',''],['Maroon-07','07','Polo','Maroon','L',10,60,40,30,10]];
+   return Array.from(packingWorkbook(basis,rows));
+  },mode));
+  const upload=async mode=>p.getByLabel('Choose packing Excel file').setInputFiles({name:'packing-'+mode+'.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:await workbook(mode)});
+  await upload('wrong');await p.getByText(/belongs to a different checked PO/).waitFor();
+  await upload('conflict');await p.getByText(/Conflicting labels or measurements/).waitFor();
+  await upload('correct');await p.getByText(/2 physical cartons · 3 packing lines ready to preview/).waitFor();
+  assert.equal(await p.getByLabel('Physical carton ID').count(),1);
+  await btn(p,'Use previewed carton rows').click();
+  assert.equal(await p.getByLabel('Physical carton ID').count(),2);
+  assert.equal(await p.getByLabel('Packed pieces').count(),3);
+  await p.reload();
+
   const box1=p.getByRole('group',{name:'Carton 1',exact:true});
   await fill(box1,{'Physical carton ID':'Navy-07','Printed carton label':'07','Carton length (cm)':'60','Carton width (cm)':'40','Carton height (cm)':'30','Gross weight (kg)':'9','Packed pieces':'45'});
   await btn(box1,'Add mixed size or style').click();
