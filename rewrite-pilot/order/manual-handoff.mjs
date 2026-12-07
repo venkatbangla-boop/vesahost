@@ -19,7 +19,7 @@ export function publishManualHandoff(storage,data,checked){
  return reference;
 }
 
-export function readManualHandoff(storage,sourceCheckId){
+export function readManualPlanningInputs(storage,sourceCheckId){
  try{
   if(typeof sourceCheckId!=='string'||!sourceCheckId)return null;
   const entry=JSON.parse(storage.getItem(manualHandoffKey)??'null');
@@ -27,7 +27,17 @@ export function readManualHandoff(storage,sourceCheckId){
   const candidate=reopenCheck(entry.snapshot);
   const rebuilt=checkManualOrder(entry.data.input,entry.data.lines,{id:candidate.id,checkedAt:candidate.checkedAt}).copy;
   if(!sameScope(candidate,rebuilt))return null;
-  const {reference}=makePlanningReference(rebuilt,{orderId:rebuilt.orderId,revision:rebuilt.revision,site:rebuilt.site,rows:rebuilt.original});
-  return reference;
+  const active={orderId:rebuilt.orderId,revision:rebuilt.revision,site:rebuilt.site,rows:rebuilt.original};
+  const {reference}=makePlanningReference(rebuilt,active);
+  return reference?{saved:rebuilt,active,reference}:null;
  }catch{return null;}
+}
+
+export const readManualHandoff=(storage,sourceCheckId)=>readManualPlanningInputs(storage,sourceCheckId)?.reference??null;
+
+/** Only an explicitly tagged manual pointer can select the manual practice register. */
+export function resolvePracticeTransfer(storage,candidate,demoOrder){
+ if(!candidate)return null;
+ if(candidate.kind==='manual-po')return readManualHandoff(storage,candidate.sourceCheckId);
+ return makePlanningReference(candidate,demoOrder).reference;
 }
