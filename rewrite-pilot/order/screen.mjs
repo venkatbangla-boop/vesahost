@@ -2,10 +2,11 @@ import {compareOrder, compareAcknowledgment, factoryQuantities} from './order.mj
 
 import {freezeCheck, reopenCheck, makePlanningReference} from './snapshot.mjs';
 
+import {practiceRow as practice, practiceOrder, transferKey} from './practice.mjs';
+
 const el = id => document.getElementById(id);
-const practice = (size, quantity) => ({style:'Practice tee',colour:'Navy',size,quantity});
-const expected = [practice('M',30),practice('L',30)];
-const order = {orderId:'PRACTICE-01',revision:'R2',site:'Practice factory',rows:expected};
+const order = practiceOrder();
+const expected = order.rows;
 const ack = {...order,revision:'R1'};
 const storeKey = 'vesa.rewrite.practice.po.v1';
 let checked = null;
@@ -17,6 +18,7 @@ function checkedResult(rows) {
 function show(result) {
   checked = result;
   el('report').hidden = true;
+  el('plan-link').hidden=true;
   el('result').hidden = false;
   const matched = result.check.status === 'Quantities match';
   el('summary').textContent = result.check.status;
@@ -55,6 +57,7 @@ function updateSaved() {
             if(saved.draft.length!==2||saved.draft[0].size!=='M'||saved.draft[1].size!=='L') throw new Error('Invalid practice copy');
             if(current){el('m').value=saved.draft[0].quantity;el('l').value=saved.draft[1].quantity;}
             show({rows:saved.draft,check:saved.check,current,scope:{orderId:saved.orderId,revision:saved.revision,site:saved.site,rows:saved.original}});
+            enablePlan(copy);
             return;
           }
           if(!Number.isInteger(copy?.m)||!Number.isInteger(copy.l)||copy.m<0||copy.l<0||copy.m>999999||copy.l>999999) throw new Error('Invalid copy');
@@ -84,6 +87,7 @@ el('save').addEventListener('click',()=>{
     localStorage.setItem(storeKey,JSON.stringify([...old,copy]));
     el('notice').textContent='Checked copy saved in this browser.';
     updateSaved();
+    enablePlan(copy);
   }catch{el('notice').textContent='This browser could not save a copy.';}
 });
 el('prepare-print').addEventListener('click',()=>{
@@ -99,3 +103,15 @@ el('prepare-print').addEventListener('click',()=>{
 });
 el('print').addEventListener('click',()=>{if(!el('report').hidden)window.print();});
 updateSaved();
+
+function enablePlan(copy){
+  if(makePlanningReference(copy,order).reference){
+    el('plan-link').hidden=false;
+    el('plan-link').onclick=()=>{
+      try{
+        sessionStorage.setItem(transferKey,JSON.stringify(copy));
+        window.location.assign('../tna/');
+      }catch{el('notice').textContent='Could not open the draft plan in this browser.';}
+    };
+  }
+}
