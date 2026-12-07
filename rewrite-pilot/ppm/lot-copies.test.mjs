@@ -1,0 +1,23 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {listLotCopies,saveLotCopy,openLotCopy} from './lot-copies.mjs';
+import {reviewLots} from './lots.mjs';
+const row={style:'Polo',colour:'Black',size:'M',quantity:100};
+const basis={orderId:'TRY-02',revision:'R2',site:'Site A',sourceCheckId:'a',practice:true,rows:[row]};
+const at='2026-12-07T12:00:00Z';
+const lots=[{id:'BLACK',rows:[row],meeting:{scope:basis,lot:'BLACK',rows:[row],recorded:'Conditional GO',criteria:{sample:'Passed in practice',materials:'Passed in practice',measurements:'Passed in practice',safety:'Passed in practice'},condition:{limit:100,by:'Practice reviewer',reason:'Sample lot',expires:'2026-12-08T00:00:00Z'}}}];
+const input={basis,active:basis,at,lots,id:'copy-a'};
+const storage=()=>{const d=new Map();return {get length(){return d.size;},key:i=>[...d.keys()][i],getItem:k=>d.get(k)??null,setItem:(k,v)=>d.set(k,v)}};
+test('save as a new version, reopen exact scope, and never restore expired readiness',()=>{
+ const d=storage();saveLotCopy(d,input);
+ assert.throws(()=>saveLotCopy(d,input),/already exists/);
+ saveLotCopy(d,{...input,id:'copy-b',at:'2026-12-07T13:00:00Z'});
+ assert.deepEqual(listLotCopies(d,basis,basis).map(r=>r.id),['copy-b','copy-a']);
+ const reopened=openLotCopy(d,{...input,at:'2026-12-08T05:00:00Z'});
+ assert.equal(reopened.savedAt,at);
+ const result=reviewLots({...input,lots:reopened.lots,at:'2026-12-08T05:00:00Z'});
+ assert.equal(result.lots[0].readiness,'HOLD');assert.equal(result.productionAuthorised,0);
+ assert.throws(()=>openLotCopy(d,{...input,active:{...basis,site:'Site B'}}),/current checked PO/);
+ const next={...basis,revision:'R3',sourceCheckId:'b'};
+ assert.deepEqual(listLotCopies(d,next,next),[]);
+});
