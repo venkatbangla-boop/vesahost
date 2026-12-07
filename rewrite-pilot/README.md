@@ -1,5 +1,7 @@
 # Clean rewrite pilot
 
+> **Current owner direction:** Blueprint-only clean build. Historical checkpoints below are retained as records, not instructions. Do not open, run, read, compare, reference, reuse, or modify old apps, assets, data, backup or root runtime. Old-copy panels have been disconnected from the new T&A/PPM UI and the launcher no longer reads the earlier settings key. Exclude previous-app harnesses/bridges and the earlier root-worker experiment from the release. See [current clean release gate](acceptance/CLEAN_RELEASE.md). No deployment.
+
 First practice slices: 22/22 (launcher and 21 apps). Release acceptance: 0/22. Not deployed. No existing routes, access behavior, saved-record formats, or legacy sources changed.
 
 - Baseline: `667ef5b8e63c5a977ccc9eff7145f21f01b0d103` (verified main).
