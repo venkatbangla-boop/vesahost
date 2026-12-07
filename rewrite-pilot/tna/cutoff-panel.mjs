@@ -5,7 +5,7 @@ const atLocal=value=>value?value+'+06:00':'';
 const showTime=value=>value?.replace('T',' ')??'Not set';
 const displayScope=(reference,booking)=>({practice:true,orderId:reference.orderId,revision:reference.revision,site:reference.site,sourceCheckId:reference.sourceCheckId,booking});
 
-export function connectCutoffPanel({getReference,checkScope}){
+export function connectCutoffPanel({getReference,checkScope,onChange=()=>{}}){
  const notice=find('cutoff-notice'), items=find('cutoff-rows');
  let displayed=null, cacheId=null;
  function currentBooking(){
@@ -28,7 +28,7 @@ export function connectCutoffPanel({getReference,checkScope}){
  }
  function invalidate(){
   displayed=null;cacheId=null;
-  items.replaceChildren();notice.textContent='';
+  items.replaceChildren();notice.textContent='';onChange(null);
   find('report').hidden=true;
  }
  function run(change){
@@ -41,8 +41,9 @@ export function connectCutoffPanel({getReference,checkScope}){
    displayed={review,booking:scope.booking,asOf};cacheId=id;
    items.replaceChildren(...review.rows.map(describe));
    notice.textContent=review.readiness+' · Departure not verified.';
+   onChange(displayed);
    find('report').hidden=true;
-  }catch(error){notice.textContent=error.message;}
+  }catch(error){invalidate();notice.textContent=error.message;}
  }
  for(const id of ['cutoff-due-type','cutoff-type']){
   find(id).replaceChildren(...Object.entries(cutoffTypes).map(([name,label])=>new Option(label,name)));
