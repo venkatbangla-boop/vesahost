@@ -71,3 +71,6 @@ At 390/1440 Chromium widths, seeded synthetic T&A saved records and autosave key
 
 ### T&A actual dates now drive forecasts
 In the 14-milestone practice order, reporting booking completed Dec 10 instead of Dec 8 moved fabrication from the unchanged Dec 11 baseline to a Dec 15 forecast. The downstream date appeared in Chromium at 390/1440, survived Save/Reopen, and was read back from the generated PDF. An independent parallel branch did not move in the domain fixture; reported predecessor/later milestone dates in reverse order cannot create a forecast. Forecast dates do not establish release or verified shipping. Working calendar and linked revision browser scenarios passed; 92 combined domain tests. More detailed stage capacity, dated external authority and full release acceptance remain open.
+
+### Compact T&A shipment comparison
+The staged T&A now shows original shipment date, current forecast and buyer target on aligned date tracks, with labelled dates independently of colour. Visually reviewed the 390px screenshot: after entering delayed booking, original/target stayed Dec 25 and forecast moved to Dec 29. Tested at 390/1440 and kept the per-milestone list and PDF. An incomplete forecast omits the tracks rather than guessing dates. This is a practice visualization, not a shipment commitment or verified release.
