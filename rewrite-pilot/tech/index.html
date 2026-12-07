@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tech Pack &amp; Spec | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="tech.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Tech pack</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Review garment measurements</h1><p>Practice tee · PO R2 · Specification V2</p></section>
+<section class="card"><h2>Practice measurement</h2><form id="spec">
+<p><label for="point">Measurement point</label><input id="point" value="Chest width" maxlength="60" required></p>
+<div class="pairs"><p><label for="size">Size</label><select id="size"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select></p>
+<p><label for="value">Measurement</label><input id="value" type="number" min=".01" max="1000" step=".01" value="52" required></p>
+<p><label for="unit">Unit</label><select id="unit"><option>cm</option><option>in</option></select></p>
+<p><label for="tolerance">Allowed difference</label><input id="tolerance" type="number" min="0" step=".01" value=".5" required></p></div>
+<button class="primary">Prepare draft</button></form>
+<div class="actions"><button id="long" type="button">Open 1,500-row practice example</button></div><p id="notice" role="status"></p></section>
+<section class="card" id="report" hidden><div class="print-heading"><h2 id="report-title" tabindex="-1">Practice tech pack</h2><p>Practice draft · PRACTICE-01 · Practice tee · PO R2 · Spec V2</p></div>
+<p id="status"></p><p id="reference"></p><table><caption>Measurements</caption><thead><tr><th>Point</th><th>Size</th><th>Value</th><th>Unit</th><th>±</th></tr></thead><tbody id="rows"></tbody></table>
+<p>Production release: Not authorised.</p><button id="print" type="button">Print / Save as PDF</button></section></main><footer>Powered by EGENVA</footer></body></html>
