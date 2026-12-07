@@ -74,3 +74,6 @@ In the 14-milestone practice order, reporting booking completed Dec 10 instead o
 
 ### Compact T&A shipment comparison
 The staged T&A now shows original shipment date, current forecast and buyer target on aligned date tracks, with labelled dates independently of colour. Visually reviewed the 390px screenshot: after entering delayed booking, original/target stayed Dec 25 and forecast moved to Dec 29. Tested at 390/1440 and kept the per-milestone list and PDF. An incomplete forecast omits the tracks rather than guessing dates. This is a practice visualization, not a shipment commitment or verified release.
+
+### T&A status date and past departure
+A forecast earlier than the latest recorded status date is not current if departure was not reported. A domain fixture kept the Dec 10 baseline/target against a Dec 11 status date; browser and actual PDF verified the equivalent Dec 25 / Dec 26 scenario after save and reopen at 390/1440. Original and target remain visible, current departure shows Needs update, and recovery does not reuse the stale forecast. A reported departure remains unverified. Run `node tna/status-browser-check.cjs` on port 8778; 93 domain tests pass. No production or live change.
