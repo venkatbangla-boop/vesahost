@@ -44,14 +44,28 @@ for(const [key,label] of Object.entries(names)){
  p.append(caption,select);el('checks').append(p);
 }
 
+function syncCondition(){
+ const enabled=el('recorded').value==='Conditional GO';
+ el('condition').hidden=!enabled;el('condition').disabled=!enabled;
+}
+el('recorded').addEventListener('change',syncCondition);
+const conditionInputs=['quantity','limit','date','by','reason'];
+function clearCondition(){for(const key of conditionInputs)el('condition-'+key).value='';syncCondition();}
+const reviewNow=record=>reviewMinutes(record,active,{asOf:new Date().toISOString()});
+function renderReasons(result){
+  el('reasons').replaceChildren(...result.reasons.map(reason=>{const li=document.createElement('li');li.textContent=reason;return li;}));
+}
 function show(result,version=null){
   opened=version;
   el('work').hidden=Boolean(version);
   el('decision').textContent=result.recorded;
   el('readiness').textContent=result.readiness;
   el('release').textContent=result.release;
+  const displayed=version??current, condition=displayed?.condition;
+  el('condition-summary').hidden=!condition;
+  el('condition-summary').textContent=condition?'Reviewed scope: '+displayed.quantity+' pieces (limit '+condition.limit+') · Valid through '+condition.expires.slice(0,10)+' Bangladesh date · Practice reference: '+condition.by+' · '+condition.reason:'';
   el('version').textContent=version?'Saved version '+version.revision:'Unsaved practice draft';
-  el('reasons').replaceChildren(...result.reasons.map(reason=>{const li=document.createElement('li');li.textContent=reason;return li;}));
+  renderReasons(result);
   el('save').hidden=Boolean(version);
   el('amend').hidden=!version;
   el('remove').hidden=!version;
@@ -66,7 +80,7 @@ async function displayHistory(){
    const li=document.createElement('li'),button=document.createElement('button');
    button.textContent='Open minutes '+(i+1)+' · Version '+copy.revision;button.type='button';
    button.addEventListener('click',async()=>{
-    try{if(!await versions.exists(copy.id,basis)){blockRemoved();return;}current=null;show(reviewMinutes(copy,active),copy);}
+    try{if(!await versions.exists(copy.id,basis)){blockRemoved();return;}current=null;show(reviewNow(copy),copy);}
     catch{el('notice').textContent='This copy could not be opened.';}
    });
    li.append(button);return li;
@@ -77,15 +91,19 @@ el('meeting').addEventListener('submit',event=>{
  event.preventDefault();
  if(!currentScope())return;
  try{
-  current=buildMinutes({basis,active,recorded:el('recorded').value,parent,id:crypto.randomUUID(),
+  const recorded=el('recorded').value;
+  const conditional=recorded==='Conditional GO';
+  const condition=conditional?{limit:el('condition-limit').valueAsNumber,expires:el('condition-date').value+'T23:59:59.999+06:00',
+   by:el('condition-by').value.trim(),reason:el('condition-reason').value.trim()}:null;
+  current=buildMinutes({basis,active,recorded,parent,id:crypto.randomUUID(),condition,quantity:conditional?el('condition-quantity').valueAsNumber:basis.quantity,
     criteria:Object.fromEntries(Object.keys(names).map(key=>[key,el(key).value])),at:new Date().toISOString()});
-  show(reviewMinutes(current,active));
+  show(reviewNow(current));
  }catch(error){el('notice').textContent=error.message;}
 });
 el('meeting').addEventListener('input',()=>{if(!opened)el('result').hidden=true;current=null;});
 el('save').addEventListener('click',async()=>{
  if(!current||!currentScope())return;
- try{const saving=current;await versions.put(saving);show(reviewMinutes(saving,active),saving);current=null;await displayHistory();}
+ try{const saving=current;await versions.put(saving);show(reviewNow(saving),saving);current=null;await displayHistory();}
  catch(error){if(error.message.includes('removed'))blockRemoved();else el('notice').textContent=error.message;}
 });
 el('amend').addEventListener('click',async()=>{
@@ -93,7 +111,7 @@ el('amend').addEventListener('click',async()=>{
  if(!await versions.exists(opened.id,basis)){blockRemoved();return;}
  parent=opened;opened=null;current=null;
  const blank=blankAmendment();
- el('recorded').value=blank.recorded;
+ el('recorded').value=blank.recorded;clearCondition();
  for(const key of Object.keys(names))el(key).value=blank.criteria[key];
  el('result').hidden=true;el('work').hidden=false;
  el('notice').textContent='Amending saved version '+parent.revision+'. Review all requirements again.';
@@ -102,6 +120,8 @@ el('amend').addEventListener('click',async()=>{
 el('print').addEventListener('click',async()=>{
  if(el('result').hidden||!currentScope())return;
  if(opened&&!await versions.exists(opened.id,basis)){blockRemoved();return;}
+ const report=opened??current;
+ if(report){const r=reviewNow(report);el('readiness').textContent=r.readiness;el('release').textContent=r.release;renderReasons(r);}
  document.body.dataset.printAllowed='yes';
  window.print();
 });
@@ -117,7 +137,7 @@ function blockRemoved(){
 el('new-draft').addEventListener('click',()=>{
  if(!currentScope())return;
  const blank=blankAmendment();
- el('recorded').value=blank.recorded;
+ el('recorded').value=blank.recorded;clearCondition();
  for(const key of Object.keys(names))el(key).value=blank.criteria[key];
  el('work').hidden=false;el('new-draft').hidden=true;el('notice').textContent='New draft. Review all requirements again.';el('recorded').focus();
 });
