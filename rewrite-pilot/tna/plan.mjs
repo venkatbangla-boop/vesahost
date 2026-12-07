@@ -12,6 +12,7 @@ const maxDay=dayNumber('9999-12-31');
 
 function workCalendar(weekdays, holidays) {
   if(!Array.isArray(weekdays)||!weekdays.length||weekdays.some(d=>!Number.isInteger(d)||d<0||d>6)) throw new TypeError('Select the factory working days.');
+  if(!Array.isArray(holidays)||holidays.length>100)throw new TypeError('Check the factory closure dates.');
   const work=new Set(weekdays), closed=new Set(holidays.map(dayNumber));
   const works=day=>work.has(((day+4)%7+7)%7)&&!closed.has(day);
   const move=(day, direction)=>{
@@ -80,6 +81,7 @@ export function buildDraftPlan({saved,active,start,shipTarget,weekdays,holidays=
   }
   return {state:incomplete?'Needs duration':'Draft plan',basis:input.reference,
     finish:finish===null?null:dayText(finish), target:dayText(target),
+    calendar:{weekdays:[...new Set(weekdays)].sort((a,b)=>a-b),closures:[...new Set(holidays)].sort()},
     calendarDaysLate:finish===null?null:Math.max(0,finish-target),
     tasks:[...calc.values()].map(x=>({id:x.step.id,label:x.step.label,plannedStart:x.begin===null?null:dayText(x.begin),plannedEnd:x.end===null?null:dayText(x.end),critical:x.float===undefined?null:x.float===0,floatWorkdays:x.float??null,actual:null})),
     authority:'Practice plan only; shipment and production are not confirmed'};
