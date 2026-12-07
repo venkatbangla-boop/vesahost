@@ -42,6 +42,7 @@ function lists(po,id=null,version=null){
  showSample(po,sampleMenu.value);
 }
 function render(po,r,version=null){
+ if(version){el('cutoff').value=r.effective.slice(0,-1);el('known-through').value=r.known.slice(0,-1);}
  const s=r.sample;
  el('report-scope').textContent=[po.orderId,po.revision,po.site,s.sampleId,s.kind,'Spec '+s.specRevision,s.variant.style,s.variant.colour,s.variant.size].join(' · ');
  el('report-version').textContent=version?'Frozen report '+version:'Unsaved report';
@@ -112,7 +113,7 @@ el('open-saved').addEventListener('click',()=>{
  const po=guard();if(!po)return;
  try{
   const copy=openSampleReport(localStorage,po,Number(el('saved').value));
-  preview=null;el('notice').textContent='';render(po,copy.report,copy.version);
+  preview=null;el('notice').textContent='';el('samples').value=copy.id;showSample(po,copy.id,false);render(po,copy.report,copy.version);
  }catch(error){el('notice').textContent=error.message;}
 });
 function printable(){return guard()&&rendered?.version&&!el('report').hidden;}
