@@ -23,3 +23,13 @@ sheet.append(['Style', 'Reference', 'Colour', 'Original Qty', 'Requested Extra',
 sheet.append(['Practice tee', 'SYNTHETIC', 'Navy', 1200, 300, 1500, '2-4-4-2'])
 sheet.append(['Total', None, None, 1200, 300, 1500])
 ratio.save('ratio-only-import.xlsx')
+
+
+for name, extra, proposed in (('mapped-ratio.xlsx', 300, 1500), ('indivisible-ratio.xlsx', 301, 1501)):
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.append(['Ratio practice only'])
+    sheet.append(['Style', 'Reference', 'Colour', 'Original Qty', 'Requested Extra', 'Final Qty', 'Size Ratio'])
+    sheet.append(['Practice tee', 'SYNTHETIC', 'Navy', 1200, extra, proposed, '2-4-4-2'])
+    sheet.append(['Total', None, None, 1200, extra, proposed])
+    workbook.save(name)
