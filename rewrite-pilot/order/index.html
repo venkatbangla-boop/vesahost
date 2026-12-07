@@ -12,7 +12,8 @@
 <section class="card" aria-labelledby="edit"><div class="section-title"><div><h2 id="edit">Practice tee</h2><p id="active-version">Navy · PRACTICE-01 · Buyer revision R2</p></div><span class="badge">Draft</span></div>
 <details id="import-details"><summary>Open practice Excel</summary>
 <label for="order-file">Choose a practice workbook</label><input id="order-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-<p id="import-status" class="quiet" role="status"></p><button id="apply-import" type="button" hidden>Use imported quantities</button></details>
+<p id="import-status" class="quiet" role="status"></p>
+<section id="ratio-review" hidden><h3>Preview size allocation</h3><p>Enter the four sizes in the same order as the workbook ratio.</p><form id="ratio-form"><div id="ratio-sizes"></div><button type="submit">Calculate size preview</button></form><p id="ratio-status" role="status"></p><ul id="ratio-results"></ul></section><button id="apply-import" type="button" hidden>Use imported quantities</button></details>
 <details id="backup-details"><summary>Open saved practice copy</summary>
 <label for="backup-file">Choose saved PO copy</label><input id="backup-file" type="file" accept=".vesapo">
 <p id="backup-status" class="quiet" role="status"></p><button id="restore-backup" type="button" hidden>Restore saved copy</button></details>
