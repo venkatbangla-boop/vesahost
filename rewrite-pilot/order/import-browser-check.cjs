@@ -18,6 +18,23 @@ const {chromium}=require('playwright');
    await page.getByText(/Size order needed.*Nothing was imported/).waitFor();
    assert.equal(await page.getByRole('button',{name:'Use imported quantities'}).count(),0);
    assert.equal(await page.getByLabel('Factory quantity for size M').inputValue(),'35');
+   for(const [fixture,valid] of [['mapped-ratio.xlsx',true],['indivisible-ratio.xlsx',false]]){
+    await page.getByLabel('Choose a practice workbook').setInputFiles(fixture);
+    await page.getByRole('heading',{name:'Preview size allocation'}).waitFor();
+    assert.equal(await page.locator('#ratio-results li').count(),0);
+    for(const [i,size] of ['S','M','L','XL'].entries())await page.getByLabel('Size '+(i+1),{exact:true}).fill(size);
+    await page.getByRole('button',{name:'Calculate size preview'}).click();
+    if(valid){
+     await page.getByText('Practice tee · Navy · S: original 200 / proposed 250',{exact:true}).waitFor();
+     await page.getByText('Practice tee · Navy · M: original 400 / proposed 500',{exact:true}).waitFor();
+     assert.equal(await page.locator('#ratio-results li').count(),4);
+    }else{
+     await page.getByText(/does not divide both quantities into whole pieces/).waitFor();
+     assert.equal(await page.locator('#ratio-results li').count(),0);
+    }
+    assert.equal(await page.getByRole('button',{name:'Use imported quantities'}).count(),0);
+    assert.equal(await page.getByLabel('Factory quantity for size M').inputValue(),'35');
+   }
    await page.getByLabel('Choose a practice workbook').setInputFiles('correct-import.xlsx');
    await page.getByText('Review PRACTICE-01 · R2 · M 30 / L 30. Nothing has changed yet.').waitFor();
    assert.equal(await page.getByLabel('Factory quantity for size M').inputValue(),'35');
