@@ -187,3 +187,7 @@ Checked PO opens the new editable packing page. Two cartons sharing printed labe
 ### 21:16 UTC checkpoint
 
 Packing supports distinct saved browser copies scoped to the exact checked PO and factory, with allowed fields only. Four Chromium widths replayed after reload with mixed carton lines, matching quantities and PDF readback; a replaced PO scope cannot reopen prior copies. Next: quantity/carton XLSX input and tested handoff. No production change.
+
+### 21:26 UTC checkpoint
+
+The checked packing screen generates a PO/site/revision-scoped Excel template. Workbook contents preview before opt-in application and cannot replace entries until accepted. Four Chromium widths showed valid mixed-carton import, wrong PO/site and conflicting carton dimensions blocked, template independently reopened by openpyxl, and saved-copy/PDF regression. Next: sheet restrictions and connected shipment evidence. No public change.
