@@ -7,7 +7,7 @@
 <p><label for="level">Inspection level</label><select id="level"><option>I</option><option>II</option><option>III</option></select></p>
 <p><label for="major">Major AQL</label><input id="major" type="number" min=".001" step="any" value="2.5" required></p>
 <p><label for="minor">Minor AQL</label><input id="minor" type="number" min=".001" step="any" value="4" required></p></div><button class="primary">Check plan</button></form><p id="plan-result" role="status"></p></section>
-<section class="card"><h2>Practice inspection</h2><p>Two different physical cartons, both printed 07.</p><form id="inspect"><div class="pairs">
+<section id="recheck" class="card" hidden><h2>Internal carton recheck</h2><p>Check at least 13 pieces across Navy, White, M and L. Previously opened cartons are excluded. This is not an AQL plan.</p><form id="carton-form"><fieldset><legend>Cartons and pieces checked</legend><div id="carton-list"></div></fieldset><button class="primary">Check carton coverage</button></form><p id="carton-status" role="status"></p><p><a href="../packing/">Back to Packing</a></p></section><section id="observations" class="card"><h2>Practice inspection</h2><p>Two different physical cartons, both printed 07.</p><form id="inspect"><div class="pairs">
 <p><label for="units">Pieces checked</label><input id="units" type="number" min="1" value="10" required></p>
 <p><label for="critical">Critical occurrences</label><input id="critical" type="number" min="0" value="0" required></p>
 <p><label for="occ-major">Major occurrences</label><input id="occ-major" type="number" min="0" value="0" required></p>
