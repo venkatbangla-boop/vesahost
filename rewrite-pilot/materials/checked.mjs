@@ -47,6 +47,7 @@ export function checkMaterialLots(po,input){
   if(raw.qa==='Released in practice'&&(!raw.qaReference?.trim()||!expiry))notes.push('QA reference or expiry missing');
   if(expiry&&expiry<asOf)notes.push('QA evidence expired');
   if(raw.otherOrder===true)notes.push('Allocation claimed by another PO');
+  if(raw.localConflict===true)notes.push('Same lot claimed in another saved practice check');
   const eligible=notes.length===0&&raw.qa==='Released in practice'?Math.min(released,allocated):0;
   return {id,bom:lotBom,qa:raw.qa,notes,eligible,...quantities};
  });
