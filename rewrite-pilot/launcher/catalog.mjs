@@ -19,7 +19,7 @@ const rows=[
  ['dev','Product Development','தயாரிப்பு மேம்பாடு','product','PD','Develop a product brief','./../development/'],
  ['capacity','Factory Capacity','ஃபேக்டரி திறன்','orders','CF','Check weekly capacity','./../capacity/'],
  ['freight','Freight Quote & Booking','சரக்குக் கட்டணம்','shipment','FQ','Compare freight options','./../freight/'],
- ['chess','Chess Beast','செஸ்','other','♞','Play chess'],
+ ['chess','Chess Beast','செஸ்','other','♞','Play chess','./../chess/'],
 ];
 export const apps=rows.map(([id,title,ta,group,icon,detail,href,aliases=[]])=>({id,title,ta,group,icon,detail,href,aliases}));
 export const groups=['all','orders','product','quality','shipment','business','other'];
