@@ -81,6 +81,25 @@ el('plan').addEventListener('submit',event=>{
 el('plan').addEventListener('input',()=>{invalidatePpm();el('report').hidden=true;el('results').hidden=true;el('actuals').hidden=true;el('recovery').hidden=true;el('notice').textContent='';});
 
 
+function showDateVisual(plan,projection){
+  const frame=el('date-visual'), rows=el('date-series');
+  const dates=[['Original plan',plan?.finish,'original'],['Current forecast',projection?.finish,'forecast'],['Buyer target',projection?.target,'target']];
+  frame.hidden=dates.some(([,date])=>!date);
+  rows.replaceChildren();
+  if(frame.hidden)return;
+  const day=date=>Date.parse(date+'T00:00:00Z')/86400000;
+  const range=dates.map(([,date])=>day(date));
+  const start=Math.min(...range),finish=Math.max(...range);
+  const format=date=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+  for(const [name,date,kind] of dates){
+    const row=document.createElement('div'), label=document.createElement('strong'), when=document.createElement('time'), axis=document.createElement('span');
+    row.className='date-row';row.dataset.kind=kind;label.textContent=name;when.dateTime=date;when.textContent=format(date);
+    axis.className='date-axis';axis.setAttribute('aria-hidden','true');
+    axis.style.setProperty('--date-pos',String(finish===start?50:(day(date)-start)/(finish-start)*100)+'%');
+    row.append(label,when,axis);rows.append(row);
+  }
+  el('date-scale').textContent=finish===start?'All three dates are the same.':'Earlier dates are on the left.';
+}
 function renderMilestones(){
   const compareFrom=baseline??forecast;
   const latestKnown=events.reduce((last,event)=>event.known>last?event.known:last,'0001-01-01');
@@ -132,6 +151,7 @@ function showPlan(plan){
     el('save-plan').hidden=!plan.finish;
     el('preview-plan').hidden=!plan.finish;
     if(plan.finish&&!baseline)baseline=structuredClone(plan);
+    showDateVisual(baseline,plan);
     if(baseline){
       el('milestone').replaceChildren(...baseline.tasks.map(task=>{
         const option=document.createElement('option');option.value=task.id;option.textContent=task.label;return option;
