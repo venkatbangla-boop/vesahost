@@ -1,3 +1,4 @@
+import {maxLegacyTnaBytes,previewLegacyTna} from './legacy-copy.mjs';
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
@@ -233,3 +234,27 @@ el('preview-plan').addEventListener('click',()=>{
 });
 el('print').addEventListener('click',()=>{if(!el('report').hidden&&currentScope())window.print();});
 showCopies();
+
+
+let oldPlanRead=0;
+function clearOldPlan(){
+ ++oldPlanRead;
+ el('old-plan-fields').hidden=true;
+ el('old-plan-close').hidden=true;
+ el('old-plan-notice').textContent='';
+ for(const field of ['po','pieces','target'])el('old-plan-'+field).textContent='';
+}
+el('old-plan-file').addEventListener('change',async()=>{
+ clearOldPlan();
+ const token=oldPlanRead,file=el('old-plan-file').files[0];el('old-plan-file').value='';
+ if(!file)return;
+ try{
+  if(file.size>maxLegacyTnaBytes)throw Error('This saved plan is too large to preview.');
+  const reference=previewLegacyTna(await file.text());
+  if(token!==oldPlanRead)return;
+  for(const [key,value] of Object.entries(reference))el('old-plan-'+key).textContent=value;
+  el('old-plan-fields').hidden=false;el('old-plan-close').hidden=false;
+  el('old-plan-notice').textContent='Reference only. Nothing was saved, changed or sent to another app.';
+ }catch(error){if(token===oldPlanRead)el('old-plan-notice').textContent=error.message;}
+});
+el('old-plan-close').addEventListener('click',()=>{clearOldPlan();el('old-plan-file').focus();});
