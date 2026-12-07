@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Fabric &amp; Trims | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="materials.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Fabric &amp; trims</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Check material readiness</h1><p>Practice jersey · PO R2 · Current material list V2 · 300 kg needed</p></section>
+<section class="card"><h2>Material lot</h2><form id="material"><div class="pairs">
+<p><label for="bom">Lot material list</label><select id="bom"><option>V1</option><option>V2</option></select></p>
+<p><label for="qa">Lot quality</label><select id="qa"><option>Pending</option><option selected>Passed in practice</option><option>Failed in practice</option></select></p>
+<p><label for="booked">Booked (kg)</label><input id="booked" type="number" value="300" min="0" step=".001" required></p>
+<p><label for="received">Received (kg)</label><input id="received" type="number" value="300" min="0" step=".001" required></p>
+<p><label for="assigned">Assigned here (kg)</label><input id="assigned" type="number" value="300" min="0" step=".001" required></p>
+<p><label for="elsewhere">Assigned elsewhere (kg)</label><input id="elsewhere" type="number" value="0" min="0" step=".001" required></p>
+<p><label for="issued">Reported issued (kg)</label><input id="issued" type="number" value="0" min="0" step=".001" required></p></div>
+<p class="quiet">Stock assigned is not the same as stock cleared by quality.</p><button class="primary">Check materials</button></form><p id="notice" role="status"></p></section>
+<section class="card" id="report" hidden><h2 id="report-title" tabindex="-1">Practice materials summary</h2><p>Practice jersey · Current material list V2</p><p id="status" role="status"></p>
+<dl><dt>Required / Booked / Received</dt><dd id="incoming"></dd><dt>Assigned here / Assigned elsewhere</dt><dd id="allocation"></dd><dt>Reported issued / Quantity short</dt><dd id="result"></dd><dt>Production release</dt><dd id="release"></dd></dl>
+<ul id="reasons"></ul><button id="print" type="button">Print / Save as PDF</button></section></main><footer>Powered by EGENVA</footer></body></html>
