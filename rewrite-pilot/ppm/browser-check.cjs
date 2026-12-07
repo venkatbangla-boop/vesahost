@@ -22,10 +22,24 @@ const {chromium}=require('playwright');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
    await page.screenshot({path:'ppm-'+width+'.png',fullPage:true});
    if(width===390)await page.pdf({path:'ppm-practice.pdf',format:'A4'});
-   await page.getByLabel('Approved sample').selectOption('Passed in practice');
+   await page.getByRole('button',{name:'Save minutes'}).click();
+   await page.reload();
+   await page.getByRole('button',{name:/Open minutes 1/}).click();
+   assert.equal(await page.locator('#decision').textContent(),'GO');
+   assert.equal(await page.locator('#readiness').textContent(),'HOLD');
+   await page.getByRole('button',{name:'Start amendment'}).click();
+   assert.equal(await page.getByLabel('Recorded meeting decision').inputValue(),'Not recorded');
+   assert.equal(await page.getByLabel('Fabric and trims').inputValue(),'Pending');
+   await page.getByLabel('Recorded meeting decision').selectOption('GO');
+   for(const label of ['Approved sample','Fabric and trims','Measurements','Safety checks'])await page.getByLabel(label).selectOption('Passed in practice');
    await page.getByRole('button',{name:'Review readiness'}).click();
    assert.equal(await page.locator('#readiness').textContent(),'Ready in practice');
    assert.equal(await page.locator('#release').textContent(),'Not authorised');
+   await page.getByRole('button',{name:'Save minutes'}).click();
+   await page.getByText('Saved version 2',{exact:true}).waitFor();
+   await page.getByRole('button',{name:/Open minutes 2/}).click();
+   await page.getByText('Saved version 1',{exact:true}).waitFor();
+   assert.equal(await page.locator('#readiness').textContent(),'HOLD');
    await page.evaluate(()=>{
     const key='vesa.rewrite.practice.ppm-reference.v1';
     const plan=JSON.parse(sessionStorage.getItem(key));
@@ -35,7 +49,7 @@ const {chromium}=require('playwright');
    await page.getByText('The planning reference is out of date.').waitFor();
    assert.equal(await page.getByRole('button',{name:'Review readiness'}).count(),0);
    assert.deepEqual(errors,[]);
-   console.log(width+'px: linked PO–T&A–PPM, recorded GO/current HOLD, simulated readiness and stale PO rejection PASS');
+   console.log(width+'px: linked PO–T&A–PPM, recorded GO/current HOLD, amendment, preserved history and stale PO rejection PASS');
    await page.close();
   }
  }finally{await browser.close();}
