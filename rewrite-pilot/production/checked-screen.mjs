@@ -58,6 +58,11 @@ function render(input,result,saved=null){
  const stats=[['Planned pieces',result.planned],['Cutting sent',result.reportedSent],['Sewing received',result.reportedReceived],['Good pieces reported',result.good],['Sewing rejects',result.rejected],['Sewing holds',result.held],['Cutting balance',result.cuttingClosing],['Sewing balance',result.sewingClosing],['Release','Not authorised']];
  el('metrics').replaceChildren(...stats.map(([k,v])=>{const g=node('div');g.append(node('dt',k),node('dd',v));return g;}));
  el('save').hidden=!!saved;el('print').hidden=!saved;el('correct').hidden=!saved?.current;
+ for(const [id,route] of [['show-plan','../tna/'],['show-packing','../packing/checked.html']]){
+  const link=el(id);link.hidden=!saved?.current;
+  if(saved?.current)link.href=route+'?'+new URLSearchParams({movement:saved.id,from:saved.po.sourceCheckId});
+  else link.removeAttribute('href');
+ }
  view=saved;el('report').hidden=false;el('title').focus();
 }
 basis=guard();
