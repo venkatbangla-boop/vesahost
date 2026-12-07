@@ -2,7 +2,7 @@ const rows=[
  ['po','Purchase Order','கொள்முதல் ஆணை','orders','PO','Check order quantities','./../order/',['purchase order','po','quantity']],
  ['tna','Time & Action','காலத் திட்டம்','orders','T&A','Plan order dates','./../tna/',['order dates','plan an order','po schedule','ஆர்டர் தேதிகள்','tna']],
  ['ppm','Pre-Production Meeting','உற்பத்தி முன் கூட்டம்','quality','PPM','Check production readiness','./../ppm/',['ppm','meeting']],
- ['aq','Quality Inspection','தர ஆய்வு','quality','AQL','Inspect quality',null,['inspection','aql','final inspection','carton verification']],
+ ['aq','Quality Inspection','தர ஆய்வு','quality','AQL','Inspect quality','./../inspection/',['inspection','aql','final inspection','carton verification']],
  ['cost','Costing','செலவுக் கணக்கு','business','$','Calculate garment cost'],
  ['pack','Packing & Container','பேக்கிங் மற்றும் கண்டெய்னர்','shipment','PK','Compare PO and packing list','./../packing/#po-packing-check',['po vs packing list','பேக்கிங் லிஸ்ட் ஒப்பீடு','packing check']],
  ['tech','Tech Pack & Spec','தொழில்நுட்ப விவரங்கள்','product','TP','Prepare garment specifications'],
