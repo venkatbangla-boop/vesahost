@@ -354,6 +354,14 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
+  // Updated or retired practice URLs must not fall back to old app or homepage HTML.
+  if (path === '/rewrite-pilot' || path.startsWith('/rewrite-pilot/')) {
+    event.respondWith(fetch(event.request, {cache:'no-store'}).catch(() =>
+      new Response('Practice preview unavailable offline.', {
+        status:503, headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
+      })));
+    return;
+  }
   // Keep per-look animated photos on demand and out of the offline app cache.
   if (/^\/product-showcase\/alpha-motion\/[MLK]\d{2}\.webp$/.test(path)) return;
   // Product films stay on-demand; CacheStorage cannot preserve partial Range responses.
