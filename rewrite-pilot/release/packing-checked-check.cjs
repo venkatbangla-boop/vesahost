@@ -42,9 +42,17 @@ async function order(p,site){
   await btn(p,'Check packing and loading').click();
   await p.getByText('Quantities match',{exact:true}).waitFor();
   await p.getByText('0.144 m³ · Within limit',{exact:true}).waitFor();
+  await btn(p,'Save packing copy').click();
+  await p.getByText('New packing copy saved in this browser.',{exact:true}).waitFor();
+  await p.reload();
+  await btn(p,'Open packing copy').click();
+  await p.getByText('Saved packing copy reopened and checked against this PO.',{exact:true}).waitFor();
+  await p.getByText('Quantities match',{exact:true}).waitFor();
+  assert.equal(await mixed.getByLabel('Packed pieces',{exact:true}).inputValue(),'10');
   const pdf=execFileSync('pdftotext',['-layout','-','-'],{input:await p.pdf({format:'A4'}),encoding:'utf8'});
   assert.match(pdf,/Navy-07.*label 07.*50 pieces/);assert.match(pdf,/Maroon-07.*label 07.*10 pieces/);
   assert.match(pdf,/shipment are not confirmed/);
+  assert.doesNotMatch(pdf,/Save packing copy|Saved packing copies/);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
   const q=await cx.newPage();await order(q,'Practice B');
   await p.getByText(/belongs to an earlier checked PO/).waitFor();
