@@ -11,7 +11,7 @@ const groups={
  tna:['index.html','progress.css','screen.mjs','plan.mjs','progress.mjs','copies.mjs','cutoffs.mjs','cutoff-panel.mjs','recovery-copies.mjs','freight-compare.mjs','capacity-context.mjs'],
  ppm:['index.html','print.css','screen.mjs','minutes.mjs','minutes-store.mjs','readiness.mjs','draft-copy.mjs','lots.mjs','lot-panel.mjs','lot-copies.mjs'],
  packing:['checked.html','checked-screen.mjs','checked-copies.mjs','checked.mjs','workbook.mjs','check.mjs','packing.css','shipment-transfer.mjs'],
- materials:['checked.html','checked.css','checked-screen.mjs','checked.mjs','checked-copies.mjs'],
+ materials:['checked.html','checked.css','checked-screen.mjs','checked.mjs','checked-copies.mjs','to-workflow.mjs','workflow-context.mjs'],
  production:['checked.html','checked.css','checked-screen.mjs','checked.mjs','movement-journal.mjs','to-workflow.mjs','movement-context.mjs'],
  capacity:['checked.html','checked.css','checked-screen.mjs','checked.mjs','checked-copies.mjs','to-plan.mjs'],
  inspection:['checked.html','checked.css','checked-screen.mjs','checked.mjs','review.mjs','carton-journal.mjs'],
