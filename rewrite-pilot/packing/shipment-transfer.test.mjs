@@ -26,3 +26,13 @@ test('same-total size mismatch cannot be handed off',()=>{
  assert.throws(()=>publishPackingTransfer(d,{id:'first',at,basis,current:basis,data}),/Match packing quantities/);
  assert.equal(d.m.size,0);
 });
+test('both linked apps can use the unchanged checked snapshot without invalidating it',async()=>{
+ const {ensurePackingTransfer}=await import('./shipment-transfer.mjs'),d=map();
+ const request={id:'first',at,basis,current:basis,data:fixture('A')};
+ assert.equal(ensurePackingTransfer(d,request),'first');
+ assert.equal(ensurePackingTransfer(d,{...request,id:'second'}),'first');
+ const reordered={...fixture('A'),packed:fixture('A').packed.reverse().map((r,i)=>({...r,lineId:'new-input-'+i}))};
+ assert.equal(ensurePackingTransfer(d,{...request,id:'second',data:reordered}),'first');
+ assert.equal(readPackingTransfer(d,{id:'first',current:basis}).id,'first');
+ assert.equal(ensurePackingTransfer(d,{...request,id:'third',data:fixture('B')}),'third');
+});
