@@ -1,9 +1,10 @@
+import {packingCopies,savePackingCopy,openPackingCopy} from './checked-copies.mjs';
 import {transferKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualHandoff} from '../order/manual-handoff.mjs';
 import {checkCheckedPacking} from './checked.mjs';
 const el=id=>document.getElementById(id);
 const node=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
-let serial=0, candidate=null, basis=null;
+let serial=0, candidate=null, basis=null, reportData=null, dirty=false;
 const fields=[];
 const numeric=(step='.1',minimum='.1')=>Object.assign(node('input'),{type:'number',step,min:minimum});
 const caption=(name,input,required=false)=>{
@@ -21,9 +22,9 @@ function scope(){
 try{
  candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');basis=scope();
 }catch{}
-function invalidate(){el('report').hidden=true;el('notice').textContent='';}
+function invalidate(){reportData=null;el('report').hidden=true;el('notice').textContent='';}
 function button(title,action){const x=node('button',title);x.type='button';x.addEventListener('click',action);return x;}
-function addCarton(){
+function addCarton(previous=null){
  if(!basis||fields.length>=50)return;
  invalidate();
  const box=node('fieldset'),legend=node('legend'),id=Object.assign(node('input'),{maxLength:80}),printLabel=Object.assign(node('input'),{maxLength:80});
@@ -31,7 +32,7 @@ function addCarton(){
  const grouping=node('div');grouping.className='pairs';
  const lines=node('div'), contents=[];
  function renameLines(){contents.forEach((r,i)=>{r.wrap.firstChild.textContent='Packed line '+(i+1);r.remove.disabled=contents.length===1;});addLineButton.disabled=contents.length>=60;}
- function addLine(focus=false){
+ function addLine(focus=false,prior=null){
   if(contents.length>=60)return;
   invalidate();
   const wrap=node('fieldset'),select=node('select');
@@ -41,20 +42,35 @@ function addCarton(){
   const other=node('fieldset');other.append(node('legend','Additional variant'),...variantFields.map(v=>caption(v.name,v.input,true)));
   const sync=()=>{other.hidden=other.disabled=select.value!=='other';};select.addEventListener('change',sync);sync();
   const qty=numeric('1','1');
+  if(prior){
+   const i=basis.rows.findIndex(r=>['style','colour','size'].every(k=>r[k]===prior[k]));
+   select.value=i<0?'other':String(i);sync();
+   if(i<0)for(const v of variantFields)v.input.value=prior[v.name.toLowerCase()];
+   qty.value=String(prior.quantity);
+  }
+
   const row={wrap,read(){
    const variant=select.value==='other'?Object.fromEntries(variantFields.map(v=>[v.name.toLowerCase(),v.input.value.trim()])):basis.rows[Number(select.value)];
    return {...variant,quantity:qty.valueAsNumber,cartonId:id.value.trim(),lineId:qty.id};
   }};
-  row.remove=button('Remove packed line',()=>{contents.splice(contents.indexOf(row),1);wrap.remove();renameLines();invalidate();addLineButton.focus();});
+  row.remove=button('Remove packed line',()=>{contents.splice(contents.indexOf(row),1);wrap.remove();renameLines();invalidate();dirty=true;addLineButton.focus();});
   wrap.append(node('legend'),caption('Checked order variant',select,true),other,caption('Packed pieces',qty,true),row.remove);
   contents.push(row);lines.append(wrap);renameLines();if(focus)select.focus();
  }
- const addLineButton=button('Add mixed size or style',()=>addLine(true));
+ const addLineButton=button('Add mixed size or style',()=>{dirty=true;addLine(true);});
  grouping.append(...dimensions.map((d,i)=>caption(['Carton length (cm)','Carton width (cm)','Carton height (cm)'][i],d)),caption('Gross weight (kg)',weight));
  const item={box,read(){return {carton:{id:id.value.trim(),label:printLabel.value.trim(),lengthMm:optional(dimensions[0],10),widthMm:optional(dimensions[1],10),heightMm:optional(dimensions[2],10),grossGrams:optional(weight,1000)},packed:contents.map(r=>r.read())};}};
- item.remove=button('Remove carton',()=>{fields.splice(fields.indexOf(item),1);box.remove();rename();invalidate();el('add-carton').focus();});
+ item.remove=button('Remove carton',()=>{fields.splice(fields.indexOf(item),1);box.remove();rename();invalidate();dirty=true;el('add-carton').focus();});
  box.append(legend,caption('Physical carton ID',id,true),caption('Printed carton label',printLabel),grouping,lines,addLineButton,item.remove);
- fields.push(item);el('cartons').append(box);addLine();rename();return id;
+
+ if(previous){
+  id.value=previous.carton.id;printLabel.value=previous.carton.label;
+  [previous.carton.lengthMm,previous.carton.widthMm,previous.carton.heightMm].forEach((v,i)=>dimensions[i].value=v===null?'':String(v/10));
+  weight.value=previous.carton.grossGrams===null?'':String(previous.carton.grossGrams/1000);
+ }
+ fields.push(item);el('cartons').append(box);
+ if(previous)for(const line of previous.packed)addLine(false,line);else addLine();
+ rename();return id;
 }
 function rename(){
  fields.forEach((item,i)=>{item.box.firstChild.textContent='Carton '+(i+1);item.remove.disabled=fields.length===1;});
@@ -63,16 +79,18 @@ function rename(){
 if(basis){
  const qty=basis.rows.reduce((s,r)=>s+r.quantity,0);
  el('scope').textContent=[basis.orderId,basis.revision,basis.site,qty+' checked pieces'].join(' · ');
- el('work').hidden=false;addCarton();
+ el('work').hidden=false;addCarton();showCopies();
 }
-el('add-carton').addEventListener('click',()=>addCarton()?.focus());
-el('entry').addEventListener('input',invalidate);
+el('add-carton').addEventListener('click',()=>{dirty=true;addCarton()?.focus();});
+el('entry').addEventListener('input',()=>{dirty=true;invalidate();});
 el('entry').addEventListener('submit',event=>{
  event.preventDefault();invalidate();
  const current=scope();if(!current)return;
  try{
   const entries=fields.map(f=>f.read()),cartons=entries.map(x=>x.carton),packed=entries.flatMap(x=>x.packed);
-  const out=checkCheckedPacking({basis,current,cartons,packed,door:{widthMm:optional(el('door-width'),10),heightMm:optional(el('door-height'),10)},payloadGrams:optional(el('payload'),1000),volumeLimitM3:el('volume-limit').valueAsNumber});
+  const data={cartons,packed,door:{widthMm:optional(el('door-width'),10),heightMm:optional(el('door-height'),10)},payloadGrams:optional(el('payload'),1000),volumeLimitM3:el('volume-limit').valueAsNumber};
+  const out=checkCheckedPacking({basis,current,...data});
+  reportData=data;
   const r=out.result;
   el('report-scope').textContent=el('scope').textContent;
   el('status').textContent=r.quantities.status;
@@ -83,6 +101,32 @@ el('entry').addEventListener('submit',event=>{
   el('door-clearance').textContent=r.doorState;
   el('carton-list').replaceChildren(...cartons.map(box=>node('li',box.id+(box.label?' · label '+box.label:'')+' · '+packed.filter(r=>r.cartonId===box.id).reduce((sum,r)=>sum+r.quantity,0)+' pieces')));
   el('report').hidden=false;el('report-title').focus();
+ }catch(error){el('notice').textContent=error.message;}
+});
+function showCopies(){
+ const current=scope(),host=el('packing-history');host.replaceChildren();if(!current)return;
+ try{
+  const copies=packingCopies(localStorage,basis,current);if(!copies.length)return;
+  const select=node('select');copies.forEach((copy,i)=>select.add(new Option('Copy '+(i+1)+' · '+copy.at.slice(0,19).replace('T',' ')+' UTC',String(i))));
+  host.append(caption('Saved packing copies',select),button('Open packing copy',()=>{
+   const current=scope();if(!current)return;
+   if(dirty&&!window.confirm('Replace the unsaved entries with this packing copy?'))return;
+   try{
+    const data=openPackingCopy(localStorage,basis,current,Number(select.value));
+    fields.splice(0);el('cartons').replaceChildren();
+    for(const carton of data.cartons)addCarton({carton,packed:data.packed.filter(r=>r.cartonId.trim().toLowerCase()===carton.id.trim().toLowerCase())});
+    el('door-width').value=String(data.door.widthMm/10);el('door-height').value=String(data.door.heightMm/10);
+    el('payload').value=String(data.payloadGrams/1000);el('volume-limit').value=String(data.volumeLimitM3);
+    dirty=false;el('entry').requestSubmit();el('notice').textContent='Saved packing copy reopened and checked against this PO.';
+   }catch(error){el('notice').textContent=error.message;}
+  }));
+ }catch(error){el('notice').textContent=error.message;}
+}
+el('save-packing').addEventListener('click',()=>{
+ const current=scope();if(!current||!reportData||el('report').hidden)return;
+ try{
+  savePackingCopy(localStorage,basis,current,reportData,new Date().toISOString());
+  showCopies();dirty=false;el('notice').textContent='New packing copy saved in this browser.';
  }catch(error){el('notice').textContent=error.message;}
 });
 el('print').addEventListener('click',()=>{if(!el('report').hidden&&scope())window.print();});
