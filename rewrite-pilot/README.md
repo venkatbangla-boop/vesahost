@@ -1,5 +1,11 @@
 # Clean rewrite pilot
 
+### Latest linked practice checkpoint: versioned Shipment drafts (Dec 7, 22:00 UTC)
+
+Packing → Shipment now saves and reopens browser-local sequential draft versions for the exact current packing snapshot and PO/site. Changing just a physical carton ID at unchanged totals invalidates the earlier draft in the other browser tab, as does a changed current PO/site. A prior invoice acknowledgment still does not carry to a new invoice revision, and the generated recipient PDF omits acknowledgment reference and controls. A visible late-cutoff notice and compact side-by-side desktop report were checked visually at 390px and 1440px. Linked tests passed at 320×820, 390×870, 844×390, 1440×900; isolated 53-file manifest and eight entry points passed at four widths. Targeted PO/Packing/Shipment domain rerun: 38/38. Browser emulation, not a physical handset. No operational release, independent carrier proof, or hosted deployment.
+
+Next: add scoped inspection, seal, customs and carrier evidence inputs without inferring clearance or departure. Test split/held quantities and recipient document isolation. Production-grade authenticated access, expiry/recovery, and hosted origin are not claimed by the local practice build.
+
 > **Current owner direction:** Blueprint-only clean build. Historical checkpoints below are retained as records, not instructions. Do not open, run, read, compare, reference, reuse, or modify old apps, assets, data, backup or root runtime. Old-copy panels have been disconnected from the new T&A/PPM UI and the launcher no longer reads the earlier settings key. Exclude previous-app harnesses/bridges and the earlier root-worker experiment from the release. See [current clean release gate](acceptance/CLEAN_RELEASE.md). No deployment.
 
 First practice slices: 22/22 (launcher and 21 apps). Release acceptance: 0/22. Not deployed. No existing routes, access behavior, saved-record formats, or legacy sources changed.
