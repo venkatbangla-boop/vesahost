@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
   for (const width of [320,390,1440]){
    const page=await browser.newPage({viewport:{width,height:900}});
    const errors=[];page.on('pageerror',err=>errors.push(String(err)));
-   await page.goto('http://127.0.0.1:8779/');
+   await page.goto('http://127.0.0.1:8778/order/');
    await page.getByRole('button',{name:'Check order'}).click();
    await page.getByText('M · +5 pieces',{exact:false}).waitFor();
    await page.getByText('L · -5 pieces',{exact:false}).waitFor();
@@ -26,6 +26,11 @@ const {chromium}=require('playwright');
     await page.getByRole('button',{name:'Print / Save as PDF'}).click();
     assert.equal(await page.locator('body').getAttribute('data-print-invoked'),'yes');
     await page.pdf({path:'factory-practice.pdf',format:'A4'});
+    const downloading=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Download factory Excel'}).click();
+    const download=await downloading;
+    assert.equal(download.suggestedFilename(),'PRACTICE-01-R2-factory-quantities.xlsx');
+    await download.saveAs('factory-practice.xlsx');
    }
    await page.reload();
    await page.getByRole('button',{name:/Open copy 1/}).click();
