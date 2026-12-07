@@ -1,12 +1,13 @@
 const assert=require('node:assert/strict');
 const {readFile}=require('node:fs/promises');
 const {chromium}=require('playwright');
+const base=(process.env.VESA_BASE_URL||'http://127.0.0.1:8778').replace(/\/$/,'');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
  try{
   for(const [width,height] of [[320,820],[390,870],[844,390],[1440,900]]){
    const p=await browser.newPage({viewport:{width,height}});
-   await p.goto('http://127.0.0.1:8778/launcher/');
+   await p.goto(base+'/launcher/');
    await p.getByRole('link',{name:'Open Purchase Order'}).click();
    for(const size of ['M','L'])await p.getByLabel('Factory quantity for size '+size).fill('30');
    for(const name of ['Check order','Save checked copy','Open T&A draft','Build draft plan','Review PPM practice'])await p.getByRole('button',{name,exact:true}).click();
