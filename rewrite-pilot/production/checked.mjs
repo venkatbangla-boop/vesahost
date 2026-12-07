@@ -1,5 +1,5 @@
 const rowKeys=['style','colour','size'];
-const idFields=['lot','transferId'];
+const idFields=['lot','line','transferId'];
 const matchRow=(a,b)=>rowKeys.every(k=>typeof a?.[k]==='string'&&a[k]===b?.[k]);
 const id=value=>typeof value==='string'&&value.trim().length>0&&value.trim().length<=80;
 const whole=(value,max)=>Number.isSafeInteger(value)&&value>=0&&value<=max;
@@ -15,7 +15,7 @@ export function sameMovement(a,b){
 }
 export function reviewProductionMovement(po,input){
  if(po?.practice!==true||!po.sourceCheckId||!Array.isArray(po.rows))throw Error('Open the current checked PO from Purchase Order.');
- if(!idFields.every(k=>id(input[k])))throw Error('Enter a lot and transfer reference.');
+ if(!idFields.every(k=>id(input[k])))throw Error('Enter a lot, line and transfer reference.');
  const spec=po.rows.find(r=>matchRow(r,input.variant));
  if(!spec)throw Error('Select an exact style, colour and size from this PO.');
  const max=spec.quantity;
@@ -27,7 +27,7 @@ export function reviewProductionMovement(po,input){
  if(!['Day','Night'].includes(input.cutShift)||!['Day','Night'].includes(input.sewShift))throw Error('Select the sending and receiving shifts.');
  if(instant(input.receivedAt)<instant(input.sentAt))throw Error('Receipt cannot precede the sending event.');
  const difference=input.sewReceived-input.cutSent;
- return {orderId:po.orderId,revision:po.revision,site:po.site,lot:input.lot,transferId:input.transferId,
+ return {orderId:po.orderId,revision:po.revision,site:po.site,lot:input.lot,line:input.line,transferId:input.transferId,
   planned:input.planned,reportedSent:input.cutSent,reportedReceived:input.sewReceived,good:input.sewGood,rejected:input.sewRejected,held:input.sewHeld,
   cuttingClosing:input.cutAvailable-input.cutSent,sewingClosing:closed,difference,
   state:difference===0?'Reported quantities match':'Review: '+Math.abs(difference)+' pieces not matched',
