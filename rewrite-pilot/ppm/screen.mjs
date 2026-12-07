@@ -1,4 +1,3 @@
-import {maximumReferenceBytes,readLegacyReference} from './legacy-reference.mjs';
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildMinutes,reviewMinutes,blankAmendment,listMinutes} from './minutes.mjs';
@@ -164,26 +163,3 @@ async function initialise(){
  await displayHistory();
 }
 initialise();
-
-let referenceRead=0;
-function closeReference(){
- referenceRead++;
- el('legacy-preview').hidden=true;
- el('legacy-clear').hidden=true;
- for(const k of ['po','style','quantity','saved'])el('legacy-'+k).textContent='';
- el('legacy-message').textContent='';
-}
-el('legacy-file').addEventListener('change',async()=>{
- closeReference();const request=referenceRead,file=el('legacy-file').files[0];
- el('legacy-file').value='';
- if(!file)return;
- try{
-  if(file.size>maximumReferenceBytes)throw Error('This saved copy is too large to preview.');
-  const details=readLegacyReference(await file.text());
-  if(request!==referenceRead)return;
-  for(const [key,value] of Object.entries(details))el('legacy-'+key).textContent=value||'Not recorded';
-  el('legacy-message').textContent='Reference only. No approvals, notes or attachments imported.';
-  el('legacy-preview').hidden=false;el('legacy-clear').hidden=false;
- }catch(error){if(request===referenceRead)el('legacy-message').textContent=error.message;}
-});
-el('legacy-clear').addEventListener('click',()=>{closeReference();el('legacy-file').focus();});
