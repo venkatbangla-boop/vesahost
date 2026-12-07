@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Quality Inspection | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="inspection.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Quality inspection</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Check inspection readiness</h1><p>Review sampling, then record separate practice observations.</p></section>
+<section class="card"><h2>Sampling plan</h2><p class="quiet">Defaults are editable starting values, not buyer instructions.</p>
+<form id="sampling"><div class="pairs"><p><label for="lot">Lot quantity</label><input id="lot" type="number" min="1" max="10000000" value="50" required></p>
+<p><label for="level">Inspection level</label><select id="level"><option>I</option><option>II</option><option>III</option></select></p>
+<p><label for="major">Major AQL</label><input id="major" type="number" min=".001" step="any" value="2.5" required></p>
+<p><label for="minor">Minor AQL</label><input id="minor" type="number" min=".001" step="any" value="4" required></p></div><button class="primary">Check plan</button></form><p id="plan-result" role="status"></p></section>
+<section class="card"><h2>Practice inspection</h2><p>Two different physical cartons, both printed 07.</p><form id="inspect"><div class="pairs">
+<p><label for="units">Pieces checked</label><input id="units" type="number" min="1" value="10" required></p>
+<p><label for="critical">Critical occurrences</label><input id="critical" type="number" min="0" value="0" required></p>
+<p><label for="occ-major">Major occurrences</label><input id="occ-major" type="number" min="0" value="0" required></p>
+<p><label for="occ-minor">Minor occurrences</label><input id="occ-minor" type="number" min="0" value="0" required></p>
+<p><label for="points">Measurement points</label><input id="points" type="number" min="0" value="20" required></p>
+<p><label for="outside">Outside tolerance</label><input id="outside" type="number" min="0" value="3" required></p>
+</div><p><label for="packing">Packing result</label><select id="packing"><option>Not checked</option><option selected>Difference recorded</option><option>Quantities match</option></select></p>
+<p class="quiet">Measurement practice threshold: 10% of points, not garments. Confirm buyer criteria before any real inspection.</p><button class="primary">Review observations</button></form><p id="notice" role="status"></p></section>
+<section id="report" class="card" hidden><h2 id="result-heading" tabindex="-1">Practice inspection report</h2><p id="scope"></p>
+<dl><dt>Sampling plan</dt><dd>Needs review · Sampling plan not verified</dd><dt>Workmanship</dt><dd id="workmanship"></dd><dt>Defect occurrences</dt><dd id="occurrences"></dd><dt>Measurements</dt><dd id="measurement"></dd><dt>Packing</dt><dd id="packing-result"></dd><dt>Release</dt><dd id="release"></dd></dl>
+<button id="print" type="button">Print / Save as PDF</button></section></main><footer>Powered by EGENVA</footer>
+</body></html>
