@@ -122,3 +122,33 @@ At pinned `667ef5b8`, report rows include a Private Contact Register with names,
 
 ### Chess Beast source audit: saved position is not verified replay history
 Pinned `667ef5b8` source trace: file import checks move text shape and length before adding to the vault, not legality from the saved starting position. Replay applies legal matches but falls back to the stored position on the first mismatch and then still displays the same rewind-restored message. A shape-valid and legally replayable history is also not explicitly reconciled against the stored final position. Rewrite gate: validate moves and final position before replacing or evicting any current record; keep verified replay, position-only recovery, and rejected copy distinct. Synthetic checks: legal `e2e4 e7e5` with an inconsistent final position, a shape-valid illegal move, and a valid replay with an active AI search. Recovery must not start AI or the clock without user intent; browsing history must not alter the current match. Source trace only, no match played or live changes.
+
+## Consolidated evidence handoff (Dec 7, Dhaka)
+All 22 destinations now have a baseline observation in this checkpoint. This is coverage, not completion: **0/22 final High Thinking sign-offs**. Use the real per-app project chats, continue from their existing evidence, and archive conclusions privately. Do not treat source-only notes as browser tests or start rewrite code early.
+
+| Order | Deliverable | Next decisive evidence |
+| --- | --- | --- |
+| 1 | T&A | Freeze Plan/Actual/Recovery fields; prove unauthorized recovery and stale PO stay blocked. |
+| 2 | PPM | Replay historical GO with current HOLD through reopen, import, Undo and print. |
+| 3 | AQL | Post active/historical correction; settle independent licensed parity and unsupported cells. |
+| 4 | PO | Check original vs R2, stale factory acknowledgment, and role-specific actual export. |
+| 5 | Packing | Test door/weight/CBM independently and make unknown fit visible. |
+| 6 | Shipment | Test revised-document ACK and separate verified dispatch, receipt and clearance. |
+| 7 | Production Tracker | Reconcile paired transfers and ensure local balance cannot mask mismatch. |
+| 8 | Factory Capacity | Test two requests for the same capacity; distinguish local scenario and shared booking. |
+| 9 | Fabric & Trims | Keep fully allocated but stale BOM under review. |
+| 10 | Sampling & Approval | Distinguish effective date, known-at date and approval after receipt. |
+| 11 | Tech Pack & Spec | Check large printed output coverage and approved-vs-working dimensions. |
+| 12 | Label & Artwork | Check exact approved revision and scan proof, separate from check digit validity. |
+| 13 | Costing | Test common rate units, saleable basis and separate commercial deductions. |
+| 14 | LC & Payment | Test as-of outstanding and explicit documentary due-date conflicts. |
+| 15 | Freight Quote & Booking | Resolve quote expiry zone and independent booking authority. |
+| 16 | Factory & Vendor | Surface conflicting site declarations and distinguish reviewed from available capacity. |
+| 17 | Fabric & Supplier Comparison | Prevent mixed-unit/currency rank in visible and exported comparisons. |
+| 18 | Product Development | Separate backup from shareable board and bind decisions to exact revision. |
+| 19 | Claims & Disputes | Report what was known at cutoff; isolate allegation, agreement and reviewed receipts. |
+| 20 | Buyer CRM | Verify shared exports omit private contact fields; no outreach integration. |
+| 21 | Chess Beast | Verify save import and legal replay; distinguish position-only restore. |
+| 22 | App Centre | Confirm compact guest navigation and return state from actual mobile destinations. |
+
+For final sign-off, record user objective, smallest workflow, input provenance, rules/authority, output, negative cases, dependencies and actual acceptance evidence per report. Owner decisions and independent evidence that cannot be supplied by the demo stay explicit. After every report qualifies, verify the clean rewrite at staging before any live cutover; verify signed-out access boundaries and rollback, never clear legacy storage.
