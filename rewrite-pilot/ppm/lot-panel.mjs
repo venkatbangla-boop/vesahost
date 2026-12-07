@@ -4,14 +4,37 @@ const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:te
 let nextField=0;
 const field=(label,control)=>{const wrap=make('p',''),caption=make('label',label);control.id='lot-field-'+ ++nextField;caption.htmlFor=control.id;wrap.append(caption,control);return wrap;};
 
-export function mountLotPanel(root,basis,getCurrent){
+export function mountLotPanel(root,basis,getCurrent,report){
  const form=document.createElement('form'), rows=document.createElement('div');
  const notice=make('p',''), output=make('div','');
  notice.setAttribute('role','status');output.setAttribute('aria-live','polite');
  const add=make('button','Add lot');add.type='button';
  const run=make('button','Check lots');run.type='submit';run.className='primary';
  const entries=[];
- const reset=()=>{output.replaceChildren();notice.textContent='';};
+
+ const clearPrint=()=>{delete document.body.dataset.printLots;report.hidden=true;report.replaceChildren();};
+ const reset=()=>{output.replaceChildren();notice.textContent='';clearPrint();};
+ const calculate=(active,at)=>reviewLots({basis,active,lots:entries.map(e=>e.read()),at});
+ const printReport=()=>{
+  clearPrint();
+  const active=getCurrent();if(!active)return;
+  const at=new Date().toISOString();
+  try{
+   const result=calculate(active,at);
+   const table=make('table',''),head=table.createTHead().insertRow(),tb=table.createTBody();
+   for(const title of ['Lot','Pieces','Recorded decision','Readiness','Production release']){const th=make('th',title);th.scope='col';head.append(th);}
+   for(const row of result.lots){
+    const tr=tb.insertRow();
+    for(const value of [row.lot,row.quantity,row.recorded,row.readiness,row.release])tr.insertCell().textContent=value;
+   }
+   const unallocated=result.unallocated.reduce((n,r)=>n+r.quantity,0);
+   report.append(make('h1','Practice lot readiness report'),make('p',basis.orderId+' · '+basis.revision+' · '+basis.site),make('p','Reviewed at '+at+' (UTC)'),table,make('p','Unallocated pieces: '+unallocated),make('p','Production authorised: 0 pieces. This is not production approval.'));
+   report.hidden=false;document.body.dataset.printLots='yes';window.print();
+  }catch(error){notice.textContent=error.message;}
+ };
+ window.addEventListener('beforeprint',()=>{if(document.body.dataset.printLots==='yes'&&!getCurrent())clearPrint();});
+ window.addEventListener('afterprint',clearPrint);
+
  const append=()=>{
   if(entries.length>=60)return;
   reset();
@@ -48,10 +71,11 @@ export function mountLotPanel(root,basis,getCurrent){
   event.preventDefault();reset();
   const active=getCurrent();if(!active)return;
   try{
-   const result=reviewLots({basis,active,lots:entries.map(e=>e.read()),at:new Date().toISOString()});
+   const result=calculate(active,new Date().toISOString());
    const list=make('ul','');
    for(const row of result.lots)list.append(make('li',row.lot+' · '+row.quantity+' pieces · Recorded: '+row.recorded+' · Readiness: '+row.readiness+' · '+row.release+(row.reasons.length?' · '+row.reasons.join(' '):'')));
-   output.append(make('h3','Lot results'),list,make('p','Unallocated pieces: '+result.unallocated.reduce((n,r)=>n+r.quantity,0)),make('p','Production authorised: '+result.productionAuthorised+' pieces.'));
+   const print=make('button','Print lot review');print.type='button';print.addEventListener('click',printReport);
+   output.append(make('h3','Lot results'),list,make('p','Unallocated pieces: '+result.unallocated.reduce((n,r)=>n+r.quantity,0)),make('p','Production authorised: '+result.productionAuthorised+' pieces.'),print);
   }catch(error){notice.textContent=error.message;}
  });
  form.append(rows,add,run);root.append(form,notice,output);append();
