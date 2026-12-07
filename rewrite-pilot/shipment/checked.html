@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Shipment draft | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><script type="module" src="checked-screen.mjs"></script></head><body><main>
+<section class="intro"><p><a href="../packing/checked.html">Back to Packing</a></p><h1>Shipment draft</h1><p id="scope">Open Shipment from the current Packing check.</p></section>
+<p id="notice" role="status"></p>
+<form id="entry" class="card" hidden><h2>Dispatch and documents</h2>
+<div class="pairs"><p><label for="dispatched">Pieces reported dispatched</label><input id="dispatched" type="number" min="0" step="1" value="0" required></p><p><label for="invoice">Current invoice revision</label><input id="invoice" required maxlength="40"></p></div>
+<details><summary>Record acknowledgment and cutoffs</summary>
+<div class="pairs"><p><label for="ack-revision">Acknowledged invoice revision</label><input id="ack-revision" maxlength="40"></p><p><label for="ack-reference">Acknowledgment reference</label><input id="ack-reference" maxlength="100"></p>
+<p><label for="gate-in">Gate-in (UTC)</label><input id="gate-in" type="datetime-local"></p><p><label for="gate-by">Gate-in cutoff (UTC)</label><input id="gate-by" type="datetime-local"></p>
+<p><label for="vgm">VGM submitted (UTC)</label><input id="vgm" type="datetime-local"></p><p><label for="vgm-by">VGM cutoff (UTC)</label><input id="vgm-by" type="datetime-local"></p></div>
+<p><label><input id="vgm-accepted" type="checkbox"> VGM acceptance recorded</label></p></details>
+<button class="primary">Review shipment draft</button></form>
+<section id="report" class="card" hidden><h2 id="result-title" tabindex="-1">Practice shipment report</h2><p id="report-scope"></p><dl id="metrics"></dl><p>Reported dispatch is not confirmed departure. This report does not authorise shipment.</p><button id="print" type="button">Print / Save as PDF</button></section>
+</main></body></html>
