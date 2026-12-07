@@ -183,3 +183,7 @@ Started the next clean Packing scope while the first group's public preview rema
 ### 21:06 UTC checkpoint
 
 Checked PO opens the new editable packing page. Two cartons sharing printed label 07 stay distinct; the mixed carton counts once. At 320/390/844/1440 widths, a net-zero variant mismatch remained visible, gross/volume unknown blocked only those measurements, PDF reopened with separate physical carton IDs, and replacing the factory invalidated stale output. Next: save/reopen and workbook import, then evidence-safe handoff. No public changes; earlier linked practice ZIP unchanged.
+
+### 21:16 UTC checkpoint
+
+Packing supports distinct saved browser copies scoped to the exact checked PO and factory, with allowed fields only. Four Chromium widths replayed after reload with mixed carton lines, matching quantities and PDF readback; a replaced PO scope cannot reopen prior copies. Next: quantity/carton XLSX input and tested handoff. No production change.
