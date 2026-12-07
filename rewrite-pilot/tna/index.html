@@ -24,7 +24,19 @@
 <section id="recovery" class="card" hidden><h2>Recovery options</h2><p>Practice comparisons only. Nothing is booked.</p>
 <form id="capacity-whatif"><p><label for="proposed-rate">Trial daily output (pieces)</label><input id="proposed-rate" type="number" min="1" max="999999" required></p><button type="submit">Compare sewing capacity</button></form>
 <p id="capacity-outcome" role="status"></p><button id="save-proposal" type="button" hidden>Save recovery proposal</button><p id="proposal-status" role="status"></p>
-<details><summary>Example freight costs</summary><p>Separate 10,000-piece example, not a freight quote for this PO.</p><button id="compare" type="button">Compare two practice options</button><ul id="options"></ul></details></section>
+<details id="order-freight" hidden><summary>Compare freight for this PO</summary><p id="freight-basis"></p><p>Use the same extra-cost basis for both choices. Enter estimates only, not booking confirmations.</p>
+<form id="freight-compare">
+<fieldset><legend>Split order</legend>
+<label>First shipment pieces<input name="firstPieces" type="number" min="1" step="1" required></label>
+<label>First shipment date<input name="firstDate" type="date" required></label>
+<label>First extra cost (USD)<input name="firstCost" inputmode="decimal" required></label>
+<label>Remaining shipment date<input name="restDate" type="date" required></label>
+<label>Remaining extra cost (USD)<input name="restCost" inputmode="decimal" required></label>
+</fieldset><fieldset><legend>Ship together</legend>
+<label>All pieces shipment date<input name="waitDate" type="date" required></label>
+<label>All pieces extra cost (USD)<input name="waitCost" inputmode="decimal" required></label>
+</fieldset><button class="primary">Compare freight options</button></form><div id="freight-options" role="status"></div></details>
+<details id="example-freight"><summary>Example freight costs</summary><p>Separate 10,000-piece example, not a freight quote for this PO.</p><button id="compare" type="button">Compare two practice options</button><ul id="options"></ul></details></section>
 <section id="cutoffs" class="card" hidden><h2>Shipment cutoff checks</h2><p class="quiet">Practice only. Enter Bangladesh time (UTC+06:00). These checks do not confirm departure.</p>
 <div class="cutoff-grid"><label>Practice booking <input id="cutoff-booking" maxlength="80" required></label><label>Review as of <input id="cutoff-asof" type="datetime-local" required></label></div>
 <form id="cutoff-due-form"><div class="cutoff-grid"><label for="cutoff-due-type">Cutoff to set</label><select id="cutoff-due-type"></select><label for="cutoff-due-time">Deadline</label><input id="cutoff-due-time" type="datetime-local" required></div><button type="submit">Save practice cutoff</button></form>
