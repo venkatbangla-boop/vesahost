@@ -1,4 +1,9 @@
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {execFileSync}=require('node:child_process');
+
 const {chromium}=require('playwright');
 const base=process.env.VESA_BASE_URL;
 const handoff='Open T&A draft';
@@ -40,6 +45,24 @@ async function enter(p,site,entered){
    await panel.getByText(/WHITE-01.*Ready in practice.*Not authorised/).waitFor();
    await panel.getByText(/WHITE-02.*HOLD.*Not authorised/).waitFor();
    await panel.getByText('Production authorised: 0 pieces.').waitFor();
+   const result=panel.getByRole('heading',{name:'Lot results'}).locator('..');
+   if(process.env.VESA_VISUAL_DIR)await result.screenshot({path:path.join(process.env.VESA_VISUAL_DIR,'ppm-lots-'+width+'.png')});
+   await p.evaluate(()=>window.print=()=>window.__lotPrint=true);
+   await get(p,'Print lot review').click();
+   assert.equal(await p.evaluate(()=>window.__lotPrint),true);
+   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vesa-lot-pdf-'));
+   try{
+    const file=path.join(dir,'lot-readiness.pdf');
+    await p.pdf({path:file,format:'A4'});
+    const report=execFileSync('pdftotext',['-layout',file,'-'],{encoding:'utf8'});
+    assert.match(report,/Practice lot readiness report/);
+    assert.match(report,/WHITE-01.*80.*Ready in practice.*Not authorised/);
+    assert.match(report,/WHITE-02.*20.*HOLD.*Not authorised/);
+    assert.match(report,/Production authorised: 0 pieces/);
+    assert.doesNotMatch(report,/Meeting signer reference|Practice meeting minutes|Add lot/);
+    await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+    assert.equal(await p.locator('#lot-print-report').textContent(),'');
+   }finally{fs.rmSync(dir,{recursive:true,force:true});}
    await second.getByLabel('Pieces',{exact:true}).fill('21');
    await get(p,'Check lots').click();
    await panel.getByText(/exceed the checked PO/).waitFor();
