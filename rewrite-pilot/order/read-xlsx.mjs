@@ -51,6 +51,11 @@ export async function readQuantityWorkbook(bytes){
   }
   return cells;
  };
+ const ratioHeading=row=>{
+  const labels=new Set(lookup(row,'c').filter(cell=>!lookup(cell,'f').length).map(cell=>cellValue(cell,strings).trim().toLowerCase()));
+  return ['style','colour','original qty','requested extra','final qty','size ratio'].every(label=>labels.has(label));
+ };
+ if(source.slice(0,2).some(ratioHeading))throw new TypeError('Size order needed. Use a practice sheet with one named size and quantity per row. Keep original and proposed totals separate, and leave out the totals row. Nothing was imported.');
  const meta=readRow(source[0]),metadata=Array.from('ABCDE',key=>cellValue(meta.get(key),strings).trim());
  if(metadata[0]!=='PO'||metadata[2]!=='Revision'||metadata[4]!=='Practice only'||!/^[A-Z0-9-]{1,40}$/.test(metadata[1])||!/^[A-Z0-9-]{1,20}$/.test(metadata[3]))throw new TypeError('Use a workbook marked Practice only, with a PO and revision.');
  const headers=readRow(source[1]),required=['style','colour','size','quantity'],found=new Map();
