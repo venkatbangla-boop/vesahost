@@ -49,6 +49,7 @@ const doc=p=>p.pdf({format:'A4'}).then(b=>execFileSync('pdftotext',['-layout','-
   await review(p,20,20);await p.locator('#status').filter({hasText:/^Sample approved in practice$/}).waitFor();
   await btn(p,'Freeze this report').click();await p.getByText('Frozen report 2',{exact:true}).waitFor();
   if(process.env.VESA_SCREENSHOT_DIR&&[390,1440].includes(width))await p.screenshot({path:process.env.VESA_SCREENSHOT_DIR+'/sampling-linked-'+width+'.png',fullPage:true});
+  assert.equal(await p.getByLabel('Events through (UTC)',{exact:true}).inputValue(),date(20));
   const accepted=await doc(p);assert.match(accepted,/Sample approved in practice/);assert.match(accepted,/No authenticated buyer approval or production release/);assert.doesNotMatch(accepted,/PRIVATE-|Freeze this report/);
   await event(p,'Approval withdrawn',17);await p.getByText(/Sample event saved/).waitFor();
   await review(p,20,20);await p.locator('#status').filter({hasText:/^Approval withdrawn$/}).waitFor();
