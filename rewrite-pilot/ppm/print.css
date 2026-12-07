@@ -2,3 +2,13 @@ label,select{display:block}select{font:inherit;min-height:44px;width:100%;border
 @media print{body[data-print-allowed=yes] main>#result:not([hidden]){display:block!important}}
 
 @media print{#minutes-actions{display:none!important}}
+
+#lot-print-report{display:none}
+@media print{
+ body[data-print-lots=yes] main>#lot-print-report:not([hidden]){display:block!important}
+ body[data-print-lots=yes] main>#result{display:none!important}
+ #lot-print-report table{width:100%;border-collapse:collapse;font-size:10pt}
+ #lot-print-report th,#lot-print-report td{border:1px solid #596574;padding:.35rem;text-align:left;overflow-wrap:anywhere;vertical-align:top}
+ #lot-print-report tr{break-inside:avoid}
+ #lot-print-report thead{display:table-header-group}
+}
