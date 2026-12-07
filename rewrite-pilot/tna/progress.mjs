@@ -65,3 +65,15 @@ export function departureStatus(plan,events){
  if(asOf&&calendarDay(plan.finish)<calendarDay(asOf))return {asOf,state:'Needs update',date:null};
  return {asOf,state:'Estimate only',date:plan.finish};
 }
+
+export function compareCapacityForecast(current,candidate,events) {
+ if(departureStatus(current,events).state!=='Estimate only')throw Error('Update shipment evidence before comparing capacity.');
+ const known=departureStatus(current,events).asOf;
+ const sew=current.tasks.find(task=>task.id==='sew');
+ const started=events.some(event=>sameScope(event.basis,current.basis)&&['sew','finish','inspect','cargo','close','ship'].includes(event.milestone));
+ if(started||!sew?.plannedStart||(known&&calendarDay(sew.plannedStart)<calendarDay(known))){
+  throw Error('Provide remaining sewing quantity and work completed before testing new capacity.');
+ }
+ if(!sameScope(current.basis,candidate.basis)||!candidate.finish)throw Error('Keep the same checked PO and a complete draft.');
+ return {current:current.finish,proposal:candidate.finish,daysGained:calendarDay(current.finish)-calendarDay(candidate.finish)};
+}
