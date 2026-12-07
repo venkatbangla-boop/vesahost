@@ -5,3 +5,5 @@ main,footer{max-width:980px;padding:1rem;margin:auto}main{display:grid;gap:.85re
 @media(min-width:800px){main{grid-template-columns:1fr 1fr;align-items:start}.intro,#report,#notice{grid-column:1/-1}}
 @media(max-width:360px){.brand-name{display:none}main{padding:.75rem}.card{padding:.75rem}}
 @media print{header,footer,main>:not(#report),#print{display:none!important}body{background:white}main{display:block;padding:0}.card{border:none;box-shadow:none}}
+
+@media print{#download-excel{display:none!important}}
