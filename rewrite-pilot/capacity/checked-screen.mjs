@@ -1,3 +1,4 @@
+import {capacityForPlan} from './to-plan.mjs';
 import {transferKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualHandoff} from '../order/manual-handoff.mjs';
 import {capacityDates,checkWeeklyCapacity} from './checked.mjs';
@@ -63,7 +64,7 @@ function render(po,input,version=null,at=null){
  el('report-days').replaceChildren(...result.days.map(d=>{
   const row=node('tr');row.append(...[d.date,format(d.capacity),format(d.allocated),format(d.available)].map(v=>node('td',v)));return row;
  }));
- el('save').hidden=!result.proposalAllowed||!!version;last={input,result};el('report').hidden=false;el('result-title').focus();
+ el('save').hidden=!result.proposalAllowed||!!version;el('open-plan').hidden=!version;last={input,result,version};el('report').hidden=false;el('result-title').focus();
 }
 basis=guard();
 if(basis){
@@ -102,6 +103,12 @@ el('open-saved').addEventListener('click',()=>{
   const copy=openCapacityProposal(localStorage,po,Number(el('saved').value));
   fill(copy.input);dirty=false;el('notice').textContent='';render(po,copy.input,copy.version,copy.at);
  }catch(error){el('notice').textContent=error.message;}
+});
+el('open-plan').addEventListener('click',()=>{
+ const po=guard();if(!po||!last?.version)return;
+ const check=capacityForPlan(localStorage,po,{sourceCheckId:po.sourceCheckId,version:last.version});
+ if(!check.version){el('notice').textContent=check.state;return;}
+ window.location.assign('../tna/?'+new URLSearchParams({capacity:String(last.version),from:po.sourceCheckId}));
 });
 el('print').addEventListener('click',()=>{if(guard()&&!el('report').hidden)window.print();});
 window.addEventListener('beforeprint',guard);
