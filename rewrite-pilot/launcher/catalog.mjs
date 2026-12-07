@@ -17,7 +17,7 @@ const rows=[
  ['supply','Fabric Supplier Compare','துணி சப்ளையர் ஒப்பீடு','product','FC','Compare fabric quotes'],
  ['claims','Claims & Disputes','கோரிக்கைகள்','business','CD','Track claim evidence'],
  ['dev','Product Development','தயாரிப்பு மேம்பாடு','product','PD','Develop a product brief'],
- ['capacity','Factory Capacity','ஃபேக்டரி திறன்','orders','CF','Check weekly capacity'],
+ ['capacity','Factory Capacity','ஃபேக்டரி திறன்','orders','CF','Check weekly capacity','./../capacity/'],
  ['freight','Freight Quote & Booking','சரக்குக் கட்டணம்','shipment','FQ','Compare freight options'],
  ['chess','Chess Beast','செஸ்','other','♞','Play chess'],
 ];
