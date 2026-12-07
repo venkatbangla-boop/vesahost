@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LC &amp; Payment | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="payment.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">LC &amp; payment</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Review open payment balance</h1><p>Practice LC R2 · Invoice INV-2 · USD 5,000</p></section>
+<section class="card"><h2>Review dates and evidence</h2><form id="payment"><div class="pairs">
+<p><label for="asof">Report through</label><input id="asof" type="date" value="2026-10-12" required></p>
+<p><label for="known">Use information known through</label><input id="known" type="date" value="2026-10-20" required></p>
+<p><label for="due">Calculated due date</label><input id="due" type="date" value="2026-10-10"></p>
+<p><label for="events">Evidence type</label><select id="events"><option>Final credit</option><option>Bank advice</option><option>Unmatched currency</option></select></p></div>
+<p class="quiet">Practice bank-stated date: Oct 10. The USD 1,200 event is dated Oct 15 and recorded Oct 16. Nothing is sent to a bank.</p>
+<button class="primary">Review balance</button></form><p id="notice" role="status"></p></section>
+<section class="card" id="report" hidden><h2 id="report-title" tabindex="-1">Practice payment summary</h2><p>Practice LC R2 · INV-2 · USD</p>
+<dl><dt>Report cutoff / Known through</dt><dd id="cutoff"></dd><dt>Face value</dt><dd id="face"></dd><dt>Final credit in report</dt><dd id="credit"></dd><dt>Advice only</dt><dd id="advice"></dd><dt>Open balance</dt><dd id="balance"></dd><dt>Due date status</dt><dd id="due-state"></dd><dt>Evidence</dt><dd id="evidence"></dd></dl>
+<p>No bank or payment action. Practice only.</p><button id="print" type="button">Print / Save as PDF</button></section></main><footer>Powered by EGENVA</footer></body></html>
