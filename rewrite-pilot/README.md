@@ -191,3 +191,7 @@ Packing supports distinct saved browser copies scoped to the exact checked PO an
 ### 21:26 UTC checkpoint
 
 The checked packing screen generates a PO/site/revision-scoped Excel template. Workbook contents preview before opt-in application and cannot replace entries until accepted. Four Chromium widths showed valid mixed-carton import, wrong PO/site and conflicting carton dimensions blocked, template independently reopened by openpyxl, and saved-copy/PDF regression. Next: sheet restrictions and connected shipment evidence. No public change.
+
+### 21:36 UTC checkpoint
+
+Packing Excel import now rejects formulas, hidden sheets/rows and merged cells prior to applying, verified with real openpyxl-edited workbooks at four Chromium widths, including acceptance of clean compressed Excel. New shipment-transfer domain keeps a frozen packing snapshot and denies stale references after replacing a carton with the same totals; mismatches cannot transfer and no authority is carried. Next: integrate Shipment screen and prove document statuses and the PO → Packing → Shipment browser flow. No live changes.
