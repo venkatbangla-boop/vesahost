@@ -1,4 +1,4 @@
-import {publishPackingTransfer} from './shipment-transfer.mjs';
+import {ensurePackingTransfer} from './shipment-transfer.mjs';
 import {packingWorkbook,readPackingWorkbook} from './workbook.mjs';
 import {packingCopies,savePackingCopy,openPackingCopy} from './checked-copies.mjs';
 import {transferKey} from '../order/practice.mjs';
@@ -102,7 +102,7 @@ el('entry').addEventListener('submit',event=>{
   el('gross-weight').textContent=r.payloadState+' · '+r.knownGrossGrams/1000+' kg known';
   el('door-clearance').textContent=r.doorState;
   el('carton-list').replaceChildren(...cartons.map(box=>node('li',box.id+(box.label?' · label '+box.label:'')+' · '+packed.filter(r=>r.cartonId===box.id).reduce((sum,r)=>sum+r.quantity,0)+' pieces')));
-  el("open-shipment").hidden=!out.quantitiesMatch;
+  el("open-shipment").hidden=el("open-inspection").hidden=!out.quantitiesMatch;
   el('report').hidden=false;el('report-title').focus();
  }catch(error){el('notice').textContent=error.message;}
 });
@@ -161,10 +161,12 @@ el('save-packing').addEventListener('click',()=>{
 el('print').addEventListener('click',()=>{if(!el('report').hidden&&scope())window.print();});
 window.addEventListener('beforeprint',scope);
 window.addEventListener('storage',event=>{if(event.key===manualHandoffKey||event.key===null)scope();});
-el('open-shipment').addEventListener('click',()=>{
- const current=scope();if(!current||!reportData||el('report').hidden)return;
- try{
-  const id=publishPackingTransfer(localStorage,{id:crypto.randomUUID(),at:new Date().toISOString(),basis,current,data:reportData});
-  window.location.assign('../shipment/checked.html?packing='+encodeURIComponent(id));
- }catch(error){el('notice').textContent=error.message;}
-});
+for(const [control,page] of [['open-shipment','shipment'],['open-inspection','inspection']]){
+ el(control).addEventListener('click',()=>{
+  const current=scope();if(!current||!reportData||el('report').hidden)return;
+  try{
+   const id=ensurePackingTransfer(localStorage,{id:crypto.randomUUID(),at:new Date().toISOString(),basis,current,data:reportData});
+   window.location.assign('../'+page+'/checked.html?packing='+encodeURIComponent(id));
+  }catch(error){el('notice').textContent=error.message;}
+ });
+}
