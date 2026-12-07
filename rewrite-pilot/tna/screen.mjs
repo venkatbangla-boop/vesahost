@@ -186,7 +186,21 @@ el('compare').addEventListener('click',()=>{
   }));
 });
 
-const cutoffPanel=connectCutoffPanel({getReference:()=>reference,checkScope:currentScope});
+let freightCutoff=null;
+function updateFreightContext(){
+ const output=el('freight-context');
+ const status=forecast?.finish?departureStatus(forecast,events).state:null;
+ const parts=[];
+ if(status==='Needs update')parts.push('The earlier forecast date passed without reported departure. Compare replacements only.');
+ if(freightCutoff){
+  const flagged=freightCutoff.review.rows.filter(r=>/late|passed|Rejected|Conflicting/.test(r.state));
+  if(flagged.length)parts.push('Existing booking '+freightCutoff.booking+': '+flagged.map(r=>r.label+' ('+r.state+')').join('; ')+'. Verify new cutoffs separately.');
+ }
+ output.textContent=parts.join(' ');
+}
+const cutoffPanel=connectCutoffPanel({getReference:()=>reference,checkScope:currentScope,onChange:result=>{
+ freightCutoff=result;updateFreightContext();updateFreight(forecast);
+}});
 const updateFreight=connectFreightCompare({form:el('freight-compare'),output:el('freight-options'),basisLabel:el('freight-basis'),
  getPlan:()=>saved?.kind==='manual-po'&&forecast?.finish&&!el('recovery').hidden&&currentScope()?forecast:null
 });
@@ -211,10 +225,13 @@ function showPlan(plan){
     }
     renderMilestones();
     el('actuals').hidden=!baseline;
-    el('recovery').hidden=departure.state!=='Estimate only';
-    el('order-freight').hidden=saved?.kind!=='manual-po';
-    el('example-freight').hidden=saved?.kind==='manual-po';
-    updateFreight(plan);
+    const manual=saved?.kind==='manual-po', estimate=departure.state==='Estimate only';
+    const compareNew=manual&&(estimate||departure.state==='Needs update');
+    el('recovery').hidden=!estimate&&!compareNew;
+    el('capacity-recovery').hidden=!estimate;
+    el('order-freight').hidden=!compareNew;
+    el('example-freight').hidden=manual||!estimate;
+    updateFreight(plan);updateFreightContext();
 
     el('options').replaceChildren();
     clearProposal();showRecoveries();
