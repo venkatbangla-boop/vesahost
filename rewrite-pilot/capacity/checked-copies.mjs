@@ -1,9 +1,9 @@
 import {checkWeeklyCapacity} from './checked.mjs';
 const area=['orderId','revision','site','sourceCheckId'];
-const key=po=>'vesa.rewrite.capacity.proposals.v1:'+po.sourceCheckId;
+export const capacityProposalsKey=po=>'vesa.rewrite.capacity.proposals.v1:'+po.sourceCheckId;
 const scope=po=>Object.fromEntries(area.map(k=>[k,po[k]]));
 function read(storage,po){
- const list=JSON.parse(storage.getItem(key(po))??'[]');
+ const list=JSON.parse(storage.getItem(capacityProposalsKey(po))??'[]');
  if(!Array.isArray(list)||list.length>100||list.some((r,i)=>r?.version!==i+1||!Number.isFinite(Date.parse(r.at))||area.some(k=>r.po?.[k]!==po[k])))throw Error('Saved capacity proposals do not match this checked PO.');
  return list;
 }
@@ -18,7 +18,7 @@ export function saveCapacityProposal(storage,po,input,at){
  if(!result.proposalAllowed)throw Error('Resolve the capacity gap or missing evidence before saving a proposal.');
  if(list.length>=100)throw Error('This checked PO has reached 100 proposal versions.');
  const r={version:list.length+1,at,po:scope(po),input:permitted};
- storage.setItem(key(po),JSON.stringify([...list,r]));
+ storage.setItem(capacityProposalsKey(po),JSON.stringify([...list,r]));
  return r.version;
 }
 export function openCapacityProposal(storage,po,version){
