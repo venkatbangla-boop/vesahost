@@ -7,7 +7,8 @@
 <p><label for="start">Plan start</label><input id="start" type="date" value="2026-12-07" required></p>
 <p><label for="target">Target shipment date</label><input id="target" type="date" value="2026-12-25" required></p>
 <p><label for="rate">Sewing output (pieces per workday)</label><input id="rate" type="number" min="1" max="999999" value="30"></p>
-<p class="quiet">Practice assumptions: Monday to Friday, no holidays, one sewing line. The dates below are estimates, not factory or carrier commitments.</p>
+<details><summary>Factory working days and closures</summary><div id="factory-days" role="group" aria-label="Factory working days"></div><p><label for="closure">Factory closure date (optional)</label><input id="closure" type="date"></p></details>
+<p class="quiet">Practice estimates for one sewing line. Default: Monday to Friday, no closure entered. Confirm actual factory dates separately.</p>
 <button class="primary">Build draft plan</button></form></section>
 <section id="results" class="card" hidden><h2 id="result-title" tabindex="-1">Draft milestones</h2><p id="status" role="status"></p><ol id="milestones"></ol><p class="quiet">A planned date does not confirm production or shipment.</p><div class="actions"><button id="save-plan" type="button" hidden>Save plan copy</button><button id="preview-plan" type="button" hidden>Preview plan report</button><button id="ppm" type="button" hidden>Review PPM practice</button></div></section>
 <section id="actuals" class="card" hidden>
@@ -21,6 +22,6 @@
 </section>
 <section id="recovery" class="card" hidden><h2>Recovery options</h2><p>Practice comparison only. Neither option is booked.</p><button id="compare" type="button">Compare two practice options</button><ul id="options"></ul></section>
 <section id="plan-history" class="card" hidden><h2>Saved practice plans</h2><ul id="saved-plans"></ul><p class="quiet">Saved for this checked PO in this browser.</p></section>
-<section id="report" class="card" hidden><h2 id="report-heading" tabindex="-1">Practice order plan</h2><p id="report-basis"></p><table><thead><tr><th>Milestone</th><th>Plan</th><th>Forecast</th><th>Reported</th></tr></thead><tbody id="plan-report-rows"></tbody></table><p>Practice only. Dates do not confirm production or shipment.</p><button id="print" type="button">Print / Save as PDF</button></section>
+<section id="report" class="card" hidden><h2 id="report-heading" tabindex="-1">Practice order plan</h2><p id="report-basis"></p><p id="report-calendar"></p><table><thead><tr><th>Milestone</th><th>Plan</th><th>Forecast</th><th>Reported</th></tr></thead><tbody id="plan-report-rows"></tbody></table><p>Practice only. Dates do not confirm production or shipment.</p><button id="print" type="button">Print / Save as PDF</button></section>
 <p id="notice" class="quiet" role="status"></p>
 </main><footer>Powered by EGENVA</footer></body></html>
