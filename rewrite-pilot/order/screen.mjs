@@ -1,3 +1,4 @@
+import {maxBackupBytes,writeCheckedBackup,readCheckedBackup} from './backup.mjs';
 import {compareOrder, compareAcknowledgment, factoryQuantities} from './order.mjs';
 
 import {freezeCheck, reopenCheck, makePlanningReference} from './snapshot.mjs';
@@ -96,6 +97,19 @@ function updateSaved() {
         }catch{el('notice').textContent='This copy could not be opened.';}
       });
       li.append(button);
+      if(copy?.format===2){
+        const download=document.createElement('button');
+        download.type='button';download.textContent='Download saved copy '+(i+1);
+        download.addEventListener('click',()=>{
+          try{
+            const blob=new Blob([writeCheckedBackup(copy)],{type:'application/octet-stream'});
+            const url=URL.createObjectURL(blob),link=document.createElement('a');
+            link.href=url;link.download='practice-po-'+copy.revision+'.vesapo';link.click();
+            setTimeout(()=>URL.revokeObjectURL(url),1000);
+          }catch(error){el('notice').textContent=error.message;}
+        });
+        li.append(' ',download);
+      }
       return li;
     }));
   }catch{el('notice').textContent='Saved copies are unavailable in this browser.';}
@@ -182,4 +196,35 @@ el('apply-import').addEventListener('click',()=>{
   el('quantities').dispatchEvent(new Event('input',{bubbles:true}));
   el('import-status').textContent='Practice quantities applied. Check the order before saving or exporting.';
   el('apply-import').hidden=true;el('m').focus();
+});
+
+let candidateBackup=null, backupRequest=0;
+el('backup-file').addEventListener('change',async()=>{
+ const request=++backupRequest;
+ candidateBackup=null;el('restore-backup').hidden=true;el('backup-status').textContent='';
+ const file=el('backup-file').files[0];el('backup-file').value='';
+ if(!file)return;
+ try{
+  if(file.size>maxBackupBytes)throw Error('This saved copy is too large.');
+  const copy=readCheckedBackup(await file.text());
+  if(request!==backupRequest)return;
+  candidateBackup=copy;
+  el('backup-status').textContent=copy.orderId+' · '+copy.revision+(currentPracticeOrder(localStorage).revision!==copy.revision?' · Historical copy. Cannot print or open in T&A.':' · Ready to restore.');
+  el('restore-backup').hidden=false;
+ }catch(error){if(request===backupRequest)el('backup-status').textContent=error.message;}
+});
+el('restore-backup').addEventListener('click',()=>{
+ if(!candidateBackup)return;
+ try{
+  const list=records(),copy=candidateBackup,existing=list.find(entry=>entry?.id===copy.id);
+  if(existing){
+   if(writeCheckedBackup(existing)!==writeCheckedBackup(copy))throw Error('A different copy with this reference already exists. Nothing was replaced.');
+   el('backup-status').textContent='This copy is already saved.';
+  }else{
+   localStorage.setItem(storeKey,JSON.stringify([...list,copy]));
+   el('backup-status').textContent='Copy restored. Open it from Saved checked copies.';
+   updateSaved();
+  }
+  candidateBackup=null;el('restore-backup').hidden=true;
+ }catch(error){el('backup-status').textContent=error.message;}
 });
