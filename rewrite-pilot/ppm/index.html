@@ -2,6 +2,7 @@
 <link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="print.css"><script type="module" src="screen.mjs"></script></head>
 <body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Pre-production meeting</span></div><span class="badge">Practice only</span></header>
 <main><section class="intro"><p><a href="../launcher/">App Centre</a></p><a href="../tna/">Back to T&amp;A</a><h1>Check production readiness</h1><p id="basis">Open a checked PO and build a complete practice plan first.</p></section>
+<section id="legacy-preview-panel" class="card"><h2>Preview a saved practice copy</h2><p>View basic meeting details without changing the original or importing any approval.</p><label for="legacy-file">Choose saved practice copy</label><input type="file" id="legacy-file" accept=".vesappm"><p id="legacy-message" role="status"></p><dl id="legacy-preview" hidden><dt>PO</dt><dd id="legacy-po"></dd><dt>Style</dt><dd id="legacy-style"></dd><dt>Quantity as saved</dt><dd id="legacy-quantity"></dd><dt>Saved date</dt><dd id="legacy-saved"></dd></dl><button id="legacy-clear" type="button" hidden>Close preview</button></section>
 <section id="work" class="card" hidden><h2>Review prerequisites</h2><form id="meeting">
 <p><label for="recorded">Recorded meeting decision</label><select id="recorded"><option>Not recorded</option><option selected>GO</option><option>HOLD</option></select></p>
 <div id="checks"></div><button class="primary">Review readiness</button></form></section>
