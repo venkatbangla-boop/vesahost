@@ -1,5 +1,6 @@
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualPlanningInputs,resolvePracticeTransfer} from '../order/manual-handoff.mjs';
+import {connectCutoffPanel} from './cutoff-panel.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
 import {addCompletion,compareActuals,compareRecovery,departureStatus,compareCapacityForecast} from './progress.mjs';
 import {makePlanCopy,putPlanCopy,planCopies,validateCopy,reportRows} from './copies.mjs';
@@ -26,7 +27,7 @@ function currentScope(){
   if(!reference)return false;
   try{if(resolvePracticeTransfer(localStorage,saved,currentPracticeOrder(localStorage))?.sourceCheckId===reference.sourceCheckId)return true;}catch{}
   invalidatePpm();
-  for(const id of ['work','results','actuals','recovery','report','plan-history'])el(id).hidden=true;
+  for(const id of ['work','results','actuals','recovery','cutoffs','report','plan-history'])el(id).hidden=true;
   el('start-guide').hidden=false;
   el('notice').textContent=saved?.kind==='manual-po'?'This plan uses an earlier checked PO. Recheck the current PO before planning.':'This plan uses an earlier PO revision. Recheck the current PO before planning.';
   return false;
@@ -155,9 +156,12 @@ el('compare').addEventListener('click',()=>{
   }));
 });
 
+const cutoffPanel=connectCutoffPanel({getReference:()=>reference,checkScope:currentScope});
+
 function showPlan(plan){
     invalidatePpm();
     forecast=plan;
+    el('cutoffs').hidden=!plan.finish;
     el('results').hidden=false;
     const departure=departureStatus(plan,events);
     el('status').textContent=departure.state==='Needs update'?'Departure needs an update. No departure reported as of '+departure.asOf+'.':departure.state==='Reported, not verified'?'Departure reported '+departure.date+' · Not verified':plan.finish?(plan.basedOnReported?'Forecast finish: ':'Planned finish: ')+plan.finish+(plan.calendarDaysLate?' · '+plan.calendarDaysLate+' calendar days after target':' · Within target'):'Finish not available. Add a sewing output rate.';
@@ -237,6 +241,7 @@ el('preview-plan').addEventListener('click',()=>{
     }
     return tr;
   }));
+  cutoffPanel.fillReport();
   el('report').hidden=false;el('report-heading').focus();
 });
 el('print').addEventListener('click',()=>{if(!el('report').hidden&&currentScope())window.print();});
