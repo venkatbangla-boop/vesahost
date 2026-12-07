@@ -1,10 +1,10 @@
-import {practiceOrder,transferKey} from '../order/practice.mjs';
+import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
 import {addCompletion,compareActuals,compareRecovery} from './progress.mjs';
 import {makePlanCopy,putPlanCopy,planCopies,validateCopy,reportRows} from './copies.mjs';
 const el=id=>document.getElementById(id);
-const active=practiceOrder();
+const active=currentPracticeOrder(localStorage);
 const ppmKey='vesa.rewrite.practice.ppm-reference.v1';
 const invalidatePpm=()=>{try{sessionStorage.removeItem(ppmKey);}catch{}};
 let saved=null, reference=null, baseline=null, forecast=null, events=[];
@@ -23,6 +23,16 @@ try{
   }
 }catch{el('notice').textContent='Could not open the PO reference. Return to the purchase order.';}
 
+function currentScope(){
+  if(!reference)return false;
+  if(currentPracticeOrder(localStorage).revision===reference.revision)return true;
+  invalidatePpm();
+  for(const id of ['work','results','actuals','recovery','report','plan-history'])el(id).hidden=true;
+  el('notice').textContent='This plan uses an earlier PO revision. Recheck the current PO before planning.';
+  return false;
+}
+window.addEventListener('storage',event=>{if(event.key===revisionKey)currentScope();});
+window.addEventListener('beforeprint',currentScope);
 function milestones(pieces,rate){
   const task=(id,label,days,...after)=>({id,label,days,after});
   return [task('procure','Book fabric and trims',2),task('pre','Prepare samples',2),
@@ -35,7 +45,7 @@ function milestones(pieces,rate){
 }
 el('plan').addEventListener('submit',event=>{
   event.preventDefault();
-  if(!reference)return;
+  if(!currentScope())return;
   invalidatePpm();
   try{
     const rate=el('rate').value===''?null:el('rate').valueAsNumber;
@@ -63,7 +73,7 @@ function renderMilestones(){
 }
 el('completion').addEventListener('submit',event=>{
   event.preventDefault();
-  if(!baseline)return;
+  if(!baseline||!currentScope())return;
   try{
     const entry={milestone:el('milestone').value,actual:el('actual-date').value,known:el('known-date').value,source:el('source-note').value};
     events=addCompletion(baseline,events,entry);
@@ -73,7 +83,7 @@ el('completion').addEventListener('submit',event=>{
   }catch(error){el('actual-note').textContent=error.message;}
 });
 el('compare').addEventListener('click',()=>{
-  if(!forecast?.finish)return;
+  if(!forecast?.finish||!currentScope())return;
   const date=(base,offset)=>{const value=new Date(base+'T00:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10);};
   const total=forecast.basis.rows.reduce((sum,row)=>sum+row.quantity,0);
   if(total<2)return;
@@ -108,7 +118,7 @@ function showPlan(plan){
     el('options').replaceChildren();
     el('ppm').hidden=!plan.finish;
     el('ppm').onclick=()=>{
-      if(!plan.finish)return;
+      if(!plan.finish||!currentScope())return;
       try{
         const {orderId,revision,site,sourceCheckId,practice}=plan.basis;
         sessionStorage.setItem(ppmKey,JSON.stringify({orderId,revision,site,sourceCheckId,practice,quantity:plan.basis.rows.reduce((sum,row)=>sum+row.quantity,0)}));
@@ -139,7 +149,7 @@ function showCopies(){
   }catch{el('notice').textContent='Saved plans are unavailable.';}
 }
 el('save-plan').addEventListener('click',()=>{
-  if(el('results').hidden||!forecast?.finish)return;
+  if(el('results').hidden||!forecast?.finish||!currentScope())return;
   try{
     const readings=Object.fromEntries(['start','target','rate'].map(key=>[key,el(key).value]));
     putPlanCopy(localStorage,makePlanCopy({id:crypto.randomUUID(),at:new Date().toISOString(),baseline,forecast,events,readings}));
@@ -147,7 +157,7 @@ el('save-plan').addEventListener('click',()=>{
   }catch(error){el('notice').textContent=error.message;}
 });
 el('preview-plan').addEventListener('click',()=>{
-  if(el('results').hidden||!forecast?.finish)return;
+  if(el('results').hidden||!forecast?.finish||!currentScope())return;
   el('report-basis').textContent=el('basis').textContent;
   el('plan-report-rows').replaceChildren(...reportRows(baseline,forecast,events).map(row=>{
     const tr=document.createElement('tr');
@@ -158,5 +168,5 @@ el('preview-plan').addEventListener('click',()=>{
   }));
   el('report').hidden=false;el('report-heading').focus();
 });
-el('print').addEventListener('click',()=>{if(!el('report').hidden)window.print();});
+el('print').addEventListener('click',()=>{if(!el('report').hidden&&currentScope())window.print();});
 showCopies();
