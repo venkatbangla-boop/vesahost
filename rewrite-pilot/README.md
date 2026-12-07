@@ -153,3 +153,7 @@ Lot readiness now prints a separate practice report and clears its output after 
 ### 19:46 UTC checkpoint
 
 Practice lot reviews now save as separate browser copies bound to the checked PO/site/revision. Reopening recomputes readiness, including expired conditions that remain HOLD. Four Chromium widths passed save/reload/reopen, second-site invalidation and A4 PDF regression. Multi-variant lots, expanded regression and hosted acceptance remain open. No live change.
+
+### 19:56 UTC checkpoint
+
+A practice lot can now contain multiple checked style/colour/size lines. Four Chromium widths passed duplicate rejection, remove/re-add, separate held lot, exact quantities reopened after reload, and A4 text readback with individual sizes and no permission to produce. Next: linked-group regression and isolated hosted acceptance. No live change.
