@@ -22,11 +22,20 @@ const policy=String.raw`
   files['/'+file]=bytes.toString();
  }
  assert.equal(files['/service-worker.js'].split(marker).length,2);
- const proposal=files['/service-worker.js'].replace(marker,marker+policy);
+ const candidateWorker=process.env.VESA_CANDIDATE_WORKER;
+ const proposal=candidateWorker?await readFile(candidateWorker,'utf8'):files['/service-worker.js'].replace(marker,marker+policy);
  let upgraded=false,state='V1';
- const server=http.createServer((req,res)=>{
+ const server=http.createServer(async(req,res)=>{
   const p=new URL(req.url,'http://127.0.0.1').pathname;
-  if(p.startsWith('/rewrite-pilot/')){
+  if(p.startsWith('/rewrite-pilot/')&&p!=='/rewrite-pilot/probe/'){
+   const name=p.slice('/rewrite-pilot/'.length)+(p.endsWith('/')?'index.html':'');
+   const mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css'}[path.extname(name)];
+   try{
+    const body=await readFile(path.resolve(__dirname,'..',name));
+    res.writeHead(200,{'Content-Type':mime??'application/octet-stream','Cache-Control':'no-store'});res.end(body);return;
+   }catch{res.writeHead(404);res.end();return;}
+  }
+  if(p==='/rewrite-pilot/probe/'){
    res.writeHead(state==='retired'?410:200,{'Content-Type':'text/html','Cache-Control':'no-store'});
    res.end('<h1>'+ (state==='retired'?'Preview retired':'Candidate '+state) +'</h1>');return;
   }
@@ -40,7 +49,7 @@ const policy=String.raw`
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
  try{
   const ctx=await browser.newContext({viewport:{width:390,height:900}}), page=await ctx.newPage();
-  const candidate=origin+'/rewrite-pilot/tna/';
+  const candidate=origin+'/rewrite-pilot/probe/';
   const register=scope=>page.evaluate(async scope=>{
    const r=await navigator.serviceWorker.register(scope+'service-worker.js',{scope,updateViaCache:'none'});
    if(!r.active)await new Promise((resolve,reject)=>{
@@ -76,6 +85,15 @@ const policy=String.raw`
   assert.equal((await page.goto(candidate)).status(),410);
   await page.getByRole('heading',{name:'Preview retired'}).waitFor();
   state='V2';await page.reload();await page.getByRole('heading',{name:'Candidate V2'}).waitFor();
+  await page.goto(origin+'/rewrite-pilot/ppm/');
+  await page.getByRole('heading',{name:'Check production readiness'}).waitFor();
+  await page.getByRole('link',{name:'Open Purchase Order',exact:true}).click();
+  await page.getByRole('heading',{name:'Check a purchase order'}).waitFor();
+  for(const size of ['M','L'])await page.getByLabel('Factory quantity for size '+size).fill('30');
+  for(const name of ['Check order','Save checked copy','Open T&A draft','Build draft plan','Review PPM practice','Review readiness'])await page.getByRole('button',{name,exact:true}).click();
+  await page.getByRole('heading',{name:'Practice meeting minutes'}).waitFor();
+  assert.equal(await page.locator('#release').textContent(),'Not authorised');
+  await page.goto(candidate);
   await ctx.setOffline(true);
   assert.equal((await page.reload()).status(),503);
   await page.getByText('Practice preview unavailable offline.').waitFor();
