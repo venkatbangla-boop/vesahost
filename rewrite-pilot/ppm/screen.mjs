@@ -41,7 +41,7 @@ window.addEventListener('beforeprint',currentScope);
 if(basis&&transfer?.kind==='manual-po'&&active.rows.length){
  const openBasis={...basis,rows:active.rows.filter(row=>row.quantity>0)};
  if(openBasis.rows.length){
-  mountLotPanel(el('lot-panel'),openBasis,()=>currentScope()?{...active,rows:openBasis.rows}:null);
+  mountLotPanel(el('lot-panel'),openBasis,()=>currentScope()?{...active,rows:openBasis.rows}:null,el('lot-print-report'));
   el('lot-review').hidden=false;
  }
 }
