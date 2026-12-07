@@ -1,5 +1,13 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: shipment inspection context (Dec 7, 22:29 UTC)
+
+- The current Shipment report uses only saved local carton observations for the exact current packing snapshot and cartons outside hold. A Navy observation with findings is excluded when that physical carton is held, even though Maroon shares the printed label 07. Another tab records three checked pieces in Maroon; unsaved Shipment review is invalidated and requires review again. A reopened saved draft still shows zero from its frozen earlier evidence sequence.
+- Only aggregate coverage and finding status enter the recipient PDF; no physical inspection-carton identities or private document references. No authorised release, verified departure, authenticated buyer disposition, carrier or customs authority. No confirmed actual orders.
+- 14 targeted domain tests passed. Chromium at 320×820, 390×870, 844×390 and 1440×900 passed linked Packing Excel, Inspection and Shipment save/reopen and real PDF readback. Screenshots reviewed at 390 and 1440. Separate-origin isolation covered nine entry points and 61 runtime hashes; no service worker or external requests. Tested browser, not a physical handset.
+- Private rehearsal ZIP: VESA-Linked-Practice-Suite-20261208.zip (SHA-256 8814e4e41505347eeb54bb226510d18809c6b90167fcc0add62ffda5df399ea5). Six practice flows; not an approved hosted preview or a production release.
+- Next staged group: versioned Factory Capacity proposals feeding T&A and same-PO Production Tracker movement reconciliation. Keep proposals, locally recorded output and actual factory commitments separate.
+
 ### Latest checkpoint: Packing → carton inspection practice (Dec 7, 22:20 UTC)
 
 - Current checked PO and the same immutable physical carton snapshot feed both Inspection and Shipment. Unchanged physical cartons and quantities retain the snapshot when navigation only changes input row IDs/order. Replacing one carton at the same totals invalidates the old saved report in both routes.
