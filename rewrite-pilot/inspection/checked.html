@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Carton inspection practice | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><link rel="stylesheet" href="checked.css"><script type="module" src="checked-screen.mjs"></script></head><body>
+<main class="inspection-desk"><section class="intro"><p><a href="../packing/checked.html">Back to Packing</a></p><h1>Carton inspection practice</h1><p id="scope">Open Inspection from a current Packing check.</p><p class="state">Sampling plan not verified. Manual practice only.</p></section>
+<p id="notice" role="status"></p>
+<section id="work" class="card" hidden><h2>Record one physical carton</h2>
+<div id="history" class="actions" hidden><label for="saved">Saved carton observations</label><select id="saved"></select><button id="open-saved" type="button">Open saved observation</button></div>
+<form id="form"><p><label for="carton">Physical carton</label><select id="carton" required></select></p>
+<div id="entry" hidden><div id="variants"></div><p><label for="defective">Pieces with one or more defects</label><input id="defective" type="number" min="0" value="0" required></p>
+<details><summary>Defects, measurements and packing</summary>
+<div class="pairs"><p><label for="critical">Critical defects</label><input id="critical" type="number" min="0" value="0" required></p><p><label for="major">Major defects</label><input id="major" type="number" min="0" value="0" required></p><p><label for="minor">Minor defects</label><input id="minor" type="number" min="0" value="0" required></p><p><label for="points">Measurement points checked</label><input id="points" type="number" min="0" value="0" required></p><p><label for="outside">Points outside tolerance</label><input id="outside" type="number" min="0" value="0" required></p><p><label for="packing">Packing observation</label><select id="packing"><option>Not checked</option><option>Difference recorded</option><option>Quantities match</option></select></p></div>
+</details><button class="primary">Review carton observation</button></div></form></section>
+<section id="report" class="card" hidden><h2 tabindex="-1" id="result-title">Practice observation</h2><p id="report-scope"></p><p id="report-version"></p><dl id="metrics"></dl><ul id="report-variants"></ul>
+<p>Not a lot pass, buyer approval or shipment release.</p>
+<div class="actions"><button type="button" id="save">Save opened carton</button><button type="button" id="print">Print / Save as PDF</button></div></section>
+</main></body></html>
