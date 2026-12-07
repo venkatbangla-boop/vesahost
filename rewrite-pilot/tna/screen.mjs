@@ -1,5 +1,5 @@
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
-import {makePlanningReference} from '../order/snapshot.mjs';
+import {manualHandoffKey,readManualPlanningInputs,resolvePracticeTransfer} from '../order/manual-handoff.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
 import {addCompletion,compareActuals,compareRecovery,departureStatus,compareCapacityForecast} from './progress.mjs';
 import {makePlanCopy,putPlanCopy,planCopies,validateCopy,reportRows} from './copies.mjs';
@@ -12,9 +12,8 @@ invalidatePpm();
 try{
   const candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');
   if(candidate){
-    const outcome=makePlanningReference(candidate,active);
-    reference=outcome.reference;
-    if(!reference)el('notice').textContent=outcome.state+'. Return to the purchase order to check the current revision.';
+    reference=resolvePracticeTransfer(localStorage,candidate,active);
+    if(!reference)el('notice').textContent='Out of date. Return to the purchase order to check the current revision.';
     else{
       saved=candidate;
       el('basis').textContent=reference.orderId+' · '+reference.revision+' · '+reference.site+' · '+reference.rows.reduce((sum,row)=>sum+row.quantity,0)+' pieces';
@@ -25,14 +24,14 @@ try{
 
 function currentScope(){
   if(!reference)return false;
-  if(currentPracticeOrder(localStorage).revision===reference.revision)return true;
+  try{if(resolvePracticeTransfer(localStorage,saved,currentPracticeOrder(localStorage))?.sourceCheckId===reference.sourceCheckId)return true;}catch{}
   invalidatePpm();
   for(const id of ['work','results','actuals','recovery','report','plan-history'])el(id).hidden=true;
   el('start-guide').hidden=false;
-  el('notice').textContent='This plan uses an earlier PO revision. Recheck the current PO before planning.';
+  el('notice').textContent=saved?.kind==='manual-po'?'This plan uses an earlier checked PO. Recheck the current PO before planning.':'This plan uses an earlier PO revision. Recheck the current PO before planning.';
   return false;
 }
-window.addEventListener('storage',event=>{if(event.key===revisionKey)currentScope();});
+window.addEventListener('storage',event=>{if(event.key===revisionKey||event.key===manualHandoffKey||event.key===null)currentScope();});
 window.addEventListener('beforeprint',currentScope);
 const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const defaultDays=[1,2,3,4,5];
@@ -63,7 +62,9 @@ function milestones(pieces,rate){
 function recalculate(eventsForActuals,rate=el('rate').value===''?null:el('rate').valueAsNumber){
   const known=eventsForActuals.reduce((last,event)=>event.known>last?event.known:last,'0001-01-01');
   const reported=baseline?Object.fromEntries(compareActuals(baseline,eventsForActuals,{asOf:known}).filter(task=>task.actual).map(task=>[task.id,task.actual.actual])):{};
-  return buildDraftPlan({saved,active,start:el('start').value,shipTarget:el('target').value,
+  const input=saved?.kind==='manual-po'?readManualPlanningInputs(localStorage,saved.sourceCheckId):{saved,active};
+  if(!input)throw Error('This plan uses an earlier checked PO. Recheck the current PO before planning.');
+  return buildDraftPlan({saved:input.saved,active:input.active,start:el('start').value,shipTarget:el('target').value,
     weekdays:dayControls.flatMap((entry,index)=>entry.checked?[index]:[]),holidays:el('closure').value?[el('closure').value]:[],
     steps:milestones(reference.rows.reduce((sum,row)=>sum+row.quantity,0),rate),reported});
 }
