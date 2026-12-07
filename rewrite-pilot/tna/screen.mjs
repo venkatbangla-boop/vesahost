@@ -18,7 +18,7 @@ try{
     else{
       saved=candidate;
       el('basis').textContent=reference.orderId+' · '+reference.revision+' · '+reference.site+' · '+reference.rows.reduce((sum,row)=>sum+row.quantity,0)+' pieces';
-      el('work').hidden=false;
+      el('work').hidden=false;el('start-guide').hidden=true;
     }
   }
 }catch{el('notice').textContent='Could not open the PO reference. Return to the purchase order.';}
@@ -28,6 +28,7 @@ function currentScope(){
   if(currentPracticeOrder(localStorage).revision===reference.revision)return true;
   invalidatePpm();
   for(const id of ['work','results','actuals','recovery','report','plan-history'])el(id).hidden=true;
+  el('start-guide').hidden=false;
   el('notice').textContent='This plan uses an earlier PO revision. Recheck the current PO before planning.';
   return false;
 }
