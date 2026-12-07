@@ -145,3 +145,7 @@ PPM lot-level practice domain rules are now staged. Three tests pass: 800 allowe
 ### 19:26 UTC checkpoint
 
 PPM manual PO handoff now includes an independent lot readiness practice panel. Chromium at 320, 390, 844 landscape and 1440 confirmed separate ready/held lots, excess allocation rejection, removal, unallocated quantities and stale-site blocking. Domain tests cover 799/800/801 and no release. Separate lot PDF, persistent copies and multi-variant lot entry are not complete. Not live.
+
+### 19:36 UTC checkpoint
+
+Lot readiness now prints a separate practice report and clears its output after printing. Chromium at 320, 390, 844 landscape and 1440 reopened A4 PDFs with distinct ready and held rows, zero production authorisation, and no meeting-screen controls. Visually checked the results at 320 and 1440. No public changes. Next: persisted lot copies, multi-variant lots and hosted acceptance.
