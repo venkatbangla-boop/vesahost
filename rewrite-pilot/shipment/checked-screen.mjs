@@ -1,3 +1,5 @@
+import {inspectionContext} from './inspection-context.mjs';
+import {inspectionJournalKey} from '../inspection/carton-journal.mjs';
 import {transferKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualHandoff} from '../order/manual-handoff.mjs';
 import {packingTransferPointer,readPackingTransfer} from '../packing/shipment-transfer.mjs';
@@ -7,7 +9,7 @@ import {shipmentDraftVersions,saveShipmentDraft,openShipmentDraft} from './draft
 const el=id=>document.getElementById(id);
 const node=(tag,value='')=>Object.assign(document.createElement(tag),{textContent:String(value)});
 const id=new URLSearchParams(location.search).get('packing');
-let dirty=false,last=null,documentEvidence=null,displayedPackingId=null,ackHeldIds=[];
+let dirty=false,last=null,documentEvidence=null,displayedPackingId=null,ackHeldIds=[],savePending=false;
 const docInputs={};
 for(const [key,label] of Object.entries(evidenceKinds)){
  const row=node('p'),title=node('label',label+' reference'),input=node('input');
@@ -63,13 +65,17 @@ function inputs(pack){
   ack:{invoiceRevision:el('ack-revision').value.trim(),reference:el('ack-reference').value,packingId:pack.id,heldIds:ackHeldIds},
   gateIn:date('gate-in'),gateCutoff:date('gate-by'),vgm:date('vgm'),vgmCutoff:date('vgm-by'),vgmAccepted:el('vgm-accepted').checked};
 }
-function render(pack,input){
+function render(pack,input,version=null){
  const result=reviewCheckedShipment(pack,input);
- const entries=[['Packed pieces',result.packed],['Physical cartons',result.cartons],['Pieces in held cartons',result.heldPieces],['Pieces outside held cartons',result.availableForReportedDispatch],['Reported dispatched',result.reportedDispatched],['Not reported dispatched',result.notReportedDispatched],['Confirmed departed pieces','Not verified'],['Balance after confirmed departure','Not verified'],['Invoice '+input.invoiceRevision,result.invoiceStatus],['Gate-in',result.gateIn],['VGM',result.vgm],['Loading measurements',pack.measurementState],...Object.entries(result.documents).map(([key,value])=>[evidenceKinds[key],value]),['Customs',result.customs],['Departure',result.departure],['Release',result.release]];
+ const observations=inspectionContext(localStorage,pack,input.heldIds,version?input.inspectionSequence:null);
+ const coverage=observations.cartonsOutsideHold===0?'No cartons outside hold':observations.cartonsObserved+' of '+observations.cartonsOutsideHold+' cartons · '+observations.piecesObserved+' pieces observed (practice)';
+ const findings=observations.cartonsObserved===0?'No in-scope observation':observations.observationsWithFindings?'Findings recorded · requires review':'No findings recorded in checked pieces';
+ el('report-version').textContent=version?'Saved draft '+version+' · inspection context as saved':'';
+ const entries=[['Packed pieces',result.packed],['Physical cartons',result.cartons],['Pieces in held cartons',result.heldPieces],['Pieces outside held cartons',result.availableForReportedDispatch],['Reported dispatched',result.reportedDispatched],['Not reported dispatched',result.notReportedDispatched],['Confirmed departed pieces','Not verified'],['Balance after confirmed departure','Not verified'],['Invoice '+input.invoiceRevision,result.invoiceStatus],['Gate-in',result.gateIn],['VGM',result.vgm],['Loading measurements',pack.measurementState],['Inspection coverage outside holds',coverage],['Practice inspection findings',findings],...Object.entries(result.documents).map(([key,value])=>[evidenceKinds[key],value]),['Customs',result.customs],['Departure',result.departure],['Release',result.release]];
  el('metrics').replaceChildren(...entries.map(([key,value])=>{const group=node('div');group.append(node('dt',key),node('dd',value));return group;}));
  el('report-scope').textContent=el('scope').textContent;
  el('headline').textContent=result.vgm==='Late'?'VGM missed its cutoff. Departure not verified.':result.gateIn==='Late'?'Gate-in missed its cutoff. Departure not verified.':'Departure not verified.';
- last={packId:pack.id,input};el('report').hidden=false;el('result-title').focus();
+ last={packId:pack.id,input:{...input,inspectionSequence:observations.sequence},version};el('report').hidden=false;el('result-title').focus();
 }
 el('entry').addEventListener('input',event=>{
  if(event.target===el('draft-version'))return;
@@ -98,12 +104,18 @@ el('record-docs').addEventListener('click',()=>{
   }else el('doc-message').textContent=error.message;
  }
 });
-el('save-draft').addEventListener('click',()=>{
- const pack=load();if(!pack||last?.packId!==pack.id)return;
+el('save-draft').addEventListener('click',async()=>{
+ if(savePending||!last)return;
+ savePending=true;const pending=last;
  try{
-  const saved=saveShipmentDraft(localStorage,pack,last.input,new Date().toISOString());
-  dirty=false;listSaved(pack);el('draft-version').value=saved;el('notice').textContent='Draft '+saved+' saved in this browser.';
+  if(!navigator.locks)throw Error('Use a browser that can safely save versions of this draft.');
+  await navigator.locks.request('vesa-shipment-'+id,()=>{
+   const pack=load();if(!pack||last!==pending||!printable())return;
+   const saved=saveShipmentDraft(localStorage,pack,pending.input,new Date().toISOString());
+   dirty=false;listSaved(pack);el('draft-version').value=saved;render(pack,pending.input,saved);el('notice').textContent='Draft '+saved+' saved in this browser.';
+  });
  }catch(error){el('notice').textContent=error.message;}
+ finally{savePending=false;}
 });
 el('open-draft').addEventListener('click',()=>{
  const pack=load();if(!pack||!el('draft-version').value)return;
@@ -121,10 +133,23 @@ el('open-draft').addEventListener('click',()=>{
   documentEvidence=input.evidence??null;
   for(const [key,field] of Object.entries(docInputs))field.value=documentEvidence?.records?.[key]??'';
   el('doc-message').textContent='';
-  dirty=false;render(pack,input);el('notice').textContent='Draft '+version+' reopened and checked against the current packing reference.';
+  dirty=false;render(pack,input,version);el('notice').textContent='Draft '+version+' reopened and checked against the current packing reference.';
  }catch(error){el('notice').textContent=error.message;}
 });
-el('print').addEventListener('click',()=>{if(!el('report').hidden&&load())window.print();});
-window.addEventListener('beforeprint',load);
-window.addEventListener('storage',event=>{if([manualHandoffKey,packingTransferPointer,null].includes(event.key))listSaved(load());});
+function printable(){
+ const pack=load();if(!pack||!last||el('report').hidden)return false;
+ try{
+  const check=inspectionContext(localStorage,pack,last.input.heldIds,last.version?last.input.inspectionSequence:null);
+  if(check.sequence===last.input.inspectionSequence)return true;
+  throw Error('Carton observations changed. Review the shipment draft again.');
+ }catch(error){last=null;el('report').hidden=true;el('notice').textContent=error.message;return false;}
+}
+el('print').addEventListener('click',()=>{if(printable())window.print();});
+window.addEventListener('beforeprint',()=>{if(!printable())el('report').hidden=true;});
+window.addEventListener('storage',event=>{
+ if([manualHandoffKey,packingTransferPointer,null].includes(event.key))listSaved(load());
+ if(event.key===inspectionJournalKey(id)&&last&&!last.version){
+  last=null;el('report').hidden=true;el('notice').textContent='Carton observations changed. Review the shipment draft again.';
+ }
+});
 window.addEventListener('pageshow',()=>listSaved(load()));
