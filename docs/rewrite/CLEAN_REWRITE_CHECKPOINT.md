@@ -12,6 +12,13 @@ All 22 baseline reviews and 22 private High Thinking research records are comple
 
 No rewrite implementation can start before the 22 blueprints meet the sign-off gate. A verified rule or an existing record format can be specified and preserved without reusing its implementation. Don't infer any approval, access permission, inspection pass, or actual departure from a screen label.
 
+### What counts as signed off
+Track three separate states per app: **design signed off**, **staged tests passed**, and **verified live**. A research archive, a passing legacy test, or a screenshot advances none of these by itself.
+
+- **Design sign-off (before new code):** record the intended user, the shortest input-to-result path, calculation rules and allowed defaults, exact evidence for every approval claim, the allowed fields per report audience, and how to preserve and reopen old records. List open design decisions separately. For an unavailable external capability, the contract may explicitly require withholding the affected result; it must not promise that capability or count it as verified. AQL fallback choice is pending.
+- **Staged tests (after sign-off):** from the verified production tip, use synthetic fixtures to run actual mobile and desktop journeys, reopen the generated files as their intended recipient, restore a copied legacy record without modifying the original, and test the rejected/stale/expired cases. Keep test failures visible with their affected path. A passing screen alone does not release an app.
+- **Verified live:** release only an app or a linked group whose required tests pass, preserve the rollback target, and verify the deployed version and the main user journey. A public demo must not record or imply real approval, booking, clearance, or message delivery.
+
 ### Branch continuity
 Checked `main` against the pinned production baseline `667ef5b8`: identical. This research branch forked at backup `0d446ef` and its comparison to current main reports one missing production commit, with only this checkpoint changed on the research side. Keep the old backup untouched. After design sign-off, prepare staging from the then-current verified production tip and transfer the approved research contract separately. Do not cut over from the older docs branch or regress the already-released direct-entry route.
 
