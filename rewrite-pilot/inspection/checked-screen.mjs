@@ -2,7 +2,7 @@ import {transferKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualHandoff} from '../order/manual-handoff.mjs';
 import {packingTransferPointer,readPackingTransfer} from '../packing/shipment-transfer.mjs';
 import {cartonsFor,inspectCheckedCarton} from './checked.mjs';
-import {inspectionHistory,saveCartonObservation} from './carton-journal.mjs';
+import {inspectionHistory,saveCartonObservation,inspectionJournalKey} from './carton-journal.mjs';
 const el=id=>document.getElementById(id);
 const node=(tag,value='')=>Object.assign(document.createElement(tag),{textContent:String(value)});
 const id=new URLSearchParams(location.search).get('packing'),num=id=>el(id).valueAsNumber;
@@ -96,5 +96,5 @@ el('open-saved').addEventListener('click',()=>{
 });
 el('print').addEventListener('click',()=>{if(load()&&!el('print').hidden&&!el('report').hidden)window.print();});
 window.addEventListener('beforeprint',()=>{load();if(el('print').hidden)el('report').hidden=true;});
-window.addEventListener('storage',e=>{if([manualHandoffKey,packingTransferPointer,null,'vesa.rewrite.inspection.opened-cartons.v1:'+id].includes(e.key))populate();});
+window.addEventListener('storage',e=>{if([manualHandoffKey,packingTransferPointer,null,inspectionJournalKey(id)].includes(e.key))populate();});
 window.addEventListener('pageshow',populate);
