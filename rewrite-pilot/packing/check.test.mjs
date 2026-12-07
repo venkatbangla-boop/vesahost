@@ -24,3 +24,14 @@ test('same printed code can represent different boxes; duplicate physical IDs bl
  assert.throws(()=>checkPacking({...data,packed,cartons:[cartons[0],{...cartons[1],id:' NAVY-0 '}]}),/Duplicate physical carton/);
  assert.throws(()=>checkPacking({...data,packed:[packed[0],{...packed[1],lineId:'one'}],cartons}),/Duplicate packing line/);
 });
+test('missing dimensions only block affected measurements and cannot hide definite failure',()=>{
+ const w=boxes.map((box,i)=>i===6?{...box,lengthMm:null}:box);
+ let c=checkPacking({...data,cartons:w});
+ assert.equal(c.volumeM3,null);assert.equal(c.volumeFits,null);assert.equal(c.knownVolumeM3,.432);
+ assert.equal(c.doorState,'Upright door sizes pass');
+ c=checkPacking({...data,cartons:w,door:{...data.door,widthMm:390}});
+ assert.equal(c.doorState,'Does not fit upright');assert.equal(c.doorFailures.length,6);assert.equal(c.doorUnknown.length,1);
+ c=checkPacking({...data,cartons:boxes.map(box=>({...box,heightMm:null}))});
+ assert.equal(c.doorState,'Door clearance unknown');assert.equal(c.physicalCount,7);
+ assert.equal(c.payloadState,'Unknown');
+});
