@@ -1,4 +1,6 @@
 import {checkManualOrder} from './manual.mjs';
+import {publishManualHandoff} from './manual-handoff.mjs';
+import {transferKey} from './practice.mjs';
 import {factoryWorkbook,quantityTable} from './factory-xlsx.mjs';
 
 const byId=id=>document.getElementById(id);
@@ -66,6 +68,7 @@ function showCheck(result,focus=true){
   return li;
  }));
  byId('factory-preview').hidden=!match;
+ byId('open-plan').hidden=!match;
  byId('review').hidden=false;
  if(focus)byId('review-heading').focus();
 }
@@ -91,6 +94,14 @@ byId('open-draft').addEventListener('click',()=>{
   variants.replaceChildren();data.lines.forEach(line=>addRow(line));
   showCheck(result);notice.textContent='Saved draft opened and checked again.';
  }catch{notice.textContent='The saved draft could not be opened. Your current entry was kept.';}
+});
+byId('open-plan').addEventListener('click',()=>{
+ if(!canExport())return;
+ try{
+  const ref=publishManualHandoff(localStorage,readForm(),checked.copy);
+  sessionStorage.setItem(transferKey,JSON.stringify({kind:'manual-po',sourceCheckId:ref.sourceCheckId}));
+  window.location.assign('../tna/');
+ }catch(error){notice.textContent=error.message;}
 });
 const canExport=()=>checked?.review.status==='Quantities match';
 byId('factory-preview').addEventListener('click',()=>{
