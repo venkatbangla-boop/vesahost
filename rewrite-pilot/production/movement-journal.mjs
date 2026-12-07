@@ -4,8 +4,8 @@ const snapshot=po=>Object.fromEntries(fields.map(k=>[k,po[k]]));
 const samePo=(p,po)=>fields.every(k=>typeof po?.[k]==='string'&&po[k]&&po[k]===p?.[k]);
 export const movementJournalKey=po=>'vesa.rewrite.production.movements.v1:'+po.sourceCheckId;
 const safeId=id=>typeof id==='string'&&/^[A-Za-z0-9-]{1,80}$/.test(id);
-const clean=({lot,transferId,variant,planned,cutAvailable,cutSent,sewOpening,sewReceived,sewGood,sewRejected,sewHeld,cutShift,sewShift,sentAt,receivedAt})=>({
- lot,transferId,variant:{style:variant.style,colour:variant.colour,size:variant.size},planned,cutAvailable,cutSent,sewOpening,sewReceived,sewGood,sewRejected,sewHeld,cutShift,sewShift,sentAt,receivedAt
+const clean=({lot,line,transferId,variant,planned,cutAvailable,cutSent,sewOpening,sewReceived,sewGood,sewRejected,sewHeld,cutShift,sewShift,sentAt,receivedAt})=>({
+ lot,line,transferId,variant:{style:variant.style,colour:variant.colour,size:variant.size},planned,cutAvailable,cutSent,sewOpening,sewReceived,sewGood,sewRejected,sewHeld,cutShift,sewShift,sentAt,receivedAt
 });
 function currentFor(list,input){
  return list.findLast(r=>sameMovement(r.input,input));
@@ -19,6 +19,7 @@ function read(storage,po){
   const input=clean(r.input),previous=currentFor(checked,input);
   if((r.supersedes??null)!==(previous?.id??null))throw Error('Saved movement corrections do not match the current transfer history.');
   reviewProductionMovement(po,input);
+  if(Date.parse(input.receivedAt)>Date.parse(r.at))throw Error('Saved receipt is later than its recorded time.');
   checked.push({...r,input});
  }
  return checked;
@@ -26,6 +27,7 @@ function read(storage,po){
 export function recordMovement(storage,po,{id,at,source,input,supersedes=null}){
  if(!safeId(id)||!Number.isFinite(Date.parse(at))||typeof source!=='string'||!source.trim()||source.trim().length>100)throw Error('Enter a source reference for this dated movement.');
  const entries=read(storage,po),data=clean(input);reviewProductionMovement(po,data);
+ if(Date.parse(data.receivedAt)>Date.parse(at))throw Error('Reported receipt cannot be recorded before it occurs.');
  const entry={id,po:snapshot(po),at,source:source.trim(),input:data,supersedes};
  const duplicate=entries.find(r=>r.id===id);
  if(duplicate){
@@ -41,7 +43,7 @@ export function recordMovement(storage,po,{id,at,source,input,supersedes=null}){
 }
 export function movementHistory(storage,po){
  const entries=read(storage,po);
- return entries.map(r=>({id:r.id,at:r.at,lot:r.input.lot,transferId:r.input.transferId,current:currentFor(entries,r.input)?.id===r.id}));
+ return entries.map(r=>({id:r.id,at:r.at,lot:r.input.lot,line:r.input.line,transferId:r.input.transferId,current:currentFor(entries,r.input)?.id===r.id}));
 }
 export function movementCopy(storage,po,id){
  const entries=read(storage,po),r=entries.find(x=>x.id===id);
