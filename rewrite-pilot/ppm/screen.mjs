@@ -1,9 +1,11 @@
+import {connectMaterialContext} from '../materials/workflow-context.mjs';
 import {mountLotPanel} from './lot-panel.mjs';
 import {writeDraftCopy,readDraftCopy,maxDraftBytes} from './draft-copy.mjs';
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {manualHandoffKey,resolvePracticeTransfer} from '../order/manual-handoff.mjs';
 import {buildMinutes,reviewMinutes,blankAmendment,listMinutes} from './minutes.mjs';
 import {minutesRepository} from './minutes-store.mjs';
+connectMaterialContext();
 const el=id=>document.getElementById(id);
 const names={sample:'Approved sample',materials:'Fabric and trims',measurements:'Measurements',safety:'Safety checks'};
 const states=['Pending','Passed in practice','Failed in practice'];
