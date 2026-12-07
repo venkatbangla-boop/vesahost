@@ -1,3 +1,4 @@
+import {parseRatio} from './ratio.mjs';
 import {openZip} from '../workbook/zip.mjs';
 import {factoryQuantities} from './order.mjs';
 const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -55,6 +56,36 @@ export async function readQuantityWorkbook(bytes){
   const labels=new Set(lookup(row,'c').filter(cell=>!lookup(cell,'f').length).map(cell=>cellValue(cell,strings).trim().toLowerCase()));
   return ['style','colour','original qty','requested extra','final qty','size ratio'].every(label=>labels.has(label));
  };
+ const ratioColumns=['style','colour','original qty','requested extra','final qty','size ratio'];
+ const first=readRow(source[0]);
+ if(cellValue(first.get('A'),strings).trim()==='Ratio practice only'&&ratioHeading(source[1])){
+  const fields=new Map();
+  for(const [col,cell] of readRow(source[1])){
+   const label=cellValue(cell,strings).trim().toLowerCase();
+   if(ratioColumns.includes(label)){
+    if(fields.has(label))throw new TypeError('A ratio column is duplicated.');
+    fields.set(label,col);
+   }
+  }
+  const entries=source.slice(2);
+  if(entries.length>31)throw new TypeError('This practice preview supports up to 30 style and colour rows.');
+  const rows=[], seen=new Set();
+  const count=value=>{
+   if(!/^(0|[1-9][0-9]{0,6})$/.test(value)||Number(value)>1000000)throw new TypeError('Use whole quantities in the ratio preview.');
+   return Number(value);
+  };
+  for(const [i,entry] of entries.entries()){
+   const cells=readRow(entry);
+   const [style,colour,original,extra,proposed,ratio]=ratioColumns.map(field=>cellValue(cells.get(fields.get(field)),strings).trim());
+   if(/^totals?$/i.test(style)&&!colour&&!ratio&&i===entries.length-1)continue;
+   if(!style||!colour||style.length>80||colour.length>80)throw new TypeError('Each ratio row needs a style and colour.');
+   const key=JSON.stringify([style.toUpperCase(),colour.toUpperCase()]);
+   if(seen.has(key))throw new TypeError('A style and colour appears more than once.');
+   seen.add(key);parseRatio(ratio);rows.push({style,colour,original:count(original),extra:count(extra),proposed:count(proposed),ratio});
+  }
+  if(!rows.length)throw new TypeError('No ratio rows to preview.');
+  return {type:'ratio-practice',rows};
+ }
  if(source.slice(0,2).some(ratioHeading))throw new TypeError('Size order needed. Use a practice sheet with one named size and quantity per row. Keep original and proposed totals separate, and leave out the totals row. Nothing was imported.');
  const meta=readRow(source[0]),metadata=Array.from('ABCDE',key=>cellValue(meta.get(key),strings).trim());
  if(metadata[0]!=='PO'||metadata[2]!=='Revision'||metadata[4]!=='Practice only'||!/^[A-Z0-9-]{1,40}$/.test(metadata[1])||!/^[A-Z0-9-]{1,20}$/.test(metadata[3]))throw new TypeError('Use a workbook marked Practice only, with a PO and revision.');
