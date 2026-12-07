@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Label &amp; Artwork | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="artwork.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Label &amp; artwork</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Check label artwork</h1><p>Practice tee · Navy · Size M · PO R2 · Artwork V2</p></section>
+<section class="card"><h2>Label and print evidence</h2><form id="artwork">
+<p><label for="code">Practice barcode digits</label><input id="code" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="14" value="0200000000011" required></p>
+<p><label for="scan">Sample scan record</label><select id="scan"><option value="">Not recorded</option><option value="M">Matching size M practice scan</option><option value="L">Different size L practice scan</option></select></p>
+<p><label for="decision">Artwork review record</label><select id="decision"><option value="V1">Old version V1</option><option value="V2">Current version V2</option><option value="revoked">V2 revoked</option></select></p>
+<p class="quiet">This uses example records only. It cannot verify real barcode ownership or buyer permission.</p>
+<button class="primary">Review artwork</button></form><p id="notice" role="status"></p></section>
+<section id="report" class="card" hidden><h2 id="report-title" tabindex="-1">Practice artwork review</h2><p>Practice tee · Navy · M · PO R2 · Artwork V2</p>
+<dl><dt>Barcode arithmetic</dt><dd id="checksum"></dd><dt>Variant assignment</dt><dd id="assignment"></dd><dt>Physical sample scan</dt><dd id="sample-scan"></dd><dt>Artwork review</dt><dd id="artwork-state"></dd><dt>Permission to print labels</dt><dd id="release"></dd></dl>
+<p id="explanation"></p><button id="print" type="button">Print review / Save as PDF</button></section></main><footer>Powered by EGENVA</footer></body></html>
