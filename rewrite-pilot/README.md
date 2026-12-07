@@ -1,5 +1,12 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: current PO → weekly capacity proposal (Dec 7, 22:40 UTC)
+
+- Choose one production line and seven-day window from the exact current checked PO/site. The rate is entered as pieces per 480 working minutes; planned minutes, downtime and listed practice commitments are calculated per date. Missing rate or unreviewed commitments remains unknown. The day list is collapsible and no workdays are assumed without an explicit preset or entry.
+- Two saved 30,000-piece practice proposals against 50,000 do not reserve capacity. Recording 30,000 listed pieces leaves 20,000 and a 10,000 shortfall against the original request; no silent quantity reduction. Removing two working hours on a separate day reduces capacity by 2,500. Earlier copies reopen with their original values; another PO/site invalidates them.
+- Five domain checks and four Chromium Viewports (320/390/844/1440) passed, including offline proposal save/reopen, regenerated recipient PDF without the private rate reference, same-day overcommit checks, and a 66-file isolated test with ten entries. Existing Packing → Inspection → Shipment browser checks also passed. Not a native handset or actual factory reservation.
+- Next: expose a current immutable proposal to T&A as planning context only, with scope and supersession guards; then connect same-PO Production Tracker transfer evidence. No factory booking or production deployment.
+
 ### Latest checkpoint: shipment inspection context (Dec 7, 22:29 UTC)
 
 - The current Shipment report uses only saved local carton observations for the exact current packing snapshot and cartons outside hold. A Navy observation with findings is excluded when that physical carton is held, even though Maroon shares the printed label 07. Another tab records three checked pieces in Maroon; unsaved Shipment review is invalidated and requires review again. A reopened saved draft still shows zero from its frozen earlier evidence sequence.
