@@ -1,3 +1,4 @@
+import {connectMovementContext} from '../production/movement-context.mjs';
 import {ensurePackingTransfer} from './shipment-transfer.mjs';
 import {packingWorkbook,readPackingWorkbook} from './workbook.mjs';
 import {packingCopies,savePackingCopy,openPackingCopy} from './checked-copies.mjs';
@@ -24,6 +25,7 @@ function scope(){
 try{
  candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');basis=scope();
 }catch{}
+connectMovementContext();
 function invalidate(){reportData=null;el('report').hidden=true;el('notice').textContent='';}
 function button(title,action){const x=node('button',title);x.type='button';x.addEventListener('click',action);return x;}
 function addCarton(previous=null){
