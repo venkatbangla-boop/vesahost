@@ -23,7 +23,7 @@ el('packing').addEventListener('submit',event=>{
    const li=document.createElement('li');li.textContent='Size '+row.size+' · '+(row.difference>0?'+':'')+row.difference+' pieces';return li;
   }));
   el('count').textContent=result.physicalCount;
-  el('volume').textContent=result.volumeM3.toFixed(3)+' m³ · '+(result.volumeFits?'Within volume limit':'Over volume limit');
+  el('volume').textContent=(result.volumeM3===null?result.knownVolumeM3.toFixed(3)+' m³ known':result.volumeM3.toFixed(3)+' m³')+' · '+(result.volumeFits===null?'Total volume unknown':result.volumeFits?'Within volume limit':'Over volume limit');
   el('weight').textContent=result.payloadState+' · '+result.knownGrossGrams/1000+' kg known'+(result.missingGross?' · '+result.missingGross+' carton weight missing':'');
   el('door').textContent=result.doorState;
   el('disclaimer').textContent=result.statement;
