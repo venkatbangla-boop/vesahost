@@ -2,6 +2,7 @@ import {practiceOrder,transferKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
 import {addCompletion,compareActuals,compareRecovery} from './progress.mjs';
+import {makePlanCopy,putPlanCopy,planCopies,validateCopy,reportRows} from './copies.mjs';
 const el=id=>document.getElementById(id);
 const active=practiceOrder();
 const ppmKey='vesa.rewrite.practice.ppm-reference.v1';
@@ -41,32 +42,10 @@ el('plan').addEventListener('submit',event=>{
     const plan=buildDraftPlan({saved,active,start:el('start').value,shipTarget:el('target').value,
       weekdays:[1,2,3,4,5],steps:milestones(reference.rows.reduce((sum,row)=>sum+row.quantity,0),rate)});
     el('notice').textContent='';
-    el('results').hidden=false;
-    el('status').textContent=plan.finish?'Planned finish: '+plan.finish+(plan.calendarDaysLate?' · '+plan.calendarDaysLate+' calendar days after target':' · Within target'):'Finish not available. Add a sewing output rate.';
-    forecast=plan;
-    if(plan.finish&&!baseline){
-      baseline=structuredClone(plan);
-      el('milestone').replaceChildren(...baseline.tasks.map(task=>{
-        const option=document.createElement('option');option.value=task.id;option.textContent=task.label;return option;
-      }));
-    }
-    renderMilestones();
-    el('actuals').hidden=!baseline;
-    el('recovery').hidden=!plan.finish;
-    el('options').replaceChildren();
-    el('ppm').hidden=!plan.finish;
-    el('ppm').onclick=()=>{
-      if(!plan.finish)return;
-      try{
-        const {orderId,revision,site,sourceCheckId,practice}=plan.basis;
-        sessionStorage.setItem(ppmKey,JSON.stringify({orderId,revision,site,sourceCheckId,practice,quantity:plan.basis.rows.reduce((sum,row)=>sum+row.quantity,0)}));
-        window.location.assign('../ppm/');
-      }catch{el('notice').textContent='Could not open the PPM practice record.';}
-    };
-    el('result-title').focus();
+    showPlan(plan);
   }catch(error){el('notice').textContent=error.message;el('results').hidden=true;}
 });
-el('plan').addEventListener('input',()=>{invalidatePpm();el('results').hidden=true;el('actuals').hidden=true;el('recovery').hidden=true;el('notice').textContent='';});
+el('plan').addEventListener('input',()=>{invalidatePpm();el('report').hidden=true;el('results').hidden=true;el('actuals').hidden=true;el('recovery').hidden=true;el('notice').textContent='';});
 
 
 function renderMilestones(){
@@ -88,6 +67,7 @@ el('completion').addEventListener('submit',event=>{
   try{
     const entry={milestone:el('milestone').value,actual:el('actual-date').value,known:el('known-date').value,source:el('source-note').value};
     events=addCompletion(baseline,events,entry);
+    el('report').hidden=true;
     renderMilestones();
     el('actual-note').textContent='Reported date recorded; the original plan is unchanged.';
   }catch(error){el('actual-note').textContent=error.message;}
@@ -108,3 +88,75 @@ el('compare').addEventListener('click',()=>{
     return li;
   }));
 });
+
+function showPlan(plan){
+    forecast=plan;
+    el('results').hidden=false;
+    el('status').textContent=plan.finish?'Planned finish: '+plan.finish+(plan.calendarDaysLate?' · '+plan.calendarDaysLate+' calendar days after target':' · Within target'):'Finish not available. Add a sewing output rate.';
+    el('report').hidden=true;
+    el('save-plan').hidden=!plan.finish;
+    el('preview-plan').hidden=!plan.finish;
+    if(plan.finish&&!baseline)baseline=structuredClone(plan);
+    if(baseline){
+      el('milestone').replaceChildren(...baseline.tasks.map(task=>{
+        const option=document.createElement('option');option.value=task.id;option.textContent=task.label;return option;
+      }));
+    }
+    renderMilestones();
+    el('actuals').hidden=!baseline;
+    el('recovery').hidden=!plan.finish;
+    el('options').replaceChildren();
+    el('ppm').hidden=!plan.finish;
+    el('ppm').onclick=()=>{
+      if(!plan.finish)return;
+      try{
+        const {orderId,revision,site,sourceCheckId,practice}=plan.basis;
+        sessionStorage.setItem(ppmKey,JSON.stringify({orderId,revision,site,sourceCheckId,practice,quantity:plan.basis.rows.reduce((sum,row)=>sum+row.quantity,0)}));
+        window.location.assign('../ppm/');
+      }catch{el('notice').textContent='Could not open the PPM practice record.';}
+    };
+    el('result-title').focus();
+}
+
+function showCopies(){
+  if(!reference)return;
+  try{
+    const list=planCopies(localStorage,reference);
+    el('plan-history').hidden=list.length===0;
+    el('saved-plans').replaceChildren(...list.map((copy,i)=>{
+      const li=document.createElement('li'),button=document.createElement('button');
+      button.textContent='Open plan copy '+(i+1);button.type='button';
+      button.addEventListener('click',()=>{
+        try{
+          const record=validateCopy(copy,reference);
+          baseline=record.baseline;events=record.events;
+          for(const key of ['start','target','rate'])el(key).value=record.readings[key];
+          invalidatePpm();showPlan(record.forecast);el('notice').textContent='Saved plan and reported dates reopened.';
+        }catch{el('notice').textContent='This copy could not be opened.';}
+      });
+      li.append(button);return li;
+    }));
+  }catch{el('notice').textContent='Saved plans are unavailable.';}
+}
+el('save-plan').addEventListener('click',()=>{
+  if(el('results').hidden||!forecast?.finish)return;
+  try{
+    const readings=Object.fromEntries(['start','target','rate'].map(key=>[key,el(key).value]));
+    putPlanCopy(localStorage,makePlanCopy({id:crypto.randomUUID(),at:new Date().toISOString(),baseline,forecast,events,readings}));
+    showCopies();el('notice').textContent='Plan copy saved in this browser.';
+  }catch(error){el('notice').textContent=error.message;}
+});
+el('preview-plan').addEventListener('click',()=>{
+  if(el('results').hidden||!forecast?.finish)return;
+  el('report-basis').textContent=el('basis').textContent;
+  el('plan-report-rows').replaceChildren(...reportRows(baseline,forecast,events).map(row=>{
+    const tr=document.createElement('tr');
+    for(const value of [row.milestone,row.plannedEnd,row.forecastEnd,row.reportedEnd]){
+      const td=document.createElement('td');td.textContent=value??'—';tr.append(td);
+    }
+    return tr;
+  }));
+  el('report').hidden=false;el('report-heading').focus();
+});
+el('print').addEventListener('click',()=>{if(!el('report').hidden)window.print();});
+showCopies();
