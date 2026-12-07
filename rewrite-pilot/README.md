@@ -1,5 +1,12 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: shared material lots and downstream context (Dec 7, 23:30 UTC)
+
+- The clean practice register conservatively flags another current saved allocation claim for the same site/material/physical lot. Saving another PO with the same lot (even if the manually entered conflict flag is off) leaves the 300 kg full numeric allocation visible but QA-backed availability withheld. No global inventory was checked and no stock was reserved. A different site or physical lot does not inherit the conflict.
+- Saved versions preserve their report status. T&A/PPM recompute current practice context, redact original lot/reference details and withhold a superseded or stale source instead of changing dates, material issue, or meeting decisions. A Materials link never unlocks PPM without its own valid T&A plan.
+- Six targeted domain tests passed; four Chromium sizes verify saved/reopened reports, competing lot allocation, revised/other PO guard and both consumer cards. Actual PDF readback omits other-order and private reference details; visual snapshots checked. 82 runtime files, 12 isolated route entries, and Production handoff regression validated. No production release.
+- Next: checked PO → Sampling & Approval (physical sample, receipt and date-scoped decision), then scoped non-authoritative PPM and T&A reference.
+
 ### Latest checkpoint: checked PO → Fabric & Trims (Dec 7, 23:19 UTC)
 
 - The new practice screen selects a checked PO variant and current BOM, usage basis, original unit and lot records. Booking, receipt, QA release on record, allocation, issue and unresolved coverage are distinct. The 300 kg allocated on BOM V1/current V2 plus usage conflict shows zero unallocated but zero current QA-backed coverage and Review needed. Correct V2 evidence shows 300 kg covered and 150 kg left to issue on record, never release.
