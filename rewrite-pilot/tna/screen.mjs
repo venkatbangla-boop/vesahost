@@ -1,11 +1,12 @@
 import {practiceOrder,transferKey} from '../order/practice.mjs';
 import {makePlanningReference} from '../order/snapshot.mjs';
 import {buildDraftPlan,sewingDays} from './plan.mjs';
+import {addCompletion,compareActuals,compareRecovery} from './progress.mjs';
 const el=id=>document.getElementById(id);
 const active=practiceOrder();
 const ppmKey='vesa.rewrite.practice.ppm-reference.v1';
 const invalidatePpm=()=>{try{sessionStorage.removeItem(ppmKey);}catch{}};
-let saved=null, reference=null;
+let saved=null, reference=null, baseline=null, forecast=null, events=[];
 invalidatePpm();
 try{
   const candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');
@@ -42,11 +43,17 @@ el('plan').addEventListener('submit',event=>{
     el('notice').textContent='';
     el('results').hidden=false;
     el('status').textContent=plan.finish?'Planned finish: '+plan.finish+(plan.calendarDaysLate?' · '+plan.calendarDaysLate+' calendar days after target':' · Within target'):'Finish not available. Add a sewing output rate.';
-    el('milestones').replaceChildren(...plan.tasks.map(task=>{
-      const li=document.createElement('li');
-      li.textContent=task.label+' · '+(task.plannedStart?(task.plannedStart===task.plannedEnd?task.plannedEnd:task.plannedStart+' to '+task.plannedEnd):'Waiting for duration')+(task.critical?' · Critical path':'');
-      return li;
-    }));
+    forecast=plan;
+    if(plan.finish&&!baseline){
+      baseline=structuredClone(plan);
+      el('milestone').replaceChildren(...baseline.tasks.map(task=>{
+        const option=document.createElement('option');option.value=task.id;option.textContent=task.label;return option;
+      }));
+    }
+    renderMilestones();
+    el('actuals').hidden=!baseline;
+    el('recovery').hidden=!plan.finish;
+    el('options').replaceChildren();
     el('ppm').hidden=!plan.finish;
     el('ppm').onclick=()=>{
       if(!plan.finish)return;
@@ -59,4 +66,45 @@ el('plan').addEventListener('submit',event=>{
     el('result-title').focus();
   }catch(error){el('notice').textContent=error.message;el('results').hidden=true;}
 });
-el('plan').addEventListener('input',()=>{invalidatePpm();el('results').hidden=true;el('notice').textContent='';});
+el('plan').addEventListener('input',()=>{invalidatePpm();el('results').hidden=true;el('actuals').hidden=true;el('recovery').hidden=true;el('notice').textContent='';});
+
+
+function renderMilestones(){
+  const compareFrom=baseline??forecast;
+  const latestKnown=events.reduce((last,event)=>event.known>last?event.known:last,'0001-01-01');
+  const forecastById=new Map(forecast.tasks.map(task=>[task.id,task]));
+  el('milestones').replaceChildren(...compareActuals(compareFrom,events,{asOf:latestKnown}).map(task=>{
+    const li=document.createElement('li'), title=document.createElement('strong'), detail=document.createElement('span');
+    const forecastStep=forecastById.get(task.id);
+    title.textContent=task.label+(forecastStep?.critical?' · Critical path':'');
+    detail.textContent='Plan: '+(task.plannedEnd??'Unknown')+' · Forecast: '+(forecastStep?.plannedEnd??'Unknown')+
+      ' · Reported: '+(task.actual?.actual??'Not recorded')+(task.calendarDaysLate?' · '+task.calendarDaysLate+' days late':'');
+    li.append(title,detail);return li;
+  }));
+}
+el('completion').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!baseline)return;
+  try{
+    const entry={milestone:el('milestone').value,actual:el('actual-date').value,known:el('known-date').value,source:el('source-note').value};
+    events=addCompletion(baseline,events,entry);
+    renderMilestones();
+    el('actual-note').textContent='Reported date recorded; the original plan is unchanged.';
+  }catch(error){el('actual-note').textContent=error.message;}
+});
+el('compare').addEventListener('click',()=>{
+  if(!forecast?.finish)return;
+  const date=(base,offset)=>{const value=new Date(base+'T00:00:00Z');value.setUTCDate(value.getUTCDate()+offset);return value.toISOString().slice(0,10);};
+  const total=forecast.basis.rows.reduce((sum,row)=>sum+row.quantity,0);
+  if(total<2)return;
+  const first=Math.min(total-1,Math.ceil(total*.92));
+  const options=compareRecovery({quantity:total,alternatives:[
+    {id:'Split',legs:[{quantity:first,date:forecast.finish,costCents:65000},{quantity:total-first,date:date(forecast.finish,6),costCents:45000}]},
+    {id:'Wait',legs:[{quantity:total,date:date(forecast.finish,4),costCents:40000}]}]});
+  el('options').replaceChildren(...options.map(option=>{
+    const li=document.createElement('li');
+    li.textContent=option.id+' · USD '+(option.incrementalCents/100).toLocaleString('en-US')+
+      ' extra · '+option.firstQuantity+' pieces on '+option.firstDate+' · All by '+option.finalDate+' · '+option.readiness;
+    return li;
+  }));
+});
