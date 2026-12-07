@@ -1,10 +1,10 @@
 import {cartonsFor,inspectCheckedCarton} from './checked.mjs';
 const scopeKeys=['orderId','revision','site','sourceCheckId'];
-const key=id=>'vesa.rewrite.inspection.opened-cartons.v1:'+id;
+export const inspectionJournalKey=id=>'vesa.rewrite.inspection.opened-cartons.v1:'+id;
 const clean=({carton,checked,defective,defects,points,outside,packing})=>({carton,checked:[...checked],defective,
  defects:{critical:defects.critical,major:defects.major,minor:defects.minor},points,outside,packing});
 function read(storage,pack){
- const history=JSON.parse(storage.getItem(key(pack.id))??'[]');
+ const history=JSON.parse(storage.getItem(inspectionJournalKey(pack.id))??'[]');
  if(!Array.isArray(history)||history.length>cartonsFor(pack).length)throw Error('Saved carton observations do not match this packing list.');
  const observed=[];
  for(const [i,record] of history.entries()){
@@ -22,6 +22,6 @@ export function saveCartonObservation(storage,pack,input,at){
  const history=read(storage,pack);
  const data=clean(input),observation=inspectCheckedCarton(pack,data,history.map(x=>x.observation.carton));
  const record={sequence:history.length+1,at,packingId:pack.id,po:Object.fromEntries(scopeKeys.map(k=>[k,pack.scope[k]])),data};
- storage.setItem(key(pack.id),JSON.stringify([...history.map(({observation,...r})=>r),record]));
+ storage.setItem(inspectionJournalKey(pack.id),JSON.stringify([...history.map(({observation,...r})=>r),record]));
  return {...record,observation};
 }
