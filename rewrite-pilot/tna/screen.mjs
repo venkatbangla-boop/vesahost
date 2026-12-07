@@ -33,6 +33,22 @@ function currentScope(){
 }
 window.addEventListener('storage',event=>{if(event.key===revisionKey)currentScope();});
 window.addEventListener('beforeprint',currentScope);
+const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const defaultDays=[1,2,3,4,5];
+const dayControls=dayNames.map((name,index)=>{
+  const label=document.createElement('label'), checkbox=document.createElement('input');
+  checkbox.type='checkbox';checkbox.style.width='auto';checkbox.checked=defaultDays.includes(index);
+  label.style.display='inline-block';label.style.marginRight='.6rem';label.append(checkbox,' '+name);
+  el('factory-days').append(label);return checkbox;
+});
+function restoreCalendar(calendar){
+  for(const [index,checkbox] of dayControls.entries())checkbox.checked=(calendar?.weekdays??defaultDays).includes(index);
+  el('closure').value=calendar?.closures?.[0]??'';
+}
+function calendarLabel(plan){
+  const {weekdays=defaultDays,closures=[]}=plan.calendar??{};
+  return weekdays.map(day=>dayNames[day]).join(', ')+(closures.length?' (closed '+closures.join(', ')+')':' (no closure entered)');
+}
 function milestones(pieces,rate){
   const task=(id,label,days,...after)=>({id,label,days,after});
   return [task('procure','Book fabric and trims',2),task('pre','Prepare samples',2),
@@ -50,7 +66,7 @@ el('plan').addEventListener('submit',event=>{
   try{
     const rate=el('rate').value===''?null:el('rate').valueAsNumber;
     const plan=buildDraftPlan({saved,active,start:el('start').value,shipTarget:el('target').value,
-      weekdays:[1,2,3,4,5],steps:milestones(reference.rows.reduce((sum,row)=>sum+row.quantity,0),rate)});
+      weekdays:dayControls.flatMap((entry,index)=>entry.checked?[index]:[]),holidays:el('closure').value?[el('closure').value]:[],steps:milestones(reference.rows.reduce((sum,row)=>sum+row.quantity,0),rate)});
     el('notice').textContent='';
     showPlan(plan);
   }catch(error){el('notice').textContent=error.message;el('results').hidden=true;}
@@ -141,7 +157,7 @@ function showCopies(){
           const record=validateCopy(copy,reference);
           baseline=record.baseline;events=record.events;
           for(const key of ['start','target','rate'])el(key).value=record.readings[key];
-          invalidatePpm();showPlan(record.forecast);el('notice').textContent='Saved plan and reported dates reopened.';
+          restoreCalendar(record.forecast.calendar);invalidatePpm();showPlan(record.forecast);el('notice').textContent='Saved plan and reported dates reopened.';
         }catch{el('notice').textContent='This copy could not be opened.';}
       });
       li.append(button);return li;
@@ -159,6 +175,7 @@ el('save-plan').addEventListener('click',()=>{
 el('preview-plan').addEventListener('click',()=>{
   if(el('results').hidden||!forecast?.finish||!currentScope())return;
   el('report-basis').textContent=el('basis').textContent;
+  el('report-calendar').textContent='Plan calendar: '+calendarLabel(baseline)+' · Forecast calendar: '+calendarLabel(forecast);
   el('plan-report-rows').replaceChildren(...reportRows(baseline,forecast,events).map(row=>{
     const tr=document.createElement('tr');
     for(const value of [row.milestone,row.plannedEnd,row.forecastEnd,row.reportedEnd]){
