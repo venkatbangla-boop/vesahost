@@ -157,3 +157,5 @@ Practice lot reviews now save as separate browser copies bound to the checked PO
 ### 19:56 UTC checkpoint
 
 A practice lot can now contain multiple checked style/colour/size lines. Four Chromium widths passed duplicate rejection, remove/re-add, separate held lot, exact quantities reopened after reload, and A4 text readback with individual sizes and no permission to produce. Next: linked-group regression and isolated hosted acceptance. No live change.
+
+All nine linked browser suites passed four Chromium widths. Release still withheld: split-versus-wait comparison uses a fixed 10,000-piece example rather than the active checked order. Next: scope editable comparison to the current PO and test unsupported costs, quantity mismatches and missing authority; no live change.
