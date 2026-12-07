@@ -1,5 +1,12 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: checked PO → Production Tracker (Dec 7, 22:59 UTC)
+
+- Record one exact style/colour/size, lot, line and transfer with dated sending and receiving shifts and explicit time-zone offsets. Planned, sent, received, good, rejected, held and both balances stay separate. The 15 sent / 20 received fixture shows five not matched although both stage balances are zero; earlier receipt and future-as-actual saves are blocked.
+- Corrections retain the prior dated observation and locked transfer scope; the corrected 15/15 still grants no release. Actual PDF for each copy shows the applicable state and excludes the private source reference. Superseded copies remain historical, not editable. Revised PO/site hides old print and save controls; no verified transfer, inventory or shipment authority.
+- Four domain tests passed, as did linked Chromium at 320×820, 390×870, 844×390 and 1440×900. Read back generated PDFs; reviewed mobile/desktop screenshots. 73 runtime hashes and 11 isolated entry points checked against a separate local origin. Nothing deployed.
+- Next: current saved Production observation into T&A and Packing as read-only quantity/reconciliation context. No automatic changes to milestones or inventory.
+
 ### Latest checkpoint: saved Capacity → T&A (Dec 7, 22:48 UTC)
 
 - A saved, exact-scope proposal opens T&A as a separate reference card with version, line, window, proposed quantity, rate/evidence basis and saved-as-of time. It never inserts a rate, changes milestones, books time, or becomes a verified factory commitment. On another tab, a new proposal for the same line/window withholds the old reference while the entered 1,000 pieces/day plan and milestone dates stay unchanged. Another site or changed PO check invalidates it.
