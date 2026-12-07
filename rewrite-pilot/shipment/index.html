@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Shipment Documents | VESA</title>
 <link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="shipment.css"><script type="module" src="screen.mjs"></script></head>
 <body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Shipment documents</span></div><span class="badge">Practice only</span></header>
-<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Review shipment evidence</h1><p>PRACTICE-01 · PO R2 · Shipment S1 · 60 pieces</p></section>
-<section class="card"><h2>Shipment details</h2><form id="shipment">
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Review shipment evidence</h1><p id="sample-scope">PRACTICE-01 · PO R2 · Shipment S1 · 60 pieces</p></section>
+<section id="linked-packing" class="card" hidden><h2>Packing list from Packing</h2><p id="linked-scope" role="status"></p><div id="linked-details" hidden><ul id="linked-cartons"></ul><p>Draft only. Invoice acknowledgment, customs clearance and departure are not verified.</p></div><p><a href="../packing/">Back to Packing</a></p></section><section id="sample-shipment" class="card"><h2>Shipment details</h2><form id="shipment">
 <p><label for="carton">Current physical carton</label><select id="carton"><option value="Navy-07">Navy 07</option><option value="Navy-08">Navy 08 (replacement)</option></select></p>
 <p><label for="invoice">Current invoice</label><select id="invoice"><option>V1</option><option selected>V2</option></select></p>
 <p><label for="reported">Pieces reported dispatched</label><input id="reported" type="number" min="0" step="1" value="20" required></p>
