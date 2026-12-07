@@ -13,3 +13,6 @@
 .shipment-desk #entry .pairs>p{min-width:0}
 .shipment-desk input[type=datetime-local]{font-size:.9rem;padding-inline:.4rem}
 @media(max-width:480px),(min-width:850px) and (max-width:965px){.shipment-desk #entry .pairs:has(input[type=datetime-local]){grid-template-columns:1fr}}
+#hold-cartons label{min-height:44px;display:flex;align-items:center;gap:.5rem;overflow-wrap:anywhere}
+#hold-cartons input{width:1.2rem;min-height:1.2rem;flex:none}
+#record-docs{margin-top:.6rem}
