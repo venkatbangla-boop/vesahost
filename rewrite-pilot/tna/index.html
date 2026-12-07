@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Practice T&amp;A | VESA</title>
-<link rel="stylesheet" href="../order/pilot.css"><script type="module" src="screen.mjs"></script></head>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="progress.css"><script type="module" src="screen.mjs"></script></head>
 <body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Time &amp; Action</span></div><span class="badge">Practice only</span></header>
 <main><section class="intro"><a href="../order/">Back to purchase order</a><h1>Plan an order</h1><p id="basis">Select a saved, checked PO to start.</p></section>
 <section id="work" class="card" hidden><h2>Plan settings</h2><form id="plan">
@@ -9,5 +9,16 @@
 <p><label for="rate">Sewing output (pieces per workday)</label><input id="rate" type="number" min="1" max="999999" value="30"></p>
 <p class="quiet">Practice assumptions: Monday to Friday, no holidays, one sewing line. The dates below are estimates, not factory or carrier commitments.</p>
 <button class="primary">Build draft plan</button></form></section>
-<section id="results" class="card" hidden><h2 id="result-title" tabindex="-1">Draft milestones</h2><p id="status" role="status"></p><ol id="milestones"></ol><p class="quiet">No actual completion dates or shipment approval recorded.</p><button id="ppm" type="button" hidden>Review PPM practice</button></section><p id="notice" class="quiet" role="status"></p>
+<section id="results" class="card" hidden><h2 id="result-title" tabindex="-1">Draft milestones</h2><p id="status" role="status"></p><ol id="milestones"></ol><p class="quiet">A planned date does not confirm production or shipment.</p><button id="ppm" type="button" hidden>Review PPM practice</button></section>
+<section id="actuals" class="card" hidden>
+<h2>Record practice progress</h2><form id="completion">
+<p><label for="milestone">Milestone</label><select id="milestone"></select></p>
+<p><label for="actual-date">Reported completion date</label><input id="actual-date" type="date" required></p>
+<p><label for="known-date">Date reported</label><input id="known-date" type="date" required></p>
+<p><label for="source-note">Practice source note</label><input id="source-note" maxlength="120" required></p>
+<button class="primary">Record reported date</button></form><p id="actual-note" class="quiet" role="status"></p>
+<p class="quiet">These entries are only for this open practice session.</p>
+</section>
+<section id="recovery" class="card" hidden><h2>Recovery options</h2><p>Practice comparison only. Neither option is booked.</p><button id="compare" type="button">Compare two practice options</button><ul id="options"></ul></section>
+<p id="notice" class="quiet" role="status"></p>
 </main><footer>Powered by EGENVA</footer></body></html>
