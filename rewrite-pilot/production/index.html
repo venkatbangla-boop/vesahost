@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Production Tracker | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="production.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Production tracker</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Check a production transfer</h1><p>PRACTICE-01 · R2 · Lot A · Cutting to Sewing</p></section>
+<section class="card"><h2>Practice shift counts</h2><form id="transfer"><div class="pairs">
+<p><label for="cut">Cutting sent</label><input id="cut" type="number" min="0" value="15" required></p>
+<p><label for="received">Sewing received</label><input id="received" type="number" min="0" value="20" required></p>
+<p><label for="good">Sewing good output</label><input id="good" type="number" min="0" value="20" required></p>
+<p><label for="reject">Sewing rejects</label><input id="reject" type="number" min="0" value="0" required></p>
+<p><label for="hold">Sewing held</label><input id="hold" type="number" min="0" value="0" required></p></div>
+<p><label for="source">Practice source</label><input id="source" value="Practice shift sheet" maxlength="100" required></p>
+<p class="quiet">Both stages started with zero pieces in progress. This example has no other Cutting movement.</p>
+<button class="primary">Record transfer check</button></form><p id="notice" role="status"></p></section>
+<section id="report" class="card" hidden><h2 id="report-title" tabindex="-1">Practice transfer summary</h2><p>PRACTICE-01 · R2 · Lot A · Transfer T1</p><p id="status" role="status"></p>
+<dl><dt>Cutting sent / Sewing received</dt><dd id="transfer-result"></dd><dt>Cutting / Sewing closing work in progress</dt><dd id="wip"></dd><dt>Sewing good / rejected / held</dt><dd id="breakdown"></dd></dl>
+<p id="authority"></p><button id="print" type="button">Print / Save as PDF</button></section>
+<section id="history" class="card" hidden><h2>Practice observations</h2><ul id="history-list"></ul><p class="quiet">Current browser session only. Corrections add an observation.</p></section></main><footer>Powered by EGENVA</footer></body></html>
