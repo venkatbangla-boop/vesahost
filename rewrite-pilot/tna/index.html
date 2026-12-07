@@ -9,7 +9,7 @@
 <p><label for="rate">Sewing output (pieces per workday)</label><input id="rate" type="number" min="1" max="999999" value="30"></p>
 <p class="quiet">Practice assumptions: Monday to Friday, no holidays, one sewing line. The dates below are estimates, not factory or carrier commitments.</p>
 <button class="primary">Build draft plan</button></form></section>
-<section id="results" class="card" hidden><h2 id="result-title" tabindex="-1">Draft milestones</h2><p id="status" role="status"></p><ol id="milestones"></ol><p class="quiet">A planned date does not confirm production or shipment.</p><button id="ppm" type="button" hidden>Review PPM practice</button></section>
+<section id="results" class="card" hidden><h2 id="result-title" tabindex="-1">Draft milestones</h2><p id="status" role="status"></p><ol id="milestones"></ol><p class="quiet">A planned date does not confirm production or shipment.</p><div class="actions"><button id="save-plan" type="button" hidden>Save plan copy</button><button id="preview-plan" type="button" hidden>Preview plan report</button><button id="ppm" type="button" hidden>Review PPM practice</button></div></section>
 <section id="actuals" class="card" hidden>
 <h2>Record practice progress</h2><form id="completion">
 <p><label for="milestone">Milestone</label><select id="milestone"></select></p>
@@ -17,8 +17,10 @@
 <p><label for="known-date">Date reported</label><input id="known-date" type="date" required></p>
 <p><label for="source-note">Practice source note</label><input id="source-note" maxlength="120" required></p>
 <button class="primary">Record reported date</button></form><p id="actual-note" class="quiet" role="status"></p>
-<p class="quiet">These entries are only for this open practice session.</p>
+<p class="quiet">Use Save plan copy to keep reported dates in this browser.</p>
 </section>
 <section id="recovery" class="card" hidden><h2>Recovery options</h2><p>Practice comparison only. Neither option is booked.</p><button id="compare" type="button">Compare two practice options</button><ul id="options"></ul></section>
+<section id="plan-history" class="card" hidden><h2>Saved practice plans</h2><ul id="saved-plans"></ul><p class="quiet">Saved for this checked PO in this browser.</p></section>
+<section id="report" class="card" hidden><h2 id="report-heading" tabindex="-1">Practice order plan</h2><p id="report-basis"></p><table><thead><tr><th>Milestone</th><th>Plan</th><th>Forecast</th><th>Reported</th></tr></thead><tbody id="plan-report-rows"></tbody></table><p>Practice only. Dates do not confirm production or shipment.</p><button id="print" type="button">Print / Save as PDF</button></section>
 <p id="notice" class="quiet" role="status"></p>
 </main><footer>Powered by EGENVA</footer></body></html>
