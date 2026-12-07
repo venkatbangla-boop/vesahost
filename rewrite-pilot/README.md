@@ -38,7 +38,11 @@ First practice slices: 22/22 (launcher and 21 apps). Release acceptance: 0/22. N
 - Practice PO revision: browser at 390/1440 saved R2 plans and minutes, explicitly reviewed R3 with same total and different sizes, and blocked report/print in two already-open stale tabs. Original R2 PO copy remains historical and blocked for factory export. New R3 reference opens a new T&A/PPM scope; it does not inherit the R2 plan or minutes. This is the isolated practice namespace, not production record migration or remote concurrency.
 - Next: verify reversible production-format legacy adoption and manifest handoffs in staging; practice removal is tested below. Compare the full signed-off contract before putting a route live. No existing route, account code, saved record or production branch changed.
 
-### Saved-record removal acceptance (PPM)
+#### Packing → Shipment draft checkpoint (Dec 7, 21:48 UTC)
+
+A matched Packing review now opens Shipment for the exact PO/site/check and current immutable physical-carton snapshot. The staging draft distinguishes packed, reported dispatched, not reported dispatched and unverified departure; current invoice acknowledgment is scoped to invoice and packing revisions. Exact on-time gate-in does not clear late VGM. The recipient PDF omits the private acknowledgment reference. Five domain checks and the linked browser flow (320×820, 390×870, 844×390, 1440×900) passed; reviewed 390px and desktop screenshots. No physical Android test. Next: durable browser-local shipment draft save/reopen, more compact result statement and same-total replacement across tabs. No hosted preview, live deployment, customs confirmation, or shipment release.
+
+## Saved-record removal acceptance (PPM)
 Pinned baseline source and two synthetic workspaces with a stub repository show that an old editing tab can save a meeting under the same ID after the primary record is deleted in another tab. This is not a diagnosis of a user's phone, a live incident, or a porting instruction. The isolated practice minutes now support removing one explicitly selected saved version.
 
 In Chromium at 390 px, opened synthetic A in two tabs and kept B as a control. The real IndexedDB transaction blocked an attempted stale save with cross-tab notifications deliberately disabled. Replaying preserved earlier practice storage skipped A, B remained, and a separate new draft used a fresh ID with no inherited decision. Saved minutes PDF and the linked revision suite passed again at 390/1440. No user data or legacy app storage was touched.
