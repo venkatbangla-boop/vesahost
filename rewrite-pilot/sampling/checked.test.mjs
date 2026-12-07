@@ -45,3 +45,20 @@ test('duplicate exact event is idempotent and stale writer cannot append',()=>{
  assert.equal(openSample(s,po,'s1').events.length,4);
  assert.throws(()=>addSampleEvent(s,po,'s1',event('e5','Approval withdrawn',dates(16)),'e3'),/history changed/);
 });
+test('current downstream sample context follows withdrawal; resubmission withholds the old approval',async()=>{
+ const {sampleForWorkflow}=await import('./to-workflow.mjs');
+ const s=setup();const ref={sourceCheckId:po.sourceCheckId,id:'s1',event:'e4'};
+ addSampleEvent(s,po,'s1',event('e4','Sample approved in practice',dates(15),dates(16)),'e3');
+ assert.equal(sampleForWorkflow(s,po,ref,dates(15)).state,'Received');
+ const approved=sampleForWorkflow(s,po,ref,dates(16));
+ assert.equal(approved.state,'Sample approved in practice');assert.equal(approved.buyerApproved,false);
+ assert.equal(approved.applyToMeeting,false);assert.doesNotMatch(JSON.stringify(approved),/PRIVATE/);
+ addSampleEvent(s,po,'s1',event('e5','Approval withdrawn',dates(17)),'e4');
+ const withdrawn=sampleForWorkflow(s,po,ref,dates(17));
+ assert.equal(withdrawn.state,'Approval withdrawn');assert.equal(withdrawn.newerEvidence,true);
+ newSample(s,po,{...sample,sampleId:'SAMPLE-2',specRevision:'V2'},{...event('e6','Request recorded',dates(18)),id:'s2',eventId:'e6'});
+ assert.match(sampleForWorkflow(s,po,ref,dates(20)).state,/newer physical sample/);
+ const current=sampleForWorkflow(s,po,{...ref,id:'s2',event:'e6'},dates(20));
+ assert.equal(current.state,'Request recorded');assert.equal(current.productionReleased,false);
+ assert.match(sampleForWorkflow(s,{...po,sourceCheckId:'new'},ref,dates(20)).state,/current checked PO/);
+});
