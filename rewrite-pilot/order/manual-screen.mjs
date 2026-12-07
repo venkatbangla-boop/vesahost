@@ -71,6 +71,7 @@ function showCheck(result,focus=true){
  }));
  byId('factory-preview').hidden=!match;
  byId('open-plan').hidden=!match;
+ byId('open-packing').hidden=!match;
  byId('ack-panel').hidden=!match;
  if(match)showAcknowledgment(result.copy);
  byId('review').hidden=false;
@@ -99,14 +100,16 @@ byId('open-draft').addEventListener('click',()=>{
   showCheck(result);notice.textContent='Saved draft opened and checked again.';
  }catch{notice.textContent='The saved draft could not be opened. Your current entry was kept.';}
 });
-byId('open-plan').addEventListener('click',()=>{
+function openCheckedRoute(route){
  if(!canExport())return;
  try{
   const ref=publishManualHandoff(localStorage,readForm(),checked.copy);
   sessionStorage.setItem(transferKey,JSON.stringify({kind:'manual-po',sourceCheckId:ref.sourceCheckId}));
-  window.location.assign('../tna/');
+  window.location.assign(route);
  }catch(error){notice.textContent=error.message;}
-});
+}
+byId('open-plan').addEventListener('click',()=>openCheckedRoute('../tna/'));
+byId('open-packing').addEventListener('click',()=>openCheckedRoute('../packing/checked.html'));
 const ackState=byId('ack-state'),ackResults=byId('ack-results');
 const ackKey=copy=>'vesa.clean.manual-ack.v1:'+copy.id;
 const ackScope=copy=>Object.fromEntries(['orderId','revision','site','practice','sourceCheckId'].map(k=>[k,k==='sourceCheckId'?copy.id:copy[k]]));
