@@ -121,9 +121,9 @@ function enablePlan(copy){
 el('download-excel').addEventListener('click',()=>{
   if(el('report').hidden||!checked?.current||checked.check.status!=='Quantities match')return;
   try{
-    const bytes=factoryWorkbook(checked.rows);
+    const bytes=factoryWorkbook(checked.rows,{orderId:checked.scope.orderId,revision:checked.scope.revision,practice:true});
     const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    const link=document.createElement('a');link.href=url;link.download='PRACTICE-01-R2-factory-quantities.xlsx';
+    const link=document.createElement('a');link.href=url;link.download=checked.scope.orderId+'-'+checked.scope.revision+'-factory-quantities.xlsx';
     document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
   }catch(error){el('notice').textContent=error.message;}
 });
