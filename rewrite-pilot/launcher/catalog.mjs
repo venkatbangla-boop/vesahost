@@ -13,7 +13,7 @@ const rows=[
  ['production','Production Tracker','உற்பத்தி கண்காணிப்பு','orders','PR','Track production movement','./../production/'],
  ['vendor','Factory & Vendor','ஃபேக்டரி மற்றும் விற்பனையாளர்','business','FV','Review vendor evidence','./../vendor/'],
  ['label','Label & Artwork','லேபிள் மற்றும் ஆர்ட்வொர்க்','product','LA','Review label revisions','./../artwork/'],
- ['crm','Buyer CRM','பயர் CRM','business','BC','Organise buyer records'],
+ ['crm','Buyer CRM','பயர் CRM','business','BC','Organise buyer records','./../crm/'],
  ['supply','Fabric Supplier Compare','துணி சப்ளையர் ஒப்பீடு','product','FC','Compare fabric quotes','./../supplier/'],
  ['claims','Claims & Disputes','கோரிக்கைகள்','business','CD','Track claim evidence','./../claims/'],
  ['dev','Product Development','தயாரிப்பு மேம்பாடு','product','PD','Develop a product brief','./../development/'],
