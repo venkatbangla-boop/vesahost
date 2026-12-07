@@ -2,13 +2,14 @@ const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const path=require('node:path');
 const {chromium}=require('playwright');
+const base=(process.env.VESA_BASE_URL||'http://127.0.0.1:8778').replace(/\/$/,'');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
  try{
   for(const [width,height] of [[320,820],[390,870],[844,390],[1440,900]]){
    const p=await browser.newPage({viewport:{width,height}}),errors=[];
    p.on('pageerror',error=>errors.push(error.message));
-   await p.goto('http://127.0.0.1:8778/launcher/');
+   await p.goto(base+'/launcher/');
    await p.getByRole('link',{name:'Open Pre-production Meeting'}).click();
    await p.getByRole('link',{name:'Open Purchase Order',exact:true}).click();
    for(const size of ['M','L'])await p.getByLabel('Factory quantity for size '+size).fill('30');
