@@ -1,5 +1,12 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: checked PO → Sampling & Approval (Dec 7, 23:39 UTC)
+
+- Exact PO/site, variant, physical sample ID, specification revision and sample type. Request, dispatch, receipt, feedback, practice decision, change request and withdrawal are recorded separately. Effective and known UTC cutoffs exclude future or not-yet-known entries. Approval before receipt and same-minute ambiguity are blocked; a resubmission requires a new physical sample ID and does not inherit the former approval.
+- A frozen report preserves its original evidence sequence even after a withdrawal or resubmission. Recipient PDF omits all private source references and explicitly withholds authenticated buyer approval or production release. Revising the PO/site hides old save/print controls.
+- Four domain checks, four Chromium viewport runs with actual PDF readback, 87 runtime hashes and 13 isolated routes passed. Mobile and desktop screenshots reviewed; no physical device or production deployment.
+- Next: current sample context in T&A and PPM with revision/supersession/withdrawal guard, never writing an actual milestone or release.
+
 ### Latest checkpoint: shared material lots and downstream context (Dec 7, 23:30 UTC)
 
 - The clean practice register conservatively flags another current saved allocation claim for the same site/material/physical lot. Saving another PO with the same lot (even if the manually entered conflict flag is off) leaves the 300 kg full numeric allocation visible but QA-backed availability withheld. No global inventory was checked and no stock was reserved. A different site or physical lot does not inherit the conflict.
