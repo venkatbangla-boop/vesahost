@@ -61,6 +61,8 @@ function show(result,version=null){
   el('readiness').textContent=result.readiness;
   el('release').textContent=result.release;
   const displayed=version??current, condition=displayed?.condition;
+  el('minutes-lot').textContent=displayed?.lot??'Not recorded';
+  el('minutes-signer').textContent=displayed?.signer?displayed.signer+' · Practice reference, not approval':'Not recorded';
   el('condition-summary').hidden=!condition;
   el('condition-summary').textContent=condition?'Reviewed scope: '+displayed.quantity+' pieces (limit '+condition.limit+') · Valid through '+condition.expires.slice(0,10)+' Bangladesh date · Practice reference: '+condition.by+' · '+condition.reason:'';
   el('version').textContent=version?'Saved version '+version.revision:'Unsaved practice draft';
@@ -94,7 +96,7 @@ el('meeting').addEventListener('submit',event=>{
   const conditional=recorded==='Conditional GO';
   const condition=conditional?{limit:el('condition-limit').valueAsNumber,expires:el('condition-date').value+'T23:59:59.999+06:00',
    by:el('condition-by').value.trim(),reason:el('condition-reason').value.trim()}:null;
-  current=buildMinutes({basis,active,recorded,parent,id:crypto.randomUUID(),condition,quantity:conditional?el('condition-quantity').valueAsNumber:basis.quantity,
+  current=buildMinutes({basis,active,recorded,parent,id:crypto.randomUUID(),condition,lot:el('meeting-lot').value,signer:el('meeting-signer').value,quantity:conditional?el('condition-quantity').valueAsNumber:basis.quantity,
     criteria:Object.fromEntries(Object.keys(names).map(key=>[key,el(key).value])),at:new Date().toISOString()});
   show(reviewNow(current));
  }catch(error){el('notice').textContent=error.message;}
@@ -109,7 +111,9 @@ el('amend').addEventListener('click',async()=>{
  if(!opened||!currentScope())return;
  if(!await versions.exists(opened.id,basis)){blockRemoved();return;}
  parent=opened;opened=null;current=null;
+ el('meeting-lot').value=parent.lot??'Navy practice lot';el('meeting-lot').readOnly=true;
  const blank=blankAmendment();
+ el('meeting-signer').value='';
  el('recorded').value=blank.recorded;clearCondition();
  for(const key of Object.keys(names))el(key).value=blank.criteria[key];
  el('result').hidden=true;el('work').hidden=false;
@@ -129,13 +133,14 @@ function blockRemoved(){
  current=null;opened=null;parent=null;
  delete document.body.dataset.printAllowed;
  el('result').hidden=true;el('work').hidden=true;
- el('new-draft').hidden=false;
+ el('meeting-lot').readOnly=false;el('new-draft').hidden=false;
  el('notice').textContent='This saved version was removed. Start a new draft to keep working.';
  displayHistory();
 }
 el('new-draft').addEventListener('click',()=>{
  if(!currentScope())return;
  const blank=blankAmendment();
+ el('meeting-signer').value='';
  el('recorded').value=blank.recorded;clearCondition();
  for(const key of Object.keys(names))el(key).value=blank.criteria[key];
  el('work').hidden=false;el('new-draft').hidden=true;el('notice').textContent='New draft. Review all requirements again.';el('recorded').focus();
