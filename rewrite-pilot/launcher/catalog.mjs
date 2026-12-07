@@ -14,7 +14,7 @@ const rows=[
  ['vendor','Factory & Vendor','ஃபேக்டரி மற்றும் விற்பனையாளர்','business','FV','Review vendor evidence','./../vendor/'],
  ['label','Label & Artwork','லேபிள் மற்றும் ஆர்ட்வொர்க்','product','LA','Review label revisions','./../artwork/'],
  ['crm','Buyer CRM','பயர் CRM','business','BC','Organise buyer records'],
- ['supply','Fabric Supplier Compare','துணி சப்ளையர் ஒப்பீடு','product','FC','Compare fabric quotes'],
+ ['supply','Fabric Supplier Compare','துணி சப்ளையர் ஒப்பீடு','product','FC','Compare fabric quotes','./../supplier/'],
  ['claims','Claims & Disputes','கோரிக்கைகள்','business','CD','Track claim evidence'],
  ['dev','Product Development','தயாரிப்பு மேம்பாடு','product','PD','Develop a product brief'],
  ['capacity','Factory Capacity','ஃபேக்டரி திறன்','orders','CF','Check weekly capacity','./../capacity/'],
