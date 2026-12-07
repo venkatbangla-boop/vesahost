@@ -4,6 +4,8 @@ import {freezeCheck, reopenCheck, makePlanningReference} from './snapshot.mjs';
 
 import {practiceRow as practice, practiceOrder, transferKey} from './practice.mjs';
 
+import {factoryWorkbook} from './factory-xlsx.mjs';
+
 const el = id => document.getElementById(id);
 const order = practiceOrder();
 const expected = order.rows;
@@ -115,3 +117,13 @@ function enablePlan(copy){
     };
   }
 }
+
+el('download-excel').addEventListener('click',()=>{
+  if(el('report').hidden||!checked?.current||checked.check.status!=='Quantities match')return;
+  try{
+    const bytes=factoryWorkbook(checked.rows);
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const link=document.createElement('a');link.href=url;link.download='PRACTICE-01-R2-factory-quantities.xlsx';
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  }catch(error){el('notice').textContent=error.message;}
+});
