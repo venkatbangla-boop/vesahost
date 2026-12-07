@@ -32,3 +32,11 @@ test('an expired limit on saved minutes keeps the recorded decision but returns 
  assert.equal(later.release,'Not authorised');
  assert.equal(item.recorded,'Conditional GO');
 });
+test('signer is separate from approval and an amendment cannot move to a different lot',()=>{
+ const parent=buildMinutes({...input,id:'one-lot',lot:'Navy 08',signer:'Practice merchandiser'});
+ assert.equal(parent.signer,'Practice merchandiser');
+ assert.equal(reviewMinutes(parent,basis).readiness,'HOLD');
+ assert.throws(()=>buildMinutes({...input,id:'different-lot',parent,lot:'Navy 09'}),/original lot/);
+ const amendment=buildMinutes({...input,...blankAmendment(),id:'same-lot',parent,lot:'Navy 08'});
+ assert.equal(amendment.signer,'');assert.equal(amendment.lot,'Navy 08');
+});
