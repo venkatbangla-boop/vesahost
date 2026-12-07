@@ -1,5 +1,11 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: saved Capacity → T&A (Dec 7, 22:48 UTC)
+
+- A saved, exact-scope proposal opens T&A as a separate reference card with version, line, window, proposed quantity, rate/evidence basis and saved-as-of time. It never inserts a rate, changes milestones, books time, or becomes a verified factory commitment. On another tab, a new proposal for the same line/window withholds the old reference while the entered 1,000 pieces/day plan and milestone dates stay unchanged. Another site or changed PO check invalidates it.
+- Six Capacity domain checks passed. Chromium at 320/390/844/1440 verified the link, handling of a replaced proposal, same-order stale site, and actual PDF kept the proposal and private rate reference separate. 68-file build and ten isolated entries passed. No production deployment.
+- Production Tracker core and journal staged, not yet a browser workflow: 15 sent versus 20 received with both stage balances zero reports five not matched, same-scope correction preserves earlier observation, and earlier receiving time or old revision is rejected. Four domain checks passed. Next connect current PO to a one-transfer form and test correction, save/reopen and recipient-safe PDF.
+
 ### Latest checkpoint: current PO → weekly capacity proposal (Dec 7, 22:40 UTC)
 
 - Choose one production line and seven-day window from the exact current checked PO/site. The rate is entered as pieces per 480 working minutes; planned minutes, downtime and listed practice commitments are calculated per date. Missing rate or unreviewed commitments remains unknown. The day list is collapsible and no workdays are assumed without an explicit preset or entry.
