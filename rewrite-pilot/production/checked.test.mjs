@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {reviewProductionMovement as review,sameMovement} from './checked.mjs';
 const variant={style:'Polo',colour:'Navy',size:'M'};
 const po={practice:true,orderId:'WO1',revision:'R2',site:'North',sourceCheckId:'check-R2',rows:[{...variant,quantity:60}]};
-const input={lot:'LOT-A',transferId:'T1',variant,planned:15,cutAvailable:15,cutSent:15,sewOpening:0,sewReceived:20,sewGood:19,sewRejected:1,sewHeld:0,
+const input={lot:'LOT-A',line:'Line 1',transferId:'T1',variant,planned:15,cutAvailable:15,cutSent:15,sewOpening:0,sewReceived:20,sewGood:19,sewRejected:1,sewHeld:0,
  cutShift:'Night',sewShift:'Day',sentAt:'2026-12-07T23:50+06:00',receivedAt:'2026-12-08T08:00+06:00'};
 test('local zero balances do not hide a five-piece transfer mismatch',()=>{
  const x=review(po,input);assert.equal(x.cuttingClosing,0);assert.equal(x.sewingClosing,0);
@@ -26,6 +26,7 @@ test('current correction preserves the first mismatch; duplicates are idempotent
  const {recordMovement,movementCopy,movementHistory}=await import('./movement-journal.mjs');
  const m=new Map(),s={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)},at='2026-12-08T02:30:00Z';
  const first={id:'OBS-1',at,source:'Cutting ticket',input};
+ assert.throws(()=>recordMovement(s,po,{...first,at:'2026-12-08T01:59:00Z'}),/before it occurs/);
  assert.equal(recordMovement(s,po,first).result.difference,5);
  assert.equal(recordMovement(s,po,{...first,at:'2026-12-08T02:31:00Z'}).id,'OBS-1');
  assert.equal(movementHistory(s,po).length,1);
