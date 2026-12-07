@@ -2,18 +2,42 @@ import {compareOrder, compareAcknowledgment, factoryQuantities} from './order.mj
 
 import {freezeCheck, reopenCheck, makePlanningReference} from './snapshot.mjs';
 
-import {practiceRow as practice, practiceOrder, transferKey} from './practice.mjs';
+import {practiceRow as practice, practiceOrder, currentPracticeOrder, reviewNextRevision, transferKey, revisionKey} from './practice.mjs';
 
 import {factoryWorkbook} from './factory-xlsx.mjs';
 
 import {readQuantityWorkbook} from './read-xlsx.mjs';
 
 const el = id => document.getElementById(id);
-const order = practiceOrder();
+const order = currentPracticeOrder(localStorage);
 const expected = order.rows;
-const ack = {...order,revision:'R1'};
+const ack = {...practiceOrder(),revision:'R1'};
 const storeKey = 'vesa.rewrite.practice.po.v1';
 let checked = null;
+el('active-version').textContent='Navy · '+order.orderId+' · Buyer revision '+order.revision;
+el('expected-m').textContent=order.rows[0].quantity;
+el('expected-l').textContent=order.rows[1].quantity;
+el('print-scope').textContent='Practice only · '+order.orderId+' · '+order.revision;
+el('review-next').hidden=order.revision==='R3';
+el('revision-note').textContent=order.revision==='R3'?'R3 is current. Earlier copies remain in history.':'R3 keeps 60 pieces but shifts five from L to M.';
+function guardRevision(){
+ if(currentPracticeOrder(localStorage).revision===order.revision)return true;
+ imported=null;
+ el('quantities').hidden=true;
+ el('import-details').hidden=true;
+ el('report').hidden=true;
+ el('save').hidden=true;
+ el('plan-link').hidden=true;
+ el('prepare-print').hidden=true;
+ el('notice').textContent='Practice revision changed in another tab. Reload to check the current PO.';
+ return false;
+}
+window.addEventListener('storage',event=>{if(event.key===revisionKey)guardRevision();});
+window.addEventListener('beforeprint',guardRevision);
+el('review-next').addEventListener('click',()=>{
+ try{if(reviewNextRevision(localStorage))window.location.reload();}
+ catch{el('notice').textContent='This browser could not record the revision.';}
+});
 
 function checkedResult(rows) {
   const check = compareOrder(expected, rows);
@@ -57,7 +81,7 @@ function updateSaved() {
         try{
           if(copy?.format===2){
             const saved=reopenCheck(copy);
-            const current=makePlanningReference(saved,order).state!=='Out of date';
+            const current=makePlanningReference(saved,currentPracticeOrder(localStorage)).state!=='Out of date'&&guardRevision();
             if(saved.draft.length!==2||saved.draft[0].size!=='M'||saved.draft[1].size!=='L') throw new Error('Invalid practice copy');
             if(current){el('m').value=saved.draft[0].quantity;el('l').value=saved.draft[1].quantity;}
             show({rows:saved.draft,check:saved.check,current,scope:{orderId:saved.orderId,revision:saved.revision,site:saved.site,rows:saved.original}});
@@ -67,7 +91,8 @@ function updateSaved() {
           if(!Number.isInteger(copy?.m)||!Number.isInteger(copy.l)||copy.m<0||copy.l<0||copy.m>999999||copy.l>999999) throw new Error('Invalid copy');
           el('m').value=copy.m;
           el('l').value=copy.l;
-          show(checkedResult([practice('M',copy.m),practice('L',copy.l)]));
+          const legacy=practiceOrder(),rows=[practice('M',copy.m),practice('L',copy.l)];
+          show({rows,check:compareOrder(legacy.rows,rows),scope:legacy,current:order.revision==='R2'&&guardRevision()});
         }catch{el('notice').textContent='This copy could not be opened.';}
       });
       li.append(button);
@@ -77,6 +102,7 @@ function updateSaved() {
 }
 el('quantities').addEventListener('submit',event=>{
   event.preventDefault();
+  if(!guardRevision())return;
   try{show(checkedResult([practice('M',el('m').valueAsNumber),practice('L',el('l').valueAsNumber)]));}
   catch(error){el('notice').textContent=error.message;}
 });
@@ -84,7 +110,7 @@ el('quantities').addEventListener('input',()=>{
   checked=null; el('result').hidden=true; el('report').hidden=true; el('notice').textContent='';
 });
 el('save').addEventListener('click',()=>{
-  if(!checked?.current)return;
+  if(!checked?.current||!guardRevision())return;
   try{
     const old=records();
     const copy=freezeCheck(checked.scope,checked.rows,{id:crypto.randomUUID(),checkedAt:new Date().toISOString()});
@@ -95,7 +121,7 @@ el('save').addEventListener('click',()=>{
   }catch{el('notice').textContent='This browser could not save a copy.';}
 });
 el('prepare-print').addEventListener('click',()=>{
-  if(!checked?.current||checked.check.status!=='Quantities match')return;
+  if(!checked?.current||checked.check.status!=='Quantities match'||!guardRevision())return;
   el('report-rows').replaceChildren(...factoryQuantities(checked.rows).map(row=>{
     const tr=document.createElement('tr');
     for (const value of [row.style,row.colour,row.size,row.quantity]){
@@ -105,14 +131,15 @@ el('prepare-print').addEventListener('click',()=>{
   }));
   el('report').hidden=false;el('report-title').focus();
 });
-el('print').addEventListener('click',()=>{if(!el('report').hidden)window.print();});
+el('print').addEventListener('click',()=>{if(!el('report').hidden&&guardRevision())window.print();});
 updateSaved();
 
 function enablePlan(copy){
-  if(makePlanningReference(copy,order).reference){
+  if(guardRevision()&&makePlanningReference(copy,order).reference){
     el('plan-link').hidden=false;
     el('plan-link').onclick=()=>{
       try{
+        if(!guardRevision())return;
         sessionStorage.setItem(transferKey,JSON.stringify(copy));
         window.location.assign('../tna/');
       }catch{el('notice').textContent='Could not open the draft plan in this browser.';}
@@ -121,7 +148,7 @@ function enablePlan(copy){
 }
 
 el('download-excel').addEventListener('click',()=>{
-  if(el('report').hidden||!checked?.current||checked.check.status!=='Quantities match')return;
+  if(el('report').hidden||!checked?.current||checked.check.status!=='Quantities match'||!guardRevision())return;
   try{
     const bytes=factoryWorkbook(checked.rows,{orderId:checked.scope.orderId,revision:checked.scope.revision,practice:true});
     const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
@@ -149,7 +176,7 @@ el('order-file').addEventListener('change',async()=>{
   }catch(error){if(epoch===importEpoch)el('import-status').textContent=error.message;}
 });
 el('apply-import').addEventListener('click',()=>{
-  if(!imported)return;
+  if(!imported||!guardRevision())return;
   el('m').value=imported.rows.find(row=>row.size==='M').quantity;
   el('l').value=imported.rows.find(row=>row.size==='L').quantity;
   el('quantities').dispatchEvent(new Event('input',{bubbles:true}));
