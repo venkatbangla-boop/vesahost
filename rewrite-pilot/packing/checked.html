@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="packing.css"><script type="module" src="checked-screen.mjs"></script></head>
 <body><main><section class="intro"><p><a href="../order/manual.html">Back to Purchase Order</a></p><h1>Check PO packing</h1><p id="scope">Open a checked practice PO first.</p></section>
 <section id="work" class="card" hidden><h2>Enter cartons and quantities</h2><p>A carton ID identifies one physical box. Printed carton numbers can repeat across colours.</p>
-<form id="entry"><div id="cartons"></div><button type="button" id="add-carton">Add carton</button>
+<div id="packing-history"></div><form id="entry"><div id="cartons"></div><button type="button" id="add-carton">Add carton</button>
 <fieldset><legend>Container limits</legend><div class="pairs">
 <p><label for="door-width">Door width (cm)</label><input id="door-width" type="number" min=".1" max="2500" step=".1" required></p>
 <p><label for="door-height">Door height (cm)</label><input id="door-height" type="number" min=".1" max="2500" step=".1" required></p>
@@ -12,4 +12,4 @@
 <p id="notice" role="status"></p>
 <section id="report" class="card" hidden><h2 tabindex="-1" id="report-title">Practice packing summary</h2><p id="report-scope"></p><p id="status" role="status"></p><ul id="differences"></ul>
 <dl><dt>Physical cartons</dt><dd id="carton-count"></dd><dt>Volume</dt><dd id="cubic-volume"></dd><dt>Gross payload</dt><dd id="gross-weight"></dd><dt>Door clearance</dt><dd id="door-clearance"></dd></dl><ul id="carton-list"></ul><p>Measurements only. Physical loading, inspection release, VGM and shipment are not confirmed.</p>
-<button type="button" id="print">Print / Save as PDF</button></section></main></body></html>
+<button type="button" id="save-packing">Save packing copy</button><button type="button" id="print">Print / Save as PDF</button></section></main></body></html>
