@@ -21,6 +21,9 @@ function showSample(po,id,updateCutoffs=true){
  el('existing').hidden=!current;
  if(!current)return;
  const s=current.sample,last=current.events.at(-1);
+ for(const [control,route] of [['show-plan','../tna/'],['show-ppm','../ppm/']]){
+  const link=el(control);link.hidden=false;link.href=route+'?'+new URLSearchParams({sample:current.id,from:po.sourceCheckId,sampleEvent:last.id});
+ }
  el('sample-summary').textContent=[s.kind,'Spec '+s.specRevision,s.variant.style,s.variant.colour,s.variant.size,last.state].join(' · ');
  const next=nextSampleEvents(last.state);
  select.append(...next.map(value=>new Option(value)));
