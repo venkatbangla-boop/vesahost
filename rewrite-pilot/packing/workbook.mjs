@@ -80,6 +80,9 @@ export async function readPackingWorkbook(bytes,basis){
  const sheet=xml(await zip.read(path),'worksheet');
  if(tags(sheet,'f').length)throw Error('Use values, not formulas, in the packing sheet.');
  if(tags(sheet,'sheetData').length!==1)throw Error('Workbook packing table is missing.');
+ const isHidden=node=>['1','true'].includes(node.getAttribute('hidden'));
+ if(tags(sheet,'col').some(isHidden)||tags(sheet,'row').some(isHidden))throw Error('Unhide packing rows and columns before importing.');
+ if(tags(sheet,'mergeCell').length)throw Error('Use separate packing cells, not merged cells.');
  const source=tags(tags(sheet,'sheetData')[0],'row');
  if(source.length>3002)throw Error('Too many packing rows.');
  const rows=source.map(row=>{
