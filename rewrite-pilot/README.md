@@ -1,5 +1,12 @@
 # Clean rewrite pilot
 
+### Latest checkpoint: checked PO → Fabric & Trims (Dec 7, 23:19 UTC)
+
+- The new practice screen selects a checked PO variant and current BOM, usage basis, original unit and lot records. Booking, receipt, QA release on record, allocation, issue and unresolved coverage are distinct. The 300 kg allocated on BOM V1/current V2 plus usage conflict shows zero unallocated but zero current QA-backed coverage and Review needed. Correct V2 evidence shows 300 kg covered and 150 kg left to issue on record, never release.
+- Reject different units and duplicate physical lot IDs; flag expired QA and manually recorded competing PO claims. Historic saved copies and recipient PDF show their original evidence status and omit private usage/QA references. Changed PO/site hides stale data and controls. Automatic multi-PO stock conflict detection is not yet implemented.
+- Four targeted domain tests passed. Browser workflow and reopened actual PDF passed at 320/390/844/1440; mobile/desktop screenshots reviewed. Isolated preview checked 80 runtime hashes and 12 entry routes. No production deploy.
+- Next: add read-only material context to T&A/PPM, and detect competing local stock claims across exact same site/material/lot scope without assuming factory reservations.
+
 ### Latest checkpoint: eight linked practice flows (Dec 7, 23:09 UTC)
 
 - Production Tracker exposes the saved current observation to T&A or Packing as a redacted read-only reference. The 15/20 mismatch appears in both, but T&A milestones and Packing quantities remain unchanged. The 15/15 correction hides the outdated reference in both tabs; the exact current observation can be opened again, still with no verified transfer or release. A new PO revision/site withholds the earlier reference and print controls.
