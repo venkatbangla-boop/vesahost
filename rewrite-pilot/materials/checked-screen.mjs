@@ -1,7 +1,7 @@
 import {transferKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualHandoff} from '../order/manual-handoff.mjs';
-import {checkMaterialLots,materialAmount} from './checked.mjs';
-import {materialCopies,openMaterialCheck,saveMaterialCheck} from './checked-copies.mjs';
+import {materialAmount} from './checked.mjs';
+import {materialCopies,openMaterialCheck,saveMaterialCheck,materialJournalKey,refreshMaterialCheck} from './checked-copies.mjs';
 const el=id=>document.getElementById(id);
 const node=(tag,value='')=>Object.assign(document.createElement(tag),{textContent:String(value)});
 const chosen=(a,b)=>['style','colour','size'].every(k=>a[k]===b[k]);
@@ -61,13 +61,18 @@ function history(po,n=null){
   el('history').hidden=!rows.length;
  }catch(error){el('history').hidden=true;el('notice').textContent=error.message;}
 }
-function render(po,data,version=null){
- const out=checkMaterialLots(po,data),fmt=x=>materialAmount(x).toLocaleString('en-US',{maximumFractionDigits:3})+' '+out.unit;
+function render(po,data,version=null,savedResult=null){
+ const out=savedResult??refreshMaterialCheck(localStorage,po,data).result,fmt=x=>materialAmount(x).toLocaleString('en-US',{maximumFractionDigits:3})+' '+out.unit;
  el('report-scope').textContent=[po.orderId,po.revision,po.site,[data.variant.style,data.variant.colour,data.variant.size].join(' / '),out.name,'BOM '+out.bom,out.asOf].join(' · ');
  el('report-version').textContent=version?'Saved material check '+version:'Unsaved material check';el('status').textContent=out.state;
  const entries=[['Required',fmt(out.required)],['Usage basis',out.basis],['Booked',fmt(out.booked)],['Received',fmt(out.received)],['QA-released on record',fmt(out.released)],['Allocated on record',fmt(out.allocated)],['Unallocated requirement',fmt(out.unallocated)],['Current QA-backed allocation',fmt(out.eligible)],['Requirement not covered by current QA',fmt(out.uncovered)],['Issued on record',fmt(out.issued)],['Remaining to issue on record',fmt(out.remainingToIssue)],['Release','Not authorised']];
  el('metrics').replaceChildren(...entries.map(([k,v])=>{const g=node('div');g.append(node('dt',k),node('dd',v));return g;}));
  el('lot-results').replaceChildren(...out.lots.map(l=>node('li',l.id+' · BOM '+l.bom+' · '+(l.notes.length?l.notes.join(', '):l.qa))));
+ for(const [id,route] of [['show-plan','../tna/'],['show-ppm','../ppm/']]){
+  const link=el(id);link.hidden=!version;
+  if(version)link.href=route+'?'+new URLSearchParams({material:String(version),from:po.sourceCheckId});
+  else link.removeAttribute('href');
+ }
  preview=version?null:data;el('save').hidden=!!version;el('report').hidden=false;el('title').focus();
 }
 basis=guard();
@@ -86,10 +91,11 @@ el('save').addEventListener('click',async()=>{
  if(!preview||saving)return;saving=true;const data=preview;
  try{
   if(!navigator.locks)throw Error('Use a browser that can save checks safely.');
-  await navigator.locks.request('vesa-materials-'+basis.sourceCheckId,()=>{
+  await navigator.locks.request('vesa-materials-checks',()=>{
    const po=guard();if(!po||data!==preview)return;
    const version=saveMaterialCheck(localStorage,po,data,new Date().toISOString());
-   dirty=false;history(po,version);render(po,data,version);el('notice').textContent='Material check '+version+' saved. No material released.';
+   const copy=openMaterialCheck(localStorage,po,version);
+   dirty=false;history(po,version);render(po,copy.input,version,copy.result);el('notice').textContent='Material check '+version+' saved. No material released.';
   });
  }catch(error){el('notice').textContent=error.message;}
  finally{saving=false;}
@@ -99,10 +105,13 @@ el('open-saved').addEventListener('click',()=>{
  if(dirty&&!window.confirm('Discard unsaved edits and open this saved material check?'))return;
  try{
   const copy=openMaterialCheck(localStorage,po,Number(el('saved').value));
-  fill(po,copy.input);dirty=false;render(po,copy.input,copy.version);
+  fill(po,copy.input);dirty=false;render(po,copy.input,copy.version,copy.result);
  }catch(error){el('notice').textContent=error.message;}
 });
 el('print').addEventListener('click',()=>{if(guard()&&!el('report').hidden)window.print();});
 window.addEventListener('beforeprint',guard);
 window.addEventListener('pageshow',guard);
-window.addEventListener('storage',e=>{if([manualHandoffKey,null].includes(e.key))guard();});
+window.addEventListener('storage',e=>{
+ if([manualHandoffKey,null].includes(e.key))guard();
+ if(e.key===materialJournalKey&&preview){reset();el('notice').textContent='Saved material claims changed. Check materials again.';}
+});
