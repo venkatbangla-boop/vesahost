@@ -40,3 +40,18 @@ export function readPackingTransfer(storage,{id,current}){
  const result=resultFor(current,recordData);
  return {id,at:record.at,scope:record.scope,cartons:recordData.cartons,packed:recordData.packed,...result};
 }
+
+const sortedJson=rows=>rows.map(row=>JSON.stringify(row)).sort();
+const fingerprint=({cartons,packed,door,payloadGrams,volumeLimitM3})=>JSON.stringify([
+ sortedJson(cartons),sortedJson(packed.map(({lineId,...row})=>row)),door,payloadGrams,volumeLimitM3
+]);
+export function ensurePackingTransfer(storage,request){
+ const {basis,current,data}=request;
+ if(!same(basis,current))throw Error('Open the current checked PO before opening the next app.');
+ const permitted=dataOnly(data);resultFor(current,permitted);
+ const pointer=JSON.parse(storage.getItem(packingTransferPointer)??'null');
+ const earlier=token(pointer?.id)&&same(pointer.scope,current)?
+  JSON.parse(storage.getItem(recordKey(pointer.id))??'null'):null;
+ if(earlier?.id===pointer?.id&&earlier&&same(earlier.scope,current)&&Number.isFinite(Date.parse(earlier.at))&&fingerprint(dataOnly(earlier.data))===fingerprint(permitted))return earlier.id;
+ return publishPackingTransfer(storage,request);
+}
