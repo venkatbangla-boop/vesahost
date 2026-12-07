@@ -3,10 +3,11 @@ import {reviewCheckedShipment} from './checked.mjs';
 const key=packingId=>'vesa.rewrite.shipment.draft-copies.v1:'+packingId;
 const scopeKeys=['orderId','revision','site','sourceCheckId'];
 const bound=(record,packing)=>record?.packingId===packing.id&&scopeKeys.every(k=>record.scope?.[k]===packing.scope?.[k]&&typeof packing.scope?.[k]==='string');
-function dataOnly({invoiceRevision,reportedDispatched,ack,gateIn,gateCutoff,vgm,vgmCutoff,vgmAccepted}){
+function dataOnly({invoiceRevision,reportedDispatched,ack,gateIn,gateCutoff,vgm,vgmCutoff,vgmAccepted,heldIds=[],evidence=null}){
+ const documents=evidence?.scope&&evidence?.records?{scope:{packingId:evidence.scope.packingId,invoiceRevision:evidence.scope.invoiceRevision,heldIds:[...(evidence.scope.heldIds??[])],po:Object.fromEntries(scopeKeys.map(k=>[k,evidence.scope.po?.[k]]))},records:Object.fromEntries(['inspection','seal','customs','carrier'].map(k=>[k,evidence.records[k]]))}:null;
  return {invoiceRevision,reportedDispatched,
-  ack:{packingId:ack?.packingId??'',invoiceRevision:ack?.invoiceRevision??'',reference:ack?.reference??''},
-  gateIn,gateCutoff,vgm,vgmCutoff,vgmAccepted:vgmAccepted===true};
+  ack:{packingId:ack?.packingId??'',invoiceRevision:ack?.invoiceRevision??'',reference:ack?.reference??'',heldIds:Array.isArray(ack?.heldIds)?[...ack.heldIds]:[]},
+  gateIn,gateCutoff,vgm,vgmCutoff,vgmAccepted:vgmAccepted===true,heldIds:[...heldIds],evidence:documents};
 }
 function read(storage,packing){
  const records=JSON.parse(storage.getItem(key(packing.id))??'[]');
