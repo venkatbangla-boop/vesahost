@@ -35,7 +35,7 @@ function addLot(prior={}){
  core.append(labeled('Lot unit',unit));
  for(const [k,label] of [['booked','Booked quantity'],['received','Received quantity'],['allocated','Allocated quantity']])core.append(field(k,label,prior[k]??'0',{required:true,inputMode:'decimal'}));
  const detail=node('details'),summary=node('summary','QA and issue evidence'),grid=node('div');grid.className='pairs';
- const qa=node('select');qa.append(...['Pending','Released in practice','Rejected'].map(t=>new Option(t,t)));qa.value=prior.qa??'Pending';controls.qa=qa;
+ const qa=node('select');qa.append(...['Pending','Released in practice','Rejected'].map(t=>new Option(t==='Released in practice'?'Released':t,t)));qa.value=prior.qa??'Pending';controls.qa=qa;
  grid.append(labeled('Lab / shade status',qa),field('released','QA-released quantity',prior.released??'0',{required:true,inputMode:'decimal'}),field('issued','Issued quantity',prior.issued??'0',{required:true,inputMode:'decimal'}),field('qaReference','QA reference',prior.qaReference??'',{maxLength:80}),field('expiry','QA expiry date',prior.expiry??'',{type:'date'}));
  const other=node('input'),label=node('label');other.type='checkbox';other.checked=prior.otherOrder===true;controls.otherOrder=other;label.className='check';label.append(other,' Another PO claims this lot');
  detail.append(summary,grid,label);
@@ -65,7 +65,7 @@ function render(po,data,version=null){
  const out=checkMaterialLots(po,data),fmt=x=>materialAmount(x).toLocaleString('en-US',{maximumFractionDigits:3})+' '+out.unit;
  el('report-scope').textContent=[po.orderId,po.revision,po.site,[data.variant.style,data.variant.colour,data.variant.size].join(' / '),out.name,'BOM '+out.bom,out.asOf].join(' · ');
  el('report-version').textContent=version?'Saved material check '+version:'Unsaved material check';el('status').textContent=out.state;
- const entries=[['Required',fmt(out.required)],['Usage basis',out.basis],['Booked',fmt(out.booked)],['Received',fmt(out.received)],['QA-released on record',fmt(out.released)],['Allocated on record',fmt(out.allocated)],['Unallocated requirement',fmt(out.unallocated)],['Current QA-backed allocation',fmt(out.eligible)],['Requirement not covered by current QA',fmt(out.uncovered)],['Issued on record',fmt(out.issued)],['Remaining to issue',fmt(out.remainingToIssue)],['Release','Not authorised']];
+ const entries=[['Required',fmt(out.required)],['Usage basis',out.basis],['Booked',fmt(out.booked)],['Received',fmt(out.received)],['QA-released on record',fmt(out.released)],['Allocated on record',fmt(out.allocated)],['Unallocated requirement',fmt(out.unallocated)],['Current QA-backed allocation',fmt(out.eligible)],['Requirement not covered by current QA',fmt(out.uncovered)],['Issued on record',fmt(out.issued)],['Remaining to issue on record',fmt(out.remainingToIssue)],['Release','Not authorised']];
  el('metrics').replaceChildren(...entries.map(([k,v])=>{const g=node('div');g.append(node('dt',k),node('dd',v));return g;}));
  el('lot-results').replaceChildren(...out.lots.map(l=>node('li',l.id+' · BOM '+l.bom+' · '+(l.notes.length?l.notes.join(', '):l.qa))));
  preview=version?null:data;el('save').hidden=!!version;el('report').hidden=false;el('title').focus();
