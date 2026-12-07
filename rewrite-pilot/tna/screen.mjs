@@ -1,3 +1,4 @@
+import {connectCapacityContext} from './capacity-context.mjs';
 import {connectFreightCompare} from './freight-compare.mjs';
 import {currentPracticeOrder,transferKey,revisionKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualPlanningInputs,resolvePracticeTransfer} from '../order/manual-handoff.mjs';
@@ -24,6 +25,8 @@ try{
     }
   }
 }catch{el('notice').textContent='Could not open the PO reference. Return to the purchase order.';}
+
+connectCapacityContext();
 
 function currentScope(){
   if(!reference)return false;
