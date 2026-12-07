@@ -20,5 +20,11 @@ for(const [input,to] of files){
  await mkdir(dirname(dest),{recursive:true});await writeFile(dest,bytes,{flag:'wx'});
  manifest.files[to]=createHash('sha256').update(bytes).digest('hex');
 }
+const landing=await readFile(resolve(base,'release/group-launcher.html'),'utf8');
+const entry=landing.replaceAll('href="../','href="./');
+await writeFile(resolve(output,'index.html'),entry,{flag:'wx'});
+manifest.files['index.html']=createHash('sha256').update(entry).digest('hex');
+await writeFile(resolve(output,'.nojekyll'),' ',{flag:'wx'});
+manifest.files['.nojekyll']=createHash('sha256').update(' ').digest('hex');
 await writeFile(resolve(output,'build-manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
 console.log(Object.keys(manifest.files).length+' isolated runtime files built for acceptance.');
