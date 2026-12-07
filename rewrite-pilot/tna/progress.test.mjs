@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {addCompletion,compareActuals,compareRecovery,departureStatus} from './progress.mjs';
+import {addCompletion,compareActuals,compareRecovery,departureStatus,compareCapacityForecast} from './progress.mjs';
 const basis={practice:true,orderId:'PRACTICE-01',revision:'R2',site:'Practice factory',sourceCheckId:'review-2'};
 const plan={basis,tasks:[{id:'ship',plannedEnd:'2026-12-10'}]};
 test('reported actual stays separate from plan and does not leak into earlier report',()=>{
@@ -33,4 +33,12 @@ test('past unreported departure is not promoted to a current forecast or verifie
  assert.deepEqual(departureStatus(practice,reported),{asOf:'2026-12-11',state:'Needs update',date:null});
  const next=addCompletion(practice,reported,{milestone:'ship',actual:'2026-12-11',known:'2026-12-12',source:'Synthetic report'});
  assert.deepEqual(departureStatus(practice,next),{asOf:'2026-12-12',state:'Reported, not verified',date:'2026-12-11'});
+});
+
+test('capacity scenario is read-only and must not reschedule already-started work as untouched',()=>{
+ const current={...plan,finish:'2026-12-18',tasks:[...plan.tasks,{id:'sew',plannedStart:'2026-12-10'},{id:'booking'}]};
+ const candidate={...current,finish:'2026-12-17'};
+ assert.deepEqual(compareCapacityForecast(current,candidate,[]),{current:'2026-12-18',proposal:'2026-12-17',daysGained:1});
+ const dated=addCompletion(current,[],{milestone:'booking',actual:'2026-12-09',known:'2026-12-11',source:'Practice log'});
+ assert.throws(()=>compareCapacityForecast(current,candidate,dated),/remaining sewing quantity/);
 });
