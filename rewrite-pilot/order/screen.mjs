@@ -6,6 +6,8 @@ import {practiceRow as practice, practiceOrder, transferKey} from './practice.mj
 
 import {factoryWorkbook} from './factory-xlsx.mjs';
 
+import {readQuantityWorkbook} from './read-xlsx.mjs';
+
 const el = id => document.getElementById(id);
 const order = practiceOrder();
 const expected = order.rows;
@@ -126,4 +128,31 @@ el('download-excel').addEventListener('click',()=>{
     const link=document.createElement('a');link.href=url;link.download=checked.scope.orderId+'-'+checked.scope.revision+'-factory-quantities.xlsx';
     document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
   }catch(error){el('notice').textContent=error.message;}
+});
+
+let importEpoch=0, imported=null;
+el('order-file').addEventListener('change',async()=>{
+  const epoch=++importEpoch,file=el('order-file').files[0];
+  imported=null;el('apply-import').hidden=true;
+  if(!file){el('import-status').textContent='';return;}
+  el('import-status').textContent='Reading the practice workbook…';
+  try{
+    if(file.size>5e6)throw new TypeError('Choose an Excel workbook under 5 MB.');
+    const result=await readQuantityWorkbook(new Uint8Array(await file.arrayBuffer()));
+    if(epoch!==importEpoch)return;
+    if(result.orderId!==order.orderId||result.revision!==order.revision)throw new TypeError('The workbook is for a different PO or revision.');
+    if(result.rows.length!==expected.length||!expected.every(item=>result.rows.some(row=>row.style===item.style&&row.colour===item.colour&&row.size===item.size)))throw new TypeError('This practice order expects only the Navy M and L rows.');
+    if(result.rows.some(row=>row.quantity>999999))throw new TypeError('A quantity exceeds this practice form limit.');
+    imported=result;
+    el('import-status').textContent='Review '+result.orderId+' · '+result.revision+' · '+result.rows.map(row=>row.size+' '+row.quantity).join(' / ')+'. Nothing has changed yet.';
+    el('apply-import').hidden=false;
+  }catch(error){if(epoch===importEpoch)el('import-status').textContent=error.message;}
+});
+el('apply-import').addEventListener('click',()=>{
+  if(!imported)return;
+  el('m').value=imported.rows.find(row=>row.size==='M').quantity;
+  el('l').value=imported.rows.find(row=>row.size==='L').quantity;
+  el('quantities').dispatchEvent(new Event('input',{bubbles:true}));
+  el('import-status').textContent='Practice quantities applied. Check the order before saving or exporting.';
+  el('apply-import').hidden=true;el('m').focus();
 });
