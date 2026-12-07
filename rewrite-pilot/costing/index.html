@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Garment Costing | VESA</title>
+<link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="costing.css"><script type="module" src="screen.mjs"></script></head>
+<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Garment costing</span></div><span class="badge">Practice only</span></header>
+<main><section class="intro"><p><a href="../launcher/">App Centre</a></p><h1>Calculate garment cost</h1><p>Use the same currency, unit and output basis when comparing costs.</p></section>
+<section class="card"><h2>Private practice inputs</h2><form id="costing"><div class="pairs">
+<p><label for="cost">Order cost (USD)</label><input id="cost" type="number" min="0" step=".01" value="250" required></p>
+<p><label for="ordered">Pieces ordered</label><input id="ordered" type="number" min="1" value="1000" required></p>
+<p><label for="saleable">Saleable pieces</label><input id="saleable" type="number" min="1" value="950"></p>
+<p><label for="base">Base price per piece (USD)</label><input id="base" type="number" min="0" step=".01" value="2.35" required></p>
+<p><label for="fee">Commission (%)</label><input id="fee" type="number" min="0" max="99.99" step=".01" value="6" required></p>
+<p><label for="basis">Commission basis</label><select id="basis"><option value="final">Final price</option><option value="base">Base price</option></select></p></div>
+<button class="primary">Calculate cost</button></form><p id="notice" role="status"></p></section>
+<section class="card" id="results" hidden><h2 id="result-title" tabindex="-1">Practice calculation</h2>
+<dl><dt>Cost per ordered piece</dt><dd id="per-ordered"></dd><dt>Cost per saleable piece</dt><dd id="per-saleable"></dd>
+<dt>Private final price per piece</dt><dd id="price"></dd><dt>Private commission per piece</dt><dd id="fee-result"></dd></dl>
+<form id="quote"><p><label for="quoted">Explicit factory draft price (USD per piece)</label><input id="quoted" type="number" min=".01" step=".01" value="2.35" required></p>
+<button type="submit">Prepare factory draft</button></form></section>
+<section id="report" class="card" hidden><h2 id="report-title" tabindex="-1">Practice draft quote</h2><p>Practice tee · R2</p><p id="factory-price"></p><p>Practice only. Not a commercial offer.</p><button id="print" type="button">Print / Save as PDF</button></section></main><footer>Powered by EGENVA</footer></body></html>
