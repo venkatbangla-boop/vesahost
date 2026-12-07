@@ -254,3 +254,6 @@ el('restore-backup').addEventListener('click',()=>{
   candidateBackup=null;el('restore-backup').hidden=true;
  }catch(error){el('backup-status').textContent=error.message;}
 });
+
+// Do not let the form navigate before its quantity checks have initialized.
+el("check-order").disabled=false;
