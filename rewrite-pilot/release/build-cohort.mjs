@@ -12,7 +12,7 @@ const groups={
  ppm:['index.html','print.css','screen.mjs','minutes.mjs','minutes-store.mjs','readiness.mjs','draft-copy.mjs','lots.mjs','lot-panel.mjs','lot-copies.mjs'],
  packing:['checked.html','checked-screen.mjs','checked-copies.mjs','checked.mjs','workbook.mjs','check.mjs','packing.css','shipment-transfer.mjs'],
  inspection:['checked.html','checked.css','checked-screen.mjs','checked.mjs','review.mjs','carton-journal.mjs'],
- shipment:['checked.html','checked-screen.mjs','checked.mjs','checked.css','draft-copies.mjs','evidence.mjs'],
+ shipment:['checked.html','checked-screen.mjs','checked.mjs','checked.css','draft-copies.mjs','evidence.mjs','inspection-context.mjs'],
  workbook:['zip.mjs']
 };
 const files=Object.entries(groups).flatMap(([app,names])=>names.map(name=>[app+'/'+name,app+'/'+name]));
