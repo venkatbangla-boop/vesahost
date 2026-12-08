@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: Buyer CRM practice
+
+Synthetic accounts and private contacts are separate. Only .invalid emails and fictional example phone numbers are accepted; duplicates never merge. Stage details use effective and known dates. Suppression blocks a new local follow-up and withholds earlier ones from active views. This is recordkeeping only, with no messages, integration or real contacts. Private backup can restore into an empty practice CRM; recipient PDF and Excel omit names, addresses, phone and source references. Two domain cases, four Chromium viewports, downloaded file readback and 146-file isolation (23 routes) passed. 20/22 tested practice workflows, 0/22 live. Next: Chess replay and saves, then full App Centre navigation.
+
 ## Dec 8 checkpoint: Claims & Disputes practice
 
 Claims are scoped to the checked PO and declared lot and inspection revisions. The Oct 18 frozen report keeps USD 80 outstanding; the Oct 19 matching USD 30 receipt brings it to USD 50 when effective and known. Draft credits do not reduce the amount, mismatches and duplicate receipts are identified, and withdrawal withholds the active balance. A revised agreement cannot inherit prior receipts automatically. No admission or funds action. Four Chromium viewports, stored history, redacted actual PDF and Excel, and 141-file isolation (22 entry paths) passed. 19/22 tested practice workflows, 0/22 live. Next: Buyer CRM practice without outreach or exposure of private contact evidence.
