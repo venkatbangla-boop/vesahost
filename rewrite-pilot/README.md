@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: current Tech Pack reference
+
+Fabric & Trims and Sampling now show only the latest frozen specification revision, date and practice status for the selected exact variant on the currently checked PO. It is not an approval and does not change quantities, BOMs or sample data. A newer freeze refreshes open tabs; changing the checked PO removes the old reference. Actual browser PDFs exclude the card and private evidence. Four viewport sizes, Materials and Sampling regressions, and the 96-file isolated artifact with 14 nested entry points passed. Still staging only; 0 clean rewrites live.
+
 ### Latest checkpoint: checked-PO Tech Pack with frozen PDF and Excel (Dec 8, 00:00 UTC)
 
 - The selected PO variant, site, spec revision, date, state and exact units are visible. Add/edit a point, or paste the five measurement columns from Excel. Unknown tolerances stay blank in Excel, and the 1,501-row input is refused without changing the draft. Materials and workmanship remain separate. A newer spec requires a distinct revision; older frozen drafts reopen unchanged.
