@@ -27,6 +27,7 @@ const groups={
  payment:['checked.html','checked.css','checked.mjs','checked-screen.mjs','checked-workbook.mjs'],
  claims:['checked.html','checked.css','checked.mjs','checked-screen.mjs','checked-workbook.mjs'],
  crm:['checked.html','checked.css','checked.mjs','checked-screen.mjs','checked-workbook.mjs'],
+ chess:['index.html','chess.css','game.mjs','screen.mjs','match-store.mjs'],
  workbook:['zip.mjs']
 };
 const files=Object.entries(groups).flatMap(([app,names])=>names.map(name=>[app+'/'+name,app+'/'+name]));
