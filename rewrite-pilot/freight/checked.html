@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Freight Quote &amp; Booking | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><link rel="stylesheet" href="checked.css"><script type="module" src="checked-screen.mjs"></script></head><body>
+<main class="freight-desk"><section class="intro"><p><a href="../order/manual.html">Back to Purchase Order</a></p><h1>Freight Quote &amp; Booking practice</h1><p id="scope">Open Freight from a current checked PO. Nothing will be sent or booked.</p></section>
+<p id="notice" role="status"></p>
+<section class="card" id="work" hidden><h2>Compare a shipment’s quotes</h2>
+<div id="history" hidden><label for="copies">Saved freight reviews</label><select id="copies"></select><button id="open" type="button">Open review</button></div>
+<form id="form">
+<p>For dates with times, include the time zone: <strong>2026-12-02T18:30Z</strong> or <strong>2026-12-03T00:30+06:00</strong>.</p>
+<div class="pairs" id="basis"></div>
+<div id="quotes"></div>
+<details id="windows"><summary>Documents, cargo and VGM cutoffs</summary><div id="cutoffs"></div></details>
+<details id="letter"><summary>Written carrier evidence (optional)</summary><div class="pairs" id="letter-fields"></div></details>
+<button class="primary" type="submit">Review freight</button></form></section>
+<section class="card" id="result" hidden><h2 id="result-title" tabindex="-1">Private freight review</h2><p id="version"></p><dl id="result-rows"></dl><div class="actions"><button id="save" type="button">Save review copy</button><button id="preview" type="button" hidden>Preview shareable summary</button></div></section>
+<section class="card" id="report" hidden><h2 id="report-title" tabindex="-1">Freight review summary</h2><p>Practice only. Rates and private carrier references are excluded.</p><dl id="summary"></dl><div class="actions"><button id="print" type="button">Print / Save PDF</button><button id="excel" type="button">Download Excel</button></div></section>
+</main></body></html>
