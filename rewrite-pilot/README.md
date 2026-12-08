@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: App Centre launcher and complete practice preview
+
+All 21 practice apps now have discoverable guarded entries in a dedicated launcher (22 workflows including the launcher). English and selected Tamil search phrases route to the intended tool; packing comparison does not open Shipment Documents. The search and category persist when returning, and a visible App Centre link is present on every isolated app route. Admin and Commission remain outside the artifact. Four Chromium viewports, every catalogue target, PO → T&A → PPM and Chess regressions, and 153-file isolation (24 entry paths) passed. This is practice coverage, not production completion: 0/22 clean live releases. No physical handset testing, real release authority, automatic migration, or public cutover was performed. Next release gate is a free separate origin and access approval for the synthetic-only preview, leaving the existing site and storage untouched.
+
 ## Dec 8 checkpoint: Chess Beast practice
 
 Board-first 2D practice supports local two-player or one basic computer level. Local saves and imported copies validate legal moves and exact final-position signature before replacing the active board; invalid files leave the board intact. Replay does not alter live moves, and resetting cancels stale computer responses. Keyboard, simulated touch, checkmate, saved file reopen and PDF readback passed at four Chromium sizes. No clock, 3D, competitive modes or comprehensive draw rules claimed. 151 files and 24 nested entry paths isolated. 21/22 tested practice workflows, 0/22 live. Next: App Centre full navigation, search and return state.
