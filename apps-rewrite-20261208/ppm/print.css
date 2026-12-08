@@ -1,0 +1,14 @@
+label,select{display:block}select{font:inherit;min-height:44px;width:100%;border:1px solid #8496ae;border-radius:9px;background:#f8fafc;padding:.45rem .65rem;color:inherit}select:focus-visible{outline:3px solid #0e7793;outline-offset:2px}dt{font-size:.86rem;color:#465775}dd{margin:0 0 .45rem;font-weight:750}
+@media print{body[data-print-allowed=yes] main>#result:not([hidden]){display:block!important}}
+
+@media print{#minutes-actions{display:none!important}}
+
+#lot-print-report{display:none}
+@media print{
+ body[data-print-lots=yes] main>#lot-print-report:not([hidden]){display:block!important}
+ body[data-print-lots=yes] main>#result{display:none!important}
+ #lot-print-report table{width:100%;border-collapse:collapse;font-size:10pt}
+ #lot-print-report th,#lot-print-report td{border:1px solid #596574;padding:.35rem;text-align:left;overflow-wrap:anywhere;vertical-align:top}
+ #lot-print-report tr{break-inside:avoid}
+ #lot-print-report thead{display:table-header-group}
+}

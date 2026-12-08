@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Label &amp; Artwork | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><link rel="stylesheet" href="checked.css"><script type="module" src="checked-screen.mjs"></script><style>.return-app-centre{display:inline-flex;align-items:center;min-height:44px;margin:.15rem .65rem;font:700 .84rem system-ui;color:#173e54;text-underline-offset:.14em}@media print{.return-app-centre{display:none!important}}</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"></head><body>
+<main class="art-desk"><p class="return-app-centre-wrap" style="grid-column:1/-1;margin:0"><a class="return-app-centre" href="../launcher/">App Centre</a></p><section class="intro"><p><a href="../order/manual.html">Back to Purchase Order</a></p><h1>Label &amp; Artwork practice</h1><p id="scope">Open Label &amp; Artwork from a current checked PO.</p></section>
+<p id="notice" role="status"></p>
+<section class="card" id="work" hidden><h2>Artwork revision</h2>
+<details id="new"><summary>New artwork revision</summary><form id="new-form"><div class="pairs">
+<p><label for="buyer">Practice buyer</label><input id="buyer" maxlength="90" required></p>
+<p><label for="variant">Style, colour and size</label><select id="variant" required></select></p>
+<p><label for="revision">Artwork revision</label><input id="revision" maxlength="40" required></p>
+<p><label for="code">Barcode</label><input id="code" inputmode="numeric" maxlength="14" required></p></div>
+<button type="submit">Save artwork revision</button></form></details>
+<div id="existing" hidden><label for="boards">Saved artwork revisions</label><select id="boards"></select>
+<p id="current"></p>
+<details id="evidence"><summary>Record practice evidence</summary><form id="event"><div class="pairs">
+<p><label for="kind">Evidence type</label><select id="kind"></select></p><p><label for="action">Action</label><select id="action"><option>Recorded</option><option>Revoked</option></select></p>
+<p><label for="at">Happened at (UTC)</label><input id="at" type="datetime-local" required></p><p><label for="known">Known at (UTC)</label><input id="known" type="datetime-local" required></p>
+<p><label for="reference">Private evidence reference</label><input id="reference" maxlength="100" required></p></div><button type="submit">Save practice evidence</button></form></details>
+<form id="review"><p><label for="cutoff">Review through (UTC)</label><input id="cutoff" type="datetime-local" required></p><button class="primary" type="submit">Review evidence</button></form></div>
+<div id="history" hidden><label for="copies">Saved artwork reports</label><select id="copies"></select><button type="button" id="open">Open report</button></div>
+</section>
+<section class="card" id="report" hidden><h2 id="report-title" tabindex="-1">Practice artwork review</h2><p id="report-state"></p><dl id="summary"></dl><p>Check digit, barcode assignment, actual scan and approval are separate. This does not release labels for printing.</p><div class="actions">
+<button type="button" id="freeze">Save review copy</button><button type="button" id="print" hidden>Print / Save PDF</button><button type="button" id="excel" hidden>Download Excel</button></div></section>
+</main></body></html>

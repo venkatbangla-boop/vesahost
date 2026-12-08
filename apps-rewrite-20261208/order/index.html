@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Practice Purchase Order | VESA</title>
+<link rel="stylesheet" href="pilot.css"><script type="module" src="screen.mjs"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"></head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong><span class="brand-name">Purchase orders</span></div><span class="badge">Practice only</span></header>
+<main>
+<section class="intro"><p><a href="../launcher/">App Centre</a></p><div class="kicker">ORDER DESK</div><h1>Check a purchase order</h1><p>Find size differences before sharing quantities with the factory.</p><p><a href="manual.html">Enter a different practice PO</a></p></section>
+<section class="card" aria-labelledby="edit"><div class="section-title"><div><h2 id="edit">Practice tee</h2><p id="active-version">Navy · PRACTICE-01 · Buyer revision R2</p></div><span class="badge">Draft</span></div>
+<details id="import-details"><summary>Open practice Excel</summary>
+<label for="order-file">Choose a practice workbook</label><input id="order-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+<p id="import-status" class="quiet" role="status"></p>
+<section id="ratio-review" hidden><h3>Preview size allocation</h3><p>Enter the four sizes in the same order as the workbook ratio.</p><form id="ratio-form"><div id="ratio-sizes"></div><button type="submit">Calculate size preview</button></form><p id="ratio-status" role="status"></p><ul id="ratio-results"></ul></section><button id="apply-import" type="button" hidden>Use imported quantities</button></details>
+<details id="backup-details"><summary>Open saved practice copy</summary>
+<label for="backup-file">Choose saved PO copy</label><input id="backup-file" type="file" accept=".vesapo">
+<p id="backup-status" class="quiet" role="status"></p><button id="restore-backup" type="button" hidden>Restore saved copy</button></details>
+<form id="quantities">
+<div class="line heading"><span>Size</span><span>Buyer PO</span><span>Factory entry</span></div>
+<div class="line"><strong>M</strong><span id="expected-m">30</span><input type="number" id="m" aria-label="Factory quantity for size M" min="0" max="999999" step="1" required value="35"></div>
+<div class="line"><strong>L</strong><span id="expected-l">30</span><input type="number" id="l" aria-label="Factory quantity for size L" min="0" max="999999" step="1" required value="25"></div>
+<button id="check-order" class="primary" disabled>Check order</button>
+</form><p class="quiet" id="revision-note"></p><button id="review-next" type="button">Review practice revision R3</button></section>
+<section class="card" aria-labelledby="result-title" id="result" hidden>
+<h2 id="result-title" tabindex="-1">Order check</h2><div id="summary" role="status"></div><ul id="differences"></ul>
+<p class="reference">Compared buyer revision: <strong id="source-revision"></strong></p>
+<p id="historical" class="reference" hidden>Historical copy. Recheck the current revision before printing.</p>
+<p class="reference">Factory acknowledgment: <strong id="ack"></strong></p>
+<p class="quiet">This is a quantity check, not production approval.</p>
+<div class="actions"><button id="save" type="button">Save checked copy</button><button id="plan-link" type="button" hidden>Open T&amp;A draft</button><button id="prepare-print" type="button" hidden>Preview factory print</button></div>
+</section>
+<section class="card" id="saved-card" hidden><h2>Saved checked copies</h2><ul id="saved-list"></ul><p class="quiet">Practice copies are saved only in this browser.</p></section>
+<p id="notice" class="quiet" role="status"></p>
+<section id="report" class="card" aria-labelledby="report-title" hidden>
+<h2 id="report-title" tabindex="-1">Factory quantity sheet</h2><p id="print-scope">Practice only · PRACTICE-01 · R2</p>
+<table><caption>Checked size quantities</caption><thead><tr><th scope="col">Style</th><th scope="col">Colour</th><th scope="col">Size</th><th scope="col">Pieces</th></tr></thead><tbody id="report-rows"></tbody></table>
+<div class="actions"><button id="print" type="button">Print / Save as PDF</button><button id="download-excel" type="button">Download factory Excel</button></div>
+</section>
+</main><footer>Powered by EGENVA</footer>
+</body></html>

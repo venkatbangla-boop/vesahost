@@ -1,0 +1,27 @@
+#milestones li{margin:.25rem 0 .55rem}#milestones li span{display:block;font-size:.82rem;color:#465775}#actuals select{width:100%;min-height:44px;border:1px solid #8496ae;border-radius:9px;background:#f8fafc;color:inherit;font:inherit;padding:.4rem}#options li{margin:.35rem 0}
+
+#date-visual{margin:.65rem 0 .9rem;padding:.7rem .85rem;border:1px solid #d8e2ec;border-radius:12px;background:#f6f9fc}
+#date-visual figcaption{font-weight:780;font-size:.94rem;margin-bottom:.45rem}
+.date-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem .65rem;margin:.45rem 0}
+.date-row strong,.date-row time{font-size:.83rem;font-variant-numeric:tabular-nums}
+.date-row time{font-weight:720}
+.date-axis{grid-column:1/-1;position:relative;display:block;height:4px;border-radius:4px;background:#d5dfe9;margin:.18rem 6px .23rem}
+.date-axis:after{content:"";position:absolute;top:50%;left:var(--date-pos);transform:translate(-50%,-50%);height:11px;width:11px;border-radius:50%;background:#274565;border:1px solid #fff}
+.date-row[data-kind=forecast] .date-axis:after{background:#08776c}
+.date-row[data-kind=target] .date-axis:after{background:#fff;border:2px solid #6b526e;border-radius:2px}
+#date-scale{margin-top:.48rem}
+.narrow-date-label{display:none}
+@media screen and (max-width:520px){
+ #report table,#report tbody{display:block}
+ #report thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ #report tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem .5rem;padding:.55rem 0;border-bottom:1px solid #dde2e8}
+ #report td{border:0;padding:0;font-size:.8rem;font-variant-numeric:tabular-nums}
+ #report td:first-child{grid-column:1/-1;font-size:.92rem;font-weight:730}
+ .narrow-date-label{display:block;color:#47617b;font-size:.74rem;font-weight:650}
+}
+
+#cutoffs form{margin:.65rem 0;padding:.65rem 0;border-top:1px solid #dde2e8}
+#cutoffs input,#cutoffs select{min-width:0;width:100%;max-width:100%}
+.cutoff-grid{display:grid;gap:.35rem;margin:.4rem 0}
+#cutoff-rows,#report-cutoff-rows{overflow-wrap:anywhere}
+@media print{#report-cutoffs{break-inside:avoid}}

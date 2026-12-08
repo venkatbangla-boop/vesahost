@@ -1,0 +1,14 @@
+.payment-desk{max-width:1120px;grid-template-columns:minmax(0,1fr)}
+.payment-desk .pairs{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.payment-desk .pairs p{min-width:0}
+.payment-desk select{width:100%;min-height:44px;font:inherit}
+.payment-desk input[type=date]{padding-inline:.36rem}
+.payment-desk #notice:empty{display:none}
+.payment-desk fieldset{min-inline-size:0;margin:.62rem 0;padding:.55rem .65rem;border:1px solid #c2d0db;border-radius:.7rem}
+.payment-desk details summary{min-height:44px;padding:.55rem 0;cursor:pointer;font-weight:750}
+.payment-desk #finding{border-left:3px solid #426883;background:#edf4f8;padding:.55rem .68rem}
+.payment-desk #report{grid-column:1/-1}
+.payment-desk dl>div{display:grid;grid-template-columns:1fr 1.5fr;gap:.6rem;padding:.35rem 0;border-bottom:1px solid #e0e8ee;overflow-wrap:anywhere}
+.payment-desk dd{margin:0}.payment-desk dt{font-weight:670}
+@media(min-width:1000px){.payment-desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media print{.payment-desk #report .actions,.payment-desk #report[hidden]{display:none!important}}

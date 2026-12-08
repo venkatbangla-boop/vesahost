@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Supplier Comparison practice | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><link rel="stylesheet" href="checked.css"><script type="module" src="checked-screen.mjs"></script><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"></head><body>
+<main class="supplier-desk"><section class="intro"><p><a href="../launcher/">Back to App Centre</a></p><h1>Fabric &amp; Supplier Comparison</h1><p>Compare two fabric quotes without assuming currency or unit conversions.</p></section>
+<p id="notice" role="status"></p>
+<section class="card" id="work"><h2>Enter quote details</h2>
+<div id="history" hidden><label for="saved">Saved comparisons</label><select id="saved"></select><button id="open" type="button">Open comparison</button></div>
+<form id="form"><div class="pairs"><p><label for="revision">Comparison revision</label><input id="revision" maxlength="40" required></p><p><label for="as-of">Review date</label><input id="as-of" type="date" required></p></div>
+<div id="quotes"></div>
+<button class="primary" type="submit">Compare quotes</button></form></section>
+<section class="card" id="result" hidden><h2 id="result-title" tabindex="-1">Private comparison</h2>
+<p id="version"></p><p id="finding"></p><div id="results"></div>
+<div class="actions"><button id="save" type="button">Save comparison copy</button><button id="show-summary" type="button" hidden>Preview shareable summary</button></div></section>
+<section class="card" id="report" hidden><h2 id="report-title" tabindex="-1">Shareable comparison summary</h2><p>Prices and private references are not included.</p><dl id="summary"></dl><div class="actions"><button id="print" type="button">Print / Save PDF</button><button id="excel" type="button">Download Excel</button></div></section>
+</main></body></html>

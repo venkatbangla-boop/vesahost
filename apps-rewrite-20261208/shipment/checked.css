@@ -1,0 +1,18 @@
+.shipment-desk{grid-template-columns:minmax(0,1fr)!important;max-width:1020px}
+.shipment-desk #notice:empty{display:none}
+.shipment-desk #report{grid-column:auto}
+.shipment-desk .saved{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.7rem 0;padding:.65rem;background:#eff5f7;border-radius:9px}
+.shipment-desk select{font:inherit;min-height:44px;max-width:100%}
+.shipment-desk #metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.shipment-desk #metrics>div{border-bottom:1px solid #dde2e8;padding:.25rem 0}
+.shipment-desk .shipment-headline{border-left:4px solid #a15b20;padding:.4rem .7rem;background:#fbf2e6;color:#6b421f;font-weight:750;margin-top:.8rem}
+.shipment-desk details summary{cursor:pointer;padding:.55rem 0;min-height:44px}
+@media(min-width:850px){.shipment-desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.shipment-desk #entry,.shipment-desk #report{align-self:start}}
+@media print{.shipment-desk .actions{display:none!important}.shipment-desk #metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shipment-desk #entry .pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shipment-desk #entry .pairs>p{min-width:0}
+.shipment-desk input[type=datetime-local]{font-size:.9rem;padding-inline:.4rem}
+@media(max-width:480px),(min-width:850px) and (max-width:965px){.shipment-desk #entry .pairs:has(input[type=datetime-local]){grid-template-columns:1fr}}
+#hold-cartons label{min-height:44px;display:flex;align-items:center;gap:.5rem;overflow-wrap:anywhere}
+#hold-cartons input{width:1.2rem;min-height:1.2rem;flex:none}
+#record-docs{margin-top:.6rem}

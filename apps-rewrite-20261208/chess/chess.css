@@ -1,0 +1,13 @@
+.chess{max-width:560px}.chess p{margin:.2rem 0 .45rem;font-weight:750}#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));border:1px solid #4a3c2f;border-radius:8px;overflow:hidden}#board button{border:0;border-radius:0;min-height:0;padding:0;font-size:clamp(1rem,6vw,2.8rem);line-height:1;font-family:system-ui,sans-serif;background:#ead5b4;color:#151515}#board button.dark{background:#a16d44}#board button.selected{background:#e6b836}#board button:focus-visible{outline:3px solid #144e8b;outline-offset:-3px;z-index:1}#board button.white-piece{color:#fff;-webkit-text-stroke:.5px #2d2130;text-shadow:0 1px #2d2130}#report{grid-column:1/-1}select{font:inherit;min-height:38px;padding:.3rem}dialog{border:1px solid #8399b6;border-radius:14px;padding:1.3rem}dialog::backdrop{background:#121d32a0}
+.chess-desk{max-width:1060px;grid-template-columns:minmax(0,1fr)}.chess{max-width:none;min-width:0}
+#board button{position:relative;touch-action:manipulation}#board button.light{background:#e5dac5}#board button.dark{background:#668875}
+#board button.selected{background:#aac3df}#board small{position:absolute;bottom:1px;right:2px;font-size:clamp(.48rem,1.4vw,.7rem);color:#101e17;line-height:1;font-weight:800}
+.matchbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.45rem}
+#mode-label{color:#395267;font-size:.76rem;padding:.25rem .4rem;background:#e5edf3;border-radius:.35rem;text-align:center}
+.chess-desk #notice:empty{display:none}.chess-desk .replay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+.chess-desk .replay button{padding:.25rem .15rem;font-size:.77rem;min-height:44px}
+.chess-desk .setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.chess-desk select{width:100%;min-height:44px}.chess-desk summary{min-height:44px;padding:.55rem 0;cursor:pointer;font-weight:750}
+.chess-desk #moves{columns:2}.chess-desk .intro{padding-bottom:.35rem}
+@media(min-width:920px){.chess-desk{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}}
+#board .piece{font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",serif;font-variant-emoji:text}

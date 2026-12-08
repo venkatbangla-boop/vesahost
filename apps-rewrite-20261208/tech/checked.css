@@ -1,0 +1,18 @@
+.tech-desk{grid-template-columns:minmax(0,1fr);max-width:1120px}
+.tech-desk #notice:empty{display:none}
+.tech-desk #report{grid-column:auto}
+.tech-desk .pairs{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.tech-desk .pairs>p{min-width:0}
+.tech-desk label{display:block;font-size:.84rem;font-weight:700}
+.tech-desk select,.tech-desk textarea{width:100%;min-height:44px;font:inherit}
+.tech-desk fieldset{min-inline-size:0;border:1px solid #b3c2d1;border-radius:9px;margin:.55rem 0;padding:.55rem .65rem}
+.tech-desk legend{font-size:.92rem;font-weight:750}
+.tech-desk summary{padding:.55rem 0;font-weight:700;cursor:pointer}
+.tech-desk .scroll{max-height:32rem;overflow:auto}
+.tech-desk #report table{font-size:.83rem}
+.tech-desk #report td,.tech-desk #report th{padding:.3rem .2rem}
+.tech-desk #status{border-left:4px solid #926044;background:#f9f0e4;color:#724315;padding:.45rem .55rem;font-weight:780}
+.tech-desk #row-list li{margin-bottom:.5rem;overflow-wrap:anywhere}
+.tech-desk #row-list button{margin-left:.32rem}
+@media(min-width:1000px){.tech-desk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.tech-desk #report .actions{display:none!important}.tech-desk .scroll{overflow:visible;max-height:none}.tech-desk tr{break-inside:avoid}.tech-desk thead{display:table-header-group}}
