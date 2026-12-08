@@ -1,69 +1,10 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>App Centre | VESA Enterprise Inc</title>
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="/css/vesa-app-centre.css?v=20261208-icon-fit">
-  <script src="/js/preferences.js?v=20261015-costing-demo&amp;release=20261130-operations-v1"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
-  <script src="/js/app-catalogue.js?v=20261018-egenva-v2&amp;rollback=20261019-20&amp;release=20261206-app-catalogue-v2"></script>
-  <script src="/js/vesa-app-centre.js?v=option2-grid-v1"></script>
-</head>
-<body class="app-centre-page">
-  <main class="app-centre-shell" id="appCentreMain">
-    <section class="app-centre-hero" aria-labelledby="centreTitle">
-      <h1 id="centreTitle" data-centre-copy="title">App Centre</h1>
-      <p class="app-centre-lead" data-centre-copy="intro">Choose what you need to do.</p>
-      <span id="appCount" hidden>21</span>
-    </section>
-    <div class="app-centre-tools">
-      <div class="app-centre-search">
-        <label for="appSearch" data-centre-copy="search">Find an app</label>
-        <div class="app-search-row">
-          <input id="appSearch" type="search" placeholder="Search by app, task or report…" autocomplete="off" spellcheck="false">
-          <button id="appClear" class="app-clear" data-centre-copy="clear" type="button" hidden>Clear</button>
-        </div>
-      </div>
-      <div class="app-centre-directory">
-        <h2 data-centre-copy="directory">All apps</h2>
-        <p id="appResults" class="app-results" role="status" aria-live="polite"></p>
-      </div>
-      <span id="appCategoryLabel" hidden>Browse by category</span>
-      <div id="appFilters" class="app-filters" role="group" aria-label="Filter applications"></div>
-    </div>
-    <section class="app-catalogue" aria-label="Applications" id="appCatalogue" tabindex="-1">
-      <p role="status">Opening applications…</p>
-    </section>
-  </main>
-  <script>
-    const pageSession=VesaAuth.session();
-    const pageShell=new VesaWorkspaceShell.VesaWorkspaceShell({
-      root:document.body,
-      descriptor:{id:'app-centre',name:'Workspaces',route:'/apps/',savedState:'Local browser only',userLabel:pageSession?.name||pageSession?.email||'',userRole:pageSession?.role||''},
-      callbacks:{
-        menu(name){
-          if(name==='Edit')return pageShell.openSettings();
-          if(name==='Tools'&&pageSession?.role==='admin'){location.href='/admin/';return;}
-          const target=name==='Home'||name==='Help'?document.querySelector('.app-centre-hero'):document.getElementById('appCatalogue');
-          target?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});target?.focus?.({preventScroll:true});
-        }
-      }
-    });
-    pageShell.mount();
-    const explorer=new VesaAppCentreExplorer({
-      catalogue:document.getElementById('appCatalogue'),
-      filters:document.getElementById('appFilters'),
-      search:document.getElementById('appSearch'),
-      clear:document.getElementById('appClear'),
-      status:document.getElementById('appResults'),
-      count:document.getElementById('appCount'),
-      categoryLabel:document.getElementById('appCategoryLabel')
-    });
-    explorer.mount();
-  </script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>VESA App Centre | Practice</title><link rel="stylesheet" href="/apps-rewrite-20261208/launcher/catalogue.css"><script type="module" src="/apps-rewrite-20261208/launcher/catalogue.mjs"></script><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"></head>
+<body><header class="top"><div><b aria-hidden="true">V</b><strong>VESA</strong></div><span class="release-note">New apps · Practice</span><a class="prior" href="/apps/previous/">Previous App Centre</a></header>
+<main class="catalogue"><section class="intro"><h1>App Centre</h1><p>Use sample data in the new apps. To open your earlier records, choose Previous App Centre.</p></section>
+<form id="filters" aria-label="Find an app"><div class="search"><label for="search">Search apps</label><input id="search" type="search" maxlength="100" placeholder="Order dates, verify cartons, ஆர்டர் தேதிகள்"></div>
+<div class="filter"><label for="category">Category</label><select id="category"></select></div><button id="clear" type="button" hidden>Clear</button></form>
+<p id="count" role="status"></p><section id="apps" aria-label="Apps"></section>
+<section id="empty" hidden><h2>No matching apps</h2><p>Try a shorter phrase or choose All apps.</p><button id="show-all" type="button">Show all apps</button></section>
+<noscript><p>Enable JavaScript to search the practice tools, or <a href="/apps-rewrite-20261208/order/manual.html">open Purchase Order</a>.</p></noscript>
+</main><footer>Powered by EGENVA</footer></body></html>
