@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Product Development practice | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><link rel="stylesheet" href="checked.css"><script type="module" src="checked-screen.mjs"></script></head><body>
+<main class="product-desk"><section class="intro"><p><a href="../launcher/">Back to App Centre</a></p><h1>Product Development</h1><p>Save a concept. Reuse only selected generic details for a different practice buyer.</p></section>
+<p id="notice" role="status"></p>
+<section class="card" id="original"><h2>New concept</h2><form id="new-form">
+<div class="pairs">
+<p><label for="buyer">Buyer</label><select id="buyer" required></select></p><p><label for="style">Style reference</label><input id="style" maxlength="40" required></p>
+<p><label for="rev">Board revision</label><input id="rev" maxlength="40" required></p><p><label for="fabric">Fabric</label><select id="fabric"></select></p>
+<p><label for="shape">Silhouette</label><select id="shape"></select></p></div>
+<details><summary>Private working note</summary><p><label for="private">Private note (not shared)</label><textarea id="private" rows="2" maxlength="200"></textarea></p></details>
+<button type="submit" class="primary">Save concept</button></form></section>
+<section class="card" id="saved" hidden><h2>Saved concept boards</h2>
+<label for="boards">Choose a board</label><select id="boards"></select><button id="open-board" type="button">Open board</button>
+<div id="board" hidden><h3 id="board-title" tabindex="-1">Current saved board</h3><p id="identity"></p><dl id="concept"></dl>
+<details id="reuse"><summary>Reuse details for another buyer</summary><form id="copy-form">
+<p>Only the selected generic details carry over. Notes and approvals stay behind. Images and attachments are not supported in this practice flow.</p>
+<div class="pairs"><p><label for="target">New buyer</label><select id="target" required></select></p>
+<p><label for="new-style">New style reference</label><input id="new-style" maxlength="40" required></p>
+<p><label for="new-rev">New board revision</label><input id="new-rev" maxlength="40" required></p></div>
+<div class="checks"><label><input id="copy-fabric" type="checkbox"> Copy fabric</label><label><input id="copy-shape" type="checkbox"> Copy silhouette</label></div>
+<button type="submit">Save separate concept draft</button></form></details>
+<div class="for-recipient"><label for="recipient">Recipient buyer</label><select id="recipient"></select><button type="button" id="preview">Preview buyer concept</button></div>
+</div></section>
+<section class="card" id="report" hidden><h2 tabindex="-1" id="report-title">Buyer concept draft</h2><dl id="share"></dl>
+<div class="actions"><button id="print" type="button">Print / Save PDF</button><button id="excel" type="button">Download Excel</button></div></section>
+</main></body></html>
