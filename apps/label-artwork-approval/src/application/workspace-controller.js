@@ -170,7 +170,7 @@ class ArtworkWorkspace{
    '</h2><p class="la-note">'+t('journeyLead')+'</p><div class="la-journey">'+cards.join('')+'</div></section>';
  }
  render(){const t=k=>this.e(this.t(k)),e=v=>this.e(v??this.t('needs'));
-  const banner='<section class="la-card"><h1>'+t('title')+'</h1><p class="la-note">'+t('lead')+'</p><p class="la-warning">'+t('notice')+'</p></section>';
+  const banner='<section class="la-card"><h1'+(!this.current?' data-vesa-entry-title':'')+'>'+t('title')+'</h1>'+(!this.current?'<p class="la-note">'+t('lead')+'</p>':'')+'<p class="la-warning">'+t('notice')+'</p></section>';
   if(!this.current){let saved=[];try{saved=this.store.list();}catch(err){this.main.innerHTML=banner+'<section class="la-card" role="alert">'+e(err.message)+'</section>'+this.button('upload','upload');return;}
    this.main.innerHTML=banner+'<section class="la-card"><div class="la-actions">'+this.button('new','new',true)+this.button('continue','continue')+
     this.button('upload','upload')+this.button('practice','practice')+'</div><h2>'+t('openRecords')+'</h2>'+

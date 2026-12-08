@@ -47,7 +47,9 @@ async function run(){
   await page.locator('[data-action=new]').waitFor({timeout:14000});
   assert.equal(await page.locator('.vesa-workspace').count(),1,'One shared VESA global shell');
   assert.equal(await page.locator('[data-vesa-menu]').count(),6,'One six-command universal menu');
-  assert.match(await page.locator('body').innerText(),/NON-COMMERCIAL PERSONAL DEMO/);
+  const homeNotice=await page.locator('.clm-warning').first().innerText();
+  assert.match(homeNotice,/Sample cases only\./);
+  assert.match(homeNotice,/Local notes do not verify liability, settlement, AQL changes, bank receipts or official approval/);
   // G4: Each original claim section is reachable through safe read-only Home practice.
   const panels=['summary','findings','evidence','responses','agreements','settlements',
    'decisions','references','reports','history'];

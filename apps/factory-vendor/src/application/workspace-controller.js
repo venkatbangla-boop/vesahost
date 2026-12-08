@@ -153,7 +153,7 @@ class FactoryVendorWorkspace{
    '</h2><p class="fv-note">'+t('journeyLead')+'</p><div class="fv-journey">'+cards.join('')+'</div></section>';
  }
  render(){const e=v=>this.e(v??this.t('needs')),t=k=>this.e(this.t(k));
-  const banner='<section class="fv-card"><h1>'+t('title')+'</h1><p class="fv-note">'+t('lead')+'</p><p class="fv-warning">'+t('notice')+'</p></section>';
+  const banner='<section class="fv-card"><h1'+(!this.current?' data-vesa-entry-title':'')+'>'+t('title')+'</h1>'+(!this.current?'<p class="fv-note">'+t('lead')+'</p>':'')+'<p class="fv-warning">'+t('notice')+'</p></section>';
   if(!this.current){let saved=[];try{saved=this.store.list();}catch(error){this.main.innerHTML=banner+'<p class="fv-warning" role="alert">'+e(error.message)+'</p>'+this.btn('upload','upload');return;}
    this.main.innerHTML=banner+'<section class="fv-card"><div class="fv-actions">'+this.btn('new','new',true)+this.btn('continue','continue')+this.btn('upload','upload')+this.btn('practice','practice')+'</div><h2>'+t('openRecords')+'</h2>'+
     (saved.length?saved.map(x=>'<div class="fv-record"><span><b>'+e(x.vendorName)+'</b> · '+e(x.country)+'<small>Revision '+e(x.revision)+'</small></span>'+this.btn('load','open',false,x.id)+'</div>').join(''):'<p class="fv-note">'+t('none')+'</p>')+'</section>'+this.journey(t);this.shell?.setSavedState('unsaved');return;}

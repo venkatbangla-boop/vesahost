@@ -4,11 +4,11 @@
 (function(root){
 'use strict';
 const HOME_NOTICE=Object.freeze({
- en:'Demo: use sample data only. Local records are not factory certification, buyer approval or AQL acceptance.',
- bn:'ডেমো: শুধু নমুনা তথ্য ব্যবহার করুন। লোকাল রেকর্ড কারখানার সনদ, ক্রেতার অনুমোদন বা AQL গ্রহণযোগ্যতা নয়।',
- hi:'डेमो: केवल नमूना डेटा इस्तेमाल करें। स्थानीय रिकॉर्ड फ़ैक्टरी प्रमाणन, खरीदार की मंज़ूरी या AQL स्वीकृति नहीं हैं।',
- ta:'டெமோ: மாதிரி தரவை மட்டும் பயன்படுத்தவும். Local records என்பது factory certification, buyer approval அல்லது AQL acceptance அல்ல.',
- es:'Demo: usa solo datos de ejemplo. Un registro local no certifica a la fábrica ni confirma la aprobación del comprador o la aceptación AQL.'
+ en:'use sample data only. Local records are not factory certification, buyer approval or AQL acceptance.',
+ bn:'শুধু নমুনা তথ্য ব্যবহার করুন। লোকাল রেকর্ড কারখানার সনদ, ক্রেতার অনুমোদন বা AQL গ্রহণযোগ্যতা নয়।',
+ hi:'केवल नमूना डेटा इस्तेमाल करें। स्थानीय रिकॉर्ड फ़ैक्टरी प्रमाणन, खरीदार की मंज़ूरी या AQL स्वीकृति नहीं हैं।',
+ ta:'மாதிரி தரவை மட்டும் பயன்படுத்தவும். Local records என்பது factory certification, buyer approval அல்லது AQL acceptance அல்ல.',
+ es:'Usa solo datos de ejemplo. Un registro local no certifica a la fábrica ni confirma la aprobación del comprador o la aceptación AQL.'
 });
 class ProductionWorkspace {
  // App-owned, existing panel order. Source accounting belongs to the daily ledger.

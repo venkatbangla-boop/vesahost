@@ -1,0 +1,84 @@
+/* Color & Depth: screen-only shared presentation for opted-in VESA apps.
+   No state, grid, field, table or print layout ownership. */
+@media screen {
+  body[data-vesa-vivid] {
+    --vivid-base:#2558e6;--vivid-deep:#153388;--vivid-glow:#ffa266;
+    --vivid-rim:#b6caf6;--vivid-wash:#edf3ff;--vivid-mark:#3267d9;
+  }
+  body[data-vesa-vivid="quality"] {
+    --vivid-base:#087b64;--vivid-deep:#064d3e;--vivid-glow:#ffd261;
+    --vivid-rim:#9ed6c4;--vivid-wash:#eaf8f2;--vivid-mark:#13816d;
+  }
+  body[data-vesa-vivid="product"] {
+    --vivid-base:#7840c9;--vivid-deep:#462578;--vivid-glow:#ff8caa;
+    --vivid-rim:#cfb8ec;--vivid-wash:#f5effe;--vivid-mark:#8a55c7;
+  }
+  body[data-vesa-vivid="shipping"] {
+    --vivid-base:#aa491e;--vivid-deep:#733211;--vivid-glow:#7ad9d5;
+    --vivid-rim:#eabf9b;--vivid-wash:#fff3e6;--vivid-mark:#b7582e;
+  }
+  body[data-vesa-vivid="game"] {
+    --vivid-base:#6743b0;--vivid-deep:#392365;--vivid-glow:#80ebd5;
+    --vivid-rim:#c7b6e3;--vivid-wash:#f0ebfa;--vivid-mark:#8960c6;
+  }
+  /* Art is a bounded decorative background: no extra tab stop or visible text. */
+  body[data-vesa-vivid] .vivid-home-title {
+    display:flex;align-items:center;min-width:0;min-height:clamp(74px,11vw,114px);
+    padding:12px clamp(69px,23vw,126px) 12px clamp(12px,2.8vw,22px);
+    margin-block:0 13px;border:1px solid var(--vivid-deep);border-radius:15px;
+    background:
+      var(--vivid-art) right clamp(8px,3vw,22px) center / clamp(54px,18vw,96px) auto no-repeat,
+      radial-gradient(circle at 96% 15%,var(--vivid-glow),transparent 40%),
+      linear-gradient(135deg,var(--vivid-base) 0,var(--vivid-deep) 63%);
+    color:#fff;box-shadow:inset 0 1px 0 #fff5,0 3px 0 var(--vivid-deep),0 7px 14px #16224829;
+    font-size:clamp(1.18rem,3.3vw,1.85rem);letter-spacing:-.024em;line-height:1.11;
+    overflow-wrap:anywhere;text-shadow:0 1px 2px #14204e50;
+  }
+  body[data-vesa-vivid] .vivid-primary:not(:disabled):not([aria-disabled="true"]) {
+    background:linear-gradient(162deg,var(--vivid-base),var(--vivid-deep));color:#fff;
+    border:1px solid var(--vivid-deep);border-radius:10px;
+    box-shadow:inset 0 1px 0 #fff6,0 3px 0 var(--vivid-deep),0 6px 10px #1c295029;
+    min-height:44px;text-shadow:0 1px 1px #131c4b70;
+  }
+  body[data-vesa-vivid] .vivid-primary:not(:disabled):active {
+    box-shadow:inset 0 1px 0 #fff6,0 1px 0 var(--vivid-deep);
+  }
+  /* Chess keeps the board near the fold. Apply depth to its existing compact title. */
+  body[data-vesa-vivid="game"] .vivid-home-title {
+    min-height:34px;
+    padding:5px 34px 5px 8px;
+    margin:0;
+    border-radius:8px;
+    font-size:clamp(.74rem,2.8vw,.95rem);
+    background-size:26px auto,auto,auto;
+    background-position:right 4px center,center,center;
+    box-shadow:inset 0 1px 0 #fff5,0 2px 0 var(--vivid-deep);
+  }
+  /* Details, table widths and state colors belong to their original apps. */
+  body[data-vesa-vivid] main :is(section,article)[class*="card"]:not([role="alert"]):not([class*="warning"]):not([class*="report"]):not([class*="status"]) {
+    border-radius:12px;
+    border-color:color-mix(in srgb,var(--vesa-border,#d7dfe9) 72%,var(--vivid-rim));
+  }
+  body[data-vesa-vivid] main :is(section,article)[class*="card"]:not([role="alert"]):not([class*="warning"]):not([class*="report"]):not([class*="status"]) > :is(h2,h3):first-child {
+    border-inline-start:3px solid var(--vivid-mark);
+    padding-inline-start:8px;
+  }
+  /* Nested workspace steps get a quieter treatment than the entry screen.
+     Only already-selected navigation is raised; statuses keep app colors. */
+  body[data-vesa-vivid] main :is([role="tab"][aria-selected="true"],[aria-current="step"]) {
+    box-shadow:inset 0 -3px 0 var(--vivid-mark);
+    border-radius:8px;
+  }
+  body[data-vesa-vivid] main :is(section,article)[class*="card"]:not([role="alert"]):not([class*="warning"]):not([class*="report"]):not([class*="status"]):has(> :is(h2,h3):first-child) {
+    background-image:linear-gradient(155deg,color-mix(in srgb,var(--vivid-wash) 26%,transparent),transparent 13rem);
+  }
+  html[data-dark="true"] body[data-vesa-vivid] main :is(section,article)[class*="card"]:not([role="alert"]):not([class*="warning"]):not([class*="report"]):not([class*="status"]):has(> :is(h2,h3):first-child) {
+    background-image:linear-gradient(155deg,color-mix(in srgb,var(--vivid-deep) 24%,transparent),transparent 13rem);
+  }
+  body[data-vesa-vivid] main :is(button,a,input,select,textarea):focus-visible {
+    outline:2px solid var(--vesa-focus,var(--vivid-mark));outline-offset:2px;
+  }
+  html[data-dark="true"] body[data-vesa-vivid] main :is(section,article)[class*="card"] {
+    border-color:color-mix(in srgb,var(--vivid-deep) 66%,var(--vesa-border,#56647b));
+  }
+}

@@ -191,8 +191,8 @@ class SamplingWorkspace {
  }
  render(){
   const e=x=>this.escape(x),t=x=>e(this.t(x));
-  const title='<section class="sa-card"><h1>'+t('title')+'</h1>'+
-   '<p class="sa-note">'+t('lead')+'</p><p class="sa-alert">'+t('notice')+'</p></section>';
+  const title='<section class="sa-card"><h1'+(!this.current?' data-vesa-entry-title':'')+'>'+t('title')+'</h1>'+
+   (!this.current?'<p class="sa-note">'+t('lead')+'</p>':'')+'<p class="sa-alert">'+t('notice')+'</p></section>';
   if(!this.current){
    const list=this.store.list();
    this.main.innerHTML=title+'<section class="sa-card"><div class="sa-actions">'+

@@ -1,4 +1,6 @@
-const CACHE = 'vesa-aql-2026-12-06-direct-app-centre';
+// Rotate only AQL's asset cache so returning devices receive the new entry style.
+const CACHE = 'vesa-aql-2026-12-08-vivid';
+const VIVID_FILES = ['/css/vesa-app-vivid.css','/js/vesa-app-vivid.js','/assets/app-icons-3d/aql.webp'];
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +8,10 @@ const ASSETS = [
   '../../js/auth.js?v=20261010-uniform',
   '../../js/preferences.js?v=20261010-uniform',
   '../../js/vesa-workspace-shell.js?v=20261013-platform-g09',
-  '../../css/vesa-workspace.css?v=20261013-platform-g09'
+  '../../css/vesa-workspace.css?v=20261013-platform-g09',
+  '../../css/vesa-app-vivid.css?v=1',
+  '../../js/vesa-app-vivid.js?v=1',
+  '../../assets/app-icons-3d/aql.webp'
 ];
 
 self.addEventListener('install', event => {
@@ -28,7 +33,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  const shared = ['/js/auth.js','/js/preferences.js','/js/vesa-workspace-shell.js','/css/vesa-workspace.css'].includes(url.pathname);
+  const shared = ['/js/auth.js','/js/preferences.js','/js/vesa-workspace-shell.js','/css/vesa-workspace.css'].includes(url.pathname) || VIVID_FILES.includes(url.pathname);
   if (!url.pathname.startsWith('/apps/aql/') && !shared) return;
   event.respondWith(
     caches.open(CACHE).then(cache=>cache.match(event.request)).then(cached => cached || fetch(event.request).then(response => {

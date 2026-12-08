@@ -425,3 +425,30 @@ body.tna-has-active-order .tna-action-card p{display:none}
   max-width:clamp(70px,10vw,160px);overflow:hidden;text-overflow:ellipsis
  }
 }
+
+/* Home only: group saved-work commands below the two task starts. No order
+   content or active-plan rail changes. The DOM order is the keyboard order. */
+@media screen {
+  body.tna-page:not(.tna-has-active-order) .tna-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  body.tna-page:not(.tna-has-active-order) .tna-grid > .tna-saved-actions,
+  body.tna-page:not(.tna-has-active-order) .tna-grid > .tna-action-card:has(> [data-action="practice"]) {
+    grid-column:1 / -1;
+  }
+  .tna-saved-actions {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+    padding:9px;border:1px solid var(--line,#cbd5e1);border-radius:12px;
+  }
+  .tna-saved-actions .tna-saved-label {
+    grid-column:1 / -1;margin:0;font-size:.82rem;font-weight:750;
+  }
+  body.tna-page:not(.tna-has-active-order) .tna-saved-actions > .tna-action-card {
+    padding:0;background:transparent;border:0;
+  }
+}
+@media screen and (max-width:600px) {
+  body.tna-page:not(.tna-has-active-order) .tna-action-card:has(> [data-action="new"]) {
+    grid-column:auto;
+  }
+}

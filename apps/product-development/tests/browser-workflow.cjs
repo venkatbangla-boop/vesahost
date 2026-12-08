@@ -46,7 +46,9 @@ async function run(){
   assert.equal(await page.locator('.vesa-workspace').count(),1,'Only one VESA global shell');
   assert.equal(await page.locator('.vesa-workspace__brand img').count(),1,'Only one workspace logo');
   assert.equal(await page.locator('[data-vesa-menu]').count(),6,'One universal six-command menu');
-  assert.match(await page.locator('body').innerText(),/NON-COMMERCIAL PERSONAL DEMO/);
+  const homeNotice=await page.locator('.pd-warning').first().innerText();
+  assert.match(homeNotice,/Sample ideas only\./);
+  assert.match(homeNotice,/No artwork permission, Tech Pack, quote, sample approval or production release/);
   // G4: Source-labelled fictional journey opens all original nine panels from Home.
   const journey=['summary','colourways','tasks','boards','revisions',
    'decisions','references','reports','history'];

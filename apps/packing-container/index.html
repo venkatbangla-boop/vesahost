@@ -165,6 +165,9 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
   #packingMain .pack-saved-empty{color:var(--muted,#526176)}
 }
 </style>
+
+<link rel="stylesheet" href="/css/vesa-app-vivid.css?v=1">
+<script defer src="/js/vesa-app-vivid.js?v=1" data-vesa-app="packing-container" data-vesa-home-title="#packingMain:has(.pack-home-actions) .pack-title h1" data-vesa-primary=".pack-home-actions .primary" data-vesa-palette="shipping"></script>
 </head>
 <body>
 <main id="packingMain" tabindex="-1"><p role="status">Opening VESA Packing &amp; Container 360…</p></main>
@@ -663,7 +666,7 @@ class PackingWorkspace {
    const checkButton=this.check?'<button type="button" class="pack-btn" data-action="po-packing-check">'+safe(this.check.tr('title'))+'</button>':'';
    const title='<div class="pack-title"><div><h1>'+safe(l('title'))+'</h1>'+(this.current?'<p>'+safe(l('lead'))+'</p>':'')+'<p class="pack-note">'+safe(l('privacy'))+'</p>'+
      '<details class="pack-local-info"><summary>'+safe(l('localInfo'))+'</summary>'+
-     '<p><b>NON-COMMERCIAL PERSONAL DEMO.</b> Use synthetic examples only. Do not enter actual buyer/factory orders, personal information, payments or passwords. Browser-local login is not secure authentication, and this app cannot certify physical loading.</p></details></div></div>';
+     '<p>Use sample data only. Do not enter real orders, personal data, payment details or passwords. Browser sign-in is not secure. This app cannot certify physical loading.</p></details></div></div>';
    if(!this.current){
      const tour=['summary','order','cartons','packs','containers','loads','reports','revision'];
      const explorer='<section class="pack-card pack-explorer" aria-labelledby="packExploreTitle">'+
@@ -682,12 +685,12 @@ class PackingWorkspace {
      '<button class="pack-btn'+(this.check?'':' primary')+'" data-action="new">'+safe(l('new'))+'</button>'+
      '<button class="pack-btn" data-action="continue"'+(records.length?'':' disabled')+'>'+safe(l('continue'))+'</button>'+
      '<button class="pack-btn" data-action="upload">'+safe(l('upload'))+'</button>'+
-     '<button class="pack-btn" data-action="practice">'+safe(l('practice'))+'</button></div></section>'+explorer+
+     '<button class="pack-btn" data-action="practice">'+safe(l('practice'))+'</button></div></section>'+
      '<section class="pack-card"><h2>'+safe(l('files'))+'</h2>'+
      (records.length?records.map(r=>'<div class="pack-record"><span><b>'+safe(r.po||'PO missing')+
        '</b> · '+safe(r.style||'')+'<small>'+safe(r.buyer||'')+' · Revision '+r.revision+'</small></span>'+
        '<button class="pack-btn" data-action="open-record" data-id="'+safe(r.id)+'">'+safe(l('open'))+'</button></div>').join(''):'<p class="pack-saved-empty">'+safe(l('none'))+'</p>')+
-     '</section><p id="packNotice" class="pack-note"></p>';
+     '</section>'+explorer+'<p id="packNotice" class="pack-note"></p>';
      this.shell?.setSavedState('unsaved');return;
    }
    let data=PackingMath.analyze(this.current),p=this.current,practice=p.mode==='practice';

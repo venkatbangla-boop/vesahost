@@ -2,8 +2,8 @@
 (function(root){
 'use strict';
 const en={journeyTitle:"Practice with a sample factory",journeyLead:"Review a fictional site, capacity, documents and onboarding. This read-only example does not save a vendor, certify a site or grant buyer approval.",journeyOpen:"View practice",hintSummary:"Review site and unresolved internal status.",hintSites:"See source-labelled manufacturing site.",hintCapabilities:"See dated declared capacity, not available production.",hintDocuments:"Check an unverified document and date-only expiration.",hintOnboarding:"Check incomplete internal vendor onboarding.",hintPerformance:"Review a fictional 8/10 period metric.",hintReferences:"Inspect local reviewed source handoff rules.",hintReports:"Open real draft Excel/PDF and report sections.",hintHistory:"Inspect append-only vendor source history.",
- title:'Factory & Vendor 360',lead:'Declared factory sites, capability evidence, certificate dates and internal onboarding',
- notice:'NON-COMMERCIAL PERSONAL DEMO. Synthetic vendor details only. No buyer, BSCI, WRAP, ISO or other certification approval is established.',
+ title:'Factory & Vendor 360',lead:'Review factory sites, capacity and documents.',
+ notice:'Non-commercial personal demo. Use fictional vendor details. No buyer, BSCI, WRAP, ISO or other certification is verified.',
  warning:'A supplied certificate date or declared production capacity is NOT independent compliance verification or guaranteed production.',
  new:'New Vendor Record',continue:'Continue Last',open:'Open Saved',practice:'Practice Example',back:'All Vendors',
  save:'Save Now',download:'Download Saved Copy',upload:'Open Saved Copy',report:'Prepare Report',help:'Help',

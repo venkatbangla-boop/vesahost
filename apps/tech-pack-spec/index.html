@@ -148,7 +148,10 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
  #specMain .sp-warning,#specDialog .sp-warning,#specMain .sp-lab-chart-title{color:var(--ink,#17263d)}
  .sp-btn.primary,.sp-tabs [aria-current=true]{color:var(--look-on-accent,#fff)}
 }
-</style></head><body>
+</style>
+<link rel="stylesheet" href="/css/vesa-app-vivid.css?v=1">
+<script defer src="/js/vesa-app-vivid.js?v=1" data-vesa-app="tech-pack-spec" data-vesa-home-title="#specMain:has(.sp-home-saved) .sp-card h1" data-vesa-primary="#specMain:has(.sp-home-saved) [data-action=&quot;new&quot;]" data-vesa-palette="product"></script>
+</head><body>
 <main id="specMain" tabindex="-1"><p role="status">Opening VESA Tech Pack &amp; Spec 360…</p></main>
 <dialog id="specDialog" class="sp-dialog" aria-labelledby="specDialogTitle">
 <div class="sp-dialog-head"><h2 id="specDialogTitle">Details</h2><button class="sp-btn" id="specClose" type="button" aria-label="Close">×</button></div>
@@ -158,7 +161,7 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
 (function(global){
 'use strict';
 const VERSION='VESA-TECHSPEC-1',FORMAT='VESA-TECHSPEC-COPY-1',KEY='vesa.tech-pack-spec.records.v1.',MAX_BYTES=2097152;
-const DISCLAIMER='Local technical draft and user-entered document references only. Buyer approval and approved samples are not inferred. NON-COMMERCIAL PERSONAL DEMO. Synthetic inputs only. No confidential buyer tech packs or sensitive records.';
+const DISCLAIMER='Local draft and document references only. Use sample data; do not enter confidential tech packs or sensitive records. Buyer and sample approvals are not verified.';
 const trim=v=>String(v??'').trim(),clone=v=>JSON.parse(JSON.stringify(v));
 const escape=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const sheetSafe=v=>typeof v==='number'&&Number.isFinite(v)?v:/^[=+\-@\t\r]/.test(String(v??''))?"'"+String(v):String(v??'');
@@ -743,7 +746,8 @@ class TechSpecWorkspace{
      escape(x.category)+'<small>Revision '+escape(x.revision)+'</small></span>'+
      '<button class="sp-btn" data-action="open-record" data-id="'+escape(x.id)+'">'+t('open')+'</button></div>').join('')
      :'<p class="sp-note">'+t('none')+'</p>')+'</section>';
-   this.main.innerHTML=head+(list.length?saved+lab:lab+saved);
+   // Saved work is always above the fictional measurement example.
+   this.main.innerHTML=head+saved+lab;
    this.shell?.setSavedState('unsaved');return;
   }
   const p=this.current,projection=GarmentSpecEngine.project(p),

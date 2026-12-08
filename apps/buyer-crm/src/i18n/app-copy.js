@@ -2,8 +2,8 @@
 (function(root){
 'use strict';
 const en={journeyTitle:'Practice with a sample buyer',journeyLead:'Review fictional contacts, enquiries, opportunities and follow-ups. This read-only example does not save records, send messages or approve orders.',journeyOpen:'View practice section',hintSummary:'Buyer evidence and separate work counts.',hintContacts:'Fictional contact; privacy basis remains unknown.',hintEnquiries:'Quantity, unit, style and sourced date.',hintPipeline:'Sourced USD amount and stage, not an approved order.',hintFollowups:'An on-screen overdue task, not a sent message.',hintReferences:'View manual reviewed-source requirements.',hintReports:'Real draft report, Excel and PDF actions.',hintHistory:'Original append-only source history.',
-title:'Buyer CRM 360',lead:'Source-backed buyer directory, enquiries, opportunities and local follow-ups',
-notice:'NON-COMMERCIAL PERSONAL DEMO. Synthetic contact examples only. Browser-local records are not encrypted or server-authenticated. Enter real contacts only with your lawful privacy basis.',
+title:'Buyer CRM 360',lead:'Review buyer enquiries and local follow-ups.',
+notice:'Non-commercial personal demo. Use fictional contacts. Local records are not encrypted or server-authenticated. Real contacts require a lawful privacy basis.',
 warning:'Buyer contacts, pipeline figures and stage notes are locally entered evidence only. No confirmed PO, email, SMS, buyer approval or marketing permission is established.',
 new:'New Buyer Record',continue:'Continue Last',open:'Open Saved',practice:'Practice Example',back:'All Buyers',
 save:'Save Now',download:'Download Saved Copy',upload:'Open Saved Copy',help:'Help',

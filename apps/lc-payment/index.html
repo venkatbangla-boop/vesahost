@@ -95,7 +95,10 @@
  #lcMain .lc-alert,#lcDialog .lc-alert{color:var(--ink,#17263d)}
  .lc-btn.primary,.lc-tabs [aria-current=true]{color:var(--look-on-accent,#fff)}
 }
-</style></head><body>
+</style>
+<link rel="stylesheet" href="/css/vesa-app-vivid.css?v=1">
+<script defer src="/js/vesa-app-vivid.js?v=1" data-vesa-app="lc-payment" data-vesa-home-title="#lcMain:has([data-action=&quot;new&quot;]) .lc-card h1" data-vesa-primary="#lcMain [data-action=&quot;new&quot;]" data-vesa-palette="planning"></script>
+</head><body>
 <main id="lcMain" tabindex="-1"><p role="status">Opening VESA LC &amp; Payment 360…</p></main>
 <dialog id="lcDialog" class="lc-dialog" aria-labelledby="lcDialogTitle"><div class="lc-dialog-head">
 <h2 id="lcDialogTitle">Details</h2><button class="lc-btn" type="button" id="lcClose" aria-label="Close">×</button>
@@ -106,7 +109,7 @@
 (function(global){
 'use strict';
 const VERSION='VESA-LCPAY360-1',FORMAT='VESA-LCPAY360-COPY-1',KEY='vesa.lc-payment.records.v1.',MAX=2097152;
-const NOTICE='NON-COMMERCIAL PERSONAL DEMO. Synthetic data only; never enter real bank, buyer, beneficiary, account or payment credentials. Browser login is not secure authentication. This page cannot issue/confirm a real LC or bank transfer.';
+const NOTICE='Use sample data only. Never enter real bank, buyer, beneficiary, account or payment credentials. Browser sign-in is not secure. This app cannot issue or confirm an LC or bank transfer.';
 const trim=v=>String(v??'').trim(),deep=v=>JSON.parse(JSON.stringify(v));
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sheetSafe=v=>typeof v==='number'&&Number.isFinite(v)?v:/^[=+\-@\t\r]/.test(String(v??''))?"'"+String(v):String(v??'');

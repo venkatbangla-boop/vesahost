@@ -4,11 +4,11 @@
 (function(root){
 'use strict';
 const HOME_NOTICE=Object.freeze({
- en:'Demo: use sample data only. Drafts are not customs, bank or carrier documents. Sign-in is not secure.',
- bn:'ডেমো: শুধু নমুনা তথ্য ব্যবহার করুন। খসড়া কাস্টমস, ব্যাংক বা বাহকের নথি নয়। সাইন-ইন নিরাপদ নয়।',
- hi:'डेमो: केवल नमूना डेटा इस्तेमाल करें। ड्राफ्ट कस्टम, बैंक या वाहक का दस्तावेज़ नहीं है। साइन-इन सुरक्षित नहीं है।',
- ta:'டெமோ: மாதிரி தரவை மட்டும் பயன்படுத்தவும். Draft என்பது customs, bank அல்லது carrier ஆவணம் அல்ல. Login பாதுகாப்பானதல்ல.',
- es:'Demo: usa solo datos de ejemplo. Los borradores no son documentos de aduana, del banco ni del transportista. El inicio de sesión no es seguro.'
+ en:'use sample data only. Drafts are not customs, bank or carrier documents. Sign-in is not secure.',
+ bn:'শুধু নমুনা তথ্য ব্যবহার করুন। খসড়া কাস্টমস, ব্যাংক বা বাহকের নথি নয়। সাইন-ইন নিরাপদ নয়।',
+ hi:'केवल नमूना डेटा इस्तेमाल करें। ड्राफ्ट कस्टम, बैंक या वाहक का दस्तावेज़ नहीं है। साइन-इन सुरक्षित नहीं है।',
+ ta:'மாதிரி தரவை மட்டும் பயன்படுத்தவும். Draft என்பது customs, bank அல்லது carrier ஆவணம் அல்ல. Login பாதுகாப்பானதல்ல.',
+ es:'Usa solo datos de ejemplo. Los borradores no son documentos de aduana, del banco ni del transportista. El inicio de sesión no es seguro.'
 });
 class ShipmentWorkspace {
  // The app controller owns stage navigation. Source approvals remain domain-owned.

@@ -44,7 +44,9 @@ async function run(){
   await page.locator('[data-action="new"]').waitFor({timeout:14000});
   assert.equal(await page.locator('.vesa-workspace').count(),1,'Only shared VESA header');
   assert.equal(await page.locator('[data-vesa-menu]').count(),6,'Global Home/File/Edit/View/Tools/Help');
-  assert.match(await page.locator('body').innerText(),/NON-COMMERCIAL PERSONAL DEMO/);
+  const homeNotice=await page.locator('.fs-warning').first().innerText();
+  assert.match(homeNotice,/Use sample data\./);
+  assert.match(homeNotice,/Records stay in this browser and do not verify quotes or supplier approval/);
   // G4: All eight original sections open on a validated, read-only fictional record.
   const steps=['summary','offers','scenarios','matrix','decisions','references','reports','history'];
   assert.equal(await page.locator('.fs-journey [data-action="preview"]').count(),8);

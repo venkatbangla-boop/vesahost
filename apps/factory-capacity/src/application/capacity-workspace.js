@@ -269,7 +269,7 @@
       const week=this.week();
       this.doc.title=this.t('title')+' | VESA';
       this.close.textContent=this.t('close');
-      const intro='<header class="cap-card cap-intro"><div><p class="cap-eyebrow">VESA 360</p><h1>'+h('title')+'</h1><p>'+h('lead')+'</p></div>'+
+      const intro='<header class="cap-card cap-intro"><div><h1>'+h('title')+'</h1><p>'+h('lead')+'</p></div>'+
         this.actionButton(this.ready?'add-week':'reload',this.ready?'addWeek':'reload',{primary:true})+'</header>';
       const notice=this.notice?'<p id="capNotice" class="cap-notice'+(['saveError','badCopy','copyConflict'].includes(this.notice)?' cap-warning':'')+'" role="status" tabindex="-1">'+h(this.notice)+'</p>':'';
       const local='<p class="cap-local">'+h('local')+'</p>';

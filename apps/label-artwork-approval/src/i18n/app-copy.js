@@ -2,8 +2,8 @@
 (function(root){
 'use strict';
 const en={journeyTitle:"Practice with sample artwork",journeyLead:"Compare two fictional versions, review evidence and check barcode warnings. Practice does not save artwork or verify buyer approval, barcode ownership or labeling compliance.",journeyOpen:"View practice",hintSummary:"Current revision still pending independent review.",hintRevisions:"Compare dimensions, revisions and barcode warnings.",hintReviews:"Read sourced comments and old decision claims.",hintPreview:"Choose local PNG/JPEG; no artwork image is preloaded.",hintReferences:"Review Tech Pack and Sampling source boundaries.",hintReports:"Open real draft Excel/PDF and reports.",hintHistory:"Inspect immutable evidence history.",
- title:'Label & Artwork Approval 360',lead:'Versioned labels, barcode warnings and source-reviewed artwork evidence',
- notice:'NON-COMMERCIAL PERSONAL DEMO. Synthetic artwork only. No buyer sign-off, GS1 ownership, printed scan or regulatory compliance has been established.',
+ title:'Label & Artwork Approval 360',lead:'Review artwork revisions and barcode warnings.',
+ notice:'Non-commercial personal demo. Use fictional artwork. Buyer sign-off, GS1 ownership, print scans and compliance are not verified.',
  warning:'A matching barcode checksum or recorded buyer email is evidence ONLY, not independent approval or legal label validation.',
  new:'New Artwork Record',continue:'Continue Last',open:'Open Saved',practice:'Practice Example',back:'All Artwork',
  save:'Save Now',download:'Download Saved Copy',upload:'Open Saved Copy',help:'Help',

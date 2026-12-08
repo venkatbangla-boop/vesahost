@@ -125,7 +125,7 @@ class BuyerCRMWorkspace{
  }
  table(headers,rows){return '<div class="crm-scroll"><table class="crm-table"><thead><tr>'+headers.map(k=>'<th>'+this.e(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+this.e(v??this.t('needs'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
  render(){const e=v=>this.e(v??this.t('needs')),t=k=>e(this.t(k));
-  const banner='<section class="crm-card"><h1>'+t('title')+'</h1><p class="crm-note">'+t('lead')+'</p><p class="crm-warning">'+t('notice')+'</p></section>';
+  const banner='<section class="crm-card"><h1'+(!this.current?' data-vesa-entry-title':'')+'>'+t('title')+'</h1>'+(!this.current?'<p class="crm-note">'+t('lead')+'</p>':'')+'<p class="crm-warning">'+t('notice')+'</p></section>';
   if(!this.current){let saved=[];try{saved=this.store.list();}catch(err){this.main.innerHTML=banner+'<p class="crm-warning" role="alert">'+e(err.message)+'</p>'+this.btn('upload','upload');return;}
    this.main.innerHTML=banner+'<section class="crm-card"><div class="crm-actions">'+this.btn('new','new',true)+this.btn('continue','continue')+this.btn('upload','upload')+this.btn('practice','practice')+'</div><h2>'+t('openRecords')+'</h2>'+
     (saved.length?saved.map(v=>'<div class="crm-record"><span><b>'+e(v.name)+'</b> / '+e(v.territory)+'<small>Rev '+e(v.revision)+'</small></span>'+this.btn('load','open',false,v.id)+'</div>').join('') :'<p class="crm-note">'+t('none')+'</p>')+'</section>'+this.journey();

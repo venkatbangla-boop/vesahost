@@ -90,15 +90,15 @@ class TnaOfflineChromiumProof {
         await aql.put('/synthetic-tna-worker-aql-preservation',new Response('aql preserved'));
       });
       const pre=await page.evaluate(async()=>{
-        const cache=await caches.open('vesa-tna-20261206-compact-home');
+        const cache=await caches.open('vesa-tna-20261208-vivid-home');
         return (await cache.keys()).map(request=>request.url);
       });
       assert.equal(await page.evaluate(()=>window.XLSX?.version),'0.20.3');
       assert(pre.some(x=>x.endsWith('/apps/tna/vendor/xlsx.full.min.js?v=0.20.3')));
       assert(pre.length>=25,'Install must precache complete bundle before claiming clients');
       assert(pre.some(x=>x.includes('/apps/tna/src/merchandising-sheet.js?v=0.3.1-merch-g17')));
-      assert(pre.some(x=>x.includes('/apps/tna/src/bootstrap.js?v=0.13.2-compact-home')),'current action navigation and reference labels are precached');
-      assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.13.2-compact-home')),
+      assert(pre.some(x=>x.includes('/apps/tna/src/bootstrap.js?v=0.13.3-vivid-home')),'current action navigation and reference labels are precached');
+      assert(pre.some(x=>x.includes('/apps/tna/assets/tna.css?v=0.13.3-vivid-home')),
         'G3 active-workbench CSS must be installed in the NEW app cache');
       // Represent an existing visitor's old named cache, without installing
       // a legacy worker or altering any record. New HTML must not use this CSS.
@@ -144,10 +144,10 @@ class TnaOfflineChromiumProof {
         rail:[...document.querySelectorAll('#tnaMain > .tna-grid [data-action]')]
           .map(el=>Math.round(el.getBoundingClientRect().height))
       }));
-      assert.equal(newAppearance.css,'./assets/tna.css?v=0.13.2-compact-home',
+      assert.equal(newAppearance.css,'./assets/tna.css?v=0.13.3-vivid-home',
         'New offline HTML must reference the exact current stylesheet');
       const cachedPrintRule=await page.evaluate(async()=>{
-        const sheet=await fetch('./assets/tna.css?v=0.13.2-compact-home');
+        const sheet=await fetch('./assets/tna.css?v=0.13.3-vivid-home');
         return sheet.ok && (await sheet.text()).includes('thead th{position:static;top:auto;z-index:auto}');
       });
       assert.equal(cachedPrintRule,true,'Updated print-header stylesheet is available offline');

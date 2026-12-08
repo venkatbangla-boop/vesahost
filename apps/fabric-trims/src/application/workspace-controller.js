@@ -199,8 +199,7 @@ class FabricWorkspace{
  }
  render(){
   const e=x=>this.esc(x),t=k=>e(this.t(k));
-  const heading='<section class="ft-card"><h1>'+t('title')+'</h1><p class="ft-note">'+t('lead')+
-    '</p><p class="ft-alert">'+t('notice')+'</p></section>';
+  const heading='<section class="ft-card"><h1'+(!this.current?' data-vesa-entry-title':'')+'>'+t('title')+'</h1>'+(!this.current?'<p class="ft-note">'+t('lead')+'</p>':'')+'<p class="ft-alert">'+t('notice')+'</p></section>';
   if(!this.current){
    const records=this.store.list();
    this.main.innerHTML=heading+'<section class="ft-card"><div class="ft-actions">'+
