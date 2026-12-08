@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Factory &amp; Vendor practice | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><link rel="stylesheet" href="checked.css"><script type="module" src="checked-screen.mjs"></script></head><body>
+<main class="vendor-desk"><section class="intro"><p><a href="../launcher/">Back to App Centre</a></p><h1>Factory &amp; Vendor practice</h1><p>Review evidence for one physical site and garment category. Nothing is booked or approved.</p></section>
+<p id="notice" role="status"></p>
+<section class="card" id="work"><h2>Review scope</h2><form id="form"><div class="pairs">
+<p><label for="vendor">Vendor name</label><input id="vendor" maxlength="80" required></p><p><label for="site">Physical factory site</label><input id="site" maxlength="80" required></p>
+<p><label for="category">Garment category</label><select id="category" required></select></p><p><label for="cutoff">Review through date</label><input id="cutoff" type="date" required></p></div>
+<button class="primary" type="submit">Review site</button></form>
+<details id="add"><summary>Add evidence for this site</summary><form id="event"><div class="pairs">
+<p><label for="kind">Evidence type</label><select id="kind"></select></p><p><label for="ref">Private reference</label><input id="ref" maxlength="100" required></p>
+<p><label for="at">Effective date</label><input id="at" type="date" required></p><p><label for="known">Known date</label><input id="known" type="date" required></p>
+<p id="pieces-field"><label for="pieces">Declared pieces per month</label><input id="pieces" inputmode="numeric"></p>
+<p id="declaration-field" hidden><label for="declaration">Declaration to review</label><select id="declaration"></select></p>
+<p id="issuer-field" hidden><label for="issuer">Certificate issuer</label><input id="issuer" maxlength="80"></p>
+<p id="expiry-field" hidden><label for="expiry">Certificate expiry</label><input id="expiry" type="date"></p>
+<p id="result-field" hidden><label for="result-choice">Evidence outcome</label><select id="result-choice"></select></p></div>
+<button type="submit">Save evidence</button></form></details>
+<div id="history" hidden><label for="copies">Saved site reviews</label><select id="copies"></select><button type="button" id="open">Open review</button></div>
+</section>
+<section class="card" id="result" hidden><h2 id="result-title" tabindex="-1">Private site review</h2><p id="version"></p><dl id="review"></dl>
+<div class="actions"><button type="button" id="freeze">Save review copy</button><button type="button" id="preview" hidden>Preview shareable summary</button></div></section>
+<section class="card" id="report" hidden><h2 id="report-title" tabindex="-1">Site review summary</h2><p>Practice evidence only. Source references and capacity quantities are private.</p>
+<dl id="summary"></dl><div class="actions"><button type="button" id="print">Print / Save PDF</button><button type="button" id="excel">Download Excel</button></div></section>
+</main></body></html>
