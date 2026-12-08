@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: checked PO Costing
+
+For the same verified practice variant, $250 per 1,000 ordered pieces yields $0.250000, versus $0.263158 per 950 separately recorded saleable pieces. The optional private price calculation handles an explicitly selected base or final percentage basis. Quotes compare per dozen only when their currency, work, billed units and validity match; no invented FX. Saved copies are immutable by costing revision. Recipient PDF and Excel omit private costs, commission and other quotes. Tested exports and stale PO in four real Chromium viewports, PO-to-T&A-to-PPM regression, and isolation of 102 files and 15 entry points. Staging only: 12/22 worked practice workflows, 0/22 live. Next: Supplier Comparison on the same quote-evidence rules and explicit different-unit review.
+
 ## Dec 8 checkpoint: current Tech Pack reference
 
 Fabric & Trims and Sampling now show only the latest frozen specification revision, date and practice status for the selected exact variant on the currently checked PO. It is not an approval and does not change quantities, BOMs or sample data. A newer freeze refreshes open tabs; changing the checked PO removes the old reference. Actual browser PDFs exclude the card and private evidence. Four viewport sizes, Materials and Sampling regressions, and the 96-file isolated artifact with 14 nested entry points passed. Still staging only; 0 clean rewrites live.
