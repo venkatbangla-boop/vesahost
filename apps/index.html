@@ -56,6 +56,23 @@
       categoryLabel:document.getElementById('appCategoryLabel')
     });
     explorer.mount();
+    // Installed app workers can keep a previous Home even when Pages is current.
+    // Prompt a version check only for these exact scopes. Do not register workers,
+    // reload open apps, change navigation, clear caches, or read saved records.
+    class AppUpdateCheck {
+      static run(workers) {
+        if (!workers?.getRegistration) return;
+        for (const path of ['/apps/ppm/', '/apps/aql/', '/apps/chess-360/']) {
+          const scope = new URL(path, location.origin).href;
+          workers.getRegistration(scope).then(registration => {
+            if (registration?.scope === scope && registration.active && !registration.installing) {
+              return registration.update();
+            }
+          }).catch(() => { /* Offline visitors can keep using the installed version. */ });
+        }
+      }
+    }
+    AppUpdateCheck.run(navigator.serviceWorker);
   </script>
 </body>
 </html>
