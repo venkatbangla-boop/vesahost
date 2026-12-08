@@ -28,18 +28,28 @@ const groups={
  claims:['checked.html','checked.css','checked.mjs','checked-screen.mjs','checked-workbook.mjs'],
  crm:['checked.html','checked.css','checked.mjs','checked-screen.mjs','checked-workbook.mjs'],
  chess:['index.html','chess.css','game.mjs','screen.mjs','match-store.mjs'],
+ launcher:['catalogue.css','catalogue.mjs'],
  workbook:['zip.mjs']
 };
 const files=Object.entries(groups).flatMap(([app,names])=>names.map(name=>[app+'/'+name,app+'/'+name]));
 files.push(['release/group-launcher.html','launcher/index.html']);
 const manifest={profile:'vesa-order-to-production-practice',files:{}};
 for(const [input,to] of files){
- const bytes=await readFile(resolve(base,input)),dest=resolve(output,to);
+ let bytes=await readFile(resolve(base,input));const dest=resolve(output,to);
+ if(to.endsWith('.html')&&!to.startsWith('launcher/')){
+  let html=bytes.toString('utf8');
+  if(!html.includes('href="../launcher/"')){
+   const link='<a class="return-app-centre" href="../launcher/">App Centre</a>';
+   html=html.replace('</head>','<style>.return-app-centre{display:inline-flex;align-items:center;min-height:44px;margin:.15rem .65rem;font:700 .84rem system-ui;color:#173e54;text-underline-offset:.14em}@media print{.return-app-centre{display:none!important}}</style></head>');
+   html=html.replace(/<main[^>]*>/,match=>match+'<p class="return-app-centre-wrap" style="grid-column:1/-1;margin:0">'+link+'</p>');
+  }
+  bytes=Buffer.from(html);
+ }
  await mkdir(dirname(dest),{recursive:true});await writeFile(dest,bytes,{flag:'wx'});
  manifest.files[to]=createHash('sha256').update(bytes).digest('hex');
 }
 const landing=await readFile(resolve(base,'release/group-launcher.html'),'utf8');
-const entry=landing.replaceAll('href="../','href="./');
+const entry=landing.replaceAll('href="../','href="./').replaceAll('src="../','src="./');
 await writeFile(resolve(output,'index.html'),entry,{flag:'wx'});
 manifest.files['index.html']=createHash('sha256').update(entry).digest('hex');
 await writeFile(resolve(output,'.nojekyll'),' ',{flag:'wx'});
