@@ -1,12 +1,10 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Order to Production | VESA</title><link rel="stylesheet" href="../order/pilot.css"></head>
-<body><header><div class="brand"><span class="mark" aria-hidden="true">V</span><strong>VESA</strong></div><span class="badge">Practice only</span></header>
-<main><section class="intro"><h1>App Centre</h1><p>Check an order, plan the work, then review production readiness.</p></section>
-<section class="card"><h2>1. Purchase Order</h2><p>Check factory quantities against the PO before sharing or planning.</p><p><a href="../order/">Open Purchase Order</a></p></section>
-<section class="card"><h2>2. Time &amp; Action</h2><p>Set the working days, watch forecast changes and compare recovery options.</p><p><a href="../tna/">Open Time &amp; Action</a></p></section>
-<section class="card"><h2>3. Pre-production meeting</h2><p>Review what is ready, what needs action and what the minutes say.</p><p><a href="../ppm/">Open Pre-production Meeting</a></p></section>
-<section class="card"><h2>Fabric &amp; Supplier Comparison</h2><p>Review quotes with the same specification, unit, currency and delivery basis.</p><p><a href="../supplier/checked.html">Open Supplier Comparison</a></p></section>
-<section class="card"><h2>Product Development</h2><p>Save a concept or start a separate draft with selected generic details.</p><p><a href="../development/checked.html">Open Product Development</a></p></section>
-<section class="card"><h2>Factory &amp; Vendor</h2><p>Review capability and certificate evidence for one site.</p><p><a href="../vendor/checked.html">Open Factory &amp; Vendor</a></p></section>
-<section class="card"><h2>Buyer CRM</h2><p>Practice account tracking, local follow-up and private contacts.</p><p><a href="../crm/checked.html">Open Buyer CRM</a></p></section>
-<section class="card"><h2>Chess Beast</h2><p>Play locally, save a game and review verified moves.</p><p><a href="../chess/">Open Chess Beast</a></p></section>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>VESA App Centre | Practice</title><link rel="stylesheet" href="../launcher/catalogue.css"><script type="module" src="../launcher/catalogue.mjs"></script></head>
+<body><header class="top"><div><b aria-hidden="true">V</b><strong>VESA</strong></div><span>Practice only</span></header>
+<main class="catalogue"><section class="intro"><h1>App Centre</h1><p>Choose what you need to do. Use example data only.</p></section>
+<form id="filters" aria-label="Find an app"><div class="search"><label for="search">Search apps</label><input id="search" type="search" maxlength="100" placeholder="Order dates, verify cartons, ஆர்டர் தேதிகள்"></div>
+<div class="filter"><label for="category">Category</label><select id="category"></select></div><button id="clear" type="button" hidden>Clear</button></form>
+<p id="count" role="status"></p><section id="apps" aria-label="Apps"></section>
+<section id="empty" hidden><h2>No matching apps</h2><p>Try a shorter phrase or choose All apps.</p><button id="show-all" type="button">Show all apps</button></section>
+<noscript><p>Enable JavaScript to search the practice tools, or <a href="../order/manual.html">open Purchase Order</a>.</p></noscript>
 </main><footer>Powered by EGENVA</footer></body></html>
