@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: Fabric & Supplier Comparison
+
+Two independent supplier quote inputs now distinguish exact specification revision, quote date and validity, currency and textile unit, named delivery point, quantity, MOQ and price with known or unknown charges. Dissimilar quotes never rank; no conversion or purchase is inferred. Same-basis quotes show ties or a rate difference; saved copies reopen without overwriting history. Actual PDF and Excel readback confirm no prices, specification text or private source references in the shareable summary. Six domain cases plus four Chromium viewports and isolation (108 files, 16 entry points) passed. 13/22 staging practice workflows, 0/22 live. Next: Product Development and Artwork, keeping cross-buyer materials and approvals apart.
+
 ## Dec 8 checkpoint: checked PO Costing
 
 For the same verified practice variant, $250 per 1,000 ordered pieces yields $0.250000, versus $0.263158 per 950 separately recorded saleable pieces. The optional private price calculation handles an explicitly selected base or final percentage basis. Quotes compare per dozen only when their currency, work, billed units and validity match; no invented FX. Saved copies are immutable by costing revision. Recipient PDF and Excel omit private costs, commission and other quotes. Tested exports and stale PO in four real Chromium viewports, PO-to-T&A-to-PPM regression, and isolation of 102 files and 15 entry points. Staging only: 12/22 worked practice workflows, 0/22 live. Next: Supplier Comparison on the same quote-evidence rules and explicit different-unit review.
