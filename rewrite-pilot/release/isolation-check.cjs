@@ -6,12 +6,12 @@ const {chromium}=require('playwright');
 const preview=new URL(process.env.VESA_BASE_URL+'/');
 const other=new URL(process.env.VESA_ISOLATION_CONTROL_URL);
 const root=process.env.VESA_ARTIFACT_ROOT;
-const fixtures=['index.html','launcher/index.html','order/index.html','order/manual.html','tna/index.html','ppm/index.html','packing/checked.html','shipment/checked.html','inspection/checked.html','capacity/checked.html','production/checked.html','materials/checked.html','sampling/checked.html','tech/checked.html','costing/checked.html','supplier/checked.html','development/checked.html','artwork/checked.html','vendor/checked.html','freight/checked.html','payment/checked.html','claims/checked.html'];
+const fixtures=['index.html','launcher/index.html','order/index.html','order/manual.html','tna/index.html','ppm/index.html','packing/checked.html','shipment/checked.html','inspection/checked.html','capacity/checked.html','production/checked.html','materials/checked.html','sampling/checked.html','tech/checked.html','costing/checked.html','supplier/checked.html','development/checked.html','artwork/checked.html','vendor/checked.html','freight/checked.html','payment/checked.html','claims/checked.html','crm/checked.html'];
 assert.notEqual(preview.origin,other.origin,'Use a distinct preview origin');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'build-manifest.json'),'utf8'));
 const names=Object.keys(manifest.files);
 for(const file of names){
- if(file!=='.nojekyll')assert.match(file,/^(index\.html|(launcher|order|tna|ppm|packing|shipment|inspection|capacity|production|materials|sampling|tech|costing|supplier|development|artwork|vendor|freight|payment|claims|workbook)\/[a-zA-Z0-9._-]+)$/);
+ if(file!=='.nojekyll')assert.match(file,/^(index\.html|(launcher|order|tna|ppm|packing|shipment|inspection|capacity|production|materials|sampling|tech|costing|supplier|development|artwork|vendor|freight|payment|claims|crm|workbook)\/[a-zA-Z0-9._-]+)$/);
  const bytes=fs.readFileSync(path.join(root,file));
  assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.files[file]);
  assert.doesNotMatch(bytes.toString('utf8'),/serviceWorker\s*\.\s*register|https?:\/\/vesaent\.com|(?:href|src)\s*=\s*["']\/(?!\/)/i);
