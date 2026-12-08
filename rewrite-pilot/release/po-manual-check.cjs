@@ -10,8 +10,8 @@ const excel='import sys,openpyxl,json,io; w=openpyxl.load_workbook(io.BytesIO(op
  try{for(const [width,height] of [[320,820],[390,870],[844,390],[1440,900]]){
   const p=await browser.newPage({viewport:{width,height}});
   const button=name=>p.getByRole('button',{name,exact:true});
-  await p.goto(base+'/order/');
-  await p.getByRole('link',{name:'Enter a different practice PO'}).click();
+  await p.goto(base+'/launcher/');
+  await p.getByRole('link',{name:'Open Purchase Order',exact:true}).click();
   await button('Open saved draft').click();
   await p.getByText('No saved draft on this device.').waitFor();
   for(const [name,value] of [['PO reference','TRY-PO-02'],['Revision','R1'],['Factory site','Practice Site B']]) await p.getByLabel(name,{exact:true}).fill(value);
