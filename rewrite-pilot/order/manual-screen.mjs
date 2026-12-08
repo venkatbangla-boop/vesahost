@@ -71,7 +71,7 @@ function showCheck(result,focus=true){
  }));
  byId('factory-preview').hidden=!match;
  byId('open-plan').hidden=!match;
- byId('open-payment').hidden=byId('open-freight').hidden=byId('open-artwork').hidden=byId('open-cost').hidden=byId('open-packing').hidden=byId('open-capacity').hidden=byId('open-production').hidden=byId('open-materials').hidden=byId('open-sampling').hidden=byId('open-tech').hidden=!match;
+ byId('open-claims').hidden=byId('open-payment').hidden=byId('open-freight').hidden=byId('open-artwork').hidden=byId('open-cost').hidden=byId('open-packing').hidden=byId('open-capacity').hidden=byId('open-production').hidden=byId('open-materials').hidden=byId('open-sampling').hidden=byId('open-tech').hidden=!match;
  byId('ack-panel').hidden=!match;
  if(match)showAcknowledgment(result.copy);
  byId('review').hidden=false;
@@ -113,6 +113,7 @@ byId('open-cost').addEventListener('click',()=>openCheckedRoute('../costing/chec
 byId('open-artwork').addEventListener('click',()=>openCheckedRoute('../artwork/checked.html'));
 byId('open-freight').addEventListener('click',()=>openCheckedRoute('../freight/checked.html'));
 byId('open-payment').addEventListener('click',()=>openCheckedRoute('../payment/checked.html'));
+byId('open-claims').addEventListener('click',()=>openCheckedRoute('../claims/checked.html'));
 byId('open-tech').addEventListener('click',()=>openCheckedRoute('../tech/checked.html'));
 byId('open-sampling').addEventListener('click',()=>openCheckedRoute('../sampling/checked.html'));
 byId('open-materials').addEventListener('click',()=>openCheckedRoute('../materials/checked.html'));
