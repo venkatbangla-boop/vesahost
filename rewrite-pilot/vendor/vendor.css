@@ -1,1 +1,0 @@
-.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45rem .65rem}label{display:block;font-size:.85rem;font-weight:700}.pairs p{margin:.1rem 0}select{width:100%;min-height:44px;font:inherit;border:1px solid #8496ae;border-radius:9px;padding:.35rem;color:inherit}dt{font-size:.85rem;color:#465775}dd{margin:0 0 .45rem;font-weight:750}
