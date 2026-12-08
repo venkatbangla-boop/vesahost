@@ -1,5 +1,5 @@
 // Rotate only AQL's asset cache so returning devices receive the new entry style.
-const CACHE = 'vesa-aql-2026-12-08-vivid';
+const CACHE = 'vesa-aql-2026-12-08-vivid-r2';
 const VIVID_FILES = ['/css/vesa-app-vivid.css','/js/vesa-app-vivid.js','/assets/app-icons-3d/aql.webp'];
 const ASSETS = [
   './',
@@ -35,6 +35,15 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   const shared = ['/js/auth.js','/js/preferences.js','/js/vesa-workspace-shell.js','/css/vesa-workspace.css'].includes(url.pathname) || VIVID_FILES.includes(url.pathname);
   if (!url.pathname.startsWith('/apps/aql/') && !shared) return;
+  // An online navigation should not remain on a previous home document. The
+  // installed exact bundle still provides the offline fallback; no app records are read.
+  if (event.request.mode === 'navigate' && ['/apps/aql/','/apps/aql/index.html'].includes(url.pathname)) {
+    event.respondWith(fetch(event.request,{cache:'no-cache'}).then(response => {
+      if (!response.ok) throw new Error('AQL page unavailable');
+      return response;
+    }).catch(() => caches.open(CACHE).then(cache => cache.match('./index.html'))));
+    return;
+  }
   event.respondWith(
     caches.open(CACHE).then(cache=>cache.match(event.request)).then(cached => cached || fetch(event.request).then(response => {
       if (response.ok && url.origin === self.location.origin) {
