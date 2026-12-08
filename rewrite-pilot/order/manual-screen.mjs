@@ -71,7 +71,7 @@ function showCheck(result,focus=true){
  }));
  byId('factory-preview').hidden=!match;
  byId('open-plan').hidden=!match;
- byId('open-packing').hidden=byId('open-capacity').hidden=byId('open-production').hidden=byId('open-materials').hidden=byId('open-sampling').hidden=byId('open-tech').hidden=!match;
+ byId('open-cost').hidden=byId('open-packing').hidden=byId('open-capacity').hidden=byId('open-production').hidden=byId('open-materials').hidden=byId('open-sampling').hidden=byId('open-tech').hidden=!match;
  byId('ack-panel').hidden=!match;
  if(match)showAcknowledgment(result.copy);
  byId('review').hidden=false;
@@ -109,6 +109,7 @@ function openCheckedRoute(route){
  }catch(error){notice.textContent=error.message;}
 }
 byId('open-plan').addEventListener('click',()=>openCheckedRoute('../tna/'));
+byId('open-cost').addEventListener('click',()=>openCheckedRoute('../costing/checked.html'));
 byId('open-tech').addEventListener('click',()=>openCheckedRoute('../tech/checked.html'));
 byId('open-sampling').addEventListener('click',()=>openCheckedRoute('../sampling/checked.html'));
 byId('open-materials').addEventListener('click',()=>openCheckedRoute('../materials/checked.html'));
