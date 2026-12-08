@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: LC & Payment practice
+
+The synthetic USD 5,000 obligation stays at USD 5,000 through the Oct 12 cutoff; a USD 1,200 credit is applied only after it is effective and known and its PO/LC/invoice/shipment revisions and currency match. Advice and fees are separate; a due-date disagreement goes to review, not settlement or bank instruction. Frozen reviews reopen; shareable PDF/Excel exclude amounts, private LC and evidence references, and invoice/shipment revisions. Three domain cases, four Chromium viewports and 136-file isolation (21 routes) passed. 18/22 tested practice workflows, 0/22 live. Next: Claims & Disputes evidence and historical balance.
+
 ## Dec 8 checkpoint: Freight Quote & Booking practice
 
 Exact instant comparison gives the same result for equivalent UTC and +06 inputs, including the inclusive expiry boundary. Current quote expiry is separate from the historical written carrier evidence recorded for the exact PO, declared packing revision, shipment and quote revision. The declared packing reference is not independently verified. Documents, cargo and VGM have independent cutoff checks; no carrier booking or shipment release. Frozen reviews reopen and recipient PDF/Excel omit rates and private references. Six domain cases, four Chromium viewports, 131-file isolation (20 routes) passed. 17/22 tested practice workflows, 0/22 live. Next: LC & Payment with historical balances, not actual banking.
