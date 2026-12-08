@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: Freight Quote & Booking practice
+
+Exact instant comparison gives the same result for equivalent UTC and +06 inputs, including the inclusive expiry boundary. Current quote expiry is separate from the historical written carrier evidence recorded for the exact PO, declared packing revision, shipment and quote revision. The declared packing reference is not independently verified. Documents, cargo and VGM have independent cutoff checks; no carrier booking or shipment release. Frozen reviews reopen and recipient PDF/Excel omit rates and private references. Six domain cases, four Chromium viewports, 131-file isolation (20 routes) passed. 17/22 tested practice workflows, 0/22 live. Next: LC & Payment with historical balances, not actual banking.
+
 ## Dec 8 checkpoint: Factory & Vendor
 
 Practice reviews use exact vendor, physical site, category, effective date and known date. An 80,000 versus 100,000 same-date declaration is surfaced as a conflict when both are known. A later review is not backdated and a certificate from another site cannot satisfy the selected site. Buyer acceptance and capacity booking are never inferred. Saved review PDF/Excel omit private references, issuer details and quantities. Two focused domain cases, four Chromium viewports, actual export readback and 125-file isolation (19 routes) passed. 16/22 tested practice workflows, 0/22 live. Next: Freight Quote & Booking time-zone and exact shipment evidence checks.
