@@ -1,5 +1,14 @@
 # VESA App Centre | clean rewrite checkpoint
 
+## Current owner correction: standalone apps (8 December 2026)
+
+Each app is an independent tool. It owns its input template, validation, calculations, saved work and reports. A first-time user can open any app directly, start with its own template or enter its own inputs, and complete its work without another app. Do not link one app to another, require an upstream app, send or receive app-to-app handoffs, or share app record state. The App Centre is a navigation menu only, not a workflow dependency. Common styling does not create a runtime dependency. Test each app alone in a fresh browser, including input, result, save/reopen and export. This is a blueprint correction only: no implementation or live-site changes are authorized here.
+
+## Historical research (preserved for reference)
+
+The material below predates this correction. Any linked-flow implementation rules, cross-app handoffs, shared state, maturity claims and group-release instructions are historical and are not approval for the corrected standalone blueprints. Where it conflicts, the rule above controls.
+
+
 **Status:** research and release preparation. No application implementation or production cutover in this checkpoint.
 
 ## Scope and rollback
