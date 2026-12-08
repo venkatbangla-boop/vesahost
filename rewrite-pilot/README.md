@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Final practice regression
+
+After the launcher change, the old starter PO test needed to target the sample PO directly; the catalogue now intentionally opens the editable PO. Both entry paths now pass at all four sizes with distinct evidence. The final artifact also reran T&A, PPM, packing/inspection/shipment, production, capacity, materials, sampling, 1,500-row Tech Pack and cross-app reference, artwork, payment and claims browser/PDF checks. The checked ZIP and phone-size screenshot were delivered privately. Public hosting choice pending; no production cutover.
+
 ## Dec 8 checkpoint: App Centre launcher and complete practice preview
 
 All 21 practice apps now have discoverable guarded entries in a dedicated launcher (22 workflows including the launcher). English and selected Tamil search phrases route to the intended tool; packing comparison does not open Shipment Documents. The search and category persist when returning, and a visible App Centre link is present on every isolated app route. Admin and Commission remain outside the artifact. Four Chromium viewports, every catalogue target, PO → T&A → PPM and Chess regressions, and 153-file isolation (24 entry paths) passed. This is practice coverage, not production completion: 0/22 clean live releases. No physical handset testing, real release authority, automatic migration, or public cutover was performed. Next release gate is a free separate origin and access approval for the synthetic-only preview, leaving the existing site and storage untouched.
