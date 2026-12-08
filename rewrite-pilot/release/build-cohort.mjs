@@ -18,6 +18,7 @@ const groups={
  capacity:['checked.html','checked.css','checked-screen.mjs','checked.mjs','checked-copies.mjs','to-plan.mjs'],
  inspection:['checked.html','checked.css','checked-screen.mjs','checked.mjs','review.mjs','carton-journal.mjs'],
  shipment:['checked.html','checked-screen.mjs','checked.mjs','checked.css','draft-copies.mjs','evidence.mjs','inspection-context.mjs'],
+ costing:['checked.html','checked.css','checked-screen.mjs','checked.mjs','calculate.mjs','factory-quote.mjs'],
  workbook:['zip.mjs']
 };
 const files=Object.entries(groups).flatMap(([app,names])=>names.map(name=>[app+'/'+name,app+'/'+name]));
