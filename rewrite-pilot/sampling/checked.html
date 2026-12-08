@@ -5,7 +5,7 @@
 <div id="sample-picker" hidden><p><label for="samples">Physical sample</label><select id="samples"></select></p><p id="sample-summary"></p><div class="actions"><a id="show-plan" hidden>View current sample in T&amp;A</a><a id="show-ppm" hidden>View current sample in PPM</a></div></div>
 <details id="new"><summary>New sample request</summary><form id="request"><div class="pairs">
 <p><label for="sample-id">Physical sample ID</label><input id="sample-id" maxlength="80" required></p><p><label for="spec">Specification revision</label><input id="spec" maxlength="80" required></p>
-<p><label for="variant">Style, colour and size</label><select id="variant" required></select></p><p><label for="kind">Sample type</label><select id="kind" required></select></p>
+<p><label for="variant">Style, colour and size</label><select id="variant" required></select></p><p id="tech-context" class="tech-context" role="status" hidden></p><p><label for="kind">Sample type</label><select id="kind" required></select></p>
 <p><label for="req-at">Requested at (UTC)</label><input id="req-at" type="datetime-local" required></p><p><label for="req-known">Known at (UTC)</label><input id="req-known" type="datetime-local" required></p>
 <p><label for="req-ref">Request reference</label><input id="req-ref" maxlength="100" required></p></div><button>Save sample request</button></form></details>
 <div id="existing" hidden><form id="event"><h3>Add a recorded event</h3><div class="pairs">
