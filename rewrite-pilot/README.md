@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: Label & Artwork
+
+Checked PO and exact variant/revision scope separate the barcode check digit from private assignment, scan and artwork review evidence. Effective and known timestamps control historical reports; revocation cannot be silently reactivated and a new revision begins without evidence. A frozen review retains its original date and can export only a redacted practice report, not print authority. No hardware scanning, media, external evidence authentication or printing authority claimed. Five domain cases, four Chromium viewports, actual PDF/Excel and isolation (120 files, 18 routes) passed. 15/22 tested practice workflows, 0/22 live. Next: Factory & Vendor capability review with dated evidence and no capacity commitment.
+
 ## Dec 8 checkpoint: Product Development
 
 Practice boards are saved by buyer, style and revision. A separate draft for a new buyer copies only generic fabric and/or silhouette explicitly selected against the original frozen revision. Private notes are preserved on the source, not copied. No previous approval or price is carried forward; the recipient must match the new draft. The practice entry does not accept images or attachments and does not prove a production permissions system. Five domain cases, four Chromium viewports, redacted actual PDF/Excel and 114-file isolation (17 routes) passed. 14/22 browser-tested practice workflows, 0/22 live. Next: Label & Artwork evidence, scan and revocation tied to exact PO and artwork revision.
