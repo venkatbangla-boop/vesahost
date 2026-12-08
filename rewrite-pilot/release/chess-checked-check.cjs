@@ -1,0 +1,46 @@
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {chromium}=require('playwright');
+const base=process.env.VESA_BASE_URL,btn=(p,n)=>p.getByRole('button',{name:n,exact:true});
+const pdf=p=>p.pdf({format:'A4'}).then(b=>execFileSync('pdftotext',['-layout','-','-'],{input:b,encoding:'utf8'}));
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});try{
+ for(const [width,height] of [[320,820],[390,870],[844,390],[1440,900]]){
+  const cx=await browser.newContext({viewport:{width,height},acceptDownloads:true,hasTouch:width<600});const p=await cx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(base+'/');await p.getByRole('link',{name:'Open Chess Beast',exact:true}).click();
+  const sq=s=>p.locator('[data-square="'+s+'"]');
+  const move=async(a,b)=>{if(width<600){await sq(a).tap();await sq(b).tap();}else{await sq(a).click();await sq(b).click();}};
+  await move('e2','e5');await p.getByText('That move is not legal.',{exact:true}).waitFor();
+  await sq('e2').focus();await p.keyboard.press('ArrowUp');assert.equal(await p.evaluate(()=>document.activeElement.dataset.square),'e3');
+  assert.equal(await p.locator('#board button[tabindex="0"]').count(),1);
+  await move('e2','e4');await move('e7','e5');
+  await btn(p,'Save game').click();await btn(p,'Previous move').click();
+  await p.getByText('Replay · move 1 of 2',{exact:true}).waitFor();
+  await move('g1','f3');assert.equal(await sq('g1').getAttribute('aria-label'),'g1 White knight');
+  await btn(p,'Back to game').click();assert.equal(await sq('e5').getAttribute('aria-label'),'e5 Black pawn');
+  await p.reload();await btn(p,'Open saved game').click();await p.getByText(/Move history verified/).waitFor();
+  await p.getByText('Game backup',{exact:true}).click();
+  const [file]=await Promise.all([p.waitForEvent('download'),btn(p,'Download game file').click()]);
+  const path=await file.path();
+  const raw=require('node:fs').readFileSync(path,'utf8');
+  const bad={...JSON.parse(raw),signature:'mismatch'};
+  await p.getByLabel('Practice game file').setInputFiles({name:'mismatch.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});
+  await btn(p,'Open game file').click();await p.getByText(/Replay withheld/).waitFor();assert.equal(await sq('e5').getAttribute('aria-label'),'e5 Black pawn');
+  await p.getByLabel('Practice game file').setInputFiles(path);
+  await btn(p,'Open game file').click();await p.getByText('Game file opened. Move history verified.',{exact:true}).waitFor();
+  if([390,1440].includes(width)&&process.env.VESA_SCREENSHOT_DIR)await p.screenshot({path:process.env.VESA_SCREENSHOT_DIR+'/chess-linked-'+width+'.png',fullPage:true});
+  p.once('dialog',d=>d.accept());await btn(p,'New game').click();
+  await move('f2','f3');await move('e7','e5');await move('g2','g4');await move('d8','h4');
+  await p.getByRole('dialog',{name:'Black wins by checkmate'}).waitFor();await btn(p,'Back to board').click();
+  await btn(p,'Prepare report').click();const output=await pdf(p);
+  assert.match(output,/Black wins by checkmate/);assert.match(output,/d8h4/);assert.doesNotMatch(output,/Game backup|Download game file/);
+  await p.getByLabel('Next game').selectOption('Play computer');p.once('dialog',d=>d.accept());await btn(p,'New game').click();
+  await p.clock.install();
+  await move('e2','e4');await p.getByText('Computer to move',{exact:true}).waitFor();
+  p.once('dialog',d=>d.accept());await btn(p,'New game').click();await p.clock.runFor(800);
+  assert.equal(await sq('e2').getAttribute('aria-label'),'e2 White pawn');
+  assert.equal(await p.locator('#status').textContent(),'White to move');assert.equal(await btn(p,'Previous move').isDisabled(),true);
+  await move('e2','e4');await p.clock.runFor(800);assert.match(await p.locator('#status').textContent(),/^White to move/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+  assert.deepEqual(errors,[]);await cx.close();console.log(width+'x'+height+': legal replay/import, match report, keyboard/touch and canceled stale computer move');
+ }
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
