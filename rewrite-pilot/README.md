@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: Claims & Disputes practice
+
+Claims are scoped to the checked PO and declared lot and inspection revisions. The Oct 18 frozen report keeps USD 80 outstanding; the Oct 19 matching USD 30 receipt brings it to USD 50 when effective and known. Draft credits do not reduce the amount, mismatches and duplicate receipts are identified, and withdrawal withholds the active balance. A revised agreement cannot inherit prior receipts automatically. No admission or funds action. Four Chromium viewports, stored history, redacted actual PDF and Excel, and 141-file isolation (22 entry paths) passed. 19/22 tested practice workflows, 0/22 live. Next: Buyer CRM practice without outreach or exposure of private contact evidence.
+
 ## Dec 8 checkpoint: LC & Payment practice
 
 The synthetic USD 5,000 obligation stays at USD 5,000 through the Oct 12 cutoff; a USD 1,200 credit is applied only after it is effective and known and its PO/LC/invoice/shipment revisions and currency match. Advice and fees are separate; a due-date disagreement goes to review, not settlement or bank instruction. Frozen reviews reopen; shareable PDF/Excel exclude amounts, private LC and evidence references, and invoice/shipment revisions. Three domain cases, four Chromium viewports and 136-file isolation (21 routes) passed. 18/22 tested practice workflows, 0/22 live. Next: Claims & Disputes evidence and historical balance.
