@@ -1,3 +1,4 @@
+import {showTechReference,techPackKey} from '../tech/reference.mjs';
 import {transferKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualHandoff} from '../order/manual-handoff.mjs';
 import {sampleKinds,nextSampleEvents} from './checked.mjs';
@@ -9,6 +10,7 @@ const time=id=>el(id).value+'Z';
 const pretty=t=>t.replace('T',' ').replace('Z',' UTC');
 let candidate=null,basis=null,current=null,preview=null,rendered=null,saving=false,eventDirty=false;
 try{candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');}catch{}
+function refreshTech(){showTechReference(localStorage,guard(),el('variant'),el('tech-context'));}
 function guard(){
  const po=candidate?.kind==='manual-po'?readManualHandoff(localStorage,candidate.sourceCheckId):null;
  if(!po&&basis){current=preview=rendered=null;el('work').hidden=true;el('report').hidden=true;el('notice').textContent='These samples belong to an earlier checked PO. Open Sampling from the current PO.';}
@@ -78,7 +80,7 @@ el('request').addEventListener('submit',event=>{
  const input={sampleId:el('sample-id').value.trim(),specRevision:el('spec').value.trim(),variant:basis.rows[Number(el('variant').value)],kind:el('kind').value};
  const record={id:crypto.randomUUID(),eventId:crypto.randomUUID(),occurred:time('req-at'),known:time('req-known'),source:el('req-ref').value.trim()};
  save(po=>{
-  const id=newSample(localStorage,po,input,record);hideReport();el('request').reset();el('new').open=false;
+  const id=newSample(localStorage,po,input,record);hideReport();el('request').reset();refreshTech();el('new').open=false;
   lists(po,id);el('notice').textContent='Sample request saved on this device. Nothing sent.';
  });
 });
@@ -122,9 +124,10 @@ el('open-saved').addEventListener('click',()=>{
 function printable(){return guard()&&rendered?.version&&!el('report').hidden;}
 el('print').addEventListener('click',()=>{if(printable())window.print();});
 window.addEventListener('beforeprint',()=>{if(!printable())el('report').hidden=true;});
-window.addEventListener('pageshow',guard);
+el('variant').addEventListener('change',refreshTech);
+window.addEventListener('pageshow',refreshTech);
 window.addEventListener('storage',event=>{
- if([manualHandoffKey,null].includes(event.key))guard();
+ if(basis&&[manualHandoffKey,techPackKey(basis),null].includes(event.key))refreshTech();
  if(basis&&event.key===sampleLedgerKey(basis)){
   const po=guard();if(!po)return;
   if(preview){hideReport();el('notice').textContent='Sample history changed. Review again before freezing.';}
