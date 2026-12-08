@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: Factory & Vendor
+
+Practice reviews use exact vendor, physical site, category, effective date and known date. An 80,000 versus 100,000 same-date declaration is surfaced as a conflict when both are known. A later review is not backdated and a certificate from another site cannot satisfy the selected site. Buyer acceptance and capacity booking are never inferred. Saved review PDF/Excel omit private references, issuer details and quantities. Two focused domain cases, four Chromium viewports, actual export readback and 125-file isolation (19 routes) passed. 16/22 tested practice workflows, 0/22 live. Next: Freight Quote & Booking time-zone and exact shipment evidence checks.
+
 ## Dec 8 checkpoint: Label & Artwork
 
 Checked PO and exact variant/revision scope separate the barcode check digit from private assignment, scan and artwork review evidence. Effective and known timestamps control historical reports; revocation cannot be silently reactivated and a new revision begins without evidence. A frozen review retains its original date and can export only a redacted practice report, not print authority. No hardware scanning, media, external evidence authentication or printing authority claimed. Five domain cases, four Chromium viewports, actual PDF/Excel and isolation (120 files, 18 routes) passed. 15/22 tested practice workflows, 0/22 live. Next: Factory & Vendor capability review with dated evidence and no capacity commitment.
