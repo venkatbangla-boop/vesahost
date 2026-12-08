@@ -3,7 +3,7 @@
 <p id="notice" role="status"></p>
 <section id="work" class="card" hidden><h2>Check one material</h2>
 <div id="history" class="actions" hidden><label for="saved">Saved material checks</label><select id="saved"></select><button type="button" id="open-saved">Open material check</button></div>
-<form id="form"><div class="pairs"><p><label for="name">Material name</label><input id="name" maxlength="80" required></p><p><label for="variant">Style, colour and size</label><select id="variant" required></select></p>
+<form id="form"><div class="pairs"><p><label for="name">Material name</label><input id="name" maxlength="80" required></p><p><label for="variant">Style, colour and size</label><select id="variant" required></select></p><p id="tech-context" class="tech-context" role="status" hidden></p>
 <p><label for="bom">Current BOM revision</label><input id="bom" maxlength="80" required></p><p><label for="as-of">Review date</label><input id="as-of" type="date" required></p>
 <p><label for="required">Required quantity</label><input id="required" inputmode="decimal" required></p><p><label for="unit">Original unit</label><select id="unit"><option value="kg">kg</option><option value="m">metres</option><option value="pcs">pieces</option></select></p>
 <p><label for="basis">Usage basis</label><select id="basis"><option>Estimated</option><option value="Reviewed consumption">Reviewed</option><option value="Usage conflict">Conflict</option></select></p><p><label for="basis-ref">Usage reference</label><input id="basis-ref" maxlength="80"></p></div>
