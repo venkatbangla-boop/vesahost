@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Costing practice | VESA</title><link rel="stylesheet" href="../order/pilot.css"><link rel="stylesheet" href="../packing/packing.css"><link rel="stylesheet" href="checked.css"><script type="module" src="checked-screen.mjs"></script></head><body>
+<main class="cost-desk"><section class="intro"><p><a href="../order/manual.html">Back to Purchase Order</a></p><h1>Costing practice</h1><p id="scope">Open Costing from a current checked PO.</p></section>
+<p id="notice" role="status"></p>
+<section id="work" class="card" hidden><h2>Check cost per piece</h2>
+<div id="history" hidden><label for="saved">Saved costings</label><select id="saved"></select><button id="open" type="button">Open costing</button></div>
+<form id="calculator"><div class="pairs">
+<p><label for="variant">Style, colour and size</label><select id="variant" required></select></p><p><label for="revision">Costing revision</label><input id="revision" maxlength="45" required></p>
+<p><label for="date">Costing date</label><input id="date" type="date" required></p>
+<p><label for="currency">Cost currency</label><select id="currency" required></select></p>
+<p><label for="cost">Total cost for this variant</label><input id="cost" inputmode="decimal" required></p>
+<p><label for="saleable">Saleable pieces (optional)</label><input id="saleable" inputmode="numeric"></p>
+<p id="count-field" hidden><label for="count">Private saleable count reference</label><input id="count" maxlength="100"></p>
+</div>
+<details id="quotes"><summary>Compare factory quotes</summary><p>Compare only quotes for the same work and currency. A dozen is 12 pieces.</p><div id="quote-fields"></div></details>
+<details id="commercial"><summary>Private price calculation</summary><div class="pairs">
+<p><label for="base">Base price per piece</label><input id="base" inputmode="decimal"></p><p><label for="fee">Commission (%)</label><input id="fee" inputmode="decimal"></p>
+<p><label for="fee-basis">Percentage basis</label><select id="fee-basis"><option value="">Choose basis</option><option value="base">Base price</option><option value="final">Final price</option></select></p>
+</div></details>
+<button class="primary" type="submit">Calculate costs</button></form></section>
+<section id="result" class="card" hidden><h2 id="result-title" tabindex="-1">Private costing</h2><p id="status"></p><dl id="metrics"></dl>
+<p id="comparison"></p><div class="actions"><button id="save" type="button">Save costing copy</button><button id="preview" type="button" hidden>Preview factory quote</button></div></section>
+<section id="quote" class="card" hidden><h2 id="quote-title" tabindex="-1">Factory quote</h2><dl id="quote-output"></dl><div class="actions"><button type="button" id="print">Print / Save PDF</button><button type="button" id="excel">Download Excel</button></div></section>
+</main></body></html>
