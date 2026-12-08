@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: Chess Beast practice
+
+Board-first 2D practice supports local two-player or one basic computer level. Local saves and imported copies validate legal moves and exact final-position signature before replacing the active board; invalid files leave the board intact. Replay does not alter live moves, and resetting cancels stale computer responses. Keyboard, simulated touch, checkmate, saved file reopen and PDF readback passed at four Chromium sizes. No clock, 3D, competitive modes or comprehensive draw rules claimed. 151 files and 24 nested entry paths isolated. 21/22 tested practice workflows, 0/22 live. Next: App Centre full navigation, search and return state.
+
 ## Dec 8 checkpoint: Buyer CRM practice
 
 Synthetic accounts and private contacts are separate. Only .invalid emails and fictional example phone numbers are accepted; duplicates never merge. Stage details use effective and known dates. Suppression blocks a new local follow-up and withholds earlier ones from active views. This is recordkeeping only, with no messages, integration or real contacts. Private backup can restore into an empty practice CRM; recipient PDF and Excel omit names, addresses, phone and source references. Two domain cases, four Chromium viewports, downloaded file readback and 146-file isolation (23 routes) passed. 20/22 tested practice workflows, 0/22 live. Next: Chess replay and saves, then full App Centre navigation.
