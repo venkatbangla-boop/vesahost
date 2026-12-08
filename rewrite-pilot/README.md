@@ -1,5 +1,9 @@
 # Clean rewrite pilot
 
+## Dec 8 checkpoint: Product Development
+
+Practice boards are saved by buyer, style and revision. A separate draft for a new buyer copies only generic fabric and/or silhouette explicitly selected against the original frozen revision. Private notes are preserved on the source, not copied. No previous approval or price is carried forward; the recipient must match the new draft. The practice entry does not accept images or attachments and does not prove a production permissions system. Five domain cases, four Chromium viewports, redacted actual PDF/Excel and 114-file isolation (17 routes) passed. 14/22 browser-tested practice workflows, 0/22 live. Next: Label & Artwork evidence, scan and revocation tied to exact PO and artwork revision.
+
 ## Dec 8 checkpoint: Fabric & Supplier Comparison
 
 Two independent supplier quote inputs now distinguish exact specification revision, quote date and validity, currency and textile unit, named delivery point, quantity, MOQ and price with known or unknown charges. Dissimilar quotes never rank; no conversion or purchase is inferred. Same-basis quotes show ties or a rate difference; saved copies reopen without overwriting history. Actual PDF and Excel readback confirm no prices, specification text or private source references in the shareable summary. Six domain cases plus four Chromium viewports and isolation (108 files, 16 entry points) passed. 13/22 staging practice workflows, 0/22 live. Next: Product Development and Artwork, keeping cross-buyer materials and approvals apart.
