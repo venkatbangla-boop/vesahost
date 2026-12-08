@@ -16,3 +16,6 @@
 .materials-desk #lot-results li{margin-bottom:.45rem;overflow-wrap:anywhere}
 @media(min-width:1000px){.materials-desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media print{.materials-desk #report .actions{display:none!important}}
+
+.tech-context{grid-column:1/-1;margin:.25rem 0;padding:.55rem .7rem;border-left:3px solid #426883;background:#edf4f8;color:#29445c;font-size:.86rem;overflow-wrap:anywhere}
+@media print{.tech-context{display:none!important}}
