@@ -1,3 +1,4 @@
+import {showTechReference,techPackKey} from '../tech/reference.mjs';
 import {transferKey} from '../order/practice.mjs';
 import {manualHandoffKey,readManualHandoff} from '../order/manual-handoff.mjs';
 import {materialAmount} from './checked.mjs';
@@ -9,6 +10,7 @@ const units=[['kg','kg'],['m','metres'],['pcs','pieces']];
 let candidate=null,basis=null,preview=null,dirty=false,saving=false,serial=0;
 const lots=[];
 try{candidate=JSON.parse(sessionStorage.getItem(transferKey)??'null');}catch{}
+function refreshTech(){showTechReference(localStorage,guard(),el('variant'),el('tech-context'));}
 function guard(){
  const po=candidate?.kind==='manual-po'?readManualHandoff(localStorage,candidate.sourceCheckId):null;
  if(!po&&basis){preview=null;el('work').hidden=true;el('report').hidden=true;el('notice').textContent='This material check belongs to an earlier PO. Open Materials from the current checked PO.';}
@@ -51,7 +53,7 @@ function inputs(po){
 function fill(po,data){
  for(const [id,k] of [['name','name'],['bom','bom'],['unit','unit'],['as-of','asOf'],['required','required'],['basis','basis'],['basis-ref','basisReference']])el(id).value=data[k]??'';
  el('variant').value=String(po.rows.findIndex(row=>chosen(row,data.variant)));
- lots.splice(0);el('lots').replaceChildren();data.lots.forEach(addLot);
+ lots.splice(0);el('lots').replaceChildren();data.lots.forEach(addLot);refreshTech();
 }
 function history(po,n=null){
  try{
@@ -110,8 +112,9 @@ el('open-saved').addEventListener('click',()=>{
 });
 el('print').addEventListener('click',()=>{if(guard()&&!el('report').hidden)window.print();});
 window.addEventListener('beforeprint',guard);
-window.addEventListener('pageshow',guard);
+el('variant').addEventListener('change',refreshTech);
+window.addEventListener('pageshow',refreshTech);
 window.addEventListener('storage',e=>{
- if([manualHandoffKey,null].includes(e.key))guard();
+ if(basis&&[manualHandoffKey,techPackKey(basis),null].includes(e.key))refreshTech();
  if(e.key===materialJournalKey&&preview){reset();el('notice').textContent='Saved material claims changed. Check materials again.';}
 });
