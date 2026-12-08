@@ -24,6 +24,7 @@ const groups={
  artwork:['checked.html','checked.css','checked.mjs','checked-screen.mjs','review.mjs','checked-workbook.mjs'],
  vendor:['checked.html','checked.css','evidence.mjs','checked-screen.mjs','checked-workbook.mjs'],
  freight:['checked.html','checked.css','checked.mjs','checked-screen.mjs','quotes.mjs','checked-workbook.mjs'],
+ payment:['checked.html','checked.css','checked.mjs','checked-screen.mjs','checked-workbook.mjs'],
  workbook:['zip.mjs']
 };
 const files=Object.entries(groups).flatMap(([app,names])=>names.map(name=>[app+'/'+name,app+'/'+name]));
