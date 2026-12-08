@@ -1,10 +1,12 @@
-/* App Centre only: the shared shell and theme remain unchanged. */
+/* App Centre owns directory spacing; the shared shell still renders account actions. */
 body.app-centre-page {margin:0;background:var(--vesa-bg,#f6f8fc);color:var(--vesa-text,#17263d);font-family:var(--vesa-font-body,system-ui,sans-serif)}
 .app-centre-page main * {box-sizing:border-box}
-.app-centre-shell {width:min(1100px,calc(100% - 32px));margin:auto;padding:18px 0 48px;min-width:0}
-.app-centre-hero {margin-bottom:14px}
-.app-centre-hero h1 {margin:0 0 5px;font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.18;letter-spacing:-.035em}
-.app-centre-lead {margin:0;color:var(--vesa-muted,#526176);font-size:.9rem;line-height:1.45}
+.app-centre-shell {width:min(1100px,calc(100% - 32px));margin:auto;padding:clamp(14px,2.6vw,26px) 0 48px;min-width:0}
+/* The shared bar already shows the title; keep a heading for navigation by assistive technology. */
+.app-centre-hero h1 {
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0;
+}
 .app-centre-tools {margin-bottom:12px}
 .app-centre-search label {display:block;margin-bottom:5px;font-size:.78rem;font-weight:700}
 .app-search-row {display:flex;gap:7px}
@@ -38,3 +40,26 @@ body.app-centre-page {margin:0;background:var(--vesa-bg,#f6f8fc);color:var(--ves
 @media(min-width:580px){.app-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
 @media(min-width:940px){.app-grid {grid-template-columns:repeat(6,minmax(0,1fr))}.app-tile-art {height:100px}.app-tile-icon {width:min(100%,88px)}.app-tile-name {font-size:.9rem}.app-tile p {font-size:.8rem}}
 @media print {.app-centre-tools,.app-centre-page .vesa-workspace {display:none!important}.app-tile {break-inside:avoid}}
+
+/* Directory-only header: actions are actual shared buttons, not a hidden second menu.
+   Reserve enough space for Settings; signed-in actions can wrap as a group on narrow screens. */
+.app-centre-page [data-workspace-layout="directory"] {
+  gap:8px 12px;
+  min-height:56px;
+  padding-block:5px;
+  box-shadow:none;
+}
+.app-centre-page [data-workspace-layout="directory"] .vesa-workspace__brand img {width:clamp(68px,10vw,108px)}
+.app-centre-page [data-workspace-layout="directory"] .vesa-workspace__breadcrumb {flex:1 1 84px;max-width:none}
+.app-centre-page [data-workspace-layout="directory"] .vesa-workspace__user {margin-left:auto;gap:5px;flex-wrap:wrap}
+.app-centre-page [data-workspace-layout="directory"] .vesa-workspace__user :is(a,button) {
+  border-radius:var(--vesa-radius-control);
+  justify-content:center;
+  padding-inline:10px;
+  max-width:100%;
+}
+@media(max-width:480px) {
+  .app-centre-shell {width:calc(100% - 24px)}
+  .app-filters {gap:5px}
+  .app-filter {padding-inline:8px}
+}

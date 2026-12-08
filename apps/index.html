@@ -6,10 +6,10 @@
   <title>App Centre | VESA Enterprise Inc</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="/css/vesa-app-centre.css?v=20261208-icon-fit">
+  <link rel="stylesheet" href="/css/vesa-app-centre.css?v=20261208-directory">
   <script src="/js/preferences.js?v=20261015-costing-demo&amp;release=20261130-operations-v1"></script>
   <script src="/js/auth.js"></script>
-  <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
+  <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09&amp;release=20261208-directory"></script>
   <script src="/js/app-catalogue.js?v=20261018-egenva-v2&amp;rollback=20261019-20&amp;release=20261206-app-catalogue-v2"></script>
   <script src="/js/vesa-app-centre.js?v=option2-grid-v1"></script>
 </head>
@@ -17,7 +17,6 @@
   <main class="app-centre-shell" id="appCentreMain">
     <section class="app-centre-hero" aria-labelledby="centreTitle">
       <h1 id="centreTitle" data-centre-copy="title">App Centre</h1>
-      <p class="app-centre-lead" data-centre-copy="intro">Choose what you need to do.</p>
       <span id="appCount" hidden>21</span>
     </section>
     <div class="app-centre-tools">
@@ -43,15 +42,8 @@
     const pageSession=VesaAuth.session();
     const pageShell=new VesaWorkspaceShell.VesaWorkspaceShell({
       root:document.body,
-      descriptor:{id:'app-centre',name:'Workspaces',route:'/apps/',savedState:'Local browser only',userLabel:pageSession?.name||pageSession?.email||'',userRole:pageSession?.role||''},
-      callbacks:{
-        menu(name){
-          if(name==='Edit')return pageShell.openSettings();
-          if(name==='Tools'&&pageSession?.role==='admin'){location.href='/admin/';return;}
-          const target=name==='Home'||name==='Help'?document.querySelector('.app-centre-hero'):document.getElementById('appCatalogue');
-          target?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});target?.focus?.({preventScroll:true});
-        }
-      }
+      // This launcher owns routing and discovery only; the shared shell retains account controls.
+      descriptor:{id:'app-centre',name:'App Centre',route:'/apps/',layout:'directory',userRole:pageSession?.role||''}
     });
     pageShell.mount();
     const explorer=new VesaAppCentreExplorer({
