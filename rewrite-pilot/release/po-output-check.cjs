@@ -12,8 +12,7 @@ const excel='import sys,openpyxl,json; w=openpyxl.load_workbook(sys.argv[1],read
  try{
   for(const [width,height] of [[320,820],[390,870],[844,390],[1440,900]]){
    const p=await browser.newPage({viewport:{width,height}});
-   await p.goto(base+'/launcher/');
-   await p.getByRole('link',{name:'Open Purchase Order'}).click();
+   await p.goto(base+'/order/');
    const check=p.getByRole('button',{name:'Check order',exact:true});
    const preview=p.getByRole('button',{name:'Preview factory print'});
    await check.and(p.locator(':enabled')).waitFor();await check.focus();await p.keyboard.press('Enter');
