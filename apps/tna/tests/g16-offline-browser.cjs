@@ -90,7 +90,7 @@ class TnaOfflineChromiumProof {
         await aql.put('/synthetic-tna-worker-aql-preservation',new Response('aql preserved'));
       });
       const pre=await page.evaluate(async()=>{
-        const cache=await caches.open('vesa-tna-20261208-vivid-home');
+        const cache=await caches.open('vesa-tna-20261211-vivid-mobile');
         return (await cache.keys()).map(request=>request.url);
       });
       assert.equal(await page.evaluate(()=>window.XLSX?.version),'0.20.3');

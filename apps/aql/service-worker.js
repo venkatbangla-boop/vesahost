@@ -1,5 +1,5 @@
 // Rotate only AQL's asset cache so returning devices receive the new entry style.
-const CACHE = 'vesa-aql-2026-12-08-vivid-r2';
+const CACHE = 'vesa-aql-2026-12-11-vivid-r3';
 const VIVID_FILES = ['/css/vesa-app-vivid.css','/js/vesa-app-vivid.js','/assets/app-icons-3d/aql.webp'];
 const ASSETS = [
   './',
@@ -17,7 +17,7 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS.map(asset=>(asset==='./'||asset==='./index.html'||asset.startsWith('../../css/vesa-workspace.css')) ? new Request(asset,{cache:'reload'}) : asset)))
+      .then(cache => cache.addAll(ASSETS.map(asset=>(asset==='./'||asset==='./index.html'||asset.startsWith('../../css/vesa-workspace.css')||asset.startsWith('../../css/vesa-app-vivid.css')) ? new Request(asset,{cache:'reload'}) : asset)))
       .then(() => self.skipWaiting())
   );
 });

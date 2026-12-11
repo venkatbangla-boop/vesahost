@@ -13,7 +13,7 @@
  */
 class TnaOfflineBundle {
   // Keep the print header stylesheet in the complete versioned offline bundle.
-  static VERSION='20261208-vivid-home';
+  static VERSION='20261211-vivid-mobile';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
   static FILES=Object.freeze([
     './',
@@ -39,7 +39,7 @@ class TnaOfflineBundle {
     '../../assets/hero-video-poster.jpg',
     '../../assets/hero-cinematic.jpg',
     '../../css/style.css',
-    '../../css/vesa-app-vivid.css?v=1',
+    '../../css/vesa-app-vivid.css?v=2',
     '../../js/vesa-app-vivid.js?v=1',
     '../../assets/app-icons-3d/tna.webp',
     '../../css/vesa-workspace.css?v=20261013-platform-g09',

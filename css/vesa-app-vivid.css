@@ -81,4 +81,93 @@
   html[data-dark="true"] body[data-vesa-vivid] main :is(section,article)[class*="card"] {
     border-color:color-mix(in srgb,var(--vivid-deep) 66%,var(--vesa-border,#56647b));
   }
+
+  /* Entry workspace only: stable two-column controls, never workflow panels or print. */
+  @media (max-width:600px) {
+    body[data-vesa-vivid]:not([data-vesa-vivid="game"]) .vivid-home-title {
+      min-height:68px;
+      padding-block:10px;
+      margin-block-end:9px;
+      background-size:clamp(49px,17vw,69px) auto,auto,auto;
+    }
+
+    body[data-vesa-vivid] main:has(.vivid-home-title)
+    :is(.sp-actions,.lc-actions,.sa-actions,.ft-actions,.fv-actions,.la-actions,.crm-actions,.fs-actions,.clm-actions,.pd-actions,.pt-home .pt-actions):has(> .vivid-primary) {
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      align-items:stretch;
+      gap:7px;
+      margin-block:8px;
+    }
+    body[data-vesa-vivid] main:has(.vivid-home-title)
+    :is(.sp-actions,.lc-actions,.sa-actions,.ft-actions,.fv-actions,.la-actions,.crm-actions,.fs-actions,.clm-actions,.pd-actions,.pt-home .pt-actions):has(> .vivid-primary) > button {
+      box-sizing:border-box;
+      width:100%;
+      min-width:0;
+      min-height:44px;
+      height:auto;
+      padding:7px 8px;
+      line-height:1.22;
+      white-space:normal;
+      overflow-wrap:anywhere;
+    }
+
+    /* Match TNA's two start commands without moving their wrappers or saved controls. */
+    body.tna-page[data-vesa-vivid]:not(.tna-has-active-order) .tna-grid {
+      align-items:stretch;
+    }
+    body.tna-page[data-vesa-vivid]:not(.tna-has-active-order) .tna-grid > .tna-action-card:has(> :is([data-action="new"],[data-action="all-orders"])) {
+      padding:0;
+      border:0;
+      background:transparent;
+    }
+    body.tna-page[data-vesa-vivid]:not(.tna-has-active-order) .tna-grid > .tna-action-card:has(> .vivid-primary) {
+      padding:0;
+      border:0;
+      background:transparent;
+    }
+    body.tna-page[data-vesa-vivid]:not(.tna-has-active-order) .tna-saved-actions .tna-action-card {
+      align-content:stretch;
+    }
+
+    /* Keep evidence wording readable, but secondary to entry commands. */
+    #laMain:has(> .la-card > [data-vesa-entry-title]) > .la-card {
+      padding:10px;
+      margin-block-end:9px;
+    }
+    #laMain:has(> .la-card > [data-vesa-entry-title]) > .la-card :is(.la-note,.la-warning) {
+      font-size:.85rem;
+      line-height:1.4;
+      margin-block:6px;
+    }
+    #laMain:has(> .la-card > [data-vesa-entry-title]) > .la-card .la-warning {
+      padding:7px 8px;
+    }
+    #laMain:has(> .la-card > [data-vesa-entry-title]) .la-journey .la-practice-row {
+      min-height:50px;
+      padding:7px 9px;
+    }
+  }
+
+  /* PPM's app-specific rule used to override its green Home accent. */
+  body[data-vesa-vivid="quality"].at-home #homeScreen .home-cards > .vivid-primary:not(:disabled) {
+    background:linear-gradient(162deg,var(--vivid-base),var(--vivid-deep));
+    color:#fff;
+    border-color:var(--vivid-deep);
+    box-shadow:inset 0 1px 0 #fff6,0 2px 0 var(--vivid-deep),0 4px 8px #1c295029;
+  }
+
+  /* Quiet companion buttons stay distinguishable from the primary and from disabled actions. */
+  body[data-vesa-vivid]:not([data-vesa-vivid="game"]) main:has(.vivid-home-title)
+  :is(.po-actions,.sp-actions,.lc-actions,.sa-actions,.ft-actions,.fv-actions,.la-actions,.crm-actions,.fs-actions,.clm-actions,.pd-actions,.pt-home .pt-actions,.sd-home .sd-actions,.pack-home-actions,.costing-start-actions,.fb-actions,.home-cards):has(> .vivid-primary)
+  > button:not(.vivid-primary):not(:disabled):not([aria-disabled="true"]) {
+    border-color:var(--vivid-rim);
+    background-color:color-mix(in srgb,var(--vivid-wash) 52%,var(--vesa-surface,#fff));
+  }
+  html[data-dark="true"] body[data-vesa-vivid]:not([data-vesa-vivid="game"]) main:has(.vivid-home-title)
+  :is(.po-actions,.sp-actions,.lc-actions,.sa-actions,.ft-actions,.fv-actions,.la-actions,.crm-actions,.fs-actions,.clm-actions,.pd-actions,.pt-home .pt-actions,.sd-home .sd-actions,.pack-home-actions,.costing-start-actions,.fb-actions,.home-cards):has(> .vivid-primary)
+  > button:not(.vivid-primary):not(:disabled):not([aria-disabled="true"]) {
+    border-color:var(--vivid-deep);
+    background-color:color-mix(in srgb,var(--vivid-deep) 19%,var(--vesa-surface,#182539));
+  }
 }
