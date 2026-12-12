@@ -96,6 +96,21 @@ async function main(){
   }
   assert.deepEqual(errors,[]);
   console.log('PASS directory and Back, PPM, AQL, TNA, 6 cutoff workbooks, 5 recipient and internal workbooks');
+
+  // Re-render the open training status on a locale change without editing or
+  // reopening the record. Numbers and release decision must stay unchanged.
+  await sample('ppm');
+  const settingsButton=page.locator('[data-vesa-user]');
+  await settingsButton.waitFor({state:'attached'});
+  if(!await settingsButton.isVisible())await page.locator('[data-vesa-mobile-menu]').click();
+  await settingsButton.click();
+  const choice=page.locator('dialog[data-vesa-settings] [data-pref-language]');
+  await choice.selectOption('ta');
+  await page.waitForFunction(()=>document.documentElement.lang==='ta');
+  assert.match(await page.locator('#ppmMobileStatus').innerText(),
+    /123\/124 முடிந்தது · 1 முக்கியத் தடைகள் · HOLD/,
+    'Open PPM training status updates on preference change without a record edit');
+  console.log('PASS PPM mobile live locale preserves training counts and HOLD');
  }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
