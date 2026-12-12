@@ -27,6 +27,9 @@ jobs:
           - suite: locale-browser
             command: node tests/vesa-global-language.cjs --browser --touch-matrix
             browser: true
+          - suite: offline-upgrade
+            command: OLD_TNA_ROOT="$GITHUB_WORKSPACE/.qa-baseline" node apps/tna/tests/g16-offline-upgrade.cjs
+            browser: true
           - suite: candidate-domain
             command: node tests/vesa-december-review.cjs
             browser: false
@@ -34,6 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - if: matrix.suite == 'offline-upgrade'
+        uses: actions/checkout@v4
+        with:
+          ref: aadd1051a811d615f029c920e2fd3bd4b5ac15cd
+          path: .qa-baseline
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
