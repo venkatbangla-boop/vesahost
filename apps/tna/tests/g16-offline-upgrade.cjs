@@ -15,17 +15,24 @@ class TnaOfflineUpgradeProof {
  static newScript='/apps/tna/src/bootstrap.js?v=0.13.3-compact';
  /** Read the active controller's version, not merely the registration URL. */
  static async version(page,expected){
-  await page.waitForFunction(async wanted=>{
-   const worker=navigator.serviceWorker.controller;
-   if(!worker)return false;
-   return new Promise(resolve=>{
-    const channel=new MessageChannel();
-    const finish=value=>{clearTimeout(timer);channel.port1.close();resolve(value);};
-    const timer=setTimeout(()=>finish(false),500);
-    channel.port1.onmessage=event=>finish(event.data===wanted);
-    worker.postMessage({type:'TNA_VERSION'},[channel.port2]);
+  const deadline=Date.now()+30000;
+  let actual=null;
+  do{
+   actual=await page.evaluate(async()=>{
+    const worker=navigator.serviceWorker.controller;
+    if(!worker)return null;
+    return new Promise(resolve=>{
+     const channel=new MessageChannel();
+     const finish=value=>{clearTimeout(timer);channel.port1.close();resolve(value);};
+     const timer=setTimeout(()=>finish(null),500);
+     channel.port1.onmessage=event=>finish(event.data);
+     worker.postMessage({type:'TNA_VERSION'},[channel.port2]);
+    });
    });
-  },expected,{timeout:30000});
+   if(actual===expected)return;
+   await new Promise(resolve=>setTimeout(resolve,100));
+  }while(Date.now()<deadline);
+  assert.equal(actual,expected,'Wait for the expected active controller, not the pending worker');
  }
  /**
   * Keep the old tab open while switching static roots, then fetch with an
