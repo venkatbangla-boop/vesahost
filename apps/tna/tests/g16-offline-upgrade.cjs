@@ -35,7 +35,10 @@ class TnaOfflineUpgradeProof {
   assert.ok(process.env.OLD_TNA_ROOT,'Pinned old TNA checkout is required');
   let served=path.resolve(process.env.OLD_TNA_ROOT);
   assert.notEqual(served,this.root);
+  let networkAvailable=true;
   const server=http.createServer((req,res)=>{
+   // Chromium context offline alone does not block every worker network request.
+   if(!networkAvailable)return req.socket.destroy();
    try{
     const url=new URL(req.url,'http://local');
     const root=served;
@@ -68,6 +71,7 @@ class TnaOfflineUpgradeProof {
    served=this.root;
    await tab.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update();});
    await this.version(tab,'20261212-compact');
+   networkAvailable=false;
    await context.setOffline(true);
    const current=await bytes(tab,this.newScript);
    assert.equal(current.status,200,'New controller serves current bundle offline');
