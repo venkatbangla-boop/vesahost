@@ -176,7 +176,7 @@ class VesaGlobalLanguageProof {
  static async touchMatrix(browser,base){
   const home={en:'Home',bn:'হোম',hi:'होम',ta:'முகப்பு',es:'Inicio'};
   const chessStart={en:'Start Game',bn:'খেলা শুরু করুন',hi:'खेल शुरू करें',ta:'ஆட்டத்தைத் தொடங்கு',es:'Iniciar'};
-  await Promise.all(this.FIVE.map(async lang=>{
+  const results=await Promise.allSettled(this.FIVE.map(async lang=>{
    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,
     serviceWorkers:'block',reducedMotion:'reduce'});
    try{
@@ -190,13 +190,21 @@ class VesaGlobalLanguageProof {
      assert.equal(response.status(),200,lang+' '+app+' route status');
      const selector=app==='chess-360'?'#topStartPauseText':'[data-vesa-menu="Home"]';
      const label=app==='chess-360'?chessStart[lang]:home[lang];
-     await page.waitForFunction(({lang,selector,label})=>
-      window.VesaPrefs?.read?.().language===lang&&document.documentElement.lang===lang&&
-      document.querySelector(selector)?.textContent.trim()===label,{lang,selector,label});
+     try{
+      await page.waitForFunction(({lang,selector,label})=>
+       window.VesaPrefs?.read?.().language===lang&&document.documentElement.lang===lang&&
+       document.querySelector(selector)?.textContent.trim()===label,{lang,selector,label},{timeout:8000});
+     }catch(error){
+      const actual=await page.evaluate(selector=>({pref:window.VesaPrefs?.read?.().language,
+       html:document.documentElement.lang,label:document.querySelector(selector)?.textContent.trim(),path:location.pathname}),selector);
+      throw new Error(lang+' '+app+' expected '+label+' got '+JSON.stringify(actual),{cause:error});
+     }
     }
     console.log('VESA_LANGUAGE_TOUCH_MATRIX_PASS '+lang+' '+this.APPS.length+' rendered app entries');
    }finally{await context.close();}
   }));
+  const failures=results.filter(result=>result.status==='rejected').map(result=>result.reason);
+  if(failures.length)throw new AggregateError(failures,'Touch locale failures (exact route and label below)');
  }
  static async browserProof(){
   const {chromium}=require('playwright');
