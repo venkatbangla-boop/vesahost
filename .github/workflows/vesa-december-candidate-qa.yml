@@ -1,8 +1,4 @@
-# Temporary VESA release evidence: tests synthetic local browser workflows only.
-# Never publish this workflow or its branch to Pages; keep it out of the release merge.
-# Retest with hard offline networking and the PPM locale correction.
-# Retest public locale routes and controller with unreachable origin.
-# Verify exact compatibility with the previous live TNA tab.
+# Read-only post-deploy byte verification. QA branch only.
 name: VESA December candidate QA
 on:
   push:
@@ -11,48 +7,22 @@ on:
 permissions:
   contents: read
 jobs:
-  candidate:
+  public-bytes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - suite: offline-manifest
-            command: node apps/tna/tests/g16-offline-bundle.test.cjs
-            browser: false
-          - suite: offline-browser
-            command: node apps/tna/tests/g16-offline-browser.cjs
-            browser: true
-          - suite: candidate-browser
-            command: node tests/vesa-december-browser.cjs
-            browser: true
-          - suite: locale-browser
-            command: node tests/vesa-global-language.cjs --browser --touch-matrix
-            browser: true
-          - suite: offline-upgrade
-            command: OLD_TNA_ROOT="$GITHUB_WORKSPACE/.qa-baseline" node apps/tna/tests/g16-offline-upgrade.cjs
-            browser: true
-          - suite: candidate-domain
-            command: node tests/vesa-december-review.cjs
-            browser: false
-    name: ${{ matrix.suite }}
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 64bc994050cbb1cbd5dd099441feb5fe34094198
           persist-credentials: false
-      - if: matrix.suite == 'offline-upgrade'
-        uses: actions/checkout@v4
-        with:
-          ref: aadd1051a811d615f029c920e2fd3bd4b5ac15cd
-          path: .qa-baseline
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - if: matrix.browser
+      - name: Match public App Centre, PPM and TNA bytes to the released commit
+        shell: bash
         run: |
-          npm install --no-save --no-package-lock playwright@1.56.0
-          npx playwright install --with-deps chromium
-          echo "CHROMIUM_PATH=$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
-      - run: ${{ matrix.command }}
+          set -euo pipefail
+          for file in apps/index.html js/vesa-app-centre.js css/vesa-app-vivid.css apps/ppm/index.html apps/ppm/core.js apps/ppm/workspace.js apps/tna/index.html apps/tna/service-worker.js apps/tna/src/bootstrap.js; do
+            url="https://vesaent.com/$file"
+            if [[ "$file" == */index.html ]]; then url="${url%index.html}"; fi
+            curl --fail --silent --show-error --retry 3 --max-time 12 -H 'Cache-Control: no-cache' "$url?release=64bc994" -o "${RUNNER_TEMP}/public-release"
+            cmp "$file" "${RUNNER_TEMP}/public-release"
+            printf 'PASS matching production bytes %s\n' "$file"
+          done
