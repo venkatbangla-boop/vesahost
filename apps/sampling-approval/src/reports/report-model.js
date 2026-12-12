@@ -8,11 +8,12 @@ class SamplingReports {
  static excelSafe(value){if(typeof value==='number'&&Number.isFinite(value))return value;
    return /^[=+\-@\t\r]/.test(String(value??''))?"'"+String(value):String(value??'');}
  static rows(p,analysis){
+  p=root.VesaSamplingEngine.atDate(p,analysis.asOf);
   const cat=id=>p.categories.find(x=>x.id===id);
   const round=id=>p.rounds.find(x=>x.id===id);
   const categories=analysis.statuses||[],valid=x=>x||'Needs Information';
   return {
-   'Request Summary':[['Field','Value'],['Buyer',p.header.buyer],['PO number',p.header.poNo],
+   'Request Summary':[['Field','Value'],['As of',analysis.asOf||'All recorded events'],['Buyer',p.header.buyer],['PO number',p.header.poNo],
     ['Style',p.header.style],['Factory',p.header.factory],
     ['Buyer requirements source',p.header.requirementsSource],
     ['Current tech revision',valid(p.header.currentTechRevision)],
@@ -37,11 +38,11 @@ class SamplingReports {
      valid(r.sentDate),valid(r.dispatchSource),valid(r.receivedDate),valid(r.receiptSource),
      valid(r.techRevision),valid(r.artworkRevision),valid(r.techSource),valid(r.artworkSource)])],
    'Approval Comments':[['Category','Round','Decision status','Deciding party','Approver/Commenter',
-     'Date','Authority document','Decision evidence','Written comments','File reference'],
+     'Date','Authority document','Decision evidence','Written comments','File reference','Evidence received on'],
     ...p.decisions.map(d=>{
      const r=round(d.roundId)||{};
      return [cat(r.categoryId)?.name||'Unknown',r.round||'Unknown',
-      d.status,d.party,d.actor,d.date,d.authority,d.evidence,valid(d.comments),valid(d.fileRef)];
+      d.status,d.party,d.actor,d.date,d.authority,d.evidence,valid(d.comments),valid(d.fileRef),d.knownOn||'Legacy decision date'];
     })],
    'Revision Overdue':[['Category','Required','Current round','Status','Overdue from source',
      'Stale linked revision','Required date','Calendar basis','Issue'],

@@ -1043,3 +1043,8 @@ Next safe action or final acceptance verdict:
 - Baseline `b87a8dc52e8dc820ba39981ff87e5cfa15c4208b`. The order-based Action view labelled a historical order-start snapshot “Due today” and explained the reference only after four cards. The reference date and source now precede the cards, with counts labelled on/before/after that date. When neither source date exists, the three date-relative counts show dashes. The existing Order confirmed first / PO received fallback, dates and selection logic did not change.
 - Real Chromium at 320/390/1440 checked the original 1/0/5 counts, all five authored label sets, no saved record mutation and no overflow. Native Full and Quick fixtures proved both date sources and the absent-date state. G06, G13 edits/Save/Open/print, G15 workbook, G16 exact 27-asset disconnected workflow, AQL boundaries and App Centre passed. No physical device or operator tested.
 - App renderer, exact script URL, scoped worker and tests only. Roll back as one patch. Alerts, scheduling, Master Sheet, reports/exports, root worker, sibling products and production are unchanged.
+
+
+## 2026-12-12 — Standalone portfolio feature branch
+
+Added plan, actual, recovery navigation and compact home. Checked scheduling, operations, local storage, merchandising worksheet, export and Chromium editing. Scheduling rules unchanged. See [run record](../portfolio/2026-12-12-review.md). Synthetic data only. Physical device review and release remain open.

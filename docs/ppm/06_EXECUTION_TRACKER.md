@@ -889,3 +889,8 @@ ROLLBACK: revert 49afaac; report helper, selector state and matching cache URLs 
 - On base `60480e05e1f08e2c6a20534918cfd557bd91d5bb`, Next Unreviewed and Open Actions were in the static footer, below thousands of pixels of checklist. Move their existing commands beside Meeting Mode search and filters. Screen top at 320/390/1440 CSS px: y9404/9060/14416 → y642/591/568 (English); each button 44px high with 12px text. No duplicate controls, no rerouting, and PDF, Reset and Finalize remain in the footer.
 - Chromium touch/desktop in English and Bengali verified the two routes, full-list behavior and unchanged 168 checkpoints and 30 bound field captions. G00/G03, G07 report, G11 mobile section and disconnected offline browser tests passed; exact previous cache fallback, AQL boundaries and TNA G15 contract also passed. No PPM state, saved-copy, approval, readiness, report logic or shared style change.
 - App-owned HTML/CSS, scoped bundle identity and the matched offline test only. Revert together. Physical handset/operator checks and the full-platform release gate remain open. Next: audit remaining PPM role/task discovery and TNA schedule wording without changing approved responsibilities or scheduling logic.
+
+
+## 2026-12-12 — Standalone portfolio feature branch
+
+Phone closure strip and collapsible supporting forms. Checked P-G04 decisions, P-G05 follow-ups, P-G11 mobile focus and 168 mounted checkpoints. No release authorization changes. See [run record](../portfolio/2026-12-12-review.md). Synthetic data only. Physical device review and release remain open.

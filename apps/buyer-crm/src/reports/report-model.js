@@ -5,7 +5,17 @@
 'use strict';
 class VesaCRMReportModel{
  static escape(v){return String(v??'Needs Information').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- static excelCell(v){const s=String(v??'');return /^[=+\-@\t\r\n]/.test(s)?"'"+s:s;}
+ static excelCell(v){const s=String(v??'');return /^[\s\uFEFF]*[=+\-@\t\r\n]/.test(s)?"'"+s:s;}
+ // Recipient output starts empty and takes only the two public account fields.
+ static accountRows(record){
+  return {'Account Summary':[['Field','Draft'],['Organization',record.header.organizationName],
+   ['Territory',record.header.territory]]};
+ }
+ static accountPreview(record){
+  const rows=this.accountRows(record)['Account Summary'];
+  return '<article class="crm-report"><h2>Account summary · DRAFT / SOURCE REVIEW ONLY</h2>'+
+   rows.slice(1).map(([key,value])=>'<p>'+key+' · '+this.escape(value)+'</p>').join('')+'</article>';
+ }
  static rows(record,asOf){
   const E=root.VesaBuyerDirectory,O=root.VesaCRMOpportunityState,F=root.VesaCRMFollowupScheduler;
   const c=E.validate(record);if(!c.ok)throw Error(c.errors.join('; '));

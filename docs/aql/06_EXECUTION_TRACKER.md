@@ -1436,3 +1436,8 @@ NEXT ACTION (ONE PRECISE STEP): obtain or document the approved carton-randomiza
 - Plan now has a read-only, localized carton-to-piece trail and one earlier Carton Selection action. Eligible/selected cartons and registered workmanship/measurement-only IDs are separate register counts, not a new sample denominator or buyer approval.
 - Inspect shows three evaluated severity counts and names the existing counting basis. Do not alter the public calculator, the 7,560 verified direct cell cases, buyer-approved Ac/Re, report bytes, saved records, or release semantics.
 - Browser proof: 320/390/1440 and five locales, existing carton dialog, severity progression, actual finalized synthetic buyer report and native offline/restore checks. No physical phone or buyer inspection is claimed.
+
+
+## 2026-12-12 — Standalone portfolio feature branch
+
+Practice categories distinguished by the shared presentation adapter. AQL HTML and sampling engine unchanged. Checked 7,560 internal sampling comparisons, carton selection, browser restore and example opening. See [run record](../portfolio/2026-12-12-review.md). Synthetic data only. Physical device review and release remain open.

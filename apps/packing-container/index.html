@@ -599,6 +599,7 @@ class PackingWorkspace {
    }));
  }
  action(name,key){
+  if(['reference'].includes(name))return;
    try{
      if(name==='po-packing-check'){this.check?.open();return;}
      this.check?.close();
@@ -731,10 +732,11 @@ class PackingWorkspace {
        (p.orderLines.length?path('cartonPath','cartons'):path('poPath','order'))+'<div class="pack-grid">'+metric(d.totalOrdered,l('qty'))+
        metric(d.totalPieces,'Packed pieces')+metric(d.totalRemaining,l('balance'))+
        metric(d.totalCartons,'Cartons')+metric(this.fmt(d.totalCbm),'Total CBM (m³)')+
-       metric(this.fmt(d.totalGrossKg),'Gross kg')+'</div>'+
+       metric(this.fmt(d.totalGrossKg),'Gross kg')+
+       metric(d.packs.filter(row=>row.grossKg==null).length,'Groups missing weight')+'</div>'+
        '<p class="pack-note">'+safe(l('sourceNote'))+'</p>'+
        (d.notes.length?'<ul>'+d.notes.map(s=>'<li>'+safe(s)+'</li>').join('')+'</ul>':'')+
-       '<div class="pack-actions">'+tool('reference',null,l('reference'))+'</div></section>';
+       '</section>';
    }
    if(section==='order')return '<section class="pack-card">'+head(l('order'),'add-line')+
      (p.packConfigs.length?path('containerPath','containers'):p.orderLines.length?path('cartonPath','cartons'):path('poPath'))+table(['Style','Colour','Size','PO pcs','Packed','Remaining','Source','Action'],

@@ -411,13 +411,26 @@
   const table=(headers,rows,detail=false)=>'<div class="costing-table-scroll"><table class="costing-table'+(detail?' costing-detail-print':'')+'"><thead><tr>'+headers.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>`<td${/^[+-]?\d+(?:\.\d+)?$/.test(String(v))?' class="costing-report-number"':''}>${esc(v)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
   const rows=(r,res)=>res?.summary?res.lines.map(l=>[l.category,l.description,l.basis,l.quantity,l.unit,l.usdPerPiece.toFixed(6),l.sourceRef]):[];
   const metrics=(s)=>table(['Metric','USD'],[['Base cost / pc',amount(s.baseCostUsdPerPiece)],['FOB / pc',amount(s.fobUsdPerPiece)],['Commission / pc',amount(s.commissionUsdPerPiece)],['Separate commission / pc',amount(s.separateCommissionUsdPerPiece)],['Total FOB / order',amount(s.fobTotalUSD)]]);
+  function recipientRows(record,audience){
+    if(!['buyer','factory'].includes(audience))throw Error('Choose a recipient.');
+    const result=E.calculate(record);
+    if(!result.summary)throw Error('Complete the costing before preparing a quote.');
+    const rows=[['Style',safeCell(record.style.styleNo)],['Pieces',record.style.quantityPieces],
+      ['Revision',record.revision]];
+    if(audience==='buyer')rows.push(['FOB USD/pc',Number(result.summary.fobUsdPerPiece.toFixed(6))],['Total USD',Number(result.summary.fobTotalUSD.toFixed(2))]);
+    return [[audience==='buyer'?'Buyer quote':'Factory quantities',[['Field','DRAFT'],...rows]]];
+  }
   function report(type,record){
     const res=E.calculate(record),s=res.summary;
     const names={CR01:'Detailed Cost Sheet',CR02:'Buyer Quote Draft',CR03:'Fabric Comparison',CR04:'Commission Breakdown',CR05:'Price Source Ledger',CR06:'Missing Information',CR07:'Revision Comparison'};
     if(!names[type])throw Error('Unknown report type.');
     let section='';
     if(type==='CR01')section=table(['Category','Description','Basis','Quantity','Unit','USD/pc','Source'],rows(record,res),true)+ (s?metrics(s):'');
-    if(type==='CR02')section=s?metrics(s):'<p>Not available until required values are complete.</p>';
+    if(type==='CR02'){
+      const rows=s?recipientRows(record,'buyer')[0][1].slice(1):[];
+      return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buyer quote · Draft</title><style>body{margin:5%;font:16px/1.6 system-ui;color:#133949}td,th{text-align:left;padding:8px;border-bottom:1px solid #ccd6de}</style><h1>CR02 · VESA · Buyer quote</h1><p>DEMO / DRAFT — NOT BUYER APPROVED</p>'+
+        (s?table(['Field','Value'],rows):'<p>NEEDS INFORMATION</p>')+'</html>';
+    }
     if(type==='CR03')section=comparisons(record);
     if(type==='CR04')section=s?table(['Treatment','USD/pc'],[['Policy',record.policy.commissionTreatment],['Base cost',amount(s.baseCostUsdPerPiece)],['Buyer FOB',amount(s.fobUsdPerPiece)],['Included commission',amount(s.includedCommissionUsdPerPiece)],['Separate commission',amount(s.separateCommissionUsdPerPiece)],['Net after included commission',amount(s.netAfterIncludedCommissionUsdPerPiece)]]):'<p>Needs information.</p>';
     if(type==='CR05')section=table(['Line','Description','Source','Date','Currency','FX / USD','Evidence checked'],(record.lines||[]).map(l=>[l.id,l.description,l.sourceRef,l.sourceDate||'Not supplied',l.currency,l.localCurrencyPerUSD,l.verifiedSource?'User-marked':'Not reviewed']));
@@ -457,7 +470,7 @@
     }
     return {schemaVersion:E.VERSION,recordId:makeId(),revision:1,sourceKind:'user-entry',style:{buyer:clean(map.Buyer),factory:clean(map.Factory),styleNo:clean(map['Style No']),quantityPieces:map['Order quantity (pieces)']==null?null:Number(map['Order quantity (pieces)']),garmentType:clean(map['Garment category']),countryOfManufacture:clean(map['Manufacturing country']),fabricOriginCountry:clean(map['Fabric origin country']),fabricDetails:clean(map['Fabric description']),fabricWeightValue:map['Nominal fabric weight GSM/oz']||'',fabricWeightUnit:clean(map['Fabric weight unit']),fabricLCdays:map['Fabric LC days']||'',quotationSourceRevision:clean(map['Quotation source revision']),remarks:clean(map.Remarks)},policy:{marginPercent:0,commissionPercent:map['Commission percentage']==null?null:Number(map['Commission percentage']),commissionTreatment:clean(map['Commission treatment'])},lines};
   }
-  root.VesaCostingPortfolio=Object.freeze({report,validatedOffer,validOffers,comparisons,revisions,exportSheets,workbookDataToDraft,safeCell});
+  root.VesaCostingPortfolio=Object.freeze({report,recipientRows,validatedOffer,validOffers,comparisons,revisions,exportSheets,workbookDataToDraft,safeCell});
 })(globalThis);
 
 </script>
@@ -1282,7 +1295,18 @@ Tl2/qglu0QAAAF4FAAAaAAAAAAAAAAAAAACAARuRAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc1BL
   function reportAction(type,which){if(!record)return toast('Open a costing first');const html=getReport(type);if(which==='download')return download(html,`VESA-COSTING-${type}-${record.recordId}.html`,'text/html');
     const win=window.open('','_blank');if(win){win.document.open();win.document.write(html);win.document.close();if(which==='print')win.addEventListener('load',()=>win.print(),{once:true});}else download(html,`VESA-COSTING-${type}-${record.recordId}.html`,'text/html');}
   async function loadXLSX(){if(window.XLSX?.read)return window.XLSX;return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/js/vendor/xlsx.full.min.js';script.onload=()=>window.XLSX?.read?resolve(window.XLSX):reject(Error('Spreadsheet library missing'));script.onerror=()=>reject(Error('Offline Excel library not available. CSV and saved copies still work.'));document.head.append(script);});}
-  async function xlsxExport(){if(!record)return toast('Open a costing first');try{const X=await loadXLSX(),book=X.utils.book_new();for(const [name,arr] of P.exportSheets(record)){X.utils.book_append_sheet(book,X.utils.aoa_to_sheet(arr),name);}const data=X.write(book,{bookType:'xlsx',type:'array',compression:true});download(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`VESA-COSTING-${record.recordId}.xlsx`);}catch(e){toast(e.message)}}
+  async function xlsxExport(audience){if(!record)return toast('Open a costing first');try{const X=await loadXLSX(),book=X.utils.book_new();for(const [name,arr] of (audience==='internal'?P.exportSheets(record):P.recipientRows(record,audience))){X.utils.book_append_sheet(book,X.utils.aoa_to_sheet(arr),name);}const data=X.write(book,{bookType:'xlsx',type:'array',compression:true});download(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`VESA-${audience==='internal'?'PRIVATE-COSTING':audience+'-draft'}.xlsx`);}catch(e){toast(e.message)}}
+  function workbookMenu(){
+    if(!record)return toast('Open a costing first');
+    const preview=['buyer','factory'].map(audience=>{
+      try{
+        const [[title,rows]]=P.recipientRows(record,audience);
+        return `<article><h3>${title} · Draft</h3>${rows.slice(1).map(([k,v])=>`<div>${esc(k)} · ${esc(v)}</div>`).join('')}<button type="button" class="costing-btn" data-workbook="${audience}">Download Excel</button></article>`;
+      }catch{return '<p>Complete the costing to prepare the '+audience+' file.</p>'}
+    }).join('');
+    modal('Excel · Choose the recipient',`<div class="costing-report-grid">${preview}<article><h3>Internal only</h3><p>Includes cost, commission, rates and source history.</p><button type="button" class="costing-btn secondary" data-workbook="internal">Private Excel</button></article></div>`);
+    document.querySelectorAll('[data-workbook]').forEach(button=>button.onclick=()=>xlsxExport(button.dataset.workbook));
+  }
   function reportMenu(){modal(tr('reportType'),`<div class="costing-report-grid">${reportNames.map(([key,name])=>`<article><b>${esc(key)} · ${esc(name)}</b><div><button class="costing-btn secondary" data-report="${key}">${esc(tr('prepare'))}</button><button class="costing-btn secondary" data-report-download="${key}">${esc(tr('downReport'))}</button></div></article>`).join('')}</div>`);}
   function consumption(){if(!record)return toast('Open a costing first');const fabric=record.lines.filter(l=>l.category==='FABRIC'&&l.basis==='PER_PIECE');if(!fabric.length)return toast('Add a per-piece fabric cost line first');const lines=fabric.map(l=>[l.id,l.description||l.id]);
     modal(tr('tools'),`<form id="costingCalculator" class="costing-form"><label>${esc(tr('method'))}${select('name="method" id="calculationMethod"',[['knit',tr('knit')],['woven',tr('woven')]],'knit')}</label><label>${esc(tr('target'))}${select('name="target"',lines,lines[0][0])}</label><label>${esc(tr('area'))}<input type="number" name="area" min="0" step="any"></label><label>${esc(tr('gsm'))}<input type="number" name="gsm" min="0" step="any"></label><label>${esc(tr('marker'))}<input type="number" name="marker" min="0" step="any"></label><label>${esc(tr('markers'))}<input type="number" name="count" min="1" step="1"></label><label>${esc(tr('waste'))}<input type="number" name="waste" min="0" max="100" step="any" value="0"></label><label>${esc(tr('shrink'))}<input type="number" name="shrink" min="0" max="100" step="any" value="0"></label><label><input type="checkbox" name="alreadyShrink">${esc(tr('alreadyShrink'))}</label><label><input type="checkbox" name="alreadyWaste">${esc(tr('alreadyWaste'))}</label><label>${esc(tr('outputUnit'))} ${select('name="unit"',[['m',tr('meterUnit')],['yd',tr('yardUnit')]],'m')}</label><label>${esc(tr('consumptionSource'))}<input name="calcSource" required maxlength="240"></label><label>${esc(tr('wovenWidth'))}<input name="width" type="number" min="1" step="any"></label><button class="costing-btn" type="submit">${esc(tr('run'))}</button></form><p class="costing-warning">${esc(tr('toolsHelp'))}</p>`);
@@ -1309,7 +1333,7 @@ Tl2/qglu0QAAAF4FAAAaAAAAAAAAAAAAAACAARuRAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc1BL
     case 'open':try{const saved=S.list(localStorage,USER);if(!saved.length)return toast(tr('noSaved'));modal(tr('choose'),saved.map(x=>`<button class="costing-btn secondary" data-open="${esc(x.recordId)}">${esc(x.styleNo||x.recordId)} · ${esc(x.buyer||'')} ${x.sourceKind==='demo'?'· DEMO':''}</button>`).join(''));}catch(e){toast(e.message)}break;
     case 'add':if(needsRecord())addLine();break;case 'addOffer':if(needsRecord())addOffer();break;case 'save':if(needsRecord())save(true);break;case 'duplicate':if(needsRecord())saveCopy();break;
     case 'download':if(needsRecord())try{download(S.encode(record),`VESA-COSTING-${record.recordId}.vesacost`,'application/json')}catch(e){toast(e.message)}break;
-    case 'copy':chooseFile('copy');break;case 'xlsxImport':chooseFile('xlsx');break;case 'csvImport':chooseFile('csv');break;case 'xlsxExport':xlsxExport();break;
+    case 'copy':chooseFile('copy');break;case 'xlsxImport':chooseFile('xlsx');break;case 'csvImport':chooseFile('csv');break;case 'xlsxExport':workbookMenu();break;
     case 'report':case 'reports':if(needsRecord())reportMenu();break;case 'print':if(needsRecord())reportAction(currentReport,'print');break;
     case 'share':if(navigator.share)navigator.share({title:'VESA Costing 360 demo',text:'Personal costing tool. No buyer data included.',url:location.origin+'/apps/costing/'}).catch(()=>{});else toast('Share unavailable; you can copy the app URL.');break;
     case 'revision':if(needsRecord())modal(tr('newRev'),`<form id="costingRevision"><label>${esc(tr('reason'))}<input required name="reason" maxlength="200" autofocus></label><button class="costing-btn" type="submit">${esc(tr('newRev'))}</button></form>`);break;

@@ -23,7 +23,9 @@ class BuyerCRMWorkspace{
  }
  t(k){return this.T.t(k);}
  e(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- btn(action,key,primary=false,id='',disabled=false){return '<button class="crm-btn'+(primary?' primary':'')+'" data-action="'+this.e(action)+'" type="button"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(key))+'</button>';}
+ btn(action,key,primary=false,id='',disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+  return '<button class="crm-btn'+(primary?' primary':'')+'" data-action="'+this.e(action)+'" type="button"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(key))+'</button>';}
  field(k,required=false,type='text',wide=false,value=''){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(k))+'</span><input name="'+this.e(k)+'" type="'+this.e(type)+'" value="'+this.e(value)+'"'+(required?' required':'')+' maxlength="300"></label>';}
  select(k,opts,wide=false){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(k))+'</span><select name="'+this.e(k)+'">'+opts.map(([v,l])=>'<option value="'+this.e(v)+'">'+this.e(l)+'</option>').join('')+'</select></label>';}
  textarea(k){return '<label class="wide"><span>'+this.e(this.t(k))+'</span><textarea name="'+this.e(k)+'" maxlength="800"></textarea></label>';}
@@ -31,14 +33,14 @@ class BuyerCRMWorkspace{
   if(!this.dialog.open)this.dialog.showModal();this.dialog.addEventListener('close',()=>this.focusBefore?.focus?.(),{once:true});
   this.body.querySelector('input:not([type=hidden]),select,textarea,button')?.focus?.();}
  error(message){this.modal(this.t('errors'),'<p class="crm-warning" role="alert">'+this.e(message)+'</p>');}
- excel(){if(!this.current)throw Error('Open a CRM record first');
+ excel(internal=false){if(!this.current)throw Error('Open a CRM record first');
   if(!root.XLSX)throw Error('Bundled Excel library unavailable');
   const checked=this.E.validate(this.current);if(!checked.ok)throw Error(checked.errors.join('; '));
   const book=root.XLSX.utils.book_new();
-  for(const [name,rows] of Object.entries(this.R.rows(this.current,this.asOf))){
+  for(const [name,rows] of Object.entries(internal?this.R.rows(this.current,this.asOf):this.R.accountRows(this.current))){
    root.XLSX.utils.book_append_sheet(book,root.XLSX.utils.aoa_to_sheet(this.R.excelRows(name,rows)),name.slice(0,31));
   }
-  root.XLSX.writeFile(book,'VESA-BUYER-CRM-'+this.current.id+'.xlsx');
+  root.XLSX.writeFile(book,internal?'PRIVATE-CRM-'+this.current.id+'.xlsx':'Account-Summary.xlsx');
  }
  download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1400);}
@@ -61,14 +63,7 @@ class BuyerCRMWorkspace{
     this.modal(this.t('upload'),'<p class="crm-note">'+this.e(this.t('openedCopy'))+'</p>');
    }catch(err){this.error(err.message);}
   });
-  this.refFile.addEventListener('change',async()=>{const file=this.refFile.files?.[0];this.refFile.value='';if(!file)return;
-   try{if(file.size>120000)throw Error('Reviewed source file exceeds the 120 KB technical cap');
-    const source=JSON.parse(await file.text());
-    if(!this.Ref.sourceValid(source,this.refKind)||!this.Ref.matchesBuyer(source,this.current))
-     throw Error('Source owner, type or buyer identity does not match this CRM organization');
-    this.pendingRef=this.E.copy(source);this.form('source-confirm');
-   }catch(error){this.error(error.message);}
-  });
+  this.refFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.VesaBuyerCRM360=this;this.render();
  }
@@ -76,11 +71,15 @@ class BuyerCRMWorkspace{
   File:[['save','save'],['download','download'],['upload','upload']],
   Edit:[['add-contact','addContact'],['add-enquiry','addEnquiry'],['add-opportunity','addOpportunity'],['add-stage','addStage'],['add-followup','addFollowup']],
   View:[['summary','summary'],['contacts','contacts'],['enquiries','enquiries'],['pipeline','pipeline'],['followups','followups'],['references','references'],['reports','reports'],['history','history']],
-  Tools:[['asof','setAsOf'],['report','report'],['excel','excel'],['print','print'],['reference-select','referenceSelect']],Help:[['help','help']]};
+  Tools:[['asof','setAsOf'],['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
   this.modal(name,'<div class="crm-actions">'+(groups[name]||[]).map(([action,k])=>'<button class="crm-btn" type="button" data-menu-action="'+this.e(action)+'">'+this.e(this.t(k))+'</button>').join('')+'</div>');
   this.body.querySelectorAll('[data-menu-action]').forEach(b=>b.onclick=()=>{this.dialog.close();this.action(b.dataset.menuAction);});
  }
- action(name,id=''){try{
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','source-confirm'].includes(action);}
+ action(name,id=''){
+  if(this.isReferenceTransfer(name))return;
+  try{
   if(name==='home'){this.current=null;this.section='summary';this.render();return;}
   if(name==='new'){this.form('new');return;}
   if(name==='practice'||name==='preview'){
@@ -95,6 +94,10 @@ class BuyerCRMWorkspace{
   if(['summary','contacts','enquiries','pipeline','followups','references','history','reports'].includes(name)){
    if(!this.current)throw Error('Open a local CRM record');this.section=name;this.render();return;}
   if(name==='report'){if(!this.current)throw Error('Open a local CRM record');this.section='reports';this.render();return;}
+  if(name==='internal-excel'){
+   if(root.confirm('Private contact details and notes. Keep this file internal. Continue?'))this.excel(true);
+   return;
+  }
   if(name==='excel'){this.excel();return;}
   if(name==='print'){if(!this.current)throw Error('Open a CRM record before printing');this.section='reports';this.render();root.print();return;}
   if(name==='reference-select'){if(!this.current||this.current.mode==='practice')throw Error('Open a local CRM record before adding source');this.form('reference-select');return;}
@@ -160,7 +163,8 @@ class BuyerCRMWorkspace{
    this.table([t('refKind'),t('sourceApp'),t('sourceRecord'),t('localReviewer'),t('localReviewDate')],
    (p.manualReferences||[]).map(x=>[x.kind,x.source.sourceApp,x.source.recordId,x.localReviewer,x.localReviewDate]))+'</section>';
   if(this.section==='reports')return '<section class="crm-card crm-print-card"><div class="crm-actions">'+
-   this.btn('excel','excel',true)+this.btn('print','print')+'</div>'+this.R.html(p,this.asOf)+'</section>';
+   this.btn('excel','excel',true)+this.btn('print','print')+
+   '<button class="crm-btn" data-action="internal-excel">Private Excel · contacts</button></div>'+this.R.accountPreview(p)+'</section>';
   return '<section class="crm-card">'+head('history')+this.table(['Rev','Action','Date','Evidence'],p.audit.map(a=>[a.revision,a.action,a.at,a.recordId||'']))+'</section>';
  }
  form(kind){const e=v=>this.e(v),t=k=>this.t(k);

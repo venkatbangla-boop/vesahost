@@ -80,20 +80,7 @@ class FabricWorkspace{
     this.render();this.popup(this.t('upload'),'<p>Saved copy opened separately. Existing receipt and allocation history remains unchanged.</p>');
    }catch(error){this.error(error.message);}
   });
-  this.referenceFile.addEventListener('change',async()=>{
-   const file=this.referenceFile.files?.[0];this.referenceFile.value='';if(!file)return;
-   try{
-    if(!this.current||this.current.mode!=='local')throw Error('Open a real local material register.');
-    if(file.size>200000)throw Error('Reviewed source file exceeds safe size.');
-    const ref=JSON.parse(await file.text());
-    if(!this.E.validRef(ref))throw Error('Reference needs a reviewed source and immutable revision.');
-    if(this.refTarget==='tech'&&!/tech/i.test(ref.sourceApp))
-      throw Error('Tech specification requires its own Tech Pack source reference.');
-    if(this.refTarget==='po'&&!/purchase order/i.test(ref.sourceApp))
-      throw Error('PO must be linked to a Purchase Order reference.');
-    this.pendingRef=this.E.copy(ref);this.form('ref-confirm');
-   }catch(e){this.error(e.message);}
-  });
+  this.referenceFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.addEventListener('beforeunload',e=>{if(this.dirty&&this.current?.mode==='local'){
     e.preventDefault();e.returnValue='';}});
@@ -107,7 +94,7 @@ class FabricWorkspace{
    View:[['summary','summary'],['materials','materials'],['requirements','requirements'],
      ['receipts','receipts'],['exceptions','exceptions']],
    Tools:[['report','report'],['allocation','addAllocation'],['reservation','addReservation'],
-     ['reference-select','reference'],['reference-export','exportRef'],['asof','asOf']],
+     ['asof','asOf']],
    Help:[['help','help'],['practice','practice']]};
   this.popup(name,'<div class="ft-actions">'+(groups[name]||[]).map(([action,label])=>
    '<button class="ft-btn" type="button" data-dialog-action="'+this.esc(action)+'">'+
@@ -115,7 +102,11 @@ class FabricWorkspace{
   this.body.querySelectorAll('[data-dialog-action]').forEach(btn=>btn.onclick=()=>{
     this.dialog.close();this.action(btn.dataset.dialogAction);});
  }
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','reference-export','ref-confirm'].includes(action);}
  action(action,id){
+  if(this.isReferenceTransfer(action))return;
+
   try{
    if(action==='home'||action==='open'){
     this.current=null;this.section='summary';this.dirty=false;this.render();return;
@@ -176,6 +167,8 @@ class FabricWorkspace{
   setTimeout(()=>URL.revokeObjectURL(url),1200);
  }
  button(action,label,primary=false,id=null,disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+
   return '<button type="button" class="ft-btn'+(primary?' primary':'')+
     '" data-action="'+this.esc(action)+'"'+(id?' data-id="'+this.esc(id)+'"':'')+
     (disabled?' disabled':'')+'>'+this.esc(this.t(label))+'</button>';
@@ -237,6 +230,9 @@ class FabricWorkspace{
     tile(p.requirements.length,'demand')+tile(p.bookings.length,'bookings')+
     tile(p.receipts.length,'receipts')+tile(x.outstanding,'openShortages')+
     tile(x.missingQA,'unapproved')+'</div>'+
+    x.receiptBalances.map(b=>'<p class="ft-note"><strong>'+e(b.lot)+' / '+e(b.shade)+' · '+e(b.qaStatus)+'</strong><br>'+
+     t('allocationQty')+' '+e(b.allocated)+' · QA released '+e(b.approved)+' '+e(b.unit)+'</p>').join('')+
+    x.requirementsStatus.filter(r=>r.staleBom).map(r=>'<p class="ft-note">HOLD · BOM · '+e(r.colour)+' / '+e(r.size)+'</p>').join('')+
     '<p class="ft-note">'+t('warning')+'</p>'+
     '<div class="ft-actions">'+this.button('item','addItem',false,null,!mut)+
       this.button('requirement','addRequirement',false,null,!mut)+

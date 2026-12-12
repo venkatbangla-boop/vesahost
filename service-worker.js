@@ -3,7 +3,7 @@
 // Previous verified cache: vesa-v117-login-gif-spanish. Login frame-only refresh.
 // Preserve the verified vesa-v119-login-gif-fit release when the five-language branch is integrated.
 // Release freshly scoped layout assets without changing any offline routes.
-const CACHE='vesa-v189-direct-app-centre';
+const CACHE='vesa-v190-review';
 // Reload both vendored workbook assets when installing an updated release.
 const FRESH_WORKBOOK_ASSETS=new Set(['./js/vendor/xlsx.full.min.js','./apps/tna/vendor/xlsx.full.min.js']);
 const FRESH_ACCESS_ASSETS=/^\.\/(?:login(?:\/index\.html)?\/?$|js\/(?:auth|vesa-workspace-shell)\.js(?:\?|$)|apps\/(?:factory-capacity|freight-booking)\/src\/bootstrap\.js$)/;

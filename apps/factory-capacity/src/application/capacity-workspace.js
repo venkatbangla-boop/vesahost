@@ -229,7 +229,7 @@
         [this.t('report')],[this.t('reportNote')],[this.t('factory'),week.factory],[this.t('week'),week.start],
         [this.t('capacity'),this.ledger.evidenceKnown(week)?week.capacity:this.t('unknown')],
         [this.t('evidenceDate'),week.evidenceDate],[this.t('source'),week.source],
-        [this.t('booked'),totals.booked],[this.t('held'),totals.held],
+        [this.t('held'),totals.held],[this.t('booked'),totals.booked],
         [this.t('available'),totals.remaining===null?this.t('unknown'):Math.max(0,totals.remaining)],
         [this.t('shortage'),totals.shortage??this.t('unknown')]
       ];
@@ -257,7 +257,7 @@
         '<p class="cap-eyebrow">VESA 360</p><h2>'+h('report')+'</h2><p>'+h('reportNote')+'</p><dl class="cap-report-detail">'+
         [[h('factory'),e(week.factory)],[h('week'),e(week.start)],[h('capacity'),known?e(this.number(week.capacity)):h('unknown')],
          [h('evidenceDate'),e(week.evidenceDate||'—')],[h('source'),e(week.source||'—')],
-         [h('booked'),e(this.number(totals.booked))],[h('held'),e(this.number(totals.held))],
+         [h('held'),e(this.number(totals.held))],[h('booked'),e(this.number(totals.booked))],
          [h('available'),known?e(this.number(Math.max(0,totals.remaining))):h('unknown')],[h('shortage'),known?e(this.number(totals.shortage)):h('unknown')]]
           .map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+
         (lines?'<div class="cap-table-scroll"><table><thead><tr>'+['po','quantity','status','updated'].map(k=>'<th scope="col">'+h(k)+'</th>').join('')+'</tr></thead><tbody>'+lines+'</tbody></table></div>':'<p>'+h('noBookings')+'</p>')+'</section>';
@@ -280,7 +280,7 @@
       const known=this.ledger.evidenceKnown(week);
       const metrics=[
         ['capacity',known?this.number(week.capacity):this.t('unknown')],
-        ['booked',this.number(totals.booked)],['held',this.number(totals.held)],
+        ['held',this.number(totals.held)],['booked',this.number(totals.booked)],
         ['available',known?this.number(Math.max(0,totals.remaining)):this.t('unknown')],
         ['shortage',known?this.number(totals.shortage):this.t('unknown')]
       ].map(([key,val])=>'<div><dt>'+h(key)+'</dt><dd data-metric="'+key+'">'+e(val)+'</dd></div>').join('');

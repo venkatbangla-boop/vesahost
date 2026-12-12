@@ -52,6 +52,10 @@ class FreightQuoteBook{
   const q={id:input.id||this.id()};
   for(const k of ['provider','origin','destination','equipment','rateUnit','scope','source'])q[k]=this.text(input[k]);
   for(const k of ['mode','currency','quotedOn','validUntil','transitDays','cutoffLocal','cutoffOffset'])q[k]=this.text(input[k],30);
+  if(input.validityOffset!==undefined){
+   if(this.clock(q.validUntil+'T00:00',input.validityOffset)===null)throw Error('invalidDates');
+   q.validityOffset=input.validityOffset;
+  }
   if(!q.provider||!q.origin||!q.destination||!q.equipment||!q.rateUnit||!q.scope||!q.source||
      !this.modes.includes(q.mode)||!this.currencies.includes(q.currency)||
      this.normalize(q.origin)===this.normalize(q.destination))throw Error('invalidQuote');
@@ -77,8 +81,13 @@ class FreightQuoteBook{
  }
  static asOfStatus(q,asOf,instant){
   if(!q.allCharges)return 'partial';
-  if(asOf<q.quotedOn)return 'notYet';
-  if(asOf>q.validUntil)return 'expired';
+  // Legacy quotes have no evidence of the quotation's own time zone.
+  if(!q.validityOffset)return 'zoneMissing';
+  const start=this.clock(q.quotedOn+'T00:00',q.validityOffset);
+  const end=this.clock(q.validUntil+'T00:00',q.validityOffset);
+  if(start===null||end===null||!Number.isFinite(instant))return 'zoneMissing';
+  if(instant<start)return 'notYet';
+  if(instant>=end+86400000)return 'expired';
   if(instant>=this.clock(q.cutoffLocal,q.cutoffOffset))return 'cutoffPassed';
   return 'eligible';
  }

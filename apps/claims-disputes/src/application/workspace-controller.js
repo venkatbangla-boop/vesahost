@@ -19,7 +19,9 @@ class VesaClaimsWorkspace{
  }
  t(k){return this.T.t(k);}
  e(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- btn(action,key,primary=false,id='',disabled=false){return'<button type="button" class="clm-btn'+(primary?' primary':'')+
+ btn(action,key,primary=false,id='',disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+  return'<button type="button" class="clm-btn'+(primary?' primary':'')+
   '" data-action="'+this.e(action)+'"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+
   this.e(this.t(key))+'</button>';}
  field(k,required=false,type='text',wide=false,value=''){return'<label class="'+(wide?'wide':'')+'"><span>'+
@@ -69,20 +71,11 @@ class VesaClaimsWorkspace{
      record.audit.push({revision:record.revision,at:record.updatedAt,
       action:'Opened separate locally reviewed source copy; original preserved',recordId:record.id});
     }
-    record.mode='local';this.store.save(record);this.current=record;this.section='summary';this.render();
+    record.mode='local';this.store.save(record);this.current=record;this.resetReportDate();this.section='summary';this.render();
     this.modal(this.t('upload'),'<p class="clm-muted">Source copy opened separately. Other cases remain on this device.</p>');
    }catch(err){this.error(err.message);}
   });
-  this.refFile.addEventListener('change',async()=>{
-   const file=this.refFile.files?.[0];this.refFile.value='';if(!file)return;
-   try{
-    if(!this.current||file.size>120000)throw Error('Select an open case and source file under 120 KB');
-    const ref=JSON.parse(await file.text());
-    if(!this.Ref.sourceValid(ref,this.refKind)||!this.Ref.matchesCase(ref,this.current))
-     throw Error('Typed source owner, buyer identity or PO does not match this claim');
-    this.pendingRef=this.E.copy(ref);this.form('source-confirm');
-   }catch(err){this.error(err.message);}
-  });
+  this.refFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.VesaClaims360=this;this.render();
  }
@@ -93,22 +86,26 @@ class VesaClaimsWorkspace{
     ['add-agreement','addAgreement'],['add-settlement','addSettlement'],['add-decision','addDecision']],
    View:[['summary','summary'],['findings','findings'],['evidence','evidence'],['responses','responses'],
     ['agreements','agreements'],['settlements','settlements'],['decisions','decisions'],['references','references'],['history','history'],['reports','reports']],
-   Tools:[['summary','summary'],['asof','selectAsOf'],['report','report'],['excel','excel'],['print','print'],['reference-select','referenceSelect']],Help:[['help','help']]};
+   Tools:[['summary','summary'],['asof','selectAsOf'],['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
   this.modal(name,'<div class="clm-actions">'+(menu[name]||[]).map(([a,k])=>'<button type="button" class="clm-btn" data-menu-action="'+this.e(a)+'">'+this.e(this.t(k))+'</button>').join('')+'</div>');
   this.body.querySelectorAll('[data-menu-action]').forEach(x=>x.onclick=()=>{this.dialog.close();this.action(x.dataset.menuAction);});
  }
- action(name,id=''){try{
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','source-confirm'].includes(action);}
+ action(name,id=''){
+  if(this.isReferenceTransfer(name))return;
+  try{
   if(name==='home'){this.current=null;this.section='summary';this.render();return;}
   if(name==='new'){this.form('new');return;}
   if(name==='practice'||name==='preview'){
    if(name==='preview'&&(this.current||!VesaClaimsWorkspace.steps.some(([step])=>step===id)))
     throw Error('Return to All Cases for a valid practice section');
-   this.current=this.practiceExample();this.section=name==='practice'?'summary':id;
+   this.current=this.practiceExample();this.resetReportDate();this.section=name==='practice'?'summary':id;
    this.render();return;
   }
   if(name==='continue'){const list=this.store.list();if(!list.length)throw Error(this.t('none'));this.action('load',list[0].id);return;}
   if(name==='load'){const p=this.store.load(id);if(!p)throw Error('Saved claim not found on this device');
-   this.current=p;this.section='summary';this.render();return;}
+   this.current=p;this.resetReportDate();this.section='summary';this.render();return;}
   if(name==='save'){if(!this.current||this.current.mode==='practice')throw Error(this.t('practiceOnly'));
    this.store.save(this.current);this.render();return;}
   if(name==='download'){if(!this.current||this.current.mode==='practice')throw Error(this.t('practiceOnly'));
@@ -128,6 +125,11 @@ class VesaClaimsWorkspace{
    this.form(name);return;}
  }catch(err){this.error(err.message);}}
  /** Produce a fictional claim lifecycle through original pure validators; never persist. */
+ resetReportDate(){
+  const today=new Date().toISOString().slice(0,10);
+  const {openedDate,reviewDate}=this.current.header;
+  this.asOf=[today,openedDate,reviewDate].sort().at(-1);
+ }
  practiceExample(){
   let p=this.E.create({caseNumber:'SYN-CLAIM-001',buyer:'SYN BUYER',supplier:'SYN SUPPLIER',
    poNo:'SYN-PO-10',shipmentRef:'SYN SHIPMENT-2',
@@ -158,13 +160,13 @@ class VesaClaimsWorkspace{
    externallyNamedParty:'SYN BUYER AND SUPPLIER',reviewedBy:'SYN CLAIM REVIEWER',
    reviewDate:'2026-10-17',authorityState:'outside-party-evidence-entered-locally'});
   p=this.E.append(p,'settlement',{id:'SYN-CREDIT-DRAFT',agreementId:'SYN-AGREEMENT-1',
-   kind:'draft-credit',amount:'20.00',currency:'USD',recordedDate:'2026-10-17',
-   sourceRef:'SYN CREDIT DRAFT',reviewedBy:'SYN FINANCE',reviewDate:'2026-10-17'});
+   kind:'draft-credit',amount:'20.00',currency:'USD',recordedDate:'2026-10-18',
+   sourceRef:'SYN CREDIT DRAFT',reviewedBy:'SYN FINANCE',reviewDate:'2026-10-18'});
   p=this.E.append(p,'settlement',{id:'SYN-RECEIPT-1',agreementId:'SYN-AGREEMENT-1',
-   kind:'documented-receipt',amount:'30.00',currency:'USD',recordedDate:'2026-10-17',
+   kind:'documented-receipt',amount:'30.00',currency:'USD',recordedDate:'2026-10-19',
    sourceRef:'SYN DOCUMENTED RECEIPT',reviewedBy:'SYN FINANCE',
-   reviewDate:'2026-10-17',actualReceiptRef:'SYN-RECEIPT-DOC-1',
-   receiptReviewedBy:'SYN REVIEWER',receiptReviewDate:'2026-10-17'});
+   reviewDate:'2026-10-19',actualReceiptRef:'SYN-RECEIPT-DOC-1',
+   receiptReviewedBy:'SYN REVIEWER',receiptReviewDate:'2026-10-19'});
   p=this.E.append(p,'decision',{id:'SYN-CASE-REVIEW',
    newState:'in-review',decisionDate:'2026-10-17',decisionSourceRef:'SYN CASE REVIEW NOTE',
    reviewedBy:'SYN CLAIM OWNER',reviewDate:'2026-10-17'});
@@ -242,10 +244,11 @@ class VesaClaimsWorkspace{
   const head=(key,action,label)=>'<div class="clm-actions"><h2>'+e(t(key))+'</h2>'+
    (action?this.btn(action,label,true,'',practice):'')+'</div>';
   if(this.section==='summary'){
-   const a=this.M.summarize(p),s=this.S.reconcile(p),status=this.E.localStatus(p);
+   const view=this.S.atDate(p,this.asOf),a=this.M.summarize(view),s=this.S.reconcile(p,this.asOf),status=this.E.localStatus(view);
    return'<section class="clm-card">'+head('summary','add-finding','addFinding')+
-    '<div class="clm-grid">'+[['findings',p.findings.length],['evidence',p.evidence.length],
-      ['responses',p.responses.length],['state',status.state]].map(([k,v])=>
+    this.btn('asof','selectAsOf')+' · '+e(this.asOf)+
+    '<div class="clm-grid">'+[['findings',view.findings.length],['evidence',view.evidence.length],
+      ['responses',view.responses.length],['state',status.state]].map(([k,v])=>
      '<div class="clm-stat"><strong>'+e(v)+'</strong><small>'+e(t(k))+'</small></div>').join('')+'</div>'+
     '<h2>'+e(t('claimedExposure'))+'</h2>'+this.table([t('currency'),t('claimedExposure'),t('notLiability')],
       a.byCurrency.map(x=>[x.currency,x.sourceReviewedAllegedExposure,'YES']))+
@@ -285,7 +288,7 @@ class VesaClaimsWorkspace{
     (p.manualReferences||[]).map(x=>[x.kind,x.source.sourceApp,x.source.recordId,x.localReviewer,x.localReviewDate]))+
    '</section>';
   if(this.section==='reports')return'<section class="clm-card clm-print-card"><div class="clm-actions">'+
-   this.btn('excel','excel',true)+this.btn('print','print')+'</div>'+this.R.html(p,this.asOf)+'</section>';
+   this.btn('asof','selectAsOf')+this.btn('excel','excel',true)+this.btn('print','print')+'</div>'+this.R.html(p,this.asOf)+'</section>';
   return'<section class="clm-card">'+head('history')+
    this.table(['Rev','Timestamp','Action','Source ID'],p.audit.map(x=>[x.revision,x.at,x.action,x.recordId||null]))+'</section>';
  }
@@ -355,7 +358,7 @@ class VesaClaimsWorkspace{
  submit(form){
   const data=new FormData(form),get=k=>String(data.get(k)??'').trim(),kind=form.dataset.form;
   try{
-   if(kind==='asof'){if(!this.E.date(get('asOf')))throw Error('Choose exact valid report as-of date');this.asOf=get('asOf');this.section='reports';}
+   if(kind==='asof'){if(!this.E.date(get('asOf')))throw Error('Choose exact valid report as-of date');this.S.atDate(this.current,get('asOf'));this.asOf=get('asOf');this.section='reports';}
    else if(kind==='reference-select'){
     if(!this.current||this.current.mode==='practice')throw Error('Open editable case first');
     this.refKind=get('refKind');this.dialog.close();this.refFile.click();return;
@@ -372,7 +375,7 @@ class VesaClaimsWorkspace{
     if(this.store.read().some(x=>x.header?.caseNumber.toUpperCase()===h.caseNumber.toUpperCase()&&
      x.header?.buyer.toUpperCase()===h.buyer.toUpperCase()))
      throw Error('Possible duplicate case for this buyer; please open saved case first');
-    this.store.save(p);this.current=p;this.section='summary';
+    this.store.save(p);this.current=p;this.resetReportDate();this.section='summary';
    }else{
     if(!this.current||this.current.mode==='practice')throw Error(this.t('practiceOnly'));
     const entry={id:this.E.id('CLM-SOURCE')},maps={

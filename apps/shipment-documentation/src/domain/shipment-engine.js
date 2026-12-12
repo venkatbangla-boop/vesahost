@@ -118,6 +118,16 @@ class ShipmentEngine {
    (t.etd&&!this.date(t.etd))||(t.eta&&!this.date(t.eta))||
    (t.dispatchDate&&(!this.date(t.dispatchDate)||!this.text(t.dispatchSource)||!this.text(t.actor))))
    errors.push('Transport dates/booking/BL require their own carrier source and author.');
+  // Planned ETD, dispatch, gate-in and carrier departure are independent.
+  for(const key of ['gateIn','departure']){
+   const date=t[key+'Date'],source=t[key+'Source'];
+   if((date||source)&&(!this.date(date)||!this.text(source)||!this.text(t.actor)))
+    errors.push('Enter the event date, evidence and reviewer for '+key+'.');
+  }
+  if(t.gateInDate&&t.departureDate&&t.departureDate<t.gateInDate)
+   errors.push('Departure cannot precede gate-in for this shipment.');
+  const actual=key=>t[key+'Date']&&this.text(t[key+'Source'])&&this.text(t.actor)&&
+    (!asOf||t[key+'Date']<=asOf)?{date:t[key+'Date'],source:t[key+'Source'],actor:t.actor}:null;
   const ids=new Set(),uniq=(o,label)=>{
    if(!this.text(o?.id)||ids.has(o.id))errors.push('Duplicate or missing '+label+' ID.');
    ids.add(o?.id);
@@ -261,6 +271,7 @@ class ShipmentEngine {
    packingMatched,latestPackingReviewed:latestMatches,
    dispatchedQty:[...dispatched.values()].reduce((a,b)=>a+b,0),
    dispatchedEvidenceCount:p.dispatches.length,dispatchLines,
+   gateIn:actual('gateIn'),departure:actual('departure'),
    currentDocuments,packingRevisions:p.packingSnapshots.length,
    complianceSource,shipmentEvidence,release,
    asOf:this.date(asOf)?asOf:null};

@@ -104,7 +104,7 @@
 <h2 id="lcDialogTitle">Details</h2><button class="lc-btn" type="button" id="lcClose" aria-label="Close">×</button>
 </div><div id="lcDialogBody"></div></dialog>
 <input id="lcFile" type="file" accept=".vesalc,application/json" hidden>
-<input id="lcPoRefFile" type="file" accept=".json,application/json" hidden>
+
 <script>
 (function(global){
 'use strict';
@@ -229,6 +229,10 @@ class LCPolicyEngine {
   const numerator=cents*fx,denominator=100000000n;
   return event.fxRounding==='half-up'?(numerator+denominator/2n)/denominator:numerator/denominator;
  }
+ static visibleAt(row,date){
+  return !date || [row.date,row.verifiedOn,row.fxDate,row.approvedOn,row.acceptedDate]
+   .every(value=>!value || (this.date(value)&&value<=date));
+ }
  static calculate(p,asOf=''){
   const errors=[],notes=[],maturities=[],byId=new Map(),dueOpen=[];
   if(!p||p.version!==VERSION||!p.header||!p.events||!Array.isArray(p.amendments)||
@@ -255,7 +259,7 @@ class LCPolicyEngine {
    if(a.status==='approved'){
     if(!trim(a.approvedBy)||!this.date(a.approvedOn)||!trim(a.approvalEvidence))
      errors.push('Approved LC amendment requires separate dated approval evidence.');
-    if(amount!==null)value+=a.direction==='increase'?amount:-amount;
+    if(amount!==null&&this.visibleAt(a,asOf))value+=a.direction==='increase'?amount:-amount;
    }
   }
   // A separate, optional read-only evidence trail never affects the face value,
@@ -282,6 +286,8 @@ class LCPolicyEngine {
    if(!['bl','acceptance','invoice'].includes(event)||!this.date(e.date)||!trim(e.source)||!trim(e.actor))
     errors.push('Recorded bank/shipping event requires a date, actor and source.');
   }
+  const view=asOf?{...p,events:Object.fromEntries(Object.entries(p.events).filter(
+   ([,event])=>event&&this.visibleAt(event,asOf)))}:p;
   const obligationAmounts=new Map();
   for(const o of p.obligations){
    if(all.has(o.id))errors.push('Duplicate obligation ID.');all.add(o.id);
@@ -292,7 +298,7 @@ class LCPolicyEngine {
    if(o.bankDueDate&&( !this.date(o.bankDueDate)||!trim(o.bankDueSource)))
     errors.push('Manually entered bank maturity date needs its own dated document source.');
    obligationAmounts.set(o.id,amount||0n);
-   const maturity=this.mature(o,p);
+   const maturity=this.mature(o,view);
    if(maturity.issue)notes.push('Obligation '+o.id+': '+maturity.issue);
    if(maturity.date&&o.bankDueDate&&o.bankDueDate!==maturity.date)
     notes.push('LC obligation '+o.id+' calculated maturity differs from bank-entered date; bank adjudication Needs Information.');
@@ -308,7 +314,9 @@ class LCPolicyEngine {
    if(!obligationAmounts.has(s.obligationId)||!['payment','credit-note','reversal'].includes(s.kind)||
       !this.date(s.date)||!trim(s.reference)||!trim(s.sourceRef)||!trim(s.actor)||converted===null)
     errors.push('Settlement/credit/reversal requires a sourced actual transaction and explicit FX evidence when needed.');
-   if(converted!==null){
+   if(s.verifiedOn&&(!this.date(s.verifiedOn)||s.verifiedOn<s.date))
+    errors.push('Verification must be dated on or after payment.');
+   if(converted!==null&&this.visibleAt(s,asOf)){
     const target=s.kind==='credit-note'?credited:s.kind==='reversal'?reversed:paid;
     target.set(s.obligationId,(target.get(s.obligationId)||0n)+converted);
    }
@@ -364,7 +372,7 @@ class LCPolicyEngine {
   return {ok:errors.length===0,errors,notes,lcValue:value<0n?null:this.signed(value),
    originalValue:h.amount,currency:h.currency,maturities,obligations:maturities,overdue:dueOpen,
    asOf:this.date(asOf)?asOf:null,
-   documentsDiscrepant:p.documents.filter(x=>x.status==='discrepant').length,documentComparisons};
+   documentsDiscrepant:p.documents.filter(x=>this.visibleAt(x,asOf)&&x.status==='discrepant').length,documentComparisons};
  }
 }
 /** LC register persistence: browser-scoped, same versioned key and recoverable copies. */
@@ -410,9 +418,13 @@ class LCStore{
 /** Report projection stays source-labelled, escapes HTML and Excel formulas. */
 class LCReport{
  static sheets(p,calculated){
+  const filtered=rows=>rows.filter(row=>LCPolicyEngine.visibleAt(row,calculated.asOf));
+  p={...p,settlements:filtered(p.settlements),bankCharges:filtered(p.bankCharges),
+   amendments:filtered(p.amendments),documentAmendments:filtered(p.documentAmendments||[]),
+   documents:filtered(p.documents)};
   const amountOf=id=>calculated.obligations.find(x=>x.id===id);
   return {
-   'LC Register':[['Field','Sourced value'],['LC ID',p.header.lcNo],['LC type',p.header.lcType],
+   'LC Register':[['Field','Sourced value'],['Balance as of',calculated.asOf||'All recorded events'],['LC ID',p.header.lcNo],['LC type',p.header.lcType],
     ['Applicant',p.header.applicant],['Beneficiary',p.header.beneficiary],
     ['Issuing bank',p.header.issuingBank],['Advising bank',p.header.advisingBank],
     ['Currency',p.header.currency],['Original',p.header.amount],['Current',calculated.lcValue??'Needs Information'],
@@ -441,9 +453,9 @@ class LCReport{
      ...calculated.obligations.map(x=>[x.direction,x.counterparty,x.invoice,x.shipment,
        x.amount??'Needs Information',x.currency,x.settled??'Needs Information',
        x.open??'Needs Information',x.maturity||'Needs Information',x.source])],
-   'Settlement Ledger':[['Kind','Obligation','Date','Amount','Currency','Bank/source reference','FX rate','FX source'],
+   'Settlement Ledger':[['Kind','Obligation','Date','Amount','Currency','Bank/source reference','FX rate','FX source','Verified on'],
      ...p.settlements.map(x=>[x.kind,x.obligationId,x.date,x.amount,x.currency,
-       x.reference+' | '+x.sourceRef,x.fxRate||'Same currency',x.fxSource||'Needs Information'])],
+       x.reference+' | '+x.sourceRef,x.fxRate||'Same currency',x.fxSource||'Needs Information',x.verifiedOn||'Legacy event date'])],
    'Overdue and Forecast':[['Obligation','Direction','Due date','Open amount','As of date'],
      ...calculated.overdue.map(x=>[x.id,x.direction,x.due,x.open,calculated.asOf||'Needs Information'])],
    'Bank Charges':[['Amount','Currency','Date','Bank reference','Document source','Allocation note'],
@@ -657,13 +669,13 @@ const LC_STAGES=Object.freeze(['summary','lcTerms','events','amendments','obliga
 class LCWorkspace{
  constructor(){
   this.main=document.getElementById('lcMain');this.dialog=document.getElementById('lcDialog');
-  this.poRefFile=document.getElementById('lcPoRefFile');this.pendingPo=null;
+  this.pendingPo=null;
   this.body=document.getElementById('lcDialogBody');this.file=document.getElementById('lcFile');
   this.current=null;this.section='summary';this.dirty=false;this.focus=null;this.shell=null;
   this.asOf=new Date().toISOString().slice(0,10);
   this.store=new LCStore(trim(global.VesaAuth?.session?.()?.email||'local-browser-user'));
  }
- tr(k){const lang=global.VesaPrefs?.read?.()?.language||'en';return TXT[lang]?.[k]||TXT.en[k]||k;}
+ tr(k){const lang=global.VesaPrefs?.read?.()?.language||'en';if(k==='verifiedOn')return ({ta:'சரிபார்த்த தேதி',es:'Fecha de verificación',hi:'सत्यापन तिथि',bn:'যাচাইয়ের তারিখ'})[lang]||'Verified on';return TXT[lang]?.[k]||TXT.en[k]||k;}
  field(k,value='',type='text',attrs='',wide=false){
   return '<label class="'+(wide?'wide':'')+'"><span>'+safe(this.tr(k))+'</span><input type="'+safe(type)+
    '" name="'+safe(k)+'" value="'+safe(value??'')+'" '+attrs+'></label>';
@@ -711,26 +723,6 @@ class LCWorkspace{
     this.modal(this.tr('upload'),'<p>Saved LC copy opened separately without replacing original bank-source records.</p>');
    }catch(e){this.problem(e.message);}
   });
-  // Two-stage reviewed reference handoff: upload only stages a typed snapshot.
-  // Nothing touches the canonical LC until the user confirms the local review.
-  this.poRefFile.addEventListener('change',async()=>{
-   const file=this.poRefFile.files?.[0];this.poRefFile.value='';if(!file)return;
-   try{
-    if(!this.current||this.current.mode!=='local')throw Error('Open a real local LC first.');
-    if(file.size>200000)throw Error('Reviewed PO source file is too large.');
-    const reference=JSON.parse(await file.text());
-    if(!LCPolicyEngine.validPOReference(reference))throw Error('Only a valid reviewed Purchase Order 360 reference JSON may be imported.');
-    this.pendingPo=deep(reference);
-    this.modal(this.tr('openPO'),'<p class="wide lc-alert">Review this separately sourced PO before attaching it. No other app records will be read or changed.</p>'+
-     '<p><b>'+safe(reference.displaySnapshot.poNo)+'</b> · '+safe(reference.displaySnapshot.currency)+
-     ' · Revision '+safe(reference.revisionId)+'</p>'+
-     '<form class="lc-form" data-form="po-import">'+
-     this.field('localReviewer','','text','required maxlength="120"')+
-     this.field('localReviewedAt','','date','required')+
-     this.checkbox('confirm',false)+
-     '<div class="wide lc-actions"><button class="lc-btn primary" type="submit">'+safe(this.tr('review'))+'</button></div></form>');
-   }catch(e){this.problem(e.message);}
-  });
   global.addEventListener('vesa-preferences-change',()=>this.render());
   global.addEventListener('beforeunload',event=>{if(this.dirty&&this.current?.mode==='local'){event.preventDefault();event.returnValue='';}});
   this.render();
@@ -741,13 +733,14 @@ class LCWorkspace{
    Edit:[['header','lcTerms'],['event','events'],['add-obligation','obligations'],['add-amendment','amendments'],['add-document-amendment','documentAmendment']],
    View:[['summary','summary'],['obligations','obligations'],['documents','documents'],['settlements','settlements']],
    Tools:[['report','report'],['add-document','documents'],['add-settlement','settlements'],
-    ['add-charge','charges'],['po-reference','poRef'],['import-po','openPO'],['asof','asOf']],
+    ['add-charge','charges'],['asof','asOf']],
    Help:[['help','title'],['practice','practice']]};
   this.modal(name,'<div class="lc-actions">'+(groups[name]||[]).map(([action,k])=>
    '<button class="lc-btn" data-menu-action="'+safe(action)+'" type="button">'+safe(this.tr(k))+'</button>').join('')+'</div>');
   this.body.querySelectorAll('[data-menu-action]').forEach(b=>b.onclick=()=>{this.dialog.close();this.action(b.dataset.menuAction);});
  }
  action(action,id){
+  if(['import-po', 'po-reference'].includes(action))return;
   try{
    if(action==='home'||action==='open'){this.current=null;this.section='summary';this.dirty=false;this.render();return;}
    if(action==='preview'){
@@ -761,7 +754,6 @@ class LCWorkspace{
    if(action==='open-record'){const p=this.store.load(id);if(!p)throw Error('LC record not found.');
     this.current=p;this.dirty=false;this.section='summary';this.render();return;}
    if(action==='upload'){this.file.click();return;}
-   if(action==='import-po'){if(!this.current||this.current.mode==='practice')throw Error('Open a real LC first.');this.poRefFile.click();return;}
    if(action==='save'){if(!this.current||this.current.mode==='practice')throw Error('Open a real local LC draft first.');
     this.store.save(this.current);this.dirty=false;this.render();return;}
    if(action==='download'){if(!this.current||this.current.mode==='practice')throw Error('Open a real LC draft first.');
@@ -830,7 +822,7 @@ class LCWorkspace{
  }
  panel(section,p,x){
   const t=k=>safe(this.tr(k)),readonly=p.mode==='practice',
-    button=(action,label)=>'<button class="lc-btn" data-action="'+action+'"'+(readonly?' disabled':'')+'>'+t(label)+'</button>',
+    button=(action,label)=>'<button class="lc-btn" data-action="'+action+'"'+(readonly&&action!=='asof'?' disabled':'')+'>'+t(label)+'</button>',
     table=(heads,rows)=>'<div class="lc-scroll"><table class="lc-table"><thead><tr>'+
       heads.map(h=>'<th>'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>
       '<tr>'+row.map(cell=>'<td>'+safe(cell??this.tr('needs'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',
@@ -843,8 +835,7 @@ class LCWorkspace{
      '<div class="lc-grid">'+tile(x.lcValue,'total')+tile(p.obligations.length,'obligations')+
      tile(totalOpen,'outstanding')+tile(x.overdue.length,'overdue')+
      tile(x.documentsDiscrepant,'discrepancy')+tile(p.amendments.length,'amendments')+'</div>'+
-     '<div class="lc-actions">'+button('asof','asOf')+button('po-reference','poRef')+
-       button('import-po','openPO')+'</div>'+
+     '<div class="lc-actions">'+button('asof','asOf')+'</div>'+
      '<p class="lc-note">'+t('guard')+' · '+t('asOf')+': '+safe(this.asOf)+'</p>'+
      (x.notes.length?'<ul>'+x.notes.map(note=>'<li>'+safe(note)+'</li>').join('')+'</ul>':'')+'</section>';
   }
@@ -873,7 +864,7 @@ class LCWorkspace{
       p.documents.map(d=>[d.name,d.status,d.date,d.bankRef,d.sourceRef,d.discrepancy||'None']))+'</section>';
   if(section==='settlements')return '<section class="lc-card">'+title('settlements','add-settlement')+
     table(['Type','Obligation','Amount','Currency','Date','Transaction reference','Evidence'],
-      p.settlements.map(s=>[s.kind,s.obligationId,s.amount,s.currency,s.date,s.reference,s.sourceRef]))+'</section>';
+      p.settlements.filter(s=>LCPolicyEngine.visibleAt(s,this.asOf)).map(s=>[s.kind,s.obligationId,s.amount,s.currency,s.date,s.reference,s.sourceRef]))+'</section>';
   if(section==='charges')return '<section class="lc-card">'+title('charges','add-charge')+
     '<p class="lc-note">'+t('chargeNote')+'</p>'+
     table(['Amount','Currency','Date','Bank reference','Evidence'],
@@ -991,6 +982,7 @@ class LCWorkspace{
     this.field('amount','','text','required inputmode="decimal"')+
     this.field('currency',p.header.currency,'text','required maxlength="3"')+
     this.field('date','','date','required')+
+    this.field('verifiedOn','','date','required')+
     this.field('reference','','text','required maxlength="180"')+
     this.field('actor','','text','required maxlength="120"')+
     this.field('source','','text','required maxlength="180"')+
@@ -1103,7 +1095,7 @@ class LCWorkspace{
     });
    }else if(kind==='add-settlement'){
     this.mutate('Actual sourced financial event manually recorded',p=>{
-     p.settlements.push({id:uid('SET'),obligationId:get('obligation'),kind:get('kind'),
+     p.settlements.push({id:uid('SET'),verifiedOn:get('verifiedOn'),obligationId:get('obligation'),kind:get('kind'),
       amount:get('amount'),currency:get('currency'),date:get('date'),reference:get('reference'),
       actor:get('actor'),sourceRef:get('source'),fxRate:get('fxRate'),fxSource:get('fxSource'),
       fxDate:get('fxDate'),fxRounding:get('fxRounding')});

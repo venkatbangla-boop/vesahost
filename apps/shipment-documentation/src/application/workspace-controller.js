@@ -31,9 +31,19 @@ class ShipmentWorkspace {
   const session=root.VesaAuth?.session?.()||{};
   this.store=new this.S(String(session.email||'local-browser-user'));
  }
- tr(k){return this.C.t(k);}
+ tr(k){
+  const i=['gateInDate','gateInSource','departureDate','departureSource'].indexOf(k);
+  if(i<0)return this.C.t(k);
+  const labels={ta:['Gate-in தேதி','Gate-in ஆதாரம்','புறப்பட்ட தேதி','புறப்பட்டதற்கான ஆதாரம்'],
+   es:['Fecha de ingreso','Fuente del ingreso','Salida real','Fuente de salida'],
+   bn:['গেটে প্রবেশের তারিখ','প্রবেশের প্রমাণ','প্রস্থানের তারিখ','প্রস্থানের প্রমাণ'],
+   hi:['गेट प्रवेश तिथि','प्रवेश प्रमाण','प्रस्थान तिथि','प्रस्थान प्रमाण']};
+  return (labels[root.VesaPrefs?.read?.()?.language]||['Gate-in date','Gate-in evidence','Actual departure','Carrier departure evidence'])[i];
+ }
  e(x){return this.R.safe(x);}
  button(action,label,primary=false,id=null,disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+
   return '<button type="button" class="sd-btn'+(primary?' primary':'')+
    '" data-action="'+this.e(action)+'"'+(id?' data-id="'+this.e(id)+'"':'')+
    (disabled?' disabled':'')+'>'+this.e(this.tr(label))+'</button>';
@@ -95,19 +105,7 @@ class ShipmentWorkspace {
     this.popup(this.tr('upload'),'<p>Saved shipment opened without overwriting your original records or historical document versions.</p>');
    }catch(error){this.error(error.message);}
   });
-  this.refFile.addEventListener('change',async()=>{
-   const file=this.refFile.files?.[0];this.refFile.value='';if(!file)return;
-   try{
-    if(!this.current||this.current.mode==='practice')throw Error('Open a local shipment before linking a source.');
-    if(file.size>200000)throw Error('Referenced source file exceeds safe size.');
-    const ref=JSON.parse(await file.text());
-    if(!this.E.validRef(ref)||!ref)throw Error('Reviewed source requires a typed app, record, revision, date and snapshot.');
-    const match={po:/purchase order/i,packing:/packing.*container/i,
-     aql:/aql|inspection/i,lc:/lc.*payment/i}[this.refTarget];
-    if(!match||!match.test(ref.sourceApp))throw Error('Please select the correct exporting VESA source application.');
-    this.pendingRef=this.E.copy(ref);this.form('ref-confirm');
-   }catch(error){this.error(error.message);}
-  });
+  this.refFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.addEventListener('beforeunload',e=>{if(this.dirty&&this.current?.mode==='local'){
    e.preventDefault();e.returnValue='';}});
@@ -121,7 +119,7 @@ class ShipmentWorkspace {
    View:[['summary','summary'],['invoice','invoice'],['packing','packing'],
     ['dispatches','dispatches'],['documents','documents']],
    Tools:[['report','report'],['add-dispatch','addDispatch'],['add-document','addDocument'],
-    ['transport-entry','editTransport'],['reference-select','reference'],['reference-export','exportReference'],
+    ['transport-entry','editTransport'],
     ['complete-ledger','completeLedger']],
    Help:[['help','help'],['practice','practice']]};
   this.popup(name,'<div class="sd-actions">'+(groups[name]||[]).map(([action,key])=>
@@ -130,7 +128,11 @@ class ShipmentWorkspace {
   this.body.querySelectorAll('[data-dialog-action]').forEach(b=>b.onclick=()=>{
    this.dialog.close();this.action(b.dataset.dialogAction);});
  }
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','reference-export','ref-confirm'].includes(action);}
  action(action,id){
+  if(this.isReferenceTransfer(action))return;
+
   try{
    if(action==='home'||action==='open'){
     this.current=null;this.section='summary';this.dirty=false;this.render();return;
@@ -260,6 +262,11 @@ class ShipmentWorkspace {
     tile(cal.packingQty,'packingPieces')+tile(cal.dispatchedQty,'dispatched')+
     tile(cal.invoiceAmount+' '+p.header.currency,'invoiceValue')+
     tile(cal.cartonCount,'cartons')+tile(cal.release,'sourceHold')+'</div>'+
+    '<p class="sd-note">'+t('dispatched')+' · '+e([...new Set(p.dispatches.map(d=>d.date))].sort().join(', ')||'—')+
+     '<br>ETD · '+e(p.transport.etd||'—')+'<br>'+t('gateInDate')+' · '+e(cal.gateIn?.date)+
+     '<br>'+t('departureDate')+' · '+e(cal.departure?.date)+' · '+e(this.asOf)+'</p>'+
+    cal.currentDocuments.map(d=>'<p class="sd-note">'+e(d.kind)+' v'+e(d.versionNo)+' · '+e(d.status)+
+     (d.ack?'':' · ACK pending')+'</p>').join('')+
     '<div class="sd-actions">'+this.button('add-line','addLine',false,null,!mut)+
       this.button('add-carton','addCarton',false,null,!mut)+
       this.button('review-packing','packingReview',false,null,!mut)+
@@ -431,6 +438,10 @@ class ShipmentWorkspace {
     this.field('blSource',t.blSource,'text','maxlength="180"')+
     this.field('transportDispatchDate',t.dispatchDate,'date')+
     this.field('transportDispatchSource',t.dispatchSource,'text','maxlength="180"')+
+    this.field('gateInDate',t.gateInDate,'date')+
+    this.field('gateInSource',t.gateInSource,'text','maxlength="180"')+
+    this.field('departureDate',t.departureDate,'date')+
+    this.field('departureSource',t.departureSource,'text','maxlength="180"')+
     this.field('transportActor',t.actor,'text','maxlength="120"');
   }else if(kind==='complete-ledger'){
    body='<p class="wide sd-alert">This controls unshipped quantity visibility only. Do not tick unless all source dispatch events are recorded.</p>'+
@@ -526,6 +537,8 @@ class ShipmentWorkspace {
       dateBasis:get('dateBasis'),dateSource:get('dateSource'),
       blRef:get('blRef'),blSource:get('blSource'),
       dispatchDate:get('transportDispatchDate'),
+      gateInDate:get('gateInDate'),gateInSource:get('gateInSource'),
+      departureDate:get('departureDate'),departureSource:get('departureSource'),
       dispatchSource:get('transportDispatchSource'),actor:get('transportActor')});
     });
    }else if(kind==='complete-ledger'){

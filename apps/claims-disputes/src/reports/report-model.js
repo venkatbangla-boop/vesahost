@@ -11,7 +11,9 @@ class VesaClaimsReportModel{
   const E=root.VesaClaimRegister,M=root.VesaClaimExposure,S=root.VesaClaimSettlementHistory;
   const v=E.validate(p);if(!v.ok)throw Error(v.errors.join('; '));
   if(!E.date(asOf))throw Error('Case report requires exact source review as-of date');
-  const h=p.header,expo=M.summarize(p),recon=S.reconcile(p),status=E.localStatus(p),gaps=[];
+  const recon=S.reconcile(p,asOf);
+  p=S.atDate(p,asOf);
+  const h=p.header,expo=M.summarize(p),status=E.localStatus(p),gaps=[];
   if(!p.findings.length)gaps.push(['Claim has no sourced finding','Needs Information']);
   for(const f of expo.unknownFindings)gaps.push(['Claim '+f.findingId+' amount missing',f.reason]);
   if(!p.evidence.length&&!(p.manualReferences||[]).length)
@@ -72,7 +74,7 @@ class VesaClaimsReportModel{
      d.externalAuthorityRef||null,d.decisionSourceRef,'YES'])],
    'Unresolved Sources':[['Local evidence gap','Meaning'],...gaps],
    'Immutable Event Audit':[['Revision','Timestamp','Action','Source ID'],
-    ...p.audit.map(a=>[a.revision,a.at,a.action,a.recordId||null])]
+    ...p.audit.filter(a=>a.at.slice(0,10)<=asOf).map(a=>[a.revision,a.at,a.action,a.recordId||null])]
   };
  }
  static html(p,asOf){

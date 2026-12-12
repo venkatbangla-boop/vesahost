@@ -29,7 +29,9 @@ class ProductionWorkspace {
  }
  t(k){return this.T.t(k);}
  e(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- btn(a,k,primary=false,id='',disabled=false){return '<button class="pt-button'+(primary?' primary':'')+'" type="button" data-action="'+this.e(a)+'"'+
+ btn(a,k,primary=false,id='',disabled=false){
+  if(this.isReferenceTransfer(a))return '';
+  return '<button class="pt-button'+(primary?' primary':'')+'" type="button" data-action="'+this.e(a)+'"'+
   (id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(k))+'</button>';}
  field(k,value='',type='text',extra='',wide=false){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(k))+'</span><input name="'+this.e(k)+
   '" type="'+this.e(type)+'" value="'+this.e(value)+'" '+extra+'></label>';}
@@ -62,13 +64,7 @@ class ProductionWorkspace {
     this.modal(this.t('upload'),'<p class="pt-note">Production copy was opened separately without overwriting earlier source versions.</p>');
    }catch(error){this.error(error.message);}
   });
-  this.refFile.addEventListener('change',async()=>{
-   const file=this.refFile.files?.[0];this.refFile.value='';if(!file)return;
-   try{if(file.size>120000)throw Error('Local reviewed source file exceeds 120 KB');
-    const ref=JSON.parse(await file.text());if(!this.Ref.sourceValid(ref,this.refKind))throw Error('Wrong source owner or incomplete typed locally reviewed reference');
-    this.pendingRef=this.Ref.copy(ref);this.form('source-confirm');
-   }catch(error){this.error(error.message);}
-  });
+  this.refFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.VesaProduction360=this;
   this.render();
@@ -77,11 +73,15 @@ class ProductionWorkspace {
   File:[['save','save'],['download','download'],['upload','upload'],['open','open']],
   Edit:[['daily-form','addDaily'],['opening-form','addOpening'],['target-form','addTarget']],
   View:[['summary','summary'],['daily','daily'],['wip','wip'],['targets','targets'],['references','references'],['reports','reports'],['history','history']],
-  Tools:[['report','report'],['excel','excel'],['print','print'],['reference-select','referenceSelect'],['reference-export','referenceExport']],Help:[['help','help']]};
+  Tools:[['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
   this.modal(name,'<div class="pt-actions">'+(groups[name]||[]).map(([id,label])=>'<button type="button" class="pt-button" data-dialog-action="'+this.e(id)+'">'+this.e(this.t(label))+'</button>').join('')+'</div>');
   this.body.querySelectorAll('[data-dialog-action]').forEach(b=>b.onclick=()=>{this.dialog.close();this.action(b.dataset.dialogAction);});
  }
- action(name,id=''){try{
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','reference-export','source-confirm'].includes(action);}
+ action(name,id=''){
+  if(this.isReferenceTransfer(name))return;
+  try{
   if(name==='home'||name==='open'){this.current=null;this.section='summary';this.render();return;}
   if(name==='new'){this.form('new');return;}
   if(name==='practice'||name==='preview'){
@@ -227,7 +227,10 @@ class ProductionWorkspace {
   const tile=(value,label)=>'<div class="pt-metric"><strong>'+e(value)+'</strong><small>'+t(label)+'</small></div>';
   if(this.section==='summary')return '<section class="pt-card"><div class="pt-actions">'+this.btn('daily-form','addDaily',true,'',!can)+this.btn('opening-form','addOpening',false,'',!can)+this.btn('target-form','addTarget',false,'',!can)+'</div><div class="pt-grid">'+
    tile(a.groups.length,'stage')+
-   tile(a.activeCount,'daily')+tile(p.stageTargets.length,'targets')+'</div><p class="pt-warning">'+t('warning')+'</p><p class="pt-note">'+t('noApproval')+'</p></section>';
+   tile(a.activeCount,'daily')+tile(p.stageTargets.length,'targets')+'</div>'+
+   (a.transfers||[]).map(r=>'<p class="pt-note"><strong>'+e(r.from)+' → '+e(r.to)+' · '+e(r.status)+'</strong><br>'+
+    e(r.lot)+' / '+e(r.ref)+' · Sent '+e(r.sent)+' · Received '+e(r.received)+' · Δ '+e(r.delta)+' '+e(r.unit)+'</p>').join('')+
+   '<p class="pt-warning">'+t('warning')+'</p><p class="pt-note">'+t('noApproval')+'</p></section>';
   if(this.section==='daily'){
    // The validated ledger owns correction links. Present which entries are superseded
    // while retaining historical rows and preventing a misleading correction button on one.

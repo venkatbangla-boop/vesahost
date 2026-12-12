@@ -78,23 +78,7 @@ class SamplingWorkspace {
     this.popup(this.t('upload'),'<p>Saved copy opened as a separate record when needed. Older rounds and decisions were retained.</p>');
    }catch(error){this.warn(error.message);}
   });
-  this.referenceFile.addEventListener('change',async()=>{
-   const file=this.referenceFile.files?.[0];this.referenceFile.value='';if(!file)return;
-   try{
-    if(!this.current||this.current.mode!=='local')throw Error('Open a local request before attaching source.');
-    if(file.size>160000)throw Error('Reviewed source file is too large.');
-    const value=JSON.parse(await file.text());
-    if(!this.E.referenceValid(value))throw Error('Review file must have a documented application, record, revision, date, reviewer and snapshot.');
-    if(this.refTarget==='tech'&&!/tech/i.test(value.sourceApp))
-     throw Error('Please use a Tech Pack source reference for tech revision.');
-    if(this.refTarget==='po'&&!/purchase order/i.test(value.sourceApp))
-     throw Error('Please use a Purchase Order source reference for PO.');
-    if(this.refTarget==='artwork'&&!/artwork/i.test(value.sourceApp))
-     throw Error('Please use a Label / Artwork source reference for artwork.');
-    this.pendingRef=this.E.copy(value);
-    this.form('ref-confirm');
-   }catch(error){this.warn(error.message);}
-  });
+  this.referenceFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.addEventListener('beforeunload',event=>{if(this.dirty&&this.current?.mode==='local'){
    event.preventDefault();event.returnValue='';}});
@@ -107,7 +91,7 @@ class SamplingWorkspace {
    View:[['summary','summary'],['categories','categories'],['rounds','rounds'],
     ['decisions','decisions'],['exceptions','exceptions']],
    Tools:[['report','report'],['revision','addRevision'],['asof','asOf'],
-    ['reference-export','exportRef'],['reference-file','reference']],
+    ],
    Help:[['help','help'],['practice','practice']]};
   this.popup(name,'<div class="sa-actions">'+(groups[name]||[]).map(([action,label])=>
    '<button type="button" class="sa-btn" data-dialog-action="'+this.escape(action)+'">'+
@@ -115,7 +99,11 @@ class SamplingWorkspace {
   this.body.querySelectorAll('[data-dialog-action]').forEach(button=>button.onclick=()=>{
    this.dialog.close();this.action(button.dataset.dialogAction);});
  }
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','reference-export','reference-file','ref-confirm'].includes(action);}
  action(name,id){
+  if(this.isReferenceTransfer(name))return;
+
   try{
    if(name==='home'||name==='open'){this.current=null;this.section='summary';this.dirty=false;this.render();return;}
    if(name==='preview'){
@@ -221,6 +209,8 @@ class SamplingWorkspace {
   this.shell?.setSavedState(this.dirty?'unsaved':'saved');
  }
  button(action,label,primary=false,id=null,disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+
   return '<button class="sa-btn'+(primary?' primary':'')+'" type="button" data-action="'+
    this.escape(action)+'"'+(id?' data-id="'+this.escape(id)+'"':'')+
    (disabled?' disabled':'')+'>'+this.escape(this.t(label))+'</button>';
@@ -365,6 +355,7 @@ class SamplingWorkspace {
       ['technical','Technical team']],'buyer')+
     this.field('actor','','text','required maxlength="130"')+
     this.field('decisionDate','','date','required')+
+    '<label><span>'+(({ta:'ஆதாரம் கிடைத்த தேதி',es:'Fecha de recepción de evidencia',bn:'প্রমাণ পাওয়ার তারিখ',hi:'प्रमाण मिलने की तिथि'})[root.VesaPrefs?.read?.()?.language]||'Evidence received on')+'</span><input name="knownOn" type="date" required></label>'+
     this.field('authority','','text','required maxlength="180"')+
     this.field('decisionEvidence','','text','required maxlength="180"')+
     this.field('fileRef','','text','maxlength="170"')+
@@ -451,7 +442,7 @@ class SamplingWorkspace {
    }else if(kind==='decision'){
     this.mutate('Explicit source-backed decision/comment appended',p=>{
      p.decisions.push({id:this.E.id('DEC'),roundId:get('physicalId'),status:get('decisionStatus'),
-       party:get('decisionParty'),actor:get('actor'),date:get('decisionDate'),
+       party:get('decisionParty'),actor:get('actor'),date:get('decisionDate'),knownOn:get('knownOn'),
        authority:get('authority'),evidence:get('decisionEvidence'),
        comments:get('comments'),fileRef:get('fileRef')});
     });

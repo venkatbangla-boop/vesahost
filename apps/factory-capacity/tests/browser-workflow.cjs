@@ -46,9 +46,8 @@ class CapacityBrowserProof {
  }
  async closed(page){await this.dialog(page).waitFor({state:'hidden'});}
  async ready(page){await this.scoped(page,'add-week').waitFor();}
- async login(page){
-  await page.goto(this.host+'/login/');
-  await page.locator('#loginSubmit').click();
+ async openFromCentre(page){
+  await page.goto(this.host+'/apps/');
   await page.waitForURL('**/apps/');
   const route=page.locator('#appCatalogue a[href="'+app+'"]');
   await route.waitFor();
@@ -79,8 +78,7 @@ class CapacityBrowserProof {
   page.on('request',request=>{if(!request.url().startsWith(this.host)&&!request.url().startsWith('data:'))external.push(request.url());});
   await context.addInitScript(()=>{window.print=()=>{window.__capacityPrintCalled=(window.__capacityPrintCalled||0)+1;};});
   await page.goto(this.host+app);
-  await page.waitForURL('**/login/**');
-  await this.login(page);
+  await this.ready(page); // Direct guest entry is supported alongside the App Centre.
   assert.equal(await page.locator('header.vesa-workspace').count(),1);
   assert.equal(await page.locator('.app-user-bar').count(),0);
   assert.deepEqual(await page.locator('[data-vesa-menu]').evaluateAll(els=>els.map(el=>el.dataset.vesaMenu)),['Home','File','Edit','View','Tools','Help']);
@@ -153,7 +151,7 @@ class CapacityBrowserProof {
   await page.reload();await this.ready(page);await this.metric(page,'booked','50,000');
   // Saved copy opens in a separate browser context; duplicate copy never overwrites.
   const second=await browser.newContext({acceptDownloads:true});
-  const restored=await second.newPage();await this.login(restored);
+  const restored=await second.newPage();await this.openFromCentre(restored);
   await restored.locator('#capacityCopyFile').setInputFiles(copy);
   await restored.locator('#capNotice').waitFor();
   assert.match(await restored.locator('#capNotice').innerText(),/factory weeks have been added/);
@@ -186,7 +184,7 @@ class CapacityBrowserProof {
   assert.equal(await this.scoped(page,'add-booking').evaluate(el=>document.activeElement===el),true);
   assert.deepEqual(exceptions,[]);
   assert.deepEqual(external,[]);
-  console.log('CAPACITY_BROWSER_WORKFLOW_PASS Login/App Centre, shortage 5000, hold/cancel, concurrency, copy, XLSX, PDF, five locales, seven widths '+out);
+  console.log('CAPACITY_BROWSER_WORKFLOW_PASS guest/App Centre, shortage 5000, hold/cancel, concurrency, copy, XLSX, PDF, five locales, seven widths '+out);
   await second.close();await context.close();
  }
 }

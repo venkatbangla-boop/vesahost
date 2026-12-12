@@ -64,4 +64,13 @@ test('Excel import never silently discards a non-zero workbook margin or source 
   style.C20.v=0;const result=P.workbookDataToDraft(wb,()=>'NEW-ID');
   assert.equal(result.style.quotationSourceRevision,'SOURCE REV 4');
   assert.equal(result.policy.marginPercent,0);
+});test('External drafts omit private fields and use the selected recipient only',()=>{
+ const p=clone();
+ p.style.remarks='PRIVATE-MARKER';
+ const buyer=JSON.stringify(P.recipientRows(p,'buyer'));
+ const factory=JSON.stringify(P.recipientRows(p,'factory'));
+ assert.match(buyer,/FOB USD/);
+ assert.doesNotMatch(factory,/FOB|USD|price/i);
+ assert.doesNotMatch(buyer+factory+P.report('CR02',p).replace(/<style>.*?<\/style>/g,''),/commission|base cost|margin|PRIVATE-MARKER/i);
+ assert.throws(()=>P.recipientRows(p,'unknown'));
 });
