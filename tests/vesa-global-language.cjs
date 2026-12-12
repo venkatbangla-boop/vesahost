@@ -30,6 +30,7 @@ class VesaGlobalLanguageProof {
   'freight-booking':'apps/freight-booking/src/i18n.js',
   'packing-container':'apps/packing-container/po-packing-check-locale.js'
  });
+ static VISIBLE=Object.freeze(this.APPS.filter(id=>id!=='order-commission'));
  static FIVE=Object.freeze(['en','bn','hi','ta','es']);
  static MODULAR=Object.freeze([
   'buyer-crm','claims-disputes','fabric-supplier-comparison','fabric-trims',
@@ -185,7 +186,10 @@ class VesaGlobalLanguageProof {
     const {choice}=await this.openSettings(page);
     await choice.selectOption(lang);
     await page.waitForFunction(code=>document.documentElement.lang===code,lang);
-    for(const app of this.APPS){
+    // Hidden Commission is guarded for guests, so its locale dictionaries are
+    // covered statically and its visibility is verified in the App Centre.
+    assert.equal(await page.locator('#appCatalogue a[href="/apps/order-commission/"]').count(),0);
+    for(const app of this.VISIBLE){
      const response=await page.goto(base+'/apps/'+app+'/',{waitUntil:'domcontentloaded',timeout:40000});
      assert.equal(response.status(),200,lang+' '+app+' route status');
      const selector=app==='chess-360'?'#topStartPauseText':'[data-vesa-menu="Home"]';
@@ -200,7 +204,7 @@ class VesaGlobalLanguageProof {
       throw new Error(lang+' '+app+' expected '+label+' got '+JSON.stringify(actual),{cause:error});
      }
     }
-    console.log('VESA_LANGUAGE_TOUCH_MATRIX_PASS '+lang+' '+this.APPS.length+' rendered app entries');
+    console.log('VESA_LANGUAGE_TOUCH_MATRIX_PASS '+lang+' '+this.VISIBLE.length+' rendered public app entries');
    }finally{await context.close();}
   }));
   const failures=results.filter(result=>result.status==='rejected').map(result=>result.reason);
@@ -227,7 +231,7 @@ class VesaGlobalLanguageProof {
     assert.match(await page.locator('#centreTitle').textContent(),/^Centro de aplicaciones$/i,
       'App Centre translated into Spanish');
     let total=0;
-    for(const app of this.APPS){
+    for(const app of this.VISIBLE){
       const response=await page.goto(base+'/apps/'+app+'/',{waitUntil:'domcontentloaded',
         timeout:40000});
       assert.equal(response.status(),200,app+' app serves');
@@ -262,9 +266,9 @@ class VesaGlobalLanguageProof {
     await reopened.choice.selectOption('ta');
     await page.goto(base+'/apps/tna/',{waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>window.VesaPrefs?.read?.().language==='ta'&&document.documentElement.lang==='ta');
-    assert.equal(total,22,'All 22 app routes covered');
+    assert.equal(total,21,'All 21 public app routes covered');
     if(errors.length)console.log('VESA_LANGUAGE_BROWSER_SCRIPT_WARN '+width+' '+JSON.stringify(errors.slice(0,15)));
-    console.log('VESA_LANGUAGE_BROWSER_PASS viewport='+width+' Spanish to 22 apps; return App Centre/Tamil');
+    console.log('VESA_LANGUAGE_BROWSER_PASS viewport='+width+' Spanish to 21 public apps; return App Centre/Tamil');
     await ctx.close();
    }
    if(process.argv.includes('--touch-matrix'))await this.touchMatrix(browser,base);
