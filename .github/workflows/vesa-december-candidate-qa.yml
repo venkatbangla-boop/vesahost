@@ -1,6 +1,7 @@
 # Temporary VESA release evidence: tests synthetic local browser workflows only.
 # Never publish this workflow or its branch to Pages; keep it out of the release merge.
 # Retest with hard offline networking and the PPM locale correction.
+# Retest public locale routes and controller with unreachable origin.
 name: VESA December candidate QA
 on:
   push:
