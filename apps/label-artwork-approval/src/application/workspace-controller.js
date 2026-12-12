@@ -22,7 +22,9 @@ class ArtworkWorkspace{
  }
  t(k){return this.T.t(k);}
  e(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- button(action,key,primary=false,id='',disabled=false){return '<button type="button" class="la-btn'+(primary?' primary':'')+'" data-action="'+this.e(action)+'"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(key))+'</button>';}
+ button(action,key,primary=false,id='',disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+  return '<button type="button" class="la-btn'+(primary?' primary':'')+'" data-action="'+this.e(action)+'"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(key))+'</button>';}
  field(key,required=false,type='text',wide=false){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(key))+'</span><input name="'+this.e(key)+'" type="'+this.e(type)+'"'+(required?' required':'')+' maxlength="250"></label>';}
  select(key,opts,wide=false){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(key))+'</span><select name="'+this.e(key)+'">'+opts.map(([v,l])=>'<option value="'+this.e(v)+'">'+this.e(l)+'</option>').join('')+'</select></label>';}
  textarea(key,wide=true){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(key))+'</span><textarea maxlength="4000" name="'+this.e(key)+'"></textarea></label>';}
@@ -63,13 +65,7 @@ class ArtworkWorkspace{
   this.previewFile.addEventListener('change',async()=>{const file=this.previewFile.files?.[0];this.previewFile.value='';if(!file)return;
    try{await this.acceptPreview(file);}catch(err){this.error(err.message);}
   });
-  this.refFile.addEventListener('change',async()=>{const file=this.refFile.files?.[0];this.refFile.value='';if(!file)return;
-   try{if(file.size>120000)throw Error('Source file exceeds 120 KB');
-    const ref=JSON.parse(await file.text());
-    if(!this.Ref.sourceValid(ref,this.refKind)||!this.Ref.matchesRecord(ref,this.current))throw Error('Source owner or style/colour/size does not match current artwork');
-    this.pendingRef=this.E.copy(ref);this.form('source-confirm');
-   }catch(err){this.pendingRef=null;this.error(err.message);}
-  });
+  this.refFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.addEventListener('beforeunload',()=>this.clearPreview());
   root.VesaArtwork360=this;this.render();
@@ -78,7 +74,7 @@ class ArtworkWorkspace{
   File:[['save','save'],['download','download'],['upload','upload']],
   Edit:[['add-revision','addRevision'],['add-comment','addComment'],['add-decision','addDecision']],
   View:[['summary','summary'],['revisions','revisions'],['reviews','reviews'],['preview','preview'],['references','references'],['reports','reports'],['history','history']],
-  Tools:[['preview-select','selectPreview'],['preview-clear','clearPreview'],['reference-select','referenceSelect'],['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
+  Tools:[['preview-select','selectPreview'],['preview-clear','clearPreview'],['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
   this.showModal(name,'<div class="la-actions">'+(groups[name]||[]).map(([id,key])=>'<button type="button" class="la-btn" data-dialog-action="'+this.e(id)+'">'+this.e(this.t(key))+'</button>').join('')+'</div>');
   this.body.querySelectorAll('[data-dialog-action]').forEach(x=>x.onclick=()=>{this.dialog.close();this.action(x.dataset.dialogAction);});
  }
@@ -93,7 +89,11 @@ class ArtworkWorkspace{
  }
  download(s,name,type){const url=URL.createObjectURL(new Blob([s],{type})),a=document.createElement('a');a.href=url;a.download=name;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1400);}
- action(name,id=''){try{
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','source-confirm'].includes(action);}
+ action(name,id=''){
+  if(this.isReferenceTransfer(name))return;
+  try{
   if(name==='home'){this.current=null;this.clearPreview();this.section='summary';this.render();return;}
   if(name==='new'){this.form('new');return;}
   if(name==='practice'||name==='guided-preview'){
@@ -194,6 +194,9 @@ class ArtworkWorkspace{
    const card=(stage,label,body,actions)=>'<article class="la-journey-card" data-artwork-stage="'+stage+'">'+
     '<h3>'+e(t(label))+'</h3>'+body+'<div class="la-actions">'+actions+'</div></article>';
    return '<section class="la-card">'+header('summary')+'<p class="la-note">'+e(t('flowSeparate'))+'</p>'+
+    (version?this.table(['Rev',t('artworkRef'),'Check digit','Printed scan','Print release'],
+     p.revisions.slice(-2).map(v=>[v.number,v.artworkRef,this.L.barcodeStatus(v.spec?.barcode).warning,
+      'Unverified','Not issued here'])):'')+
     '<div class="la-journey">'+
     card('preview','flowPreview','<p>'+e(this.preview?.name||t('previewEmpty'))+'</p>',
      this.button('preview','preview'))+

@@ -29,6 +29,8 @@ class ProductionReportModel {
   return {
    'Source & Status':[['Field','Value'],['PO reference',record.header.poNo],['Style',record.header.style],['Colour',record.header.colour],['Size',record.header.size],['Lot',record.header.lot],['Factory',record.header.factory],['Unit',record.header.unit],['PO/plan evidence',record.header.sourceRef],['Current source revision',record.revision],['Status',analysis.status],['AQL/PPM/TNA approval','NOT GIVEN BY THIS APP']],
    'Daily Good by Stage':[['Stage','Line','Lot','Unit','Date','Shift','Status','Good output','Rework','Source','Review evidence'],...last.map(o=>[o.stage,o.line,o.lot,o.unit,o.date,o.shift,o.status,o.good,o.rework,o.sourceRef,o.reviewSource||'Needs Information'])],
+   'Stage transfers':[['From','To','Lot','Unit','Document','Sent','Received','Received minus sent','Check'],
+    ...(analysis.transfers||[]).map(r=>[r.from,r.to,r.lot,r.unit,r.ref,r.sent??'Unknown',r.received??'Unknown',r.delta??'Unknown',r.status])],
    'Stage WIP & Balance':[['Stage','Line','Lot','Unit','Local reviewed good','Opening WIP','Verified in','Verified out','Rejected','Closing WIP','Stage target','Remaining','Source'],...analysis.groups.map(g=>[g.stage,g.line,g.lot,g.unit,g.locallyReviewedGood,g.wip.opening,g.wip.verifiedIn,g.wip.verifiedOut,g.wip.verifiedRejects,g.wip.closing,g.sourceTarget,g.remaining,g.targetProvenance||'Needs Information'])],
    'Target vs Actual Trend':[['Stage','Line','Lot','Unit','Date','Shift','Good output','Stage cumulative good','Stage target','Remaining','Evidence'],...trend],
    'Exceptions & Missing Evidence':[['Stage','Line','Lot','Unit','Evidence gap / difference','Authority warning'],...exceptions],

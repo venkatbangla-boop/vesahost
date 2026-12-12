@@ -5956,7 +5956,7 @@
     // Restore through the same validated move-replay path as user vault entries.
     try {
       localStorage.setItem(VAULT_STORAGE_KEY,JSON.stringify([temporary,...vault].slice(0,30)));
-      loadGameFromVaultById('autosaved-session');
+      if(!loadGameFromVaultById('autosaved-session'))return false;
       lastMatchOutcome=item.outcome||null;
       matchStartedAt=item.startedAt||null;matchCompletedAt=item.completedAt||null;
       matchState=item.ended?'ended':'paused';
@@ -7117,10 +7117,36 @@
       : `💾 Saved "${defaultTitle}" to Offline Vault! Load anytime to Rewind & Play.`);
   }
 
+  function replaySavedGame(item) {
+    if (!item || typeof item.fen !== 'string' || item.fen.length>250 ||
+        !Array.isArray(item.uciHistory) || item.uciHistory.length>1500 ||
+        (item.moveCount != null && item.moveCount !== item.uciHistory.length)) return null;
+    const check = new ChessEngine();
+    if (!check.loadFen(item.startFen || START_FEN)) return null;
+    for (const uci of item.uciHistory) {
+      if (typeof uci !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return null;
+      const from = algebraicToSq(uci.slice(0,2)), to = algebraicToSq(uci.slice(2,4));
+      const match = check.getLegalMoves(check.turn).find(move => {
+        const castle = check.castle960 && ['castleK','castleQ'].includes(move.flags);
+        return move.from === from && (castle ? move.rookFrom : move.to) === to &&
+          (move.promotion || '') === uci.slice(4).toUpperCase();
+      });
+      if (!match) return null;
+      check.executeMove(match);
+    }
+    return check.toFen() === item.fen.trim() ? check : null;
+  }
+
   function loadGameFromVaultById(gameId) {
     const vault = getSavedGamesVault();
     const item = vault.find(g => g.id === gameId);
-    if (!item) return;
+    if (!item) return false;
+    let verified;
+    try { verified=replaySavedGame(item); } catch { verified=null; }
+    if (!verified) {
+      showToast(currentLang==='ta'?'நகர்வுகளும் சேமித்த நிலையும் பொருந்தவில்லை.':'Saved moves or final position could not be verified. Game unchanged.');
+      return false;
+    }
 
     chessSearchCoordinator.cancel();
     stopClockLoop();
@@ -7139,33 +7165,8 @@
     baseTimeSeconds = item.baseTimeSeconds ?? 600;
     incrementSeconds = item.incrementSeconds ?? 0;
 
-    // Replay full move history from startFen so Rewind & Move Table work 100%!
-    const baseFen = item.startFen || START_FEN;
-    engine.loadFen(baseFen);
-    engine.startFenSnap = baseFen;
-
-    if (Array.isArray(item.uciHistory) && item.uciHistory.length > 0) {
-      for (const uci of item.uciHistory) {
-        const fromSq = algebraicToSq(uci.slice(0, 2));
-        const toSq = algebraicToSq(uci.slice(2, 4));
-        const promoChar = uci.length > 4 ? uci[4].toUpperCase() : null;
-        const legal = engine.getLegalMoves(engine.turn);
-        const match=legal.find(m=>m.from===fromSq&&
-          (m.to===toSq||(engine.castle960&&(m.flags==='castleK'||m.flags==='castleQ')&&m.rookFrom===toSq))&&
-          (!promoChar||m.promotion===promoChar)&&
-          (!engine.castle960||m.rookFrom===toSq||m.flags!=='castleK'&&m.flags!=='castleQ'));
-        if (match) {
-          engine.executeMove(match);
-        } else {
-          // Fallback if custom board state
-          engine.loadFen(item.fen);
-          break;
-        }
-      }
-    } else if (item.fen) {
-      engine.loadFen(item.fen);
-    }
-
+    // Replace the current position only after the entire replay has passed.
+    Object.assign(engine,verified);
     whiteTime = item.whiteTime ?? baseTimeSeconds;
     blackTime = item.blackTime ?? baseTimeSeconds;
     boardFlipped = (humanColor === 'b');
@@ -7180,6 +7181,7 @@
     showToast(currentLang === 'ta'
       ? `📂 "${item.title}" லோடு செய்யப்பட்டது! (Rewind ஸ்லைடரை நகர்த்திப் பாருங்கள்)`
       : `📂 Loaded "${item.title}" (${engine.history.length} moves restored for Rewind!)`);
+    return true;
   }
 
   function deleteGameFromVaultById(gameId) {
@@ -7521,9 +7523,14 @@
         item&&typeof item==='object'&&typeof item.fen==='string'&&
         item.fen.length<250&&Array.isArray(item.uciHistory)&&
         item.uciHistory.length<=1500&&item.uciHistory.every(uci=>typeof uci==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/i.test(uci))
-      ).slice(0,30);
-      if(!safe.length){showToast('No valid saved chess games in file');return;}
+      ).slice(0,31).filter(item=>{
+        try{return Boolean(replaySavedGame(item));}catch{return false;}
+      });
+      if(!safe.length||safe.length!==imported.length){showToast('Check saved games and move history. Nothing imported.');return;}
       const existing=getSavedGamesVault();
+      if(existing.length+safe.length>30){
+        showToast('Not enough free vault slots. Existing games kept.');return;
+      }
       const normalized=safe.map((item,i)=>({
         ...item,
         id:'import_'+Date.now()+'_'+i,

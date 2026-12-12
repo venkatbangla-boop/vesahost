@@ -57,9 +57,24 @@ class VesaClaimSettlementHistory{
   }
   return errors;
  }
- static reconcile(p){
+ static atDate(p,asOf){
+  const E=root.VesaClaimRegister;
+  if(!asOf)return p;
+  if(!E.date(asOf))throw Error('Choose a valid report date');
+  if(p.header.openedDate>asOf||p.header.reviewDate>asOf)throw Error('Case not yet documented on the selected date');
+  const visible=row=>['agreementDate','reviewDate','recordedDate','receiptReviewDate','decisionDate',
+    'receivedDate','sourceDate','amountReviewDate','localReviewDate'].every(k=>!row[k]||row[k]<=asOf);
+  const view={...p};
+  for(const key of ['agreements','settlements','findings','responses','evidence','decisions','manualReferences'])
+   view[key]=(p[key]||[]).filter(visible);
+  const ids=new Set(view.agreements.map(a=>a.id));
+  view.settlements=view.settlements.filter(x=>ids.has(x.agreementId));
+  return view;
+ }
+ static reconcile(p,asOf=''){
   const E=root.VesaClaimRegister,M=root.VesaClaimExposure;const check=E.validate(p);
   if(!check.ok)throw Error(check.errors.join('; '));
+  p=this.atDate(p,asOf);
   const result=p.agreements.map(a=>{
    const paid=p.settlements.filter(x=>x.agreementId===a.id&&x.kind==='documented-receipt')
     .reduce((sum,x)=>sum+M.parse(x.amount),0n);

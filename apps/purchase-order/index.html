@@ -202,9 +202,9 @@ class PurchaseOrderEngine {
    orderDate:'2026-10-01',shipFrom:'2026-10-20',shipToDate:'2026-11-10',
    sourceRef:'SYNTHETIC PO SOURCE',rounding:'line-half-up-2',declaredQty:60,
    declaredAmount:'165.00'},true);
-  p.lines=[{id:'L1',style:'DEMO-TEE',color:'Navy',size:'M',splitId:'',quantity:40,
+  p.lines=[{id:'L1',style:'DEMO-TEE',color:'Navy',size:'M',splitId:'',sourceQuantity:40,quantity:40,
     unitFob:'2.5000',sourceRef:'SYNTHETIC SIGNED LINE'},
-   {id:'L2',style:'DEMO-TEE',color:'Navy',size:'L',splitId:'',quantity:20,
+   {id:'L2',style:'DEMO-TEE',color:'Navy',size:'L',splitId:'',sourceQuantity:20,quantity:20,
     unitFob:'3.2500',sourceRef:'SYNTHETIC SIGNED LINE'}];
   return p;
  }
@@ -237,6 +237,16 @@ class PurchaseOrderEngine {
   if(!Number.isSafeInteger(quantity)||quantity>1000000000)errors.push('Quantity total exceeds whole-piece limit.');
   const quantityReconciled=p.lines.length>0&&Number.isSafeInteger(h.declaredQty)&&
     h.declaredQty===quantity;
+  const sizeAudit=p.lines.map(line=>{
+   const source=line.sourceQuantity;
+   const known=Number.isSafeInteger(source)&&source>=0&&source<=1000000000;
+   if(source!=null&&!known)errors.push('Original pieces must be a nonnegative whole number.');
+   const delta=known?line.quantity-source:null;
+   const label=[line.style,line.color,line.size,line.splitId].filter(Boolean).join(' / ');
+   if(delta!==0)notes.push('HOLD · '+label+' · '+(delta===null?'Original quantity required':(delta>0?'+':'')+delta+' pcs'));
+   return {lineId:line.id,delta};
+  });
+  const sizesMatch=sizeAudit.length>0&&sizeAudit.every(row=>row.delta===0);
   const declaredCents=trim(h.declaredAmount)?this.parse(h.declaredAmount,2,true):null;
   const amountReconciled=p.lines.length>0&&declaredCents!==null&&declaredCents===amount;
   // In-progress source lines may be entered one by one. A mismatch remains an
@@ -316,7 +326,7 @@ class PurchaseOrderEngine {
    {field:'Shipment to',buyer:h.shipToDate,factory:fc?.shipToDate??null,
      difference:fc?(h.shipToDate===fc.shipToDate?'Matches':'Dates differ'):null}
   ];
-  return {ok:errors.length===0,errors,notes,controlReconciled:quantityReconciled&&amountReconciled,
+  return {ok:errors.length===0,errors,notes,sizeAudit,sizesMatch,controlReconciled:sizesMatch&&quantityReconciled&&amountReconciled,
     quantity,amount:this.money(amount),amountCents:amount,
     currency:h.currency,factoryComparison,
     balances:p.lines.map(line=>{
@@ -449,10 +459,10 @@ class PurchaseOrderReport {
     ['Total pieces',analysis.quantity],['Line value',analysis.amount??'Needs Information'],
     ['PO control quantity',p.header.declaredQty??'Needs Information'],
     ['Buyer PO control amount',p.header.declaredAmount||'Needs Information'],
-    ['Rounding',p.header.rounding]],
-   'Style Colour Size':[['Style','Colour','Size','Split ID','Ordered qty','Unit FOB','Line amount','Written source'],
-    ...p.lines.map(x=>[x.style,x.color,x.size,x.splitId||'',x.quantity,x.unitFob,
-      analysis.balances.find(y=>y.lineId===x.id)?.value||'Needs Information',x.sourceRef])],
+    ['Size reconciliation',analysis.sizesMatch?'MATCH':'HOLD'],['Rounding',p.header.rounding]],
+   'Style Colour Size':[['Style','Colour','Size','Split ID','Ordered qty','Unit FOB','Line amount','Written source','Buyer pieces','Difference (working − buyer)'],
+    ...p.lines.map((x,i)=>[x.style,x.color,x.size,x.splitId||'',x.quantity,x.unitFob,
+      analysis.balances.find(y=>y.lineId===x.id)?.value||'Needs Information',x.sourceRef,x.sourceQuantity??'Unknown',analysis.sizeAudit[i].delta??'Unknown'])],
    'PO Balance':[['Style','Colour','Size','Ordered','Shipped evidence','Cancelled evidence','Unshipped','Source completeness'],
     ...analysis.balances.map(x=>[x.style,x.color,x.size,x.ordered,x.shipped,x.cancelled,
      x.unshipped??'Needs Information',p.header.ledgerComplete?p.header.ledgerSource:'Needs Information'])],
@@ -611,6 +621,7 @@ class PurchaseOrderWorkspace {
   this.store=new PurchaseOrderStore(trim(global.VesaAuth?.session?.()?.email||'local-browser-user'));
  }
  tr(key){const language=global.VesaPrefs?.read?.()?.language||'en';
+  if(key==='sourceQuantity')return ({ta:'அசல் ஆர்டர் எண்ணிக்கை',hi:'मूल ऑर्डर मात्रा',bn:'মূল অর্ডারের পরিমাণ',es:'Cantidad original'})[language]||'Original buyer pieces';
   return LANG[language]?.[key]||LANG.en[key]||key;}
  field(k,v='',type='text',attrs='',wide=false){
   return '<label class="'+(wide?'wide':'')+'"><span>'+esc(this.tr(k))+'</span><input name="'+esc(k)+
@@ -667,13 +678,14 @@ class PurchaseOrderWorkspace {
    File:[['save','save'],['download','download'],['upload','upload'],['open','open']],
    Edit:[['meta','poNo'],['add-line','lines'],['factory-entry','confirmation'],['add-amendment','amendments']],
    View:[['summary','summary'],['lines','lines'],['confirmation','confirmation'],['revisions','revisions']],
-   Tools:[['report','report'],['record-revision','approval'],['export-reference','refExport'],['add-shipment','shipment'],['add-cancel','cancel']],
+   Tools:[['report','report'],['record-revision','approval'],['add-shipment','shipment'],['add-cancel','cancel']],
    Help:[['help','title'],['practice','practice']]};
   this.popup(name,'<div class="po-actions">'+(groups[name]||[]).map(([action,label])=>
    '<button class="po-btn" data-dialog-action="'+esc(action)+'" type="button">'+esc(this.tr(label))+'</button>').join('')+'</div>');
   this.body.querySelectorAll('[data-dialog-action]').forEach(el=>el.onclick=()=>{this.dialog.close();this.action(el.dataset.dialogAction);});
  }
  action(action,id){
+  if(['reference', 'export-reference'].includes(action))return;
   try{
    if(action==='home'||action==='open'){this.current=null;this.section='summary';this.dirty=false;this.render();return;}
    if(action==='preview'){
@@ -694,6 +706,7 @@ class PurchaseOrderWorkspace {
    if(['summary','lines','confirmation','amendments','shipments','revisions','reports'].includes(action)){
     if(!this.current)throw Error('Open a PO first.');this.section=action;this.render();return;}
    if(action==='report'){if(!this.current)throw Error('Open a PO.');this.section='reports';this.render();return;}
+   if(action==='factory-excel')return this.excel(true);
    if(action==='excel')return this.excel();
    if(action==='print'){if(!this.current)throw Error('Open a PO.');this.section='reports';this.render();global.print();return;}
    if(action==='help')return this.popup('Purchase Order 360 · Help','<p>'+esc(NOTICE)+'</p>'+
@@ -780,19 +793,20 @@ class PurchaseOrderWorkspace {
    const known=calc.balances.every(x=>x.unshipped!==null)&&calc.balances.length?
     calc.balances.reduce((s,x)=>s+x.unshipped,0):null;
    return '<section class="po-card po-summary">'+title('summary','meta','edit')+
+    (!calc.sizesMatch?'<p class="po-alert" role="status">HOLD · '+calc.sizeAudit.map((row,i)=>
+       row.delta===0?'':esc(p.lines[i].color+' / '+p.lines[i].size+' '+(row.delta==null?'?':(row.delta>0?'+':'')+row.delta))).filter(Boolean).join(' · ')+'</p>':'')+
     '<div class="po-grid">'+tile('quantity',calc.quantity)+tile('declaredAmount',
      calc.amount===null?null:calc.amount+' '+p.header.currency)+tile('due',known)+
     tile('lines',p.lines.length)+tile('amendments',p.amendments.length)+tile('revisions',p.revisions.length)+
     '</div><p class="po-note">'+t('noRules')+'</p>'+
     '<div class="po-actions">'+button('complete-ledger',null,'ledger')+
-      button('factory-entry',null,'confirmation')+button('reference',null,'ref')+
-      button('export-reference',null,'refExport')+'</div>'+
+      button('factory-entry',null,'confirmation')+'</div>'+
     (calc.notes.length?'<ul>'+calc.notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</section>';
   }
   if(tab==='lines')return '<section class="po-card">'+title('lines','add-line')+
-   table(['Style','Colour','Size','Split ID','Pieces','FOB/unit','Line total','Source','Action'],
-    p.lines.map(line=>[esc(line.style),esc(line.color),esc(line.size),esc(line.splitId||''),
-      esc(line.quantity),esc(line.unitFob),esc(calc.balances.find(x=>x.lineId===line.id)?.value||'Needs Information'),
+   table(['Style','Colour','Size','Split ID','Buyer pcs','Working pcs','Difference','FOB/unit','Line total','Source','Action'],
+    p.lines.map((line,i)=>[esc(line.style),esc(line.color),esc(line.size),esc(line.splitId||''),
+      esc(line.sourceQuantity??'—'),esc(line.quantity),esc(calc.sizeAudit[i].delta??'HOLD'),esc(line.unitFob),esc(calc.balances.find(x=>x.lineId===line.id)?.value||'Needs Information'),
       esc(line.sourceRef),button('edit-line',line.id)+' '+button('delete-line',line.id,'remove')]))+'</section>';
   if(tab==='confirmation')return '<section class="po-card">'+title('confirmation','factory-entry','edit')+
    '<p class="po-note">'+t('confirmNote')+'</p>'+
@@ -823,7 +837,6 @@ class PurchaseOrderWorkspace {
       p.revisions.map(x=>[esc(x.recordRevision),esc(x.authority),esc(x.effectiveDate),
         esc(x.documentRef),'Immutable recorded source']))+
     '<h3>'+t('change')+'</h3>'+
-    '<div class="po-actions">'+button('export-reference',null,'refExport')+'</div>'+
     table(['Change','Style / Colour / Size / Split','Pieces +/-','Value +/-','Reason'],
       changes.map(x=>[esc(x.field),esc(x.field==='size-line'?[x.style,x.color,x.size,x.splitId||''].join(' / '):
          x.field==='shipment-window'?'Shipment window':x.field),
@@ -834,7 +847,7 @@ class PurchaseOrderWorkspace {
   if(tab==='reports'){
    const changes=PurchaseOrderEngine.compare(p,p.revisions.at(-1));
    return '<section class="po-card po-print-card"><div class="po-actions"><button class="po-btn primary" data-action="excel">'+
-    t('excel')+'</button><button class="po-btn" data-action="print">'+t('print')+'</button></div>'+
+    'Internal · '+t('excel')+'</button><button class="po-btn" data-action="factory-excel">Factory Excel · quantities only</button><button class="po-btn" data-action="print">'+t('print')+'</button></div>'+
     PurchaseOrderReport.html(p,calc,changes)+'</section>';
   }
   return '<section class="po-card">'+t('noRows')+'</section>';
@@ -865,6 +878,7 @@ class PurchaseOrderWorkspace {
     this.field('color',data.color,'text','required maxlength="60"')+
     this.field('size',data.size,'text','required maxlength="40"')+
     this.field('splitId',data.splitId,'text','maxlength="70"')+
+    this.field('sourceQuantity',data.sourceQuantity,'number','min="0" max="1000000000" step="1"')+
     this.field('quantity',data.quantity,'number','min="1" step="1" required')+
     this.field('unitFob',data.unitFob,'text','required inputmode="decimal" maxlength="20"')+
     this.field('source',data.sourceRef,'text','required maxlength="180"',true);
@@ -963,7 +977,7 @@ class PurchaseOrderWorkspace {
      if(p.shipments.length||p.cancelled.length)throw Error('PO line changes cannot silently replace shipped/canceled source.');
      const id=get('id')||identifier('L');
      const item={id,style:get('style'),color:get('color'),size:get('size'),splitId:get('splitId'),
-       quantity:number('quantity'),unitFob:get('unitFob'),sourceRef:get('source')};
+       sourceQuantity:number('sourceQuantity'),quantity:number('quantity'),unitFob:get('unitFob'),sourceRef:get('source')};
      p.lines=p.lines.filter(x=>x.id!==id).concat(item);
     });
    }else if(kind==='add-shipment'||kind==='add-cancel'){
@@ -1027,11 +1041,14 @@ class PurchaseOrderWorkspace {
   anchor.href=url;anchor.download=name;document.body.append(anchor);anchor.click();anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1200);
  }
- excel(){
+ excel(factory=false){
   if(!this.current)throw Error('Open a PO before exporting.');
   if(!global.XLSX?.utils?.book_new)throw Error('Local spreadsheet library is unavailable.');
   const p=this.current,calc=PurchaseOrderEngine.validate(p),
-   rows=PurchaseOrderReport.sheets(p,calc,PurchaseOrderEngine.compare(p,p.revisions.at(-1)));
+   rows=factory?{'Factory draft':[['Style','Colour','Size','Buyer pcs','Working pcs','Difference','Check'],
+    ...p.lines.map((line,i)=>[line.style,line.color,line.size,line.sourceQuantity??'Unknown',line.quantity,
+     calc.sizeAudit[i].delta??'Unknown',calc.controlReconciled?'Matched':'HOLD'])]}:
+     PurchaseOrderReport.sheets(p,calc,PurchaseOrderEngine.compare(p,p.revisions.at(-1)));
   const wb=global.XLSX.utils.book_new();
   for(const [name,items] of Object.entries(rows)){
    const matrix=PurchaseOrderReport.excelRows(name,items);
@@ -1040,7 +1057,7 @@ class PurchaseOrderWorkspace {
   }
   const data=global.XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true});
   this.download(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),
-   'VESA-PO-'+p.id+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+   factory?'Factory-quantities-draft.xlsx':'VESA-PO-'+p.id+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
  }
 }
 global.VesaPurchaseOrder360=Object.freeze({PurchaseOrderEngine,PurchaseOrderStore,PurchaseOrderReport,VERSION,COPY_VERSION});

@@ -1,7 +1,7 @@
 /**
  * Read-only VESA global-language release gate.
  *
- * Owns verification that one Login choice reaches all 22 registered app routes,
+ * Owns verification that one App Centre Settings choice reaches all 22 registered routes,
  * remains the same across browser navigation, and does not rewrite user records.
  * Access: node tests/vesa-global-language.cjs [--browser [--touch-matrix]].
  * Dependencies: on-disk GitHub Actions checkout; Playwright only in --browser mode.
@@ -30,6 +30,7 @@ class VesaGlobalLanguageProof {
   'freight-booking':'apps/freight-booking/src/i18n.js',
   'packing-container':'apps/packing-container/po-packing-check-locale.js'
  });
+ static VISIBLE=Object.freeze(this.APPS.filter(id=>id!=='order-commission'));
  static FIVE=Object.freeze(['en','bn','hi','ta','es']);
  static MODULAR=Object.freeze([
   'buyer-crm','claims-disputes','fabric-supplier-comparison','fabric-trims',
@@ -50,11 +51,7 @@ class VesaGlobalLanguageProof {
    'One shared language action for Login and app Settings');
   for(const lang of this.FIVE)
    assert.ok(prefs.includes('<option value="'+lang+'">'),lang+' appears in shared language choices');
-  assert.ok(login.includes("const languageOnly=new URLSearchParams(location.search).has('language')"),
-   'Returning to Login for locale change preserves session');
-  assert.ok(login.includes("if(activeSession&&languageOnly){location.replace(next);return;}"),
-   'No demo re-authentication while changing locale');
-  assert.ok(login.includes('vesa-login-intro-loop.gif'),'Original approved Login GIF retained');
+  assert.match(login,/http-equiv="refresh" content="0;url=\/apps\/"/,'Legacy Login redirects to App Centre');
   for(const app of this.MODULAR){
    const file=this.source('apps/'+app+'/src/i18n/app-copy.js');
    assert.ok(file.includes('es:{')||file.includes('es: {'),
@@ -100,6 +97,7 @@ class VesaGlobalLanguageProof {
   const cat=this.source('js/app-catalogue.js');
   const apps=this.APPS.filter(a=>cat.includes("id:'"+a+"'")||cat.includes('id:"'+a+'"'));
   const allRegistered=[...cat.matchAll(/\bid:['"]([^'"]+)['"]/g)].map(m=>m[1]);
+  assert.match(cat,/\{id:'order-commission'[^\n]*enabled:false/,'Commission remains hidden in App Centre');
   assert.equal(apps.length,22,'Both new operations apps and all 20 original apps remain inside language gate');
   assert.deepEqual(allRegistered.slice().sort(),this.APPS.slice().sort(),
    'Future apps must be explicitly added to the five-language release gate');
@@ -158,7 +156,20 @@ class VesaGlobalLanguageProof {
   });
  }
  /**
-  * Open all registered routes after each real Login locale choice at 390 px.
+  * Open the actual shared Settings dialog without leaving the current app.
+  * Returns its language control and the dialog for render/persistence checks.
+  */
+ static async openSettings(page){
+  const trigger=page.locator('[data-vesa-user]');
+  await trigger.waitFor({state:'attached',timeout:25000});
+  if(!await trigger.isVisible())await page.locator('[data-vesa-mobile-menu]').click();
+  await trigger.click();
+  const dialog=page.locator('dialog[data-vesa-settings]');
+  await dialog.waitFor();
+  return {dialog,choice:dialog.locator('[data-pref-language]')};
+ }
+ /**
+  * Open all registered routes after each App Centre Settings choice at 390 px.
   * Isolated synthetic sessions share only a browser, not storage. Verify the
   * rendered Home command (Chess has a separate UI; verify its main game action).
   * This does not certify every field translation or physical handset behavior.
@@ -166,28 +177,38 @@ class VesaGlobalLanguageProof {
  static async touchMatrix(browser,base){
   const home={en:'Home',bn:'হোম',hi:'होम',ta:'முகப்பு',es:'Inicio'};
   const chessStart={en:'Start Game',bn:'খেলা শুরু করুন',hi:'खेल शुरू करें',ta:'ஆட்டத்தைத் தொடங்கு',es:'Iniciar'};
-  await Promise.all(this.FIVE.map(async lang=>{
+  const results=await Promise.allSettled(this.FIVE.map(async lang=>{
    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,
     serviceWorkers:'block',reducedMotion:'reduce'});
    try{
     const page=await context.newPage();
-    await page.goto(base+'/login/',{waitUntil:'domcontentloaded'});
-    await page.locator('[data-pref-language]').selectOption(lang);
-    await page.locator('#loginSubmit').tap();
-    await page.waitForURL(url=>url.pathname==='/apps/');
+    await page.goto(base+'/apps/',{waitUntil:'domcontentloaded'});
+    const {choice}=await this.openSettings(page);
+    await choice.selectOption(lang);
     await page.waitForFunction(code=>document.documentElement.lang===code,lang);
-    for(const app of this.APPS){
+    // Hidden Commission is guarded for guests, so its locale dictionaries are
+    // covered statically and its visibility is verified in the App Centre.
+    assert.equal(await page.locator('#appCatalogue a[href="/apps/order-commission/"]').count(),0);
+    for(const app of this.VISIBLE){
      const response=await page.goto(base+'/apps/'+app+'/',{waitUntil:'domcontentloaded',timeout:40000});
      assert.equal(response.status(),200,lang+' '+app+' route status');
      const selector=app==='chess-360'?'#topStartPauseText':'[data-vesa-menu="Home"]';
      const label=app==='chess-360'?chessStart[lang]:home[lang];
-     await page.waitForFunction(({lang,selector,label})=>
-      window.VesaPrefs?.read?.().language===lang&&document.documentElement.lang===lang&&
-      document.querySelector(selector)?.textContent.trim()===label,{lang,selector,label});
+     try{
+      await page.waitForFunction(({lang,selector,label})=>
+       window.VesaPrefs?.read?.().language===lang&&document.documentElement.lang===lang&&
+       document.querySelector(selector)?.textContent.trim()===label,{lang,selector,label},{timeout:8000});
+     }catch(error){
+      const actual=await page.evaluate(selector=>({pref:window.VesaPrefs?.read?.().language,
+       html:document.documentElement.lang,label:document.querySelector(selector)?.textContent.trim(),path:location.pathname}),selector);
+      throw new Error(lang+' '+app+' expected '+label+' got '+JSON.stringify(actual),{cause:error});
+     }
     }
-    console.log('VESA_LANGUAGE_TOUCH_MATRIX_PASS '+lang+' '+this.APPS.length+' rendered app entries');
+    console.log('VESA_LANGUAGE_TOUCH_MATRIX_PASS '+lang+' '+this.VISIBLE.length+' rendered public app entries');
    }finally{await context.close();}
   }));
+  const failures=results.filter(result=>result.status==='rejected').map(result=>result.reason);
+  if(failures.length)throw new AggregateError(failures,'Touch locale failures (exact route and label below)');
  }
  static async browserProof(){
   const {chromium}=require('playwright');
@@ -202,17 +223,15 @@ class VesaGlobalLanguageProof {
     const page=await ctx.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(base+'/login/',{waitUntil:'domcontentloaded'});
-    await page.locator('[data-pref-language]').waitFor({timeout:15000});
-    await page.locator('[data-pref-language]').selectOption('es');
-    assert.equal(await page.locator('html').getAttribute('lang'),'es','Login Spanish '+width);
-    await page.locator('#loginSubmit').click();
-    await page.waitForURL(u=>u.pathname==='/apps/',{timeout:25000});
+    await page.goto(base+'/apps/',{waitUntil:'domcontentloaded'});
+    const initial=await this.openSettings(page);
+    await initial.choice.selectOption('es');
+    await page.waitForFunction(()=>document.documentElement.lang==='es');
     await page.locator('#centreTitle').waitFor();
     assert.match(await page.locator('#centreTitle').textContent(),/^Centro de aplicaciones$/i,
       'App Centre translated into Spanish');
     let total=0;
-    for(const app of this.APPS){
+    for(const app of this.VISIBLE){
       const response=await page.goto(base+'/apps/'+app+'/',{waitUntil:'domcontentloaded',
         timeout:40000});
       assert.equal(response.status(),200,app+' app serves');
@@ -220,7 +239,7 @@ class VesaGlobalLanguageProof {
       // static dictionaries are checked independently above, not user data.
       const locale=await page.evaluate(()=>window.VesaPrefs?.read?.().language||
         JSON.parse(localStorage.getItem('vesa.app.preferences.v1')||'null')?.settings?.language);
-      assert.equal(locale,'es',app+' selected Login language preserved');
+      assert.equal(locale,'es',app+' selected Settings language preserved');
       total++;
     }
     await page.goto(base+'/apps/aql/',{waitUntil:'domcontentloaded'});
@@ -241,18 +260,15 @@ class VesaGlobalLanguageProof {
     }
     await settings.locator('footer button').click();
     console.log('VESA_APP_SETTINGS_LIVE_PASS AQL five languages, menu and Settings, viewport='+width);
-    await page.goto(base+'/login/?language=1',{waitUntil:'domcontentloaded'});
-    await page.locator('[data-pref-language]').waitFor();
-    assert.equal(await page.locator('[data-pref-language]').inputValue(),'es',
-      'Login language reopens for logged-in user');
-    await page.locator('[data-pref-language]').selectOption('ta');
-    await page.locator('#loginSubmit').click();
-    await page.waitForURL(u=>u.pathname==='/apps/',{timeout:20000});
-    assert.equal(await page.evaluate(()=>window.VesaPrefs?.read?.().language),'ta',
-      'Tamil language chosen on Login persists across Apps');
-    assert.equal(total,22,'All 22 app routes covered');
+    await page.goto(base+'/apps/',{waitUntil:'domcontentloaded'});
+    const reopened=await this.openSettings(page);
+    assert.equal(await reopened.choice.inputValue(),'es','AQL preference persists in App Centre');
+    await reopened.choice.selectOption('ta');
+    await page.goto(base+'/apps/tna/',{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.VesaPrefs?.read?.().language==='ta'&&document.documentElement.lang==='ta');
+    assert.equal(total,21,'All 21 public app routes covered');
     if(errors.length)console.log('VESA_LANGUAGE_BROWSER_SCRIPT_WARN '+width+' '+JSON.stringify(errors.slice(0,15)));
-    console.log('VESA_LANGUAGE_BROWSER_PASS viewport='+width+' Spanish to 22 apps; return Login/Tamil');
+    console.log('VESA_LANGUAGE_BROWSER_PASS viewport='+width+' Spanish to 21 public apps; return App Centre/Tamil');
     await ctx.close();
    }
    if(process.argv.includes('--touch-matrix'))await this.touchMatrix(browser,base);

@@ -19,7 +19,9 @@ class VesaSupplierWorkspace{
  }
  t(k){return this.T.t(k);}
  e(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- btn(action,key,primary=false,id='',disabled=false){return '<button type="button" class="fs-btn'+(primary?' primary':'')+'" data-action="'+this.e(action)+'"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(key))+'</button>';}
+ btn(action,key,primary=false,id='',disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+  return '<button type="button" class="fs-btn'+(primary?' primary':'')+'" data-action="'+this.e(action)+'"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(key))+'</button>';}
  field(k,required=false,type='text',wide=false,value=''){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(k))+'</span><input type="'+this.e(type)+'" name="'+this.e(k)+'" value="'+this.e(value)+'"'+(required?' required':'')+' maxlength="350"></label>';}
  select(k,opts,wide=false){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(k))+'</span><select name="'+this.e(k)+'">'+opts.map(([v,l])=>'<option value="'+this.e(v)+'">'+this.e(l)+'</option>').join('')+'</select></label>';}
  modal(title,html){
@@ -59,16 +61,7 @@ class VesaSupplierWorkspace{
     this.modal(this.t('upload'),'<p class="fs-note">A local copy was opened separately; earlier source data remains saved.</p>');
    }catch(err){this.error(err.message);}
   });
-  this.refFile.addEventListener('change',async()=>{
-   const file=this.refFile.files?.[0];this.refFile.value='';if(!file)return;
-   try{
-    if(file.size>120000)throw Error('User-selected source file larger than allowed 120 KB');
-    const ref=JSON.parse(await file.text());
-    if(!this.Ref.sourceValid(ref,this.refKind)||!this.Ref.matchesRequirement(ref,this.current))
-     throw Error('Source type or exact fabric article/GSM/width/composition does not match requirement');
-    this.pendingRef=this.E.copy(ref);this.form('source-confirm');
-   }catch(err){this.error(err.message);}
-  });
+  this.refFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.VesaFabricSupplier360=this;this.render();
  }
@@ -77,11 +70,15 @@ class VesaSupplierWorkspace{
    File:[['save','save'],['download','download'],['upload','upload']],
    Edit:[['add-offer','addOffer'],['add-scenario','addScenario'],['add-decision','addDecision']],
    View:[['summary','summary'],['offers','offers'],['scenarios','scenarios'],['matrix','matrix'],['decisions','decisions'],['references','references'],['history','history'],['reports','reports']],
-   Tools:[['asof','selectAsOf'],['matrix','showMatrix'],['reference-select','referenceSelect'],['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
+   Tools:[['asof','selectAsOf'],['matrix','showMatrix'],['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
   this.modal(name,'<div class="fs-actions">'+(items[name]||[]).map(([a,k])=>'<button type="button" class="fs-btn" data-menu-action="'+this.e(a)+'">'+this.e(this.t(k))+'</button>').join('')+'</div>');
   this.body.querySelectorAll('[data-menu-action]').forEach(el=>el.onclick=()=>{this.dialog.close();this.action(el.dataset.menuAction);});
  }
- action(name,id=''){try{
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','source-confirm'].includes(action);}
+ action(name,id=''){
+  if(this.isReferenceTransfer(name))return;
+  try{
   if(name==='home'){this.current=null;this.section='summary';this.render();return;}
   if(name==='new'){this.form('new');return;}
   if(name==='practice'||name==='preview'){
@@ -232,8 +229,9 @@ class VesaSupplierWorkspace{
     '<p class="fs-warning">'+e(t('warning'))+'</p></section>';
   }
   if(this.section==='offers')return '<section class="fs-card">'+title('offers','add-offer','addOffer')+
-   this.table([t('supplier'),t('unitPrice'),t('currency'),t('unit'),t('gsm'),t('validTo'),t('tradeTerm'),t('leadDays'),t('sourceRef')],
-   p.offers.map(o=>[o.supplier,o.unitPrice,o.currency,o.unit,o.gsm,o.validTo,o.tradeTerm,o.leadDays,o.sourceRef]))+'</section>';
+   this.table([t('supplier'),t('unitPrice'),t('currency'),t('unit'),t('moq'),t('fxSourceDate'),t('gsm'),t('validTo'),t('tradeTerm'),t('leadDays'),t('sourceRef')],
+   p.offers.map(o=>[o.supplier,o.unitPrice,o.currency,o.unit,o.moq+' '+o.moqUnit,
+    p.scenarios.filter(s=>s.offerId===o.id&&s.fx?.sourceDate).map(s=>s.fx.sourceDate).join(', ')||'—',o.gsm,o.validTo,o.tradeTerm,o.leadDays,o.sourceRef]))+'</section>';
   if(this.section==='scenarios')return '<section class="fs-card">'+title('scenarios','add-scenario','addScenario')+
    this.table([t('offerId'),t('asOfDate'),t('targetUnit'),t('targetCurrency'),t('landedInput'),t('status'),t('issues')],
    p.scenarios.map(s=>{const q=this.L.evaluate(p,s.id);return[s.offerId,s.asOfDate,s.targetUnit,s.targetCurrency,

@@ -20,7 +20,9 @@ class FactoryVendorWorkspace{
  }
  t(key){return this.T.t(key);}
  e(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- btn(action,label,primary=false,id='',disabled=false){return '<button class="fv-btn'+(primary?' primary':'')+'" type="button" data-action="'+this.e(action)+'"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(label))+'</button>';}
+ btn(action,label,primary=false,id='',disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+  return '<button class="fv-btn'+(primary?' primary':'')+'" type="button" data-action="'+this.e(action)+'"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(label))+'</button>';}
  field(key,value='',type='text',attrs='',wide=false){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(key))+'</span><input type="'+this.e(type)+'" name="'+this.e(key)+'" value="'+this.e(value)+'" '+attrs+'></label>';}
  choose(key,values,selected='',wide=false){return '<label class="'+(wide?'wide':'')+'"><span>'+this.e(this.t(key))+'</span><select name="'+this.e(key)+'">'+values.map(([value,label])=>'<option value="'+this.e(value)+'"'+(String(value)===String(selected)?' selected':'')+'>'+this.e(label)+'</option>').join('')+'</select></label>';}
  number(key,value='',required=false){return this.field(key,value,'number','min="0" max="100000000" step="1"'+(required?' required':''));}
@@ -44,20 +46,14 @@ class FactoryVendorWorkspace{
     this.modal(this.t('upload'),'<p class="fv-note">Saved vendor copy opened separately; your earlier reviews remain unchanged.</p>');
    }catch(error){this.error(error.message);}
   });
-  this.refFile.addEventListener('change',async()=>{const file=this.refFile.files?.[0];this.refFile.value='';if(!file)return;
-   try{if(file.size>120000)throw Error('Reviewed source file must be less than 120 KB');
-    const source=JSON.parse(await file.text());
-    if(!this.Ref.sourceValid(source,this.refKind))throw Error('Source owner or evidence fields are incomplete. Use a reviewed PO or Production source.');
-    this.pendingRef=this.E.clone(source);this.form('source-confirm');
-   }catch(error){this.error(error.message);}
-  });
+  this.refFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());root.VesaFactoryVendor360=this;this.render();
  }
  menu(name){const menu={Home:[['home','back'],['new','new'],['continue','continue'],['practice','practice']],
   File:[['save','save'],['download','download'],['upload','upload']],
   Edit:[['add-site','addSite'],['add-capability','addCapability'],['add-certificate','addCertificate'],['add-review','addReview'],['add-performance','addPerformance']],
   View:[['summary','summary'],['sites','sites'],['capabilities','capabilities'],['documents','documents'],['onboarding','onboarding'],['performance','performance'],['references','references'],['reports','reports'],['history','history']],
-  Tools:[['report','report'],['excel','excel'],['print','print'],['reference-select','referenceSelect']],Help:[['help','help']]};
+  Tools:[['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
   this.modal(name,'<div class="fv-actions">'+(menu[name]||[]).map(([action,label])=>'<button type="button" class="fv-btn" data-dialog-action="'+this.e(action)+'">'+this.e(this.t(label))+'</button>').join('')+'</div>');
   this.body.querySelectorAll('[data-dialog-action]').forEach(x=>x.onclick=()=>{this.dialog.close();this.action(x.dataset.dialogAction);});
  }
@@ -72,7 +68,11 @@ class FactoryVendorWorkspace{
  }
  download(text,name,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1300);}
- action(name,id=''){try{
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','source-confirm'].includes(action);}
+ action(name,id=''){
+  if(this.isReferenceTransfer(name))return;
+  try{
   if(name==='home'){this.current=null;this.section='summary';this.render();return;}
   if(name==='new'){this.form('new');return;}
   if(name==='practice'||name==='preview'){
@@ -165,9 +165,22 @@ class FactoryVendorWorkspace{
    (!review.ok?'<section class="fv-card" role="alert"><p class="fv-warning">'+e(review.errors.join('; '))+'</p></section>':'')+this.panel(p,practice);
   this.shell?.setSavedState('saved');
  }
+ capacityConflicts(p){
+  const groups=new Map();
+  for(const row of p.capabilities){
+   const key=JSON.stringify([row.siteId,row.category,row.unit,row.asOfDate]);
+   if(!groups.has(key))groups.set(key,{row,values:new Set()});
+   if(row.declaredMonthlyCapacity!=null)groups.get(key).values.add(String(row.declaredMonthlyCapacity));
+  }
+  return [...groups.values()].filter(g=>g.values.size>1).map(({row,values})=>{
+   const site=p.sites.find(s=>s.id===row.siteId);
+   return '<p class="fv-warning" role="status">HOLD · '+this.e([site?.siteName,row.category,row.asOfDate,
+    [...values].join(' / '),row.unit].join(' · '))+'</p>';
+  }).join('');
+ }
  panel(p,practice){const t=k=>this.t(k),e=v=>this.e(v??this.t('needs')),can=!practice;
   const head=(section,action,label)=>'<div class="fv-actions"><h2>'+e(t(section))+'</h2>'+(action?this.btn(action,label,true,'',!can):'')+'</div>';
-  if(this.section==='summary')return '<section class="fv-card"><div class="fv-actions">'+this.btn('add-site','addSite',true,'',!can)+this.btn('add-capability','addCapability',false,'',!can)+this.btn('add-certificate','addCertificate',false,'',!can)+'</div><div class="fv-grid">'+
+  if(this.section==='summary')return '<section class="fv-card">'+this.capacityConflicts(p)+'<div class="fv-actions">'+this.btn('add-site','addSite',true,'',!can)+this.btn('add-capability','addCapability',false,'',!can)+this.btn('add-certificate','addCertificate',false,'',!can)+'</div><div class="fv-grid">'+
    [['sites',p.sites.length],['capabilities',p.capabilities.length],['documents',p.certificates.length],['onboarding',p.reviews.length],['performance',p.performance.length]].map(([k,v])=>'<div class="fv-stat"><strong>'+e(v)+'</strong><small>'+e(t(k))+'</small></div>').join('')+'</div><p class="fv-warning">'+e(t('warning'))+'</p></section>';
   if(this.section==='sites')return '<section class="fv-card">'+head('sites','add-site','addSite')+this.table([t('siteName'),t('country'),t('process'),t('sourceRef')],p.sites.map(x=>[x.siteName,x.country,x.process,x.sourceRef]))+'</section>';
   if(this.section==='capabilities')return '<section class="fv-card">'+head('capabilities','add-capability','addCapability')+this.table([t('siteId'),t('category'),t('declaredMonthlyCapacity'),t('unit'),t('asOfDate'),t('capacitySourceRef')],p.capabilities.map(x=>[p.sites.find(s=>s.id===x.siteId)?.siteName,x.category,x.declaredMonthlyCapacity,x.unit,x.asOfDate,x.capacitySourceRef]))+'<p class="fv-warning">'+e(t('notCert'))+'</p></section>';

@@ -134,8 +134,9 @@ class SamplingEngine {
       !this.date(d.date)||!this.text(d.actor)||!this.text(d.authority)||
       !this.text(d.evidence))
     errors.push('Decision/comment requires linked round, status, actor, authority, date and evidence.');
-   if(d.status==='approved'&&d.party==='buyer'&&(!r?.receivedDate||!r.receiptSource))
+   if(d.status==='approved'&&d.party==='buyer'&&(!r?.receivedDate||!r.receiptSource||d.date<r.receivedDate))
     errors.push('Buyer approval cannot be claimed before sourced buyer sample receipt.');
+   if(d.knownOn&&(!this.date(d.knownOn)||d.knownOn<d.date))errors.push('Invalid decision evidence date.');
    if(d.date&&r?.requestDate&&d.date<r.requestDate)errors.push('Decision date predates sample request.');
    if(d.status==='commented'&&!this.text(d.comments))errors.push('Comment status needs the actual written comment.');
   }
@@ -151,7 +152,18 @@ class SamplingEngine {
   }
   return {ok:errors.length===0,errors,notes};
  }
+ static atDate(p,date){
+  if(!date)return p;
+  if(!this.date(date))throw Error('Invalid report date');
+  const rounds=p.rounds.filter(r=>r.requestDate<=date).map(r=>({...r,
+   ...(r.sentDate>date?{sentDate:'',dispatchSource:''}:{}),
+   ...(r.receivedDate>date?{receivedDate:'',receiptSource:''}:{})}));
+  const ids=new Set(rounds.map(r=>r.id));
+  return {...p,rounds,decisions:p.decisions.filter(d=>ids.has(d.roundId)&&d.date<=date&&(!d.knownOn||d.knownOn<=date)),
+    revisionRequests:p.revisionRequests.filter(x=>x.date<=date&&ids.has(x.fromRoundId))};
+ }
  static status(p,categoryId,asOf=''){
+  p=this.atDate(p,asOf);
   const category=p.categories.find(x=>x.id===categoryId);
   if(!category)return {status:'needs-information',issue:'Buyer category missing'};
   const relevant=p.rounds.filter(r=>r.categoryId===categoryId).sort((a,b)=>a.round-b.round);
@@ -165,7 +177,7 @@ class SamplingEngine {
   let status='pending',issue='',stale=false;
   if(decision){
    if(decision.status==='approved'){
-    status=decision.party==='buyer'&&decision.actor&&decision.authority&&decision.evidence&&last.receivedDate?
+    status=decision.party==='buyer'&&decision.actor&&decision.authority&&decision.evidence&&last.receivedDate&&decision.date>=last.receivedDate?
      'approved':'needs-information';
     if(status!=='approved')issue='Factory/technical decision is not buyer approval';
    }else status=decision.status;
@@ -190,8 +202,8 @@ class SamplingEngine {
  static summarize(p,asOf=''){
   const checked=this.validate(p);
   const statuses=Array.isArray(p?.categories)?p.categories.map(c=>this.status(p,c.id,asOf)):[];
-  return {...checked,statuses,totalRequests:p?.categories?.length||0,
-   rounds:p?.rounds?.length||0,
+  return {...checked,statuses,asOf,totalRequests:p?.categories?.length||0,
+   rounds:p?.rounds?this.atDate(p,asOf).rounds.length:0,
    buyerApproved:statuses.filter(s=>s.status==='approved').length,
    stale:statuses.filter(s=>s.status==='stale-review').length,
    overdue:statuses.filter(s=>s.overdue===true).length,

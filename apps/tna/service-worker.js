@@ -13,8 +13,12 @@
  */
 class TnaOfflineBundle {
   // Keep the print header stylesheet in the complete versioned offline bundle.
-  static VERSION='20261211-vivid-mobile';
+  static VERSION='20261212-compact';
   static CACHE='vesa-tna-'+TnaOfflineBundle.VERSION;
+  // The immediately prior live tab may still request this exact bootstrap.
+  // Only its original named cache can supply it; never substitute newer bytes.
+  static PRIOR_BOOTSTRAP='./src/bootstrap.js?v=0.13.3-vivid-home';
+  static PRIOR_CACHE='vesa-tna-20261211-vivid-mobile';
   static FILES=Object.freeze([
     './',
     './index.html',
@@ -32,7 +36,7 @@ class TnaOfflineBundle {
     './src/reports.js?v=0.7.2',
     './src/scenarios.js?v=0.8.0',
     './src/remote-api.js?v=0.11.0',
-    './src/bootstrap.js?v=0.13.3-vivid-home',
+    './src/bootstrap.js?v=0.13.3-compact',
     './src/offline-register.js?v=0.1.0-merch-g16',
     '../../favicon.ico',
     '../../assets/vesa-logo-black.png',
@@ -77,6 +81,12 @@ class TnaOfflineBundle {
     const url=new URL(request.url),home=this.absolute('./'),index=this.absolute('./index.html');
     const homeNavigation=request.mode==='navigate'&&(url.pathname===new URL(home).pathname||url.pathname===new URL(index).pathname);
     const cacheKey=homeNavigation?index:url.href;
+    if(cacheKey===this.absolute(this.PRIOR_BOOTSTRAP)){
+      const prior=(await caches.keys()).includes(this.PRIOR_CACHE) ?
+        await (await caches.open(this.PRIOR_CACHE)).match(cacheKey) : undefined;
+      return prior||new Response('Previous TNA bundle unavailable. Reopen TNA online.',
+        {status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    }
     const allowed=homeNavigation||this.FILES.some(file=>this.absolute(file)===cacheKey);
     if(!allowed)return fetch(request);
     const cache=await caches.open(this.CACHE);

@@ -9,10 +9,10 @@ class FreightReport{
  static sheetSafe(value){return typeof value==='number'?value:/^[=+\-@\t\r]/.test(String(value??''))?"'"+String(value):String(value??'');}
  project(record,at,offset){
   const t=k=>this.text(k), E=this.book, groups=E.compare(record,at,offset),widths=['provider','origin','destination','mode','equipment','rateUnit','scope','currency'];
-  const qFields=[...widths,...E.moneyFields,'total','chargeNotes','allCharges','quotedOn','validUntil','transitDays','cutoffLocal','cutoffOffset','source','bookStatus'];
+  const qFields=[...widths,...E.moneyFields,'total','chargeNotes','allCharges','quotedOn','validUntil','validityOffset','transitDays','cutoffLocal','cutoffOffset','source','bookStatus'];
   const quoteRows=groups.flatMap(g=>g.rows.map(({quote:q,total,state})=>[
    ...widths.map(k=>k==='mode'?t(q[k]):q[k]),...E.moneyFields.map(k=>Number(q.charges[k])),
-   Number(E.decimal(total,q.currency)),q.chargeNotes,t(q.allCharges?'yes':'no'),q.quotedOn,q.validUntil,
+   Number(E.decimal(total,q.currency)),q.chargeNotes,t(q.allCharges?'yes':'no'),q.quotedOn,q.validUntil,q.validityOffset||t('zoneMissing'),
    Number(q.transitDays),q.cutoffLocal,q.cutoffOffset,q.source,t(state)+(g.lowest.includes(q.id)?' | '+t('lowest'):'')
   ]));
   const bookingRows=record.bookings.map(b=>{
@@ -34,7 +34,7 @@ class FreightReport{
    [t('rateUnit'),e(q.rateUnit)],[t('scope'),e(q.scope)],[t('currency'),e(q.currency)],
    ...E.moneyFields.map(k=>[t(k),e(q.charges[k])]),
    [t('chargeNotes'),e(q.chargeNotes)],[t('allCharges'),t(q.allCharges?'yes':'no')],
-   [t('quotedOn'),e(q.quotedOn)],[t('validUntil'),e(q.validUntil)],[t('transitDays'),e(q.transitDays)],
+   [t('quotedOn'),e(q.quotedOn)],[t('validUntil'),e(q.validUntil)],[t('validityOffset'),e(q.validityOffset||t('zoneMissing'))],[t('transitDays'),e(q.transitDays)],
    [t('cutoffLocal'),e(q.cutoffLocal+' '+q.cutoffOffset)],[t('source'),e(q.source)]
   ];
   const book=m.bookingRows.length?'<div class="fb-scroll" tabindex="0"><table class="fb-log"><thead><tr>'+

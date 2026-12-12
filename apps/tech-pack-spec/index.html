@@ -649,7 +649,7 @@ class TechSpecWorkspace{
    File:[['save','save'],['download','download'],['upload','upload'],['open','open']],
    Edit:[['meta','details'],['add-pom','poms'],['add-grade','grades'],['add-bom','bom']],
    View:[['summary','summary'],['poms','poms'],['grades','grades'],['bom','bom']],
-   Tools:[['report','report'],['approve','approval'],['reference','reference']],
+   Tools:[['report','report'],['approve','approval'],],
    Help:[['help','title'],['practice','practice']]};
   this.dialogShow(name,'<div class="sp-actions">'+(commands[name]||[]).map(([action,label])=>
     '<button class="sp-btn" type="button" data-dialog-action="'+escape(action)+'">'+escape(this.tr(label))+'</button>').join('')+'</div>');
@@ -658,6 +658,7 @@ class TechSpecWorkspace{
   });
  }
  action(action,id){
+  if(['reference'].includes(action))return;
   try{
    if(action==='home'||action==='open'){this.current=null;this.section='summary';this.dirty=false;this.render();return;}
    if(action==='new')return this.form('new');
@@ -777,7 +778,7 @@ class TechSpecWorkspace{
   if(tab==='summary'){
    const cell=projection.cells,mapped=cell.filter(x=>x.target!==null),complete=cell.filter(x=>x.lower!==null);
    return '<section class="sp-card"><div class="sp-actions"><h2>'+t('summary')+'</h2>'+btn('meta',null,'edit')+
-    btn('reference',null,'reference')+'</div><div class="sp-grid">'+
+    '</div><div class="sp-grid">'+
     [['POMs',p.poms.length],['Size labels',p.meta.sizes.length],['Sourced size targets',mapped.length],
      ['Tolerance-complete cells',complete.length],['Recorded revisions',p.revisions.length],['BOM entries',p.bom.length]]
     .map(([name,value])=>'<div class="sp-tile"><b>'+escape(value)+'</b><small>'+escape(name)+'</small></div>').join('')+
@@ -819,12 +820,22 @@ class TechSpecWorkspace{
         escape(x.note),escape(x.photoRef),btn('edit-bom',x.id)+' '+btn('delete-bom',x.id,'remove')]))+'</section>';
   if(tab==='revisions'){
    const last=p.revisions.at(-1),changes=GarmentSpecEngine.compare(p,last);
+   const previous=last?.snapshot?.meta&&Array.isArray(last.snapshot.grades)?
+    GarmentSpecEngine.project(last.snapshot).cells:[];
+   const cells=new Map(),key=x=>JSON.stringify([x.pomId,x.size]);
+   for(const old of previous)cells.set(key(old),{old});
+   if(last)for(const next of projection.cells)cells.set(key(next),{...cells.get(key(next)),next});
+   const deltas=[...cells.values()].filter(({old,next})=>old?.target!==next?.target||old?.unit!==next?.unit||
+     old?.lower!==next?.lower||old?.upper!==next?.upper);
+   const measure=x=>x?[x.target??'?',x.unit,'(',x.lower??'?','–',x.upper??'?',')'].join(' '):'—';
    return '<section class="sp-card"><div class="sp-actions"><h2>'+t('revisions')+'</h2>'+
     btn('approve',null,'approval')+'</div><p class="sp-warning">'+t('approvalWarning')+'</p>'+
     table(['Revision','Effective date','Recorded approver','Source','Status'],
       p.revisions.map(x=>[escape(x.recordRevision),escape(x.effectiveDate),escape(x.approver),
         escape(x.evidenceRef),'User-recorded source (not independently authenticated)']))+
-    '<h3>'+t('compare')+'</h3>'+table(['Field','Changed since recorded revision'],
+    '<h3>'+t('compare')+'</h3>'+table(['POM','Size','Last recorded','Working'],
+      deltas.map(({old,next})=>[escape((next||old).code),escape((next||old).size),escape(measure(old)),escape(measure(next))]))+
+    table(['Field','Changed since recorded revision'],
       changes.map(x=>[escape(x.field),escape('Changed; see full report for exact old/new values')]))+'</section>';
   }
   if(tab==='reports'){

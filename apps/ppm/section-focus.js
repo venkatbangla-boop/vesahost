@@ -19,6 +19,7 @@
 
   const mobile=window.matchMedia('(max-width: 767px)');
   const labels={
+    es:{all:'Todas las secciones',focus:'Una sección',hint:'Elige una sección o muestra la lista completa'},
     en:{all:'All sections',focus:'Focus section',hint:'Change sections above, or show the full checklist'},
     bn:{all:'সব বিভাগ',focus:'একটি বিভাগ',hint:'উপরে বিভাগ বেছে নিন অথবা সম্পূর্ণ তালিকা দেখুন'},
     hi:{all:'सभी सेक्शन',focus:'एक सेक्शन',hint:'ऊपर सेक्शन चुनें या पूरी चेकलिस्ट देखें'},
@@ -32,6 +33,31 @@
   button.setAttribute('aria-controls','sectionsRoot');
   holder.appendChild(button);
 
+  // Fold supporting forms on phones. Preserve controls, entered values and the
+  // always-visible release and signature panels. A direct jump opens its form.
+  const panels=['participantsPanel','measurements-section','actions-section','evidence-section'];
+  for(const id of panels){
+    const panel=document.getElementById(id);
+    const heading=panel?.querySelector('h2');
+    if(!heading)continue;
+    const toggle=document.createElement('button');
+    toggle.type='button';toggle.className='ppm-panel-toggle';
+    const setOpen=open=>{
+      panel.classList.toggle('ppm-folded',!open);
+      toggle.setAttribute('aria-expanded',String(open));
+      toggle.setAttribute('aria-label',heading.textContent);
+      toggle.textContent=open?'−':'+';
+    };
+    heading.after(toggle);setOpen(false);
+    toggle.onclick=()=>setOpen(panel.classList.contains('ppm-folded'));
+    document.addEventListener('click',event=>{
+      if(event.target.closest('[data-target="'+id+'"]')||
+         (id==='actions-section'&&event.target.closest('#jumpActions'))||
+         (panel.contains(event.target)&&event.target.closest('button')!==toggle))setOpen(true);
+    },true);
+    panel.addEventListener('invalid',()=>setOpen(true),true);
+    panel.addEventListener('focusin',event=>{if(event.target!==toggle)setOpen(true)});
+  }
   let selected=null, expanded=false,wasEditor=false;
   const sections=()=>Array.from(root.children).filter(el=>el.classList.contains('section-card'));
   function editorOpen(){return !document.body.classList.contains('at-home')&&sections().length>0;}

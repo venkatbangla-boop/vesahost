@@ -12,10 +12,12 @@ const ICONS=new Set(['aql', 'ppm', 'tna', 'costing', 'packing-container', 'order
 const ORDER=['en','bn','hi','ta','es'];
 /**
  * Exact work phrases select a registered app independently of UI language. Only
- * trusted static fragments can open an in-app task; never append user search text
+ * ordinary catalogue paths are destinations. Never append user search text
  * or pass records through the URL. Generic packing-list search still finds shipping documents.
  */
 const TASK_ALIASES=new Map([
+ ['po schedule','tna'],['ஆர்டர் அட்டவணை','tna'],['carton verification','aql'],
+ ['கார்ட்டன் சரிபார்ப்பு','aql'],['inspection report','aql'],['inspection reports','aql'],
  ['packing list','shipment-documentation'],['பேக்கிங் லிஸ்ட்','shipment-documentation'],
  ['po packing list','packing-container#po-packing-check'],['po vs packing list','packing-container#po-packing-check'],
  ['packing list vs po','packing-container#po-packing-check'],['dummy packing list','packing-container#po-packing-check'],
@@ -166,7 +168,11 @@ class VesaAppCentreExplorer {
    throw new TypeError('App Centre controls are required.');
   }
   Object.assign(this,options);
-  this.apps=(global.VesaAppCatalogue?.enabled?.()||[]).slice();
+  const seen=new Set();
+  this.apps=(global.VesaAppCatalogue?.enabled?.()||[]).filter(app=>{
+   if(!ICONS.has(app.id)||app.id==='order-commission'||app.route!=='/apps/'+app.id+'/'||seen.has(app.id))return false;
+   seen.add(app.id);return true;
+  });
   this.active='all';this.term='';this.renderedLocale=null;
   this.onInput=()=>{
    // Typing a new search always checks all tools, including ones outside the last category.
@@ -221,6 +227,19 @@ class VesaAppCentreExplorer {
   this.render();this.search.focus();
  }
  mount(){
+  const saved=global.history?.state?.directory;
+  if(saved&&typeof saved.term==='string'){
+   this.term=this.search.value=saved.term;
+   this.active=GROUPS.some(item=>item.id===saved.group)?saved.group:'all';
+   if(Number.isFinite(saved.y))global.requestAnimationFrame(()=>global.scrollTo(0,saved.y));
+  }
+  this.catalogue.addEventListener('click',event=>{
+   if(!event.target.closest?.('a.app-tile-open'))return;
+   try{
+    global.history.replaceState({...global.history.state,
+     directory:{term:this.term,group:this.active,y:global.scrollY}},'');
+   }catch{/* Browser navigation still works if history state is unavailable. */}
+  });
   this.search.addEventListener('input',this.onInput);
   this.clear.addEventListener('click',this.onClear);
   this.filters.addEventListener('click',this.onFilter);
@@ -279,7 +298,7 @@ class VesaAppCentreExplorer {
   const order=id=>priority.includes(id)?priority.indexOf(id):priority.length;
   const tiles=matched.slice().sort((a,b)=>order(a.id)-order(b.id)).map(app=>{
    const id=escape(app.id);
-   const route=app.route+(fragment&&app.id===routeId?'#'+fragment:'');
+   const route=app.route;
    const task=fragment==='po-packing-check'&&app.id===routeId?PACKING_CHECK_TASK[code]:this.task(app,code);
    return '<article class="app-tile" data-app-id="'+id+'" data-tint="'+escape(VesaAppCentreExplorer.groupOf(app.id))+'">'+
     '<a class="app-tile-open" href="'+escape(route)+'" aria-labelledby="app-name-'+id+' app-task-'+id+'">'+

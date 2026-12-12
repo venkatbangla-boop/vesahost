@@ -171,3 +171,47 @@
     background-color:color-mix(in srgb,var(--vivid-deep) 19%,var(--vesa-surface,#182539));
   }
 }
+
+/* Screen controls stay reachable without changing print dimensions. */
+@media screen {
+  body[data-vesa-vivid] dialog button:is([aria-label="Close"],[id$="Close"],[data-cmd="dismiss"]) {
+    min-width:44px;min-height:44px;flex-shrink:0;
+  }
+  body[data-vesa-vivid] [data-example-kind] {display:block;font-size:1rem;line-height:1.5}
+  #coverageRingText {font-size:.78rem;font-variant-numeric:tabular-nums}
+  body.tna-page:not(.tna-has-active-order) #tnaMain .tna-panel h2 {font-size:1.13rem;line-height:1.35}
+  body[data-vesa-vivid] button:focus-visible {outline:3px solid var(--vivid-mark);outline-offset:2px}
+}
+@media screen and (max-width:767px) {
+  body[data-vesa-vivid]:not([data-vesa-vivid="game"]) .vivid-home-title {
+    min-height:56px;padding-block:8px;line-height:1.25;margin-bottom:6px;
+    background-size:52px auto,auto,auto;box-shadow:0 2px 5px #172d421c
+  }
+  body[data-vesa-vivid] main:has(.vivid-home-title) > :is(.fv-card,.crm-card,.fs-card,.clm-card,.pd-card,.ft-card,.sa-card,.lc-card,.la-card):has(.vivid-home-title) {
+    padding:12px;
+  }
+  body[data-vesa-vivid] main:has(.vivid-home-title) > section:has(.vivid-home-title) > p {
+    font-size:.875rem;line-height:1.42;margin-block:6px;padding-block:6px;
+  }
+  body[data-vesa-vivid] dialog h2 {font-size:1.25rem;line-height:1.25}
+  body[data-vesa-vivid] dialog :is(input:not([type="checkbox"],[type="radio"]),select,textarea) {
+    min-height:44px;font-size:1rem;
+  }
+  body[data-vesa-vivid] .tna-dialog button,body[data-vesa-vivid] .ppm-readiness-strip {min-height:44px}
+  body[data-vesa-vivid] .dashboard .dashboard-inner .metric.block {display:flex;gap:.35rem;align-items:center}
+  body[data-vesa-vivid="game"] .toast {top:98px;pointer-events:none;max-width:92vw}
+}
+
+#ppmMobileStatus,.ppm-panel-toggle {display:none}
+@media print { .tna-quick-jumps {display:none} }
+@media screen {
+  .tna-quick-jumps {display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .tna-quick-jumps .tna-mini-btn {min-height:44px;flex:1 1 auto}
+  .tna-merch-scroll,.tna-scenario-panel {scroll-margin-top:85px}
+}
+@media screen and (max-width:767px) {
+  body:not(.at-home) .section-nav-wrap:has(#ppmMobileStatus) {flex-wrap:wrap;gap:3px}
+  #ppmMobileStatus {display:block;flex-basis:100%;font-size:.8rem;font-weight:700;line-height:1.4}
+  .ppm-panel-toggle {display:inline-block;min-height:44px;min-width:44px;font-size:1.25rem;flex-shrink:0}
+  .ppm-folded > :is(.panel-body,.measure-grid,.action-table-wrap,.evidence-grid) {display:none!important}
+}

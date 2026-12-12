@@ -6,7 +6,7 @@ const C=require('../src/i18n.js');
 const r=E.newRecord('Synthetic Dhaka shipping lane','DEMO-SHIP-1');
 const fixture={provider:'DEMO CARRIER',origin:'Ctg Port',destination:'Rotterdam',mode:'ocean',
  equipment:'40HC',rateUnit:'per container',scope:'Port-to-port',currency:'USD',source:'DEMO WRITTEN OFFER',
- quotedOn:'2026-11-01',validUntil:'2026-12-02',transitDays:'24',cutoffLocal:'2026-12-02T16:00',cutoffOffset:'+06:00',
+ validityOffset:'+06:00',quotedOn:'2026-11-01',validUntil:'2026-12-02',transitDays:'24',cutoffLocal:'2026-12-02T16:00',cutoffOffset:'+06:00',
  base:'1000.10',fuel:'25.32',originCost:'75.14',destinationCost:'0',surcharge:'0.01',otherCost:'0.02',
  chargeNotes:'DEMO: destination charges are explicitly 0',allCharges:true};
 const a=E.quote({...fixture,id:'Q-A'}), b=E.quote({...fixture,id:'Q-B',base:'1050.10'});

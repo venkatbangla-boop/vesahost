@@ -43,7 +43,7 @@ class FreightBrowserProof{
    await fill({title:'DEMO Freight Booking Audit',shipmentRef:'DEMO-SHIP-1'});await accept();
    const quote={provider:'DEMO CARRIER A',origin:'Chattogram',destination:'Rotterdam',mode:'ocean',
      equipment:'40HC',rateUnit:'per container',scope:'Port-to-port',currency:'USD',source:'DEMO WRITTEN OFFER A',
-     quotedOn:'2026-11-01',validUntil:'2026-12-02',transitDays:'24',cutoffLocal:'2026-12-02T16:00',cutoffOffset:'+06:00',
+     validityOffset:'+06:00',quotedOn:'2026-11-01',validUntil:'2026-12-02',transitDays:'24',cutoffLocal:'2026-12-02T16:00',cutoffOffset:'+06:00',
      base:'1000.10',fuel:'25.32',originCost:'75.14',destinationCost:'0',surcharge:'0.01',otherCost:'0.02',
      chargeNotes:'DEMO: destination charges are explicitly 0',allCharges:true};
    await act('addQuote');assert.equal(await p.evaluate(()=>document.activeElement?.name),'provider');

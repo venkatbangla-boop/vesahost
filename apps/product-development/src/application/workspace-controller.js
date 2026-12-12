@@ -27,6 +27,8 @@ class VesaProductWorkspace{
  e(value){return String(value??'').replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  btn(action,key,primary=false,id='',disabled=false){
+  if(this.isReferenceTransfer(action))return '';
+
   return'<button type="button" class="pd-btn'+(primary?' primary':'')+'" data-action="'+this.e(action)+
    '"'+(id?' data-id="'+this.e(id)+'"':'')+(disabled?' disabled':'')+'>'+this.e(this.t(key))+'</button>';
  }
@@ -90,17 +92,7 @@ class VesaProductWorkspace{
    }catch(err){this.error(err.message);}
   });
   // This source is explicitly chosen on the device. No sibling app storage or network requests.
-  this.referenceFile.addEventListener('change',async()=>{
-   const file=this.referenceFile.files?.[0];this.referenceFile.value='';if(!file)return;
-   try{
-    this.editable();
-    if(file.size>120000||file.size<2)throw Error('Tech Pack draft source must be under 120 KB');
-    const source=JSON.parse(await file.text());
-    if(!this.Ref.matches(source,this.current))
-     throw Error('Tech Pack draft source must match this concept ID and remain DRAFT');
-    this.pendingReference=this.E.copy(source);this.form('confirm-reference');
-   }catch(err){this.error(err.message);}
-  });
+  this.referenceFile.disabled=true;
   root.addEventListener('vesa-preferences-change',()=>this.render());
   root.VesaProduct360=this;this.render();
  }
@@ -112,8 +104,7 @@ class VesaProductWorkspace{
    View:[['summary','summary'],['colourways','colourways'],['tasks','tasks'],['boards','boards'],
     ['revisions','revisions'],['decisions','decisions'],['history','history'],
     ['references','references'],['reports','reports']],
-   Tools:[['summary','summary'],['report','report'],['excel','excel'],['print','print'],
-    ['reference-select','referenceSelect']],Help:[['help','help']]};
+   Tools:[['summary','summary'],['report','report'],['excel','excel'],['print','print']],Help:[['help','help']]};
   this.modal(name,'<div class="pd-actions">'+(actions[name]||[]).map(([action,key])=>
    '<button type="button" class="pd-btn" data-menu-action="'+this.e(action)+'">'+this.e(this.t(key))+
    '</button>').join('')+'</div>');
@@ -124,7 +115,11 @@ class VesaProductWorkspace{
   const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(u),1500);
  }
+ // Keep history readable while preventing new inter-app transfers.
+ isReferenceTransfer(action){return ['reference-select','confirm-reference'].includes(action);}
  action(name,id=''){
+  if(this.isReferenceTransfer(name))return;
+
   try{
    if(name==='home'){this.current=null;this.practice=false;this.section='summary';this.render();return;}
    if(name==='new'){this.form('new');return;}
@@ -140,7 +135,9 @@ class VesaProductWorkspace{
     this.current=record;this.practice=false;this.section='summary';this.render();return;}
    if(name==='save'){this.editable();this.store.save(this.current);this.render();return;}
    if(name==='copy'){
-    this.editable();const p=this.E.copy(this.current);p.id=this.E.id('CONCEPT-COPY');
+    this.editable();
+    if(!root.confirm('Private copy for the same buyer only. For a different buyer, cancel and start a new concept.'))return;
+    const p=this.E.copy(this.current);p.id=this.E.id('CONCEPT-COPY');
     p.revision++;p.updatedAt=new Date().toISOString();p.audit.push({id:this.E.id('AUDIT'),
      revision:p.revision,at:p.updatedAt,action:'Manual separate local concept copy',recordId:p.id});
     this.store.save(p);this.current=p;this.render();return;
@@ -433,6 +430,7 @@ class VesaProductWorkspace{
    this.table([t('kind'),t('description'),t('state'),t('sourceRef')],
     p.tasks.map(x=>[x.kind,x.description,x.state,x.sourceRef]))+'</section>';
   if(this.section==='boards')return'<section class="pd-card">'+top('boards','add-board','addBoard')+
+   '<p class="pd-muted">'+t('revision')+' '+e(p.revision)+' · '+e(p.colourways.map(c=>c.name).join(' / ')||'—')+'</p>'+
    this.conceptHandoff('reports')+
    '<div class="pd-actions">'+this.btn('image-board','imageBoard',false,'',disabled)+'</div>'+
    (p.boards.length?p.boards.map(b=>'<div class="pd-board"><h3>'+e(b.title)+'</h3>'+

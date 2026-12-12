@@ -1,5 +1,5 @@
 // Rotate only AQL's asset cache so returning devices receive the new entry style.
-const CACHE = 'vesa-aql-2026-12-11-vivid-r3';
+const CACHE = 'vesa-aql-2026-12-12-examples-r4';
 const VIVID_FILES = ['/css/vesa-app-vivid.css','/js/vesa-app-vivid.js','/assets/app-icons-3d/aql.webp'];
 const ASSETS = [
   './',

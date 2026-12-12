@@ -8,6 +8,31 @@ class ProductionDailyLedger {
  static create(header){const E=this.flow();const now=new Date().toISOString();return {
   version:E.version,id:E.id('PROD'),revision:0,createdAt:now,updatedAt:now,
   header:E.copy(header),observations:[],stageOpenings:[],stageTargets:[],audit:[]};}
+ // Match the latest observations by lot, unit and handoff document.
+ // Local WIP can balance at both stages while the physical transfer differs.
+ static transfers(rows){
+  const stages=this.flow().stages, pairs=new Map();
+  const note=(r,i,side,ref,qty)=>{
+   if(!qty||i<0||i>=stages.length-1)return;
+   const key=JSON.stringify([i,r.lot,r.unit,ref]);
+   if(!pairs.has(key))pairs.set(key,{from:stages[i],to:stages[i+1],lot:r.lot,unit:r.unit,ref,
+    sent:null,received:null,pending:false});
+   const pair=pairs.get(key);
+   if(r.status!=='locally-reviewed')pair.pending=true;
+   else pair[side]=(pair[side]??0)+qty;
+  };
+  for(const r of rows){
+   const i=stages.indexOf(r.stage);
+   if(i<0)continue;
+   note(r,i,'sent',r.outRef,r.verifiedOut);
+   note(r,i-1,'received',r.handoffRef,r.verifiedIn);
+  }
+  return [...pairs.values()].map(pair=>{
+   const delta=pair.pending||!Number.isSafeInteger(pair.sent)||!Number.isSafeInteger(pair.received)?
+    null:pair.received-pair.sent;
+   return {...pair,delta,status:delta===null?'Needs information':delta?'HOLD':'Quantities match'};
+  });
+ }
  static validate(record){const E=this.flow(),errors=[];
   if(!record||record.version!==E.version||!E.text(record.id)||!Number.isSafeInteger(record.revision)||record.revision<0||
    !['observations','stageOpenings','stageTargets','audit'].every(k=>Array.isArray(record[k]))){return {ok:false,errors:['Unsupported production ledger or version']};}
@@ -59,7 +84,7 @@ class ProductionDailyLedger {
     sourceTarget:target?.quantity??null,remaining:balance,wip,
     targetProvenance:target?.sourceRef||null,notAQLRelease:true,notTnaCompletion:true});
   }
-  return {ok:errors.length===0,errors,groups,activeCount:active.size,
+  return {ok:errors.length===0,errors,groups,transfers:this.transfers(active.values()),activeCount:active.size,
    draft:true,status:'DRAFT / SOURCE-REVIEW ONLY',notApprovedShipment:true};
  }
  static appendObservation(record,event){const E=this.flow();

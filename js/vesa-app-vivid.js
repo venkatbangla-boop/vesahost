@@ -1,7 +1,7 @@
 /**
  * Presentation adapter for the approved VESA app skin.
  * Each app opts in via this script's data attributes. The adapter decorates
- * existing controls, never wraps them, changes content, attaches click
+ * existing controls and disambiguates AQL practice labels. Never attaches click
  * handlers, writes storage or reads user records. Unknown options are ignored.
  */
 (function () {
@@ -68,6 +68,19 @@
 
     /** Reconcile just the two optional Home accents; non-Home screens retain the base skin. */
     refresh() {
+      // The two AQL examples inherit the same display alias in legacy bundles.
+      if (appId==='aql') {
+        const language=document.documentElement.lang.split('-')[0];
+        const labels=({ta:['ஆடை','நுகர்பொருள்'],bn:['পোশাক','ভোগ্যপণ্য'],
+          hi:['परिधान','उपभोक्ता वस्तु'],es:['Prendas','Bienes de consumo']})[language]||['Apparel','Consumer goods'];
+        for(const [i,key] of ['Apparel example','Consumer goods example'].entries()){
+          const target=this.root.querySelector('[data-aql-ui="'+key+'"]')?.closest('button');
+          if(!target)continue;
+          let tag=target.querySelector('[data-example-kind]');
+          if(!tag){tag=document.createElement('strong');tag.dataset.exampleKind='';target.prepend(tag);}
+          if(tag.textContent!==labels[i])tag.textContent=labels[i];
+        }
+      }
       this.title = this.apply(this.title, this.visible(this.config.vesaHomeTitle), 'vivid-home-title');
       this.primary = this.apply(this.primary, this.visible(this.config.vesaPrimary), 'vivid-primary');
     }

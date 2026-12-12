@@ -87,7 +87,7 @@ class PurchaseOrderDomainProof{
   assert.equal(JSON.stringify(p.revisions[0]),frozen,'Signed source snapshots never mutate with working header.');
   assert(E.compare(p,p.revisions[0]).some(x=>x.field==='header'));
   p.header.shipToDate='2026-11-12';
-  p.lines[0].quantity=38;p.header.declaredQty=58;p.header.declaredAmount='160.00';
+  p.lines[0].quantity=38;p.lines[0].sourceQuantity=38;p.header.declaredQty=58;p.header.declaredAmount='160.00';
   assert.equal(E.validate(p).controlReconciled,true);
   const granular=E.compare(p,p.revisions[0]);
   const lineChange=granular.find(x=>x.field==='size-line'&&x.size==='M');

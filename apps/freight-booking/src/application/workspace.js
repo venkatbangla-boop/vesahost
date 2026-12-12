@@ -96,7 +96,7 @@ class FreightWorkspace{
       '<article class="fb-quote" data-quote-id="'+e(q.id)+'" data-compare-state="'+e(state)+'"><h3>'+e(q.provider)+'</h3>'+
       '<p><strong>'+e(this.book.decimal(total,q.currency))+' '+e(q.currency)+'</strong> · '+t(state)+'</p>'+
       (g.lowest.includes(q.id)?'<p data-lowest="true">'+t('lowest')+'</p>':'')+
-      '<p>'+t('transitDays')+': '+e(q.transitDays)+' · '+t('validUntil')+': '+e(q.validUntil)+'</p>'+
+      '<p>'+t('transitDays')+': '+e(q.transitDays)+' · '+t('validUntil')+': '+e(q.validUntil+' '+(q.validityOffset||t('zoneMissing')))+'</p>'+
       '<p>'+t('cutoffLocal')+': '+e(q.cutoffLocal+' '+q.cutoffOffset)+'</p><p>'+t('chargeNotes')+': '+e(q.chargeNotes)+'</p>'+
       '<p>'+t('source')+': '+e(q.source)+'</p></article>').join('')+'</div></section>';
    }).join(''))+'</section>';
@@ -124,7 +124,7 @@ class FreightWorkspace{
    f=['provider','origin','destination'].map(k=>this.field(k)).join('')+
     this.select('mode','mode',b.modes.map(v=>[v,this.t(v)]))+this.field('equipment')+this.field('rateUnit')+this.field('scope')+
     this.select('currency','currency',b.currencies.map(v=>[v,v]))+this.field('source')+
-    this.field('quotedOn','date')+this.field('validUntil','date')+
+    this.field('quotedOn','date')+this.field('validUntil','date')+this.field('validityOffset','text',6,'validityOffset','',true,'placeholder="+06:00"')+
     this.field('transitDays','number',3,'transitDays','',true,'min="0" max="999" step="1"')+
     this.field('cutoffLocal','datetime-local')+this.field('cutoffOffset','text',6,'cutoffOffset')+
     '<fieldset class="wide"><legend>'+this.text('rates')+'</legend><p>'+this.text('amountsGuide')+'</p><div class="fb-grid">'+
