@@ -59,7 +59,7 @@ class TnaOfflineUpgradeProof {
    const tab=await context.newPage();
    const bytes=(page,url)=>page.evaluate(async url=>{
     try{
-     const response=await fetch(url,{cache:'no-store'});
+     const response=await fetch(url);
      return {status:response.status,body:await response.text()};
     }catch{return {status:0,body:''};}
    },url);
@@ -71,8 +71,14 @@ class TnaOfflineUpgradeProof {
    served=this.root;
    await tab.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update();});
    await this.version(tab,'20261212-compact');
+   const cached=await tab.evaluate(async candidate=>{
+    const cache=await caches.open('vesa-tna-20261212-compact');
+    return !!await cache.match(candidate);
+   },base+this.newScript);
+   assert.equal(cached,true,'Current worker has the candidate bootstrap on disk');
+   // Simulate unreachable origin without Chromium's request-level offline
+   // emulation, which can fail page fetches before the controller handles them.
    networkAvailable=false;
-   await context.setOffline(true);
    const current=await bytes(tab,this.newScript);
    assert.equal(current.status,200,'New controller serves current bundle offline');
    assert.equal(current.body,fs.readFileSync(path.join(this.root,'apps/tna/src/bootstrap.js'),'utf8'));
