@@ -257,6 +257,30 @@ test('thread orders aggregate equal colours but never round one combined spool t
   assert.throws(()=>decision.thread({...v,usable:0},[{seam:25,repeats:2,multiplier:5}]),/usable cone/);
 });
 
+test('six workflow tools expose valid partial results without inventing a downstream total',()=>{
+  const fabric=decision.fabric({quantity:1000,lossBasis:'loss'},[{grams:150,loss:'',stock:100},{grams:20,loss:0,stock:30}]);
+  assert.equal(fabric.netTotal,170);assert.equal(fabric.total,null);assert.equal(fabric.capacity,null);
+  assert.equal(fabric.parts[1].kg,20);
+  const sewing=decision.sewing({shift:480,breaks:'',smv:12,efficiency:'',operators:20,solve:'output'});
+  assert.deepEqual([sewing.output,sewing.breaksUnknown,sewing.efficiencyUnknown],[800,true,true]);
+  assert.equal(decision.sewing({shift:450,breaks:0,smv:12,efficiency:75,operators:20,solve:'output'}).output,562);
+  const pack={pieces:120,ratio:10};
+  assert.deepEqual([decision.cartons({length:60,width:'',height:30,unit:'cm'},[pack]).full,decision.cartons({},[pack]).cbm],[12,null]);
+  assert.throws(()=>decision.cartons({length:-3},[pack]),/outer length/);
+  assert.equal(decision.volume([{length:60,width:40,height:30,unit:'cm'}]).cbm,null);
+  assert.equal(decision.cartonLimit({length:60,width:40,height:30,unit:'cm'}).count,null);
+  const woven=decision.woven({epi:80,warp:30,warpUnit:'ne',weft:24,weftUnit:'ne',warpCrimp:'',weftCrimp:0,ppi:60,solve:'gsm'});
+  assert.deepEqual(woven.missingCrimp,['Warp']);
+  assert.ok(Math.abs(woven.gsm-(80*590.541247/30+60*590.541247/24)/25.4)<1e-8);
+  const dye=decision.dye({fabric:100,liquor:''},[{dose:1.2,basis:'owf',stock:''},{dose:2,basis:'gl',stock:200}]);
+  assert.deepEqual(dye.parts.map(x=>x.grams),[1200,null]);assert.equal(dye.diluent,null);
+  assert.throws(()=>decision.dye({fabric:100,liquor:8},[{dose:1.2,basis:'owf',stock:0}]),/stock g\/L/);
+  const seam={seam:50,repeats:2,multiplier:5};
+  const thread=decision.thread({pieces:1000,waste:'',cone:'',usable:''},[seam]);
+  assert.deepEqual([thread.metres,thread.cones,thread.wasteUnknown],[5000,null,true]);
+  assert.deepEqual(decision.thread({pieces:1000,waste:0,cone:5000,usable:100},[seam]).cones,1);
+});
+
 const {LoadMath,EQUIPMENT}=require('../container-planner.js');
 test('area × GSM can estimate a material starting at the cutting table',()=>{
   const r=decision.fabric({quantity:10000,lossBasis:'loss'},[{label:'Body',basis:'area',area:8000,gsm:180,loss:8,stock:1600}]);

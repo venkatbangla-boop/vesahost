@@ -418,6 +418,40 @@ class BrowserProof {
     await desk.locator('[data-decision="close"]').click();
   }
 
+  /** Try each workflow with only the known inputs and assert the missing totals are withheld. */
+  async optionalInputs(page) {
+    const desk=page.locator('#quickDesk');
+    const result=desk.locator('.decision-result');
+    const run=()=>desk.getByRole('button',{name:'Calculate',exact:true}).click();
+    const cases=[
+      ['fabric',['loss','stock'],/Net fabric before loss/,/Add loss or allowance/],
+      ['sewing',['breaks','efficiency'],/Reference output/,/assumes 100% efficiency/],
+      ['cartons',['qty'],/CBM of one carton/,/Enter carton quantities/],
+      ['woven',['warpCrimp','weftCrimp'],/Reference fabric weight/,/crimp omitted/],
+      ['dye',['liquor','stock'],/Dye dose by addition/,/1,200 g/],
+      ['thread',['waste','cone','usable'],/Thread before waste allowance/,/To count cones/]
+    ];
+    for(const [tool,fields,heading,note] of cases){
+      await page.locator('[data-workflow-id="'+tool+'"]').click();
+      await desk.locator('[data-decision="example"]').click();
+      for(const field of fields)for(const item of await desk.locator('[name="'+field+'"]').all())await item.fill('');
+      await run();
+      const value=await result.innerText();
+      assert.match(value,new RegExp(heading.source,"i"));assert.match(value,note);assert.doesNotMatch(value,/NaN|Infinity|undefined/);
+      assert.equal(await desk.locator('.decision-error').isVisible(),false);
+      if(tool==='cartons'){
+        await desk.locator('[data-decision-mode="assort"]').click();
+        await desk.locator('[data-decision="example"]').click();
+        await desk.locator('[name="width"]').fill('');
+        await run();
+        assert.match(await result.innerText(),/15 full cartons/);
+        assert.match(await result.innerText(),/Enter carton dimensions to calculate CBM/);
+        assert.equal(await desk.getByRole('button',{name:'Use this carton in Container Load'}).count(),0);
+      }
+      await desk.locator('[data-decision="close"]').click();
+    }
+  }
+
   /** Cover every formula in Chromium and targeted phone/localized states. */
   async prove() {
     const registry = [...textile,...apparel];
@@ -426,6 +460,7 @@ class BrowserProof {
       await this.directory(desktop.page, 'en');
       await this.quickDesk(desktop.page);
       await this.loading(desktop.page);
+      await this.optionalInputs(desktop.page);
       for (const definition of registry) await this.runExample(desktop.page, definition);
       await this.controls(desktop.page, registry);
       await this.privacy(desktop.page, desktop.activity, registry.find(row => row.id === 30));
@@ -438,7 +473,7 @@ class BrowserProof {
       const mobile = await this.context(width, locale);
       try {
         await this.directory(mobile.page, locale);
-        if (width === 320) { await this.quickDesk(mobile.page); await this.loading(mobile.page); }
+        if (width === 320) { await this.quickDesk(mobile.page); await this.loading(mobile.page); await this.optionalInputs(mobile.page); }
         await this.geometry(mobile.page, width);
         await this.runExample(mobile.page, registry.find(row => row.id === 49));
         await this.geometry(mobile.page, width);

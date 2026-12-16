@@ -15,7 +15,7 @@
       desc:'Book body, rib or collar separately. Enter stock for every material to see the maximum order you can cover.',
       note:'True loss divides by the remaining yield; extra allowance adds a buffer to net demand. Use the same fabric basis for stock and consumption.',
       fields:[F('quantity','Order quantity','pcs','whole'),O('lossBasis','Loss basis',[['loss','True loss'],['extra','Extra allowance']])],
-      rowName:'Material',rows:[F('label','Material','','text'),O('basis','Consumption input',[['weight','Measured g/pc'],['area','Cut area + GSM']]),F('grams','Net grams / piece','g'),F('area','Total cut area / pc','cm²'),F('gsm','Fabric weight','GSM'),F('loss','Loss / extra','%'),F('stock','Usable stock (optional)','kg')],
+      rowName:'Material',rows:[F('label','Material','','text'),O('basis','Consumption input',[['weight','Measured g/pc'],['area','Cut area + GSM']]),F('grams','Net grams / piece','g'),F('area','Total cut area / pc','cm²'),F('gsm','Fabric weight','GSM'),F('loss','Loss / extra','%'),F('stock','Usable stock','kg')],
       example:{quantity:10000,lossBasis:'loss'},samples:[{label:'Body',grams:144,loss:8,stock:1600},{label:'Rib',grams:20,loss:5,stock:200}],
       flow:['Net consumption','Loss-adjusted booking','Stock constraint']
     },
@@ -24,7 +24,7 @@
       desc:'Combine shift time, breaks, garment SMV and achievable line efficiency. Solve either direction.',
       note:'Planning estimate for one style and equal net time per operator. It does not guarantee bottleneck feasibility.',
       modes:[['output','Pieces per shift'],['staff','Operators for target']],
-      fields:[F('shift','Shift time','min','whole'),F('breaks','Breaks / unavailable','min','whole'),F('smv','Garment SMV','min/pc'),F('efficiency','Planned efficiency','%')],
+      fields:[F('shift','Shift time','min','whole'),F('breaks','Break or downtime','min','whole'),F('smv','Garment SMV','min/pc'),F('efficiency','Line efficiency','%')],
       extra:{output:[F('operators','Operators','','whole')],staff:[F('target','Target output','pcs','whole')]},
       example:{shift:480,breaks:30,smv:12,efficiency:75,operators:20,target:600},
       flow:['Net shift minutes','Earned standard minutes','Pieces or staffing']
@@ -63,13 +63,19 @@
       label:'Thread & cones',icon:'∿',tag:'TRIMS',color:'#bddd97',why:'How many cones are needed for each colour?',
       desc:'Combine seam length, repeats and verified stitch factors. Round cones per colour after grouping seams.',
       note:'Use a measured or approved thread factor for each stitch and seam. Different colour/thread specs must be named separately.',
-      fields:[F('pieces','Order quantity','pcs','whole'),F('waste','Extra thread allowance','%'),F('cone','Nominal cone length','m'),F('usable','Usable cone length','%')],
+      fields:[F('pieces','Order quantity','pcs','whole'),F('waste','Extra for waste','%'),F('cone','Nominal cone length','m'),F('usable','Usable share of cone','%')],
       rowName:'Seam',rows:[F('label','Colour / thread spec','','text'),F('seam','Length per seam','cm'),F('repeats','Repeats / garment','','whole'),F('multiplier','Thread factor','×')],
       example:{pieces:10000,waste:8,cone:5000,usable:95},samples:[{label:'Navy',seam:55,repeats:2,multiplier:5},{label:'Navy',seam:45,repeats:1,multiplier:7},{label:'White',seam:25,repeats:2,multiplier:5}],
       flow:['Seam consumption','Reserve by colour','Whole-cone order']
     }
   });
   const icons={fabric:'M5 9c5-4 9 4 14 0m-14 5c5-4 9 4 14 0m-14 5c5-4 9 4 14 0',sewing:'M4 8h15m-3-3 3 3-3 3M20 16H5m3-3-3 3 3 3',cartons:'m4 8 8-4 8 4v9l-8 4-8-4zm0 0 8 4 8-4m-8 4v9',woven:'M5 4v16m5-16v16m5-16v16m5-16v16M4 5h17M4 10h17M4 15h17M4 20h17',dye:'M12 3c2 5 6 8 6 12a6 6 0 0 1-12 0c0-4 4-7 6-12zM9 16a3 3 0 0 0 3 3',thread:'M4 14c2-9 5-9 8 0s6 9 8 0'};
+
+  // These entries affect a later result only. Core numeric inputs stay required.
+  const OPTIONAL=Object.freeze({
+    fabric:['loss','stock'],sewing:['breaks','efficiency'],woven:['warpCrimp','weftCrimp'],
+    dye:['liquor','stock'],thread:['waste','cone','usable']
+  });
 
   class DecisionDesk {
     #host;
@@ -108,11 +114,13 @@
     /** Only authored schema descriptors are used to render HTML; operator text is output via textContent. */
     #field(f){
       const {key,label,unit,type,options}=f;
+      const optional=OPTIONAL[this.#key]?.includes(key)||(this.#key==='cartons'&&
+        (this.#mode==='assort'&&['length','width','height'].includes(key)||key==='qty'||key==='budget'));
       let control;
       if(type==='select') control=`<select name="${key}">${options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
       else if(type==='text') control=`<input name="${key}" type="text" maxlength="55" spellcheck="false">`;
-      else control=`<input name="${key}" type="number" min="0" step="${type==='whole'?'1':'any'}" inputmode="${type==='whole'?'numeric':'decimal'}" ${key==='stock'&&this.#key==='fabric'?'':'required'}>`;
-      return `<label><span>${label}</span><span class="decision-field${unit?' has-unit':''}">${control}${unit?`<span aria-hidden="true">${unit}</span>`:''}</span></label>`;
+      else control=`<input name="${key}" type="number" min="0" step="${type==='whole'?'1':'any'}" inputmode="${type==='whole'?'numeric':'decimal'}" ${optional?'':'required'}>`;
+      return `<label><span>${label}${optional?' (optional)':''}</span><span class="decision-field${unit?' has-unit':''}">${control}${unit?`<span aria-hidden="true">${unit}</span>`:''}</span></label>`;
     }
 
     #render(){
@@ -124,7 +132,7 @@
       this.#dialog.querySelector('#quickDialogTitle').textContent=tool.label;
       const carton=this.#key==='cartons';
       const title=volume?'Carton CBM':carton&&this.#mode==='limit'?'Carton limit':carton?'Size assortment':tool.why;
-      const description=volume?'Enter the outside dimensions and carton quantity.':carton&&this.#mode==='limit'?'Find how many cartons fit a volume allowance.':tool.desc;
+      const description=volume?'Enter outside dimensions for one carton. Add quantity to get shipment volume.':carton&&this.#mode==='limit'?'Find how many cartons fit a volume allowance.':tool.desc;
       this.#host.querySelector('.decision-room').innerHTML=`<form class="decision-form" autocomplete="off" novalidate>
         <div class="decision-title${carton?' decision-title--carton':''}"><div><p>${tool.tag}</p><h3>${title}</h3><span>${description}</span></div>${carton?this.#cartonDiagram():''}</div>
         ${carton?'':`<ol class="decision-flow">${tool.flow.map((step,i)=>`<li><b>${i+1}</b> ${step}</li>`).join('')}</ol>`}
@@ -246,45 +254,58 @@
       const e=this.#engine,n=x=>this.#n(x),vol=x=>this.#cbm(x);
       if(this.#key==='fabric'){
         const r=e.fabric(v,rows);
-        return {label:r.capacity===null?'Total gross booking':'Maximum order from stock',value:r.capacity===null?this.#kg(r.total):n(r.capacity)+' pcs',
-          note:r.limit.length?`Limited by ${r.limit.join(', ')}. Total booking: ${this.#kg(r.total)}.`:'Enter stock for every material to calculate the limiting quantity.',
-          headings:['Material / net use','Gross booking','Stock ceiling'],rows:r.parts.map(p=>[p.name+' · '+n(p.netGrams)+' g/pc',this.#kg(p.kg),p.ceiling===null?'Not entered':n(p.ceiling)+' pcs'])};
+        return {label:r.total===null?'Net fabric before loss':r.capacity===null?'Total gross booking':'Maximum order from stock',
+          value:r.total===null?this.#kg(r.netTotal):r.capacity===null?this.#kg(r.total):n(r.capacity)+' pcs',
+          note:r.total===null?'Add loss or allowance for each material to get gross booking. Stock capacity also needs all stock values.':
+            r.limit.length?'Limited by '+r.limit.join(', ')+'. Total booking: '+this.#kg(r.total)+'.':'Enter stock for every material to calculate the limiting quantity.',
+          headings:['Material / net use','Gross booking','Stock ceiling'],rows:r.parts.map(p=>[p.name+' · '+n(p.netGrams)+' g/pc',p.kg===null?'Needs loss %':this.#kg(p.kg),p.ceiling===null?'Not calculated':n(p.ceiling)+' pcs'])};
       }
       if(this.#key==='sewing'){
-        const r=e.sewing(v);
-        return {label:r.reverse?'Minimum staffing':'Output per shift',value:r.reverse?n(r.operators)+' operators':n(r.output)+' pcs',
-          note:r.reverse?`Planned output at that staffing: ${n(r.output)} pcs.`:'Rounded down to whole garments.',
-          headings:['Planning step','Result'],rows:[['Net shift',n(r.net)+' min'],['Effective standard minutes',n(r.earned)+' min'],['Operators',n(r.operators)]]};
+        const r=e.sewing(v),reference=r.breaksUnknown||r.efficiencyUnknown;
+        const assumptions=[r.breaksUnknown?'uses entered shift without deducting breaks':'',r.efficiencyUnknown?'assumes 100% efficiency':''].filter(Boolean).join('; ');
+        return {label:reference?(r.reverse?'Reference staffing':'Reference output'):r.reverse?'Minimum staffing':'Output per shift',value:r.reverse?n(r.operators)+' operators':n(r.output)+' pcs',
+          note:reference?'Reference only: '+assumptions+'. Not a line commitment.':r.reverse?'Planned output at that staffing: '+n(r.output)+' pcs.':'Rounded down to whole garments.',
+          headings:['Planning step','Result'],rows:[['Minutes used',n(r.net)+' min'],['Effective standard minutes',n(r.earned)+' min'],['Operators',n(r.operators)]]};
       }
       if(this.#key==='cartons'&&this.#mode==='limit'){
         const r=e.cartonLimit(v);
-        return {label:'Max cartons by volume',value:n(r.count)+' cartons',note:'Volume only. Does not check orientation, clearance, weight or physical fit.',
-          headings:['Packing metric','Result'],rows:[['One carton',vol(r.each)],['Available volume',vol(r.budget)],['Planned volume',vol(r.count*r.each)]]};
+        return {label:r.count===null?'CBM of one carton':'Max cartons by volume',value:r.count===null?vol(r.each):n(r.count)+' cartons',
+          note:r.count===null?'Enter available CBM to calculate how many cartons fit by volume.':'Volume only. Does not check orientation, clearance, weight or physical fit.',
+          headings:['Packing metric','Result'],rows:[['One carton',vol(r.each)],['Available volume',r.budget===null?'Not entered':vol(r.budget)],['Planned volume',r.count===null?'Not calculated':vol(r.count*r.each)]]};
       }
       if(this.#key==='cartons'&&this.#mode==='volume'){
         const r=e.volume(rows);
-        return {label:'Shipment volume',value:vol(r.cbm),note:n(r.cartons)+' cartons. Volume only.',
-          headings:['Carton type','Size CBM','Row total'],rows:r.parts.map(p=>[p.name,vol(p.each),vol(p.each*p.qty)])};
+        return {label:r.cbm===null?(r.parts.length===1?'CBM of one carton':'CBM by carton size'):'Shipment volume',
+          value:r.cbm===null?(r.parts.length===1?vol(r.parts[0].each):'Shipment total pending'):vol(r.cbm),
+          note:r.cbm===null?'Enter carton quantities for shipment volume.':n(r.cartons)+' cartons. Volume only.',
+          headings:['Carton type','Size CBM','Row total'],rows:r.parts.map(p=>[p.name,vol(p.each),p.qty===null?'Needs carton quantity':vol(p.each*p.qty)])};
       }
       if(this.#key==='cartons'){
         const r=e.cartons(v,rows);
-        return {label:'Estimated shipment volume',value:vol(r.cbm),note:`${r.full} full assortment cartons + ${r.partial} loose cartons for ${r.loose} residual pieces. Loose mixing requires approval.`,
+        return {label:r.cbm===null?'Full assortment cartons':'Estimated shipment volume',value:r.cbm===null?n(r.full)+' full cartons':vol(r.cbm),
+          note:n(r.full)+' full assortment cartons + '+n(r.partial)+' loose cartons for '+n(r.loose)+' residual pieces. Loose mixing requires approval.'+(r.cbm===null?' Enter carton dimensions to calculate CBM.':''),
           headings:['Size','Full-carton allocation','Loose pieces'],rows:r.leftovers.map(p=>[p.name,n(p.pieces-p.left),n(p.left)])};
       }
       if(this.#key==='woven'){
         const r=e.woven(v);
-        return {label:r.reverse?'Minimum whole PPI':'Projected fabric weight',value:r.reverse?n(r.ppi)+' PPI':n(r.gsm)+' GSM',
-          note:r.reverse?`Exact target: ${this.#n(r.exact,3)} PPI. Rounded construction: ${n(r.gsm)} GSM.`:`Warp share: ${n(100*r.warp/r.gsm)}%.`,
+        return {label:r.missingCrimp.length?(r.reverse?'Reference PPI':'Reference fabric weight'):r.reverse?'Minimum whole PPI':'Projected fabric weight',value:r.reverse?n(r.ppi)+' PPI':n(r.gsm)+' GSM',
+          note:r.missingCrimp.length?'Reference only: '+r.missingCrimp.join(' and ')+' crimp omitted (0% used). Confirm actual crimp before booking.':
+            r.reverse?'Exact target: '+this.#n(r.exact,3)+' PPI. Rounded construction: '+n(r.gsm)+' GSM.':'Warp share: '+n(100*r.warp/r.gsm)+'%.',
           split:r.warp/r.gsm,headings:['Contribution','GSM'],rows:[['Warp',n(r.warp)],['Weft',n(r.weft)]]};
       }
       if(this.#key==='dye'){
         const r=e.dye(v,rows);
-        return {label:'Make-up liquid',value:n(r.diluent)+' L',note:`${n(r.bath)} L working bath minus ${n(r.stock)} L combined stock.`,
-          split:r.stock/r.bath,headings:['Addition','Dose mass','Stock liquid'],rows:r.parts.map(p=>[p.name,n(p.grams)+' g',n(p.litres)+' L'])};
+        return {label:r.diluent===null?(r.bath===null?'Dye dose by addition':'Working bath volume'):'Make-up liquid',
+          value:r.diluent===null?(r.bath===null?'See dose masses below':n(r.bath)+' L'):n(r.diluent)+' L',
+          note:r.diluent===null?'Make-up liquid needs the bath volume and all stock strengths. Doses in g/L need the liquor ratio.':n(r.bath)+' L working bath minus '+n(r.stock)+' L combined stock.',
+          split:r.diluent===null?null:r.stock/r.bath,headings:['Addition','Dose mass','Stock liquid'],rows:r.parts.map(p=>[p.name,p.grams===null?'Needs liquor ratio':n(p.grams)+' g',p.litres===null?'Not calculated':n(p.litres)+' L'])};
       }
       const r=e.thread(v,rows);
-      return {label:'Whole cones to book',value:n(r.cones)+' cones',note:`${n(r.metres)} m total with allowance; ${n(r.cone)} usable metres per cone.`,
-        headings:['Colour/spec','Thread length','Whole cones'],rows:r.parts.map(p=>[p.name,n(p.metres)+' m',n(p.cones)])};
+      return {label:r.cones===null?(r.wasteUnknown?'Thread before waste allowance':'Thread length with allowance'):'Whole cones to book',
+        value:r.cones===null?n(r.metres)+' m':n(r.cones)+' cones',
+        note:r.cones===null?'To count cones, enter cone length, usable share and waste allowance (0 if none).':
+          n(r.metres)+' m total with allowance; '+n(r.cone)+' usable metres per cone.',
+        headings:['Colour/spec','Thread length','Whole cones'],rows:r.parts.map(p=>[p.name,n(p.metres)+' m',p.cones===null?'Not calculated':n(p.cones)])};
     }
 
     /** Reject bad fields before computation; render only validated values via textContent. */
@@ -311,7 +332,9 @@
         const body=table.createTBody();
         for(const values of result.rows){const row=body.insertRow();for(const v of values)row.append(this.#el('td',v));}
         aside.append(table);
-        if(this.#key==='cartons'&&(this.#mode==='assort'||(this.#mode==='volume'&&rows.length===1))){
+        const dimensions=this.#mode==='assort'?v:rows[0];
+        if(this.#key==='cartons'&&(this.#mode==='assort'||(this.#mode==='volume'&&rows.length===1))&&
+           ['length','width','height'].every(key=>Number(dimensions?.[key])>0)){
           const input=this.#mode==='assort'?v:rows[0];
           const toCm=value=>100*global.VesaCartonMath.metres(Number(value),input.unit);
           const detail={l:toCm(input.length),w:toCm(input.width),h:toCm(input.height),
