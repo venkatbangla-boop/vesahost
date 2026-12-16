@@ -9,9 +9,8 @@
 'use strict';
 /** Approved local 3D art. Only these trusted catalogue IDs can form asset paths. */
 const ICONS=new Set(['aql', 'ppm', 'tna', 'costing', 'packing-container', 'order-commission', 'tech-pack-spec', 'purchase-order', 'lc-payment', 'sampling-approval', 'fabric-trims', 'shipment-documentation', 'production-tracker', 'factory-vendor', 'label-artwork-approval', 'buyer-crm', 'fabric-supplier-comparison', 'claims-disputes', 'product-development', 'factory-capacity', 'freight-booking', 'chess-360']);
-// The calculator reuses an existing approved asset; catalogue IDs still
-// cannot flow to arbitrary asset names or routes.
-const ICON_ALIASES=new Map([['textile-apparel-calculator','costing']]);
+/** Only registered IDs with distinct vector artwork opt out of the WebP set. */
+const VECTOR_ICONS=new Set(['textile-apparel-calculator']);
 const ORDER=['en','bn','hi','ta','es'];
 /**
  * Exact work phrases select a registered app independently of UI language. Only
@@ -115,7 +114,7 @@ const COPY=Object.freeze({
 });
 /** Task labels for catalogue discovery only, in ORDER. Registered app names and routes are not changed. */
 const TASKS=Object.freeze({
- 'textile-apparel-calculator':['Calculate textile and apparel formulas','টেক্সটাইল ও পোশাকের সূত্র হিসাব করুন','कपड़ा और परिधान फ़ॉर्मूले की गणना करें','துணி மற்றும் ஆடை ஃபார்முலாக்களைக் கணக்கிட','Calcular fórmulas de textiles y confección'],
+ 'textile-apparel-calculator':['Yarn, fabric & garment calculations','সুতা, কাপড় ও পোশাকের হিসাব','धागे, कपड़े और परिधान की गणना','நூல், துணி, ஆடை கணக்குகள்','Cálculos de hilo, tela y confección'],
  aql:['Inspect garments','পোশাক পরিদর্শন করুন','गारमेंट की जाँच करें','கார்மெண்ட் தரத்தைச் சோதிக்க','Inspeccionar prendas'],
  ppm:['Check production readiness','উৎপাদনের প্রস্তুতি দেখুন','उत्पादन की तैयारी जाँचें','உற்பத்திக்கான தயார் நிலையைப் பார்க்க','Revisar preparación de producción'],
  tna:['Plan order dates','অর্ডারের তারিখ ঠিক করুন','ऑर्डर की तारीखें तय करें','ஆர்டர் தேதிகளைத் திட்டமிட','Planificar fechas de pedido'],
@@ -179,7 +178,7 @@ class VesaAppCentreExplorer {
   Object.assign(this,options);
   const seen=new Set();
   this.apps=(global.VesaAppCatalogue?.enabled?.()||[]).filter(app=>{
-   if(!(ICONS.has(app.id)||ICON_ALIASES.has(app.id))||app.id==='order-commission'||app.route!=='/apps/'+app.id+'/'||seen.has(app.id))return false;
+   if(!(ICONS.has(app.id)||VECTOR_ICONS.has(app.id))||app.id==='order-commission'||app.route!=='/apps/'+app.id+'/'||seen.has(app.id))return false;
    seen.add(app.id);return true;
   });
   this.active='all';this.term='';this.renderedLocale=null;
@@ -209,9 +208,9 @@ class VesaAppCentreExplorer {
   * without matching artwork keeps its name and reserved cue slot.
   */
  static iconFor(id){
-  const asset=ICON_ALIASES.get(id)||id;
-  if(!ICONS.has(asset))return '<span class="app-tile-icon" aria-hidden="true"></span>';
-  return '<img class="app-tile-icon" src="/assets/app-icons-3d/'+asset+'.webp" alt="" aria-hidden="true" width="144" height="144" decoding="async">';
+  const vector=VECTOR_ICONS.has(id);
+  if(!vector&&!ICONS.has(id))return '<span class="app-tile-icon" aria-hidden="true"></span>';
+  return '<img class="app-tile-icon" src="/assets/app-icons-3d/'+id+(vector?'.svg':'.webp')+'" alt="" aria-hidden="true" width="144" height="144" decoding="async">';
  }
  static groupOf(id){
   return GROUPS.find(item=>item.members.includes(id))?.id||'other';
@@ -304,9 +303,8 @@ class VesaAppCentreExplorer {
    return terms.every(term=>text.includes(term));
   });
   this.renderFilters(code,copy);
-  const priority=['tna','ppm','aql','purchase-order','costing','production-tracker','packing-container','shipment-documentation'];
-  const order=id=>priority.includes(id)?priority.indexOf(id):priority.length;
-  const tiles=matched.slice().sort((a,b)=>order(a.id)-order(b.id)).map(app=>{
+  // Preserve registry order through filtering; do not maintain a second priority list.
+  const tiles=matched.map(app=>{
    const id=escape(app.id);
    const route=app.route;
    const task=fragment==='po-packing-check'&&app.id===routeId?PACKING_CHECK_TASK[code]:this.task(app,code);

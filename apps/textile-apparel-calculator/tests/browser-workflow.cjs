@@ -25,6 +25,8 @@ const APP_NAMES = Object.freeze([
   'fabric-supplier-comparison', 'claims-disputes', 'product-development',
   'factory-capacity', 'freight-booking', 'chess-360'
 ]);
+const EXPECTED_DIRECTORY = Object.freeze('textile-apparel-calculator costing purchase-order tna tech-pack-spec sampling-approval fabric-trims ppm production-tracker aql packing-container shipment-documentation freight-booking label-artwork-approval factory-capacity lc-payment fabric-supplier-comparison factory-vendor product-development buyer-crm claims-disputes chess-360'.split(' '));
+const NAMES = Object.freeze({en:'Calculator',bn:'ক্যালকুলেটর',hi:'कैलकुलेटर',ta:'கணிப்பான்',es:'Calculadora'});
 const MIME = Object.freeze({
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
   '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon',
@@ -112,16 +114,24 @@ class BrowserProof {
     await link.waitFor();
     const routes = (await page.locator('#appCatalogue a[href^="/apps/"]').evaluateAll(
       nodes => nodes.map(node => node.getAttribute('href'))
-    )).sort();
-    assert.deepEqual(routes, [...APP_NAMES.map(app => `/apps/${app}/`), ROUTE].sort());
+    ));
+    assert.deepEqual(routes, EXPECTED_DIRECTORY.map(app => `/apps/${app}/`));
+    assert.deepEqual(routes.slice().sort(), [...APP_NAMES.map(app => `/apps/${app}/`), ROUTE].sort());
+    assert.equal(await tile.locator('h3').textContent(), NAMES[locale]);
+    const icon = tile.locator('img');
+    assert.equal(await icon.getAttribute('src'), '/assets/app-icons-3d/textile-apparel-calculator.svg');
+    assert.ok(await icon.evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }));
     assert.equal(await page.locator('html').getAttribute('lang'), locale);
     assert.equal(await page.locator('.vesa-workspace').count(), 1, 'single shared directory shell');
+    await page.locator('[data-app-group="product"]').click();
+    assert.equal(await page.locator('#appCatalogue .app-tile').first().getAttribute('data-app-id'), SLUG);
     const search = page.locator('#appSearch');
     await search.fill(SLUG);
     assert.equal(await page.locator('#appCatalogue a[href^="/apps/"]').count(), 1);
     if (await tile.count()) await tile.first().waitFor();
     await link.click();
     await page.locator('#formulaSearch').waitFor();
+    assert.equal(await page.locator('#calculatorTitle').textContent(), NAMES[locale]);
     assert.equal(new URL(page.url()).pathname, ROUTE);
     assert.equal(await page.locator('.vesa-workspace').count(), 1, 'single calculator shell');
   }

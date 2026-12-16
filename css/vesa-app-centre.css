@@ -63,3 +63,8 @@ body.app-centre-page {margin:0;background:var(--vesa-bg,#f6f8fc);color:var(--ves
   .app-filters {gap:5px}
   .app-filter {padding-inline:8px}
 }
+
+/* Keep Calculator an equal-size tile while giving its artwork a distinct cue. */
+.app-tile[data-app-id="textile-apparel-calculator"] .app-tile-art {
+  background: color-mix(in srgb,var(--vesa-surface,#fff) 76%,#53b7a5);
+}

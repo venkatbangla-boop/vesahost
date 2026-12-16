@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <!-- Local decorative calculator tile; the surrounding app link owns its accessible name. -->
+  <defs>
+    <linearGradient id="case" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#227b78"/><stop offset="1" stop-color="#103542"/></linearGradient>
+    <linearGradient id="readout" x2="0" y2="1"><stop stop-color="#defbea"/><stop offset="1" stop-color="#75ddba"/></linearGradient>
+  </defs>
+  <ellipse cx="74" cy="127" rx="43" ry="7" fill="#153c43" opacity=".18"/>
+  <path d="M95 13l14 9q8 5 8 15v73q0 11-10 14l-12 3z" fill="#0c303b"/>
+  <rect x="29" y="12" width="77" height="115" rx="14" fill="url(#case)" stroke="#13474c" stroke-width="2"/>
+  <path d="M35 27q0-9 9-9h48" fill="none" stroke="#9ee8d4" opacity=".46" stroke-width="2"/>
+  <rect x="39" y="25" width="57" height="31" rx="6" fill="#123e49"/>
+  <rect x="42" y="28" width="51" height="24" rx="4" fill="url(#readout)"/>
+  <path d="M71 36h14m-14 8h14" stroke="#126658" stroke-width="3" stroke-linecap="round"/>
+  <path d="M48 34h15" stroke="#fff" opacity=".55" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#dcefe7">
+    <rect x="41" y="65" width="14" height="12" rx="3"/><rect x="61" y="65" width="14" height="12" rx="3"/>
+    <rect x="41" y="83" width="14" height="12" rx="3"/><rect x="61" y="83" width="14" height="12" rx="3"/>
+    <rect x="41" y="101" width="14" height="12" rx="3"/><rect x="61" y="101" width="14" height="12" rx="3"/>
+  </g>
+  <rect x="81" y="65" width="14" height="12" rx="3" fill="#f8d58b"/>
+  <rect x="81" y="83" width="14" height="30" rx="3" fill="#ffbf69"/>
+  <path d="M85 98h6m-3-3v6" stroke="#593811" stroke-linecap="round" stroke-width="1.5"/>
+</svg>
