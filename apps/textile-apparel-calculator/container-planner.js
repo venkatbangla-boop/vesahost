@@ -120,7 +120,8 @@ class Planner {
   #mode='garment';
   #garment='jacket';
   #example=false;
-  #equipment='hc';
+  #equipment=null;
+  #unitOverrides=new Map();
   #host;
   #form;
   #out;
@@ -128,7 +129,7 @@ class Planner {
   constructor(host){this.#host=host;this.#form=host.querySelector('#calc');this.#out=host.querySelector('#out');}
   #jacketPackB={l:60,w:40,h:39,gross:14,pcs:12,stack:6};
   #foldFixtures={jacket:[36,28,5,12],tee:[29,23,1.2,48],polo:[31,24,2,36],dress:[36,27,3.5,24],kids:[24,18,1.5,48]};
-  #default={...EQUIPMENT.hc,cl:10,cw:5,ch:5,extra:100,road:''};
+  #shipmentDefaults={cl:10,cw:5,ch:5,extra:100,road:'',cbm:''};
   #field(k,label,opt=false){return `<label>${label}<input name="${k}" type="number" min="0" step="any" inputmode="decimal" ${opt?'':'required'}></label>`;}
   #n(n,p=0){return new Intl.NumberFormat('en',{maximumFractionDigits:p}).format(n);}
   #values(panel){return Object.fromEntries([...panel.querySelectorAll('input')].map(e=>[e.name,e.value]));}
@@ -156,7 +157,7 @@ class Planner {
         const boxes=[...this.#host.querySelectorAll('.box')].map(el=>this.#values(el));
         this.#mode=button.dataset.mode;this.#render(boxes);
       }
-      if(button.dataset.eq){this.#setEquipment(button.dataset.eq);this.#empty();}
+      if(button.dataset.eq&&this.#setEquipment(button.dataset.eq))this.#empty();
       if(button.id==='sample')this.#sample();
       if(button.id==='plannerBack'){
         this.#host.close();
@@ -185,11 +186,26 @@ class Planner {
     this.#form.addEventListener('submit',e=>{e.preventDefault();this.#calc();this.#showResult();});
     if(root.location.hash==='#containerPlanner')this.#host.dispatchEvent(new CustomEvent('vesa-open-load-planner'));
   }
+  /**
+   * Switch the measured unit used by this dialog. Same-type taps are no-ops.
+   * Keep shipment caps, clearances and dunnage; measured geometry and rated
+   * payload belong to the chosen preset and stay in memory only for this page.
+   * Returns whether the selection changed, so only stale results are cleared.
+   */
   #setEquipment(k){
+    if(!Object.hasOwn(EQUIPMENT,k)||this.#equipment===k)return false;
+    const fields=this.#host.querySelector('#equipFields'),previous=this.#equipment;
+    if(previous){
+      const v=this.#values(fields);
+      this.#unitOverrides.set(previous,Object.fromEntries(['l','w','h','dw','dh','p'].map(key=>[key,v[key]])));
+    }
+    const preset=EQUIPMENT[k],edited=this.#unitOverrides.get(k);
+    this.#fill(fields,{...(!previous?this.#shipmentDefaults:{}),...preset,...edited});
     this.#equipment=k;
-    this.#fill(this.#host.querySelector('#equipFields'),{...this.#default,...EQUIPMENT[k],cbm:''});
-    for(const b of this.#host.querySelectorAll('[data-eq]'))b.setAttribute('aria-pressed',String(b.dataset.eq===k));
-    this.#host.querySelector('#eq-note').textContent=EQUIPMENT[k].name+' · '+this.#n(EQUIPMENT[k].l*EQUIPMENT[k].w*EQUIPMENT[k].h/1e6,1)+' CBM inside (carrier example, not loadable CBM).';
+    for(const button of this.#host.querySelectorAll('[data-eq]'))button.setAttribute('aria-pressed',String(button.dataset.eq===k));
+    const source=edited?'previous unit entries restored':this.#n(preset.l*preset.w*preset.h/1e6,1)+' CBM inside (carrier example, not loadable CBM)';
+    this.#host.querySelector('#eq-note').textContent=preset.name+' · '+source+'.'+(previous?' Shipment limits kept; recheck actual unit and clearances.':'');
+    return true;
   }
   /** Choose garment guidance. Clear loaded fixtures on category changes;
    * preserve factory measurements when no example is in use. */
