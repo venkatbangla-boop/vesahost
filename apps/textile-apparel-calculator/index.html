@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Public personal demo of 80 textile and apparel calculations. Values stay in this page and are not saved or uploaded.">
+  <meta name="theme-color" content="#f8f4ed">
+  <title>Textile &amp; Apparel Calculator | VESA</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
+  <link rel="stylesheet" href="./styles.css?v=1">
+  <script src="/js/preferences.js?v=textile-apparel-calculator-v1"></script>
+  <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
+  <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
+  <script src="./formula-engine.js?v=1" defer></script>
+  <script src="./textile-formulas.js?v=1" defer></script>
+  <script src="./apparel-formulas.js?v=1" defer></script>
+  <script src="./calculator-ui.js?v=1" defer></script>
+</head>
+<body class="formula-page">
+  <main id="formulaMain" tabindex="-1" class="formula-main">
+    <section class="formula-intro" aria-labelledby="calculatorTitle">
+      <p class="formula-kicker" data-copy="kicker">VESA ENGINEERING TOOLS</p>
+      <h1 id="calculatorTitle" data-copy="title">Textile &amp; Apparel Calculator</h1>
+      <p data-copy="intro">From yarn preparation to factory performance. Choose a calculation, enter your values and see the result and its working basis.</p>
+      <p class="formula-intro__notice" data-copy="privacy">Public personal demo. Values are not saved or uploaded. Use non-confidential inputs.</p>
+    </section>
+    <p id="formulaLoad" class="formula-load" role="status" data-copy="loading">Opening the catalogue…</p>
+    <noscript><p>Turn on JavaScript to use the calculator. No external service is required.</p></noscript>
+    <div id="formulaWorkspace" class="formula-workspace" hidden>
+      <section class="formula-card formula-directory" aria-labelledby="formulaCatalogueTitle">
+        <h2 id="formulaCatalogueTitle" data-copy="catalogue">Formula catalogue</h2>
+        <div class="formula-filter">
+          <label for="formulaSearch" data-copy="search">Find a formula</label>
+          <input id="formulaSearch" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Search title, topic or number…" data-placeholder="placeholder">
+          <label for="formulaGroup" data-copy="category">Process</label>
+          <select id="formulaGroup"></select>
+        </div>
+        <div class="formula-modes" role="group" aria-label="Calculation mode" data-aria="mode">
+          <button type="button" data-formula-mode="all" aria-pressed="true" data-copy="all">All</button>
+          <button type="button" data-formula-mode="quick" aria-pressed="false" data-copy="quick">Quick</button>
+          <button type="button" data-formula-mode="advanced" aria-pressed="false" data-copy="advanced">Advanced</button>
+        </div>
+        <p id="formulaCount" class="formula-count" role="status" aria-live="polite"></p>
+        <ul id="formulaList" class="formula-list" aria-label="Available calculations" data-aria="available"></ul>
+        <div id="formulaPageActions" class="formula-page-actions" hidden>
+          <button id="formulaPrevious" type="button" data-copy="previous">Previous</button>
+          <span id="formulaPageNumber"></span>
+          <button id="formulaNext" type="button" data-copy="next">Next</button>
+        </div>
+      </section>
+      <section id="formulaDetails" class="formula-card formula-details" aria-labelledby="formulaTitle">
+        <p id="formulaMeta" class="formula-kicker"></p>
+        <h2 id="formulaTitle" tabindex="-1" lang="en"></h2>
+        <p id="formulaDescription" class="formula-description" lang="en"></p>
+        <form id="formulaForm" autocomplete="off" method="dialog" novalidate>
+          <div id="formulaInputs" class="formula-inputs" lang="en"></div>
+          <div class="formula-actions">
+            <button id="formulaCalculate" type="submit" data-copy="calculate">Calculate</button>
+            <button id="formulaExample" type="button" data-copy="example">Fill example</button>
+            <button id="formulaReset" type="button" data-copy="reset">Clear values</button>
+          </div>
+          <p id="formulaError" class="formula-error" role="alert" hidden></p>
+          <p id="formulaNotice" role="status" aria-live="polite"></p>
+        </form>
+        <div id="formulaResults" class="formula-results" role="status" aria-live="polite" aria-atomic="true" hidden>
+          <h3 data-copy="result">Result</h3>
+          <dl id="formulaResultValues"></dl>
+        </div>
+        <aside class="formula-method" aria-labelledby="formulaMethodTitle">
+          <h3 id="formulaMethodTitle" data-copy="method">Formula and assumptions</h3>
+          <p id="formulaExpression" lang="en"></p>
+          <p id="formulaAssumptions" lang="en" hidden></p>
+          <a id="formulaSource" target="_blank" rel="noopener noreferrer" data-copy="source" hidden>Open reference (new tab)</a>
+        </aside>
+      </section>
+    </div>
+    <details id="formulaGuide" class="formula-card formula-guide">
+      <summary id="formulaHelpSummary" data-copy="help">How to use this calculator</summary>
+      <p data-copy="helpText">Search by formula name or use its process group. Select Quick for fewer inputs, or Advanced for methods that need extra settings. Fill example loads sample values without calculating.</p>
+      <p data-copy="english">Technical formula names, field labels, units and method notes are provided in English.</p>
+      <p data-copy="limits">Calculations support planning and checks. Follow the current test method, buyer specification and approved data before production or approval.</p>
+    </details>
+    <footer class="formula-footer">
+      <p data-copy="footer">Personal demo · Powered by EGENVA</p>
+    </footer>
+  </main>
+</body>
+</html>

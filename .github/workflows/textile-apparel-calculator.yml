@@ -1,0 +1,53 @@
+# Independent evidence only. This workflow neither deploys nor alters existing VESA app data.
+name: Textile and apparel calculator verification
+on:
+  pull_request:
+    paths:
+      - 'apps/textile-apparel-calculator/**'
+      - 'apps/index.html'
+      - 'js/app-catalogue.js'
+      - 'js/vesa-app-centre.js'
+      - 'js/preferences.js'
+      - 'js/auth.js'
+      - '.github/workflows/textile-apparel-calculator.yml'
+  push:
+    branches: ['main', 'feature/textile-apparel-calculator']
+    paths:
+      - 'apps/textile-apparel-calculator/**'
+      - 'apps/index.html'
+      - 'js/app-catalogue.js'
+      - 'js/vesa-app-centre.js'
+      - 'js/preferences.js'
+      - 'js/auth.js'
+      - '.github/workflows/textile-apparel-calculator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formula-domain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify formula samples and domain input constraints
+        run: node --test apps/textile-apparel-calculator/tests/formula-engine.test.cjs
+  browser-and-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned test tooling
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.0
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: Verify calculator and existing App Centre routes in Chromium
+        run: node apps/textile-apparel-calculator/tests/browser-workflow.cjs

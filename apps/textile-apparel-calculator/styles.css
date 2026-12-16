@@ -1,0 +1,131 @@
+/* Calculator owns its content grid and controls only. The shared VESA shell owns navigation, tokens, preferences and responsive header. */
+.formula-page {
+  margin: 0;
+  background: var(--vesa-bg);
+  color: var(--vesa-text);
+  font: 400 16px/1.5 var(--vesa-font-body);
+}
+.formula-main, .formula-main * { box-sizing: border-box; }
+.formula-main [hidden] { display: none !important; }
+.formula-main {
+  max-inline-size: calc(var(--vesa-content-max) + 2 * var(--vesa-page-gutter));
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4vw, 3rem) var(--vesa-page-gutter) 2rem;
+}
+.formula-main h1, .formula-main h2, .formula-main h3 { margin: 0; text-wrap: balance; line-height: 1.24; }
+.formula-intro { margin-block-end: var(--vesa-space-6); }
+.formula-intro h1 { margin-block: .35rem .65rem; font: 750 clamp(1.55rem, 3.6vw, 2.6rem)/1.13 var(--vesa-font-heading); }
+.formula-intro p { max-inline-size: 70ch; margin-block: .45rem; }
+.formula-kicker { margin: 0; font-size: .77rem; font-weight: 800; letter-spacing: .075em; color: var(--vesa-muted); }
+.formula-intro__notice, .formula-description, .formula-guide p, .formula-footer { color: var(--vesa-muted); }
+.formula-intro__notice { font-size: .875rem; }
+.formula-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.45fr);
+  align-items: start;
+  gap: var(--vesa-space-5);
+}
+.formula-card {
+  min-inline-size: 0;
+  padding: clamp(.875rem, 2.5vw, 1.55rem);
+  border: 1px solid var(--vesa-border);
+  border-radius: var(--vesa-radius-card);
+  background: var(--vesa-surface);
+  box-shadow: var(--vesa-card-shadow);
+}
+.formula-card h2 { font-size: clamp(1.12rem, 2.4vw, 1.55rem); }
+.formula-card h3 { font-size: 1.03rem; }
+.formula-filter { display: grid; gap: .3rem; margin-block: .95rem; }
+.formula-filter label, .formula-field label { font-weight: 690; font-size: .875rem; }
+.formula-filter select, .formula-filter input, .formula-field input, .formula-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--vesa-control-height);
+  padding: .55rem .65rem;
+  border: 1px solid var(--vesa-border);
+  border-radius: var(--vesa-radius-control);
+  background: var(--vesa-field);
+  color: var(--vesa-text);
+  font: inherit;
+}
+.formula-filter label:not(:first-child) { margin-block-start: .35rem; }
+.formula-main button {
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 690;
+  min-block-size: var(--vesa-control-height);
+  padding: .48rem .7rem;
+  border: 1px solid var(--vesa-border);
+  border-radius: var(--vesa-radius-control);
+  background: var(--vesa-surface);
+  color: var(--vesa-text);
+  cursor: pointer;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.formula-main button:hover { background: var(--vesa-surface-soft); }
+.formula-main button:disabled { cursor: default; opacity: .55; }
+.formula-main button[aria-pressed="true"], #formulaCalculate {
+  color: var(--vesa-action-text);
+  background: var(--vesa-action);
+  border-color: var(--vesa-action);
+}
+.formula-main button:focus-visible, .formula-main a:focus-visible, .formula-main summary:focus-visible,
+.formula-main input:focus-visible, .formula-main select:focus-visible, #formulaTitle:focus-visible {
+  outline: 3px solid var(--vesa-focus);
+  outline-offset: 2px;
+}
+.formula-modes, .formula-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.formula-count { font-size: .88rem; margin-block: .85rem .45rem; color: var(--vesa-muted); }
+.formula-list { display: grid; gap: .3rem; padding: 0; margin: 0; list-style: none; }
+.formula-list button {
+  display: flex; align-items: baseline; gap: .55rem; text-align: start; width: 100%;
+}
+.formula-list .formula-number {
+  flex: 0 0 2.3rem; font-variant-numeric: tabular-nums; font-size: .78rem;
+}
+.formula-page-actions {
+  margin-block-start: .75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .3rem;
+  font-size: .8rem;
+}
+.formula-details { scroll-margin-block-start: calc(var(--vesa-workspace-height, 65px) + 1rem); }
+.formula-details h2 { margin-block: .28rem .58rem; scroll-margin-block-start: calc(var(--vesa-workspace-height, 65px) + 1rem); }
+.formula-details p { overflow-wrap: anywhere; }
+.formula-description { margin-block: .45rem .9rem; }
+.formula-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem .65rem;
+  margin-block: .85rem 1.15rem;
+}
+.formula-field { display: grid; align-content: start; gap: .3rem; min-inline-size: 0; }
+.formula-field span { font-weight: 450; color: var(--vesa-muted); }
+.formula-field [aria-invalid="true"] { border-color: var(--vesa-danger); }
+.formula-error { color: var(--vesa-danger); font-weight: 650; }
+#formulaNotice { margin-block: .5rem 0; font-size: .86rem; }
+#formulaNotice:empty { display: none; }
+.formula-results, .formula-method {
+  margin-block-start: 1rem;
+  padding: .9rem;
+  border: 1px solid var(--vesa-border);
+  border-radius: var(--vesa-radius-control);
+}
+.formula-results { background: var(--vesa-surface-soft); }
+.formula-results dl { display: grid; gap: .55rem; margin-block: .55rem 0; }
+.formula-results dl div { min-width: 0; overflow-wrap: anywhere; }
+.formula-results dt { font-size: .85rem; color: var(--vesa-muted); }
+.formula-results dd { margin: 0; font-size: clamp(1.15rem, 3vw, 1.6rem); font-variant-numeric: tabular-nums; font-weight: 740; }
+.formula-results dd span { font-size: .95rem; font-weight: 550; }
+.formula-method p { margin-block: .5rem; font-size: .91rem; }
+.formula-method a { display: inline-flex; align-items: center; min-block-size: var(--vesa-control-height); color: inherit; font-size: .89rem; }
+.formula-guide { margin-block-start: var(--vesa-space-5); scroll-margin-block-start: calc(var(--vesa-workspace-height, 65px) + 1rem); }
+.formula-guide summary { min-block-size: var(--vesa-control-height); padding-block: .53rem; cursor: pointer; font-weight: 700; }
+.formula-guide p { margin-block: .5rem; max-inline-size: 75ch; }
+.formula-footer { padding: .9rem .2rem 0; font-size: .82rem; }
+@media (max-width: 730px) { .formula-workspace { grid-template-columns: minmax(0, 1fr); gap: var(--vesa-space-4); } }
+@media (max-width: 460px) { .formula-inputs { grid-template-columns: minmax(0, 1fr); } }

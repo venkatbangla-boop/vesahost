@@ -90,7 +90,7 @@
     'aql','buyer-crm','chess-360','claims-disputes','costing','fabric-supplier-comparison',
     'fabric-trims','factory-capacity','factory-vendor','freight-booking','label-artwork-approval',
     'lc-payment','packing-container','ppm','product-development','production-tracker',
-    'purchase-order','sampling-approval','shipment-documentation','tech-pack-spec','tna'
+    'purchase-order','sampling-approval','shipment-documentation','tech-pack-spec','textile-apparel-calculator','tna'
   ].map(app=>'/apps/'+app+'/'));
   function requireAuth(){
     const s=session();

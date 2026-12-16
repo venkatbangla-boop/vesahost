@@ -9,6 +9,9 @@
 'use strict';
 /** Approved local 3D art. Only these trusted catalogue IDs can form asset paths. */
 const ICONS=new Set(['aql', 'ppm', 'tna', 'costing', 'packing-container', 'order-commission', 'tech-pack-spec', 'purchase-order', 'lc-payment', 'sampling-approval', 'fabric-trims', 'shipment-documentation', 'production-tracker', 'factory-vendor', 'label-artwork-approval', 'buyer-crm', 'fabric-supplier-comparison', 'claims-disputes', 'product-development', 'factory-capacity', 'freight-booking', 'chess-360']);
+// The calculator reuses an existing approved asset; catalogue IDs still
+// cannot flow to arbitrary asset names or routes.
+const ICON_ALIASES=new Map([['textile-apparel-calculator','costing']]);
 const ORDER=['en','bn','hi','ta','es'];
 /**
  * Exact work phrases select a registered app independently of UI language. Only
@@ -25,6 +28,10 @@ const TASK_ALIASES=new Map([
  ['டம்மி பேக்கிங்க் லிஸ்டு','packing-container#po-packing-check'],['டம்மி பேக்கிங் லிஸ்ட்','packing-container#po-packing-check'],
  ['பேக்கிங் லிஸ்ட் ஒப்பீடு','packing-container#po-packing-check'],['পিও ও প্যাকিং তালিকা','packing-container#po-packing-check'],
  ['पीओ और पैकिंग सूची','packing-container#po-packing-check'],['pedido y lista de empaque','packing-container#po-packing-check'],
+ ['gsm calculator','textile-apparel-calculator'],['yarn count','textile-apparel-calculator'],
+ ['textile formulas','textile-apparel-calculator'],['ஆடை கணக்கீடு','textile-apparel-calculator'],
+ ['গার্মেন্টস গণনা','textile-apparel-calculator'],['कपड़ा गणना','textile-apparel-calculator'],
+ ['fórmulas textiles','textile-apparel-calculator'],
  ['order dates','tna'],['ஆர்டர் தேதிகள்','tna'],
  ['carton planning','packing-container'],['container loading plan','packing-container'],
  ['கார்ட்டன் திட்டமிடல்','packing-container'],
@@ -47,7 +54,7 @@ const PACKING_CHECK_TASK=Object.freeze({
 const GROUPS=Object.freeze([
  {id:'planning',members:['aql','ppm','tna','production-tracker','factory-capacity']},
  {id:'orders',members:['costing','purchase-order','order-commission','lc-payment']},
- {id:'product',members:['product-development','tech-pack-spec','sampling-approval','fabric-trims','label-artwork-approval','fabric-supplier-comparison']},
+ {id:'product',members:['product-development','tech-pack-spec','sampling-approval','fabric-trims','label-artwork-approval','fabric-supplier-comparison','textile-apparel-calculator']},
  {id:'shipping',members:['packing-container','shipment-documentation','claims-disputes','freight-booking']},
  {id:'partners',members:['buyer-crm','factory-vendor']},
  {id:'games',members:['chess-360']}
@@ -108,6 +115,7 @@ const COPY=Object.freeze({
 });
 /** Task labels for catalogue discovery only, in ORDER. Registered app names and routes are not changed. */
 const TASKS=Object.freeze({
+ 'textile-apparel-calculator':['Calculate textile and apparel formulas','টেক্সটাইল ও পোশাকের সূত্র হিসাব করুন','कपड़ा और परिधान फ़ॉर्मूले की गणना करें','துணி மற்றும் ஆடை ஃபார்முலாக்களைக் கணக்கிட','Calcular fórmulas de textiles y confección'],
  aql:['Inspect garments','পোশাক পরিদর্শন করুন','गारमेंट की जाँच करें','கார்மெண்ட் தரத்தைச் சோதிக்க','Inspeccionar prendas'],
  ppm:['Check production readiness','উৎপাদনের প্রস্তুতি দেখুন','उत्पादन की तैयारी जाँचें','உற்பத்திக்கான தயார் நிலையைப் பார்க்க','Revisar preparación de producción'],
  tna:['Plan order dates','অর্ডারের তারিখ ঠিক করুন','ऑर्डर की तारीखें तय करें','ஆர்டர் தேதிகளைத் திட்டமிட','Planificar fechas de pedido'],
@@ -133,6 +141,7 @@ const TASKS=Object.freeze({
 });
 /* Short user-facing actions only. Neither task names nor translations create business approval. */
 const SUMMARIES=Object.freeze({
+ 'textile-apparel-calculator':['80 formulas for yarn, fabric, dyeing, cutting, sewing and quality. Inputs are not saved.','সুতা, কাপড়, রং, কাটিং, সেলাই ও মানের ৮০টি সূত্র। ইনপুট সংরক্ষণ হয় না।','यार्न, कपड़े, रंगाई, कटिंग, सिलाई और गुणवत्ता के 80 फ़ॉर्मूले। इनपुट सेव नहीं होते।','நூல், துணி, சாயமிடுதல், கட்டிங், தையல், தரம் என 80 ஃபார்முலாக்கள். உள்ளீடுகள் சேமிக்கப்படாது.','80 fórmulas de hilo, tela, tintura, corte, costura y calidad. Las entradas no se guardan.'],
  aql:['Check garment quality, selected cartons and inspection reports.','পোশাকের মান, কার্টন নির্বাচন ও পরিদর্শন রিপোর্ট দেখুন।','गारमेंट गुणवत्ता, कार्टन चयन और निरीक्षण रिपोर्ट देखें।','கார்மெண்ட் தரம், கார்ட்டன் தேர்வு, inspection report பார்க்கவும்.',"Revisa la calidad de las prendas, los cartones seleccionados y los informes de inspección."],
  ppm:['Review pre-production readiness, checkpoints and follow-ups.','প্রি-প্রোডাকশন প্রস্তুতি, চেকপয়েন্ট ও ফলো-আপ দেখুন।','प्री-प्रोडक्शन तैयारी, चेकपॉइंट और फॉलो-अप देखें।','Production readiness, checkpoints, follow-up வேலைகளைப் பார்க்கவும்.',"Revisa la preparación previa a producción, los puntos de control y los seguimientos."],
  tna:['Plan milestones, critical activities and order dates.','কাজের মাইলস্টোন, জরুরি কাজ ও অর্ডারের তারিখ পরিকল্পনা করুন।','माइलस्टोन, जरूरी काम और ऑर्डर की तारीखें प्लान करें।','Milestones, critical activities, ஆர்டர் தேதிகளைத் திட்டமிடவும்.',"Planifica hitos, actividades críticas y fechas de los pedidos."],
@@ -170,7 +179,7 @@ class VesaAppCentreExplorer {
   Object.assign(this,options);
   const seen=new Set();
   this.apps=(global.VesaAppCatalogue?.enabled?.()||[]).filter(app=>{
-   if(!ICONS.has(app.id)||app.id==='order-commission'||app.route!=='/apps/'+app.id+'/'||seen.has(app.id))return false;
+   if(!(ICONS.has(app.id)||ICON_ALIASES.has(app.id))||app.id==='order-commission'||app.route!=='/apps/'+app.id+'/'||seen.has(app.id))return false;
    seen.add(app.id);return true;
   });
   this.active='all';this.term='';this.renderedLocale=null;
@@ -200,8 +209,9 @@ class VesaAppCentreExplorer {
   * without matching artwork keeps its name and reserved cue slot.
   */
  static iconFor(id){
-  if(!ICONS.has(id))return '<span class="app-tile-icon" aria-hidden="true"></span>';
-  return '<img class="app-tile-icon" src="/assets/app-icons-3d/'+id+'.webp" alt="" aria-hidden="true" width="144" height="144" decoding="async">';
+  const asset=ICON_ALIASES.get(id)||id;
+  if(!ICONS.has(asset))return '<span class="app-tile-icon" aria-hidden="true"></span>';
+  return '<img class="app-tile-icon" src="/assets/app-icons-3d/'+asset+'.webp" alt="" aria-hidden="true" width="144" height="144" decoding="async">';
  }
  static groupOf(id){
   return GROUPS.find(item=>item.members.includes(id))?.id||'other';
