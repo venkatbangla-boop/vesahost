@@ -311,7 +311,7 @@ class BrowserProof {
     await planner.locator('[name="order"]').fill('16381');
     await planner.getByRole('button',{name:'Calculate plan',exact:true}).click();
     assert.match(await planner.locator('#out').innerText(),/4 containers needed/);
-    await planner.locator('#equipmentPanel summary').click();
+    await planner.locator('#equipmentLimits summary').click();
     await planner.locator('#equipFields [name="cbm"]').fill('1.01376');
     await planner.locator('[name="order"]').fill('101');
     await planner.getByRole('button',{name:'Calculate plan',exact:true}).click();
@@ -327,6 +327,7 @@ class BrowserProof {
     await order.fill('10000');
     await run();
     assert.match(await planner.locator('#out').innerText(),/3 containers needed/);
+    await planner.locator('#containerOptions summary').click();
     await preset('40′ High Cube');
     assert.equal(await field('cbm').inputValue(),'50');
     assert.equal(await field('road').inputValue(),'6500');
@@ -341,10 +342,11 @@ class BrowserProof {
     await run();
     assert.equal(await planner.locator('.hero-number').textContent(),'4,930 pcs');
     assert.match(await planner.locator('#out').innerText(),/3 containers needed/);
+    await planner.locator('#containerOptions summary').click();
     await field('dw').fill('234');
     await field('road').fill('');
     await planner.locator('#equipFields [name="cbm"]').fill('');
-    await planner.locator('#equipmentPanel summary').click();
+    await planner.locator('#equipmentLimits summary').click();
     await planner.locator('[name="order"]').fill('5460');
     for(const [key,pcs] of [['tee','60'],['polo','40'],['dress','24'],['kids','48']]){
       await planner.locator('[data-garment="'+key+'"]').click();
@@ -353,6 +355,23 @@ class BrowserProof {
       assert.equal(await planner.locator('.box [name="pcs"]').inputValue(),pcs);
       assert.match(await planner.locator('#out').innerText(),/Illustrative packing inputs/);
       assert.equal(await planner.locator('[name="order"]').inputValue(),'5460');
+      if(key==='tee'){
+        const weight=planner.locator('.box [name="gross"]'),stack=planner.locator('.box [name="stack"]');
+        assert.equal(await stack.isVisible(),false);
+        assert.equal(await planner.locator('[data-eq="hc"]').isVisible(),false);
+        await planner.getByText('Carton weight & stacking (optional)',{exact:true}).click();
+        await stack.fill('');
+        await run();
+        assert.match(await planner.locator('#out').innerText(),/Not checked: safe stacking height/);
+        await weight.fill('');
+        await planner.getByText('Carton weight & stacking (optional)',{exact:true}).click();
+        await run();
+        const quick=await planner.locator('#out').innerText();
+        assert.match(quick,/Estimate: 1 container/);
+        assert.match(quick,/Not checked: carton weight and safe stacking height/);
+        assert.doesNotMatch(quick,/1 container is enough|CHECK INPUT|Infinity/);
+      }
+
     }
     await planner.locator('[data-garment="jacket"]').click();
     await planner.locator('[name="order"]').fill('10000');

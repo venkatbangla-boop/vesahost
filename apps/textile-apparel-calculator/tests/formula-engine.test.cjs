@@ -295,6 +295,26 @@ test('garment results separate envelope, packed CBM and order; count partial car
   const noFit=LoadMath.plan({...eq,cbm:.05},box,100);
   assert.equal(noFit.containers,null);assert.equal(noFit.overflow,100);
 });
+test('basic carton estimate ignores only absent checks, retains known limits and rejects invalid details',()=>{
+  const eq={...EQUIPMENT.hc,cl:3.2,cw:5,ch:5,extra:100};
+  const box={l:60,w:40,h:40,pcs:12,gross:'',stack:''};
+  const at=(equipment,input)=>LoadMath.plan(equipment,input,20000,{allowUnknown:true});
+  const sizeOnly=at(eq,box);
+  assert.equal(sizeOnly.pieces,7920);
+  assert.equal(sizeOnly.loadKg,null);
+  assert.equal(sizeOnly.estimate,true);
+  assert.equal(sizeOnly.weightUnchecked,true);
+  assert.equal(sizeOnly.stackUnchecked,true);
+  assert.equal(at({...eq,cbm:50},box).pieces,6240);
+  assert.equal(at(eq,{...box,stack:2}).pieces,2640);
+  const weightOnly=at({...eq,road:9100},{...box,gross:15});
+  assert.equal(weightOnly.pieces,7200);
+  assert.equal(weightOnly.weightUnchecked,false);
+  assert.equal(weightOnly.stackUnchecked,true);
+  assert.equal(at(eq,{...box,gross:15,stack:6}).estimate,false);
+  assert.throws(()=>at(eq,{...box,stack:'0'}),/stack layers/);
+  assert.throws(()=>at(eq,{...box,pcs:''}),/pieces per carton/);
+});
 test('proposed carton contains the folded items in a whole grid and honors hard dimensions',()=>{
   const q={l:36,w:28,h:5,qty:12,wall:2,maxL:80,maxW:70,maxH:55};
   const candidates=LoadMath.size(q);

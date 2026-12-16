@@ -64,11 +64,16 @@ class LoadMath {
   }
   /** Check upright fit, stack, payload and optional agreed CBM against a
    * measured carton. job is optional pieces/sets. Returns capacity and
-   * carton-rounded order estimates without mutation; rejects invalid inputs. */
-  static plan(eq,box,job){
+   * carton-rounded order estimates without mutation; rejects invalid inputs.
+   * allowUnknown lets the basic planner omit weight and tested stacking,
+   * returning an estimate with unchecked limits marked explicitly. */
+  static plan(eq,box,job,{allowUnknown=false}={}){
     const l=this.#n(box.l,'carton length (cm)',5,2000),w=this.#n(box.w,'carton width (cm)',5,2000),h=this.#n(box.h,'carton height (cm)',5,2000);
-    const gross=this.#n(box.gross,'sealed gross kg/carton',.01,2000);
-    const pcs=this.#n(box.pcs,'pieces per carton',1,10000,true),stack=this.#n(box.stack,'verified maximum stack layers',1,100,true);
+    const weightUnchecked=allowUnknown&&String(box.gross??'').trim()==='';
+    const stackUnchecked=allowUnknown&&String(box.stack??'').trim()==='';
+    const gross=weightUnchecked?null:this.#n(box.gross,'sealed gross kg/carton',.01,2000);
+    const pcs=this.#n(box.pcs,'pieces per carton',1,10000,true),stack=stackUnchecked?null:this.#n(box.stack,'verified maximum stack layers',1,100,true);
+    const estimate=weightUnchecked||stackUnchecked;
     const a={};
     for(const axis of ['l','w','h'])a[axis]=this.#n(eq[axis],'inside '+axis+' (cm)',5,2000)-this.#n(eq['c'+axis],'clearance '+axis+' (cm)',0,500);
     if(Object.values(a).some(v=>v<=0))throw Error('Clearance uses up available internal space.');
@@ -88,28 +93,28 @@ class LoadMath {
       const ox=p0?l:w,oy=p0?w:l,R=this.#fit(a.l,ox),S=this.#fit(a.w,oy);
       grid={count:R*S,axis:'width',bands:[{strips:S,run:R,along:ox,across:oy}]};
     }
-    const heightLayers=this.#fit(a.h,h),layers=Math.min(stack,heightLayers);
-    const geometric=grid.count*layers,byWeight=this.#fit(payload,gross),cartons=Math.min(geometric,byWeight,byCbm);
+    const heightLayers=this.#fit(a.h,h),layers=stackUnchecked?heightLayers:Math.min(stack,heightLayers);
+    const geometric=grid.count*layers,byWeight=weightUnchecked?Infinity:this.#fit(payload,gross),cartons=Math.min(geometric,byWeight,byCbm);
     const constraints=[];
     if(!p0&&!p90)constraints.push('Door opening');
     else if(!geometric)constraints.push('Inside fit');
     else {
       if(byWeight===cartons)constraints.push('Payload');
       if(byCbm===cartons)constraints.push('Agreed CBM');
-      if(geometric===cartons)constraints.push(stack<heightLayers?'Stack limit':stack===heightLayers?'Height + stack':'Grid / internal height');
+      if(geometric===cartons)constraints.push(stackUnchecked?'Carton fit by size':stack<heightLayers?'Stack limit':stack===heightLayers?'Height + stack':'Grid / internal height');
     }
     const order=job==null?null:this.#n(job,'order pieces',1,1e9,true);
     const needed=order===null?null:Math.ceil(order/pcs);
     const straight=p0?this.#fit(a.l,l)*this.#fit(a.w,w):0;
     const rotated=p90?this.#fit(a.l,w)*this.#fit(a.w,l):0;
     const finalCartons=needed===null||!cartons?null:((needed-1)%cartons)+1;
-    return {insideCbm,clearCbm,bookedCbm,packedCbm:cartons*cartonCbm,
+    return {estimate,weightUnchecked,stackUnchecked,insideCbm,clearCbm,bookedCbm,packedCbm:cartons*cartonCbm,
       orderCbm:needed===null?null:needed*cartonCbm,overflow:order===null?null:Math.max(0,order-cartons*pcs),
       finalPieces:finalCartons===null?null:order-(needed-finalCartons)*pcs,
       finalCbm:finalCartons===null?null:finalCartons*cartonCbm,
       a,l,w,h,grid,pcs,gross,stack,heightLayers,layers,geometric,byWeight,cartons,pieces:cartons*pcs,
       layouts:[['Straight rows',straight],['Rotated rows',rotated],['Best tested strip layout',grid.count]].map(([label,layer])=>({label,layer,pieces:Math.min(layer*layers,byWeight,byCbm)*pcs})),
-      loadKg:cartons*gross+dunnage,cartonCbm,capacityKg:payload,constraints,needed,
+      loadKg:weightUnchecked?null:cartons*gross+dunnage,cartonCbm,capacityKg:payload,constraints,needed,
       containers:needed===null||!cartons?null:Math.ceil(needed/cartons),
       finalCartons,
       lastCartonPieces:order===null?null:(order-1)%pcs+1};
@@ -166,8 +171,8 @@ class Planner {
       if(candidate!==undefined&&this.#sizing[candidate]){
         const {L,W,H,qty}=this.#sizing[candidate];
         this.#example=false;this.#mode='garment';this.#render([{l:L,w:W,h:H,pcs:qty}]);
-        this.#out.replaceChildren(this.#el('div','TRIAL SIZE COPIED','eyebrow'),this.#el('p','Seal and measure the trial carton, then enter its measured gross kg and approved stack layers.'));
-        this.#host.querySelector('.box [name="gross"]')?.focus();
+        this.#out.replaceChildren(this.#el('div','TRIAL SIZE COPIED','eyebrow'),this.#el('p','Seal and measure the trial carton first. Weight and safe stacking can be added if known.'));
+        this.#host.querySelector('.box [name="l"]')?.focus();
       }
     });
     this.#host.addEventListener('close',()=>document.querySelector('[data-open-planner]')?.focus({preventScroll:true}));
@@ -177,7 +182,7 @@ class Planner {
       if(detail&&[detail.l,detail.w,detail.h].every(Number.isFinite)){
         this.#example=false;this.#mode='garment';
         this.#render([{l:detail.l,w:detail.w,h:detail.h,pcs:detail.pcs??''}]);
-        this.#out.replaceChildren(this.#el('div','CARTON DIMENSIONS COPIED','eyebrow'),this.#el('p','Confirm these outer dimensions and enter measured gross, pieces per carton and verified stack layers.'));
+        this.#out.replaceChildren(this.#el('div','CARTON DIMENSIONS COPIED','eyebrow'),this.#el('p','Confirm the outside dimensions and pieces in one carton. Weight and safe stacking are optional for an estimate.'));
       }
       this.#host.querySelector('#planner-title').focus({preventScroll:true});
       this.#host.scrollTop=0;
@@ -227,9 +232,13 @@ class Planner {
     this.#host.querySelector('#equipmentPanel').hidden=sizing;
     this.#host.querySelector('#scenarios').hidden=sizing;
     const count=this.#mode==='compare'?2:1;
-    this.#host.querySelector('#scenarios').innerHTML=Array.from({length:count},(_,i)=>`<fieldset class="box"><legend>${count===2?'Trial pack '+(i?'B':'A'):'2. Trial carton • sealed outside measurements'}</legend>
+    const basic=this.#mode==='garment';
+    const checks='<div class="fields space">'+this.#field('gross',basic?'Packed carton weight (kg)':'Gross kg / carton',basic)+
+      this.#field('stack',basic?'Max cartons stacked high':'Verified stack layers',basic)+'</div>';
+    const packingChecks=basic?'<details><summary>Carton weight &amp; stacking (optional)</summary><p>Enter the weight of one packed carton and how many cartons can safely be stacked high. Leave either blank if unknown.</p>'+checks+'</details>':checks;
+    this.#host.querySelector('#scenarios').innerHTML=Array.from({length:count},(_,i)=>`<fieldset class="box"><legend>${count===2?'Trial pack '+(i?'B':'A'):'2. Packed carton • outside measurements'}</legend>
       <div class="fields dimensions">${[['l','Length (cm)'],['w','Width (cm)'],['h','Height (cm)']].map(([k,l])=>this.#field(k,l)).join('')}</div>
-      <div class="fields space">${[['pcs','Pieces / carton'],['gross','Gross kg / carton'],['stack','Verified stack layers']].map(([k,l])=>this.#field(k,l)).join('')}</div></fieldset>`).join('');
+      <div class="fields space">${this.#field('pcs','Pieces in one carton')}</div>${packingChecks}</fieldset>`).join('');
     [...this.#host.querySelectorAll('.box')].forEach((p,i)=>this.#fill(p,boxes[i]||{}));
     this.#host.querySelector('#orderField').hidden=!['order','garment'].includes(this.#mode);
     this.#empty();
@@ -252,7 +261,7 @@ class Planner {
     if(root.matchMedia('(max-width: 680px)').matches) this.#out.scrollIntoView({block:'start'});
   }
   #el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
-  #empty(){this.#out.classList.remove('bad');this.#out.replaceChildren(this.#el('div','LOADING ESTIMATE','eyebrow'),this.#el('p','Enter your sealed trial carton to find the maximum pieces and packed CBM. Add order quantity to see if one container is enough.'));}
+  #empty(){this.#out.classList.remove('bad');this.#out.replaceChildren(this.#el('div','LOADING ESTIMATE','eyebrow'),this.#el('p','Enter the carton size and pieces in one carton. You can calculate without carton weight or stacking details.'));}
   #table(head,rows){
     const t=document.createElement('table'),tr=t.createTHead().insertRow();
     for(const h of head){const el=this.#el('th',h);el.scope='col';tr.append(el);}
@@ -287,26 +296,32 @@ class Planner {
     const cbm=n=>this.#n(n,3)+' CBM';
     const metrics=this.#el('div','','garment-metrics');
     const rows=[['Carton volume',this.#n(r.cartonCbm,6)+' CBM'],['Inside volume',cbm(r.insideCbm)],
-      ['After clearances',cbm(r.clearCbm)],['Packed CBM / container',cbm(r.packedCbm)]];
+      ['After clearances',cbm(r.clearCbm)],[r.estimate?'Estimated packed CBM / container':'Packed CBM / container',cbm(r.packedCbm)]];
     if(r.needed!==null)rows.push(['Total order carton CBM',cbm(r.orderCbm)]);
-    if(r.finalPieces!==null)rows.push(['Last container',this.#n(r.finalPieces)+' '+unit+' · '+cbm(r.finalCbm)]);
+    if(r.finalPieces!==null)rows.push([r.estimate?'Estimated last container':'Last container',this.#n(r.finalPieces)+' '+unit+' · '+cbm(r.finalCbm)]);
     for(const [label,value] of rows){
       const card=this.#el('div','','garment-metric');
       card.append(this.#el('span',label),this.#el('b',value));metrics.append(card);
     }
-    const decision=r.needed===null?'':!r.containers?'No carton fits under these limits.':r.containers===1
+    const decision=r.needed===null?'':!r.containers?'No carton fits under these limits.':r.estimate
+      ?'Estimate: '+this.#n(r.containers)+(r.containers===1?' container':' containers')+' · actual loading may need more'
+      :r.containers===1
       ?'1 container is enough'
       :this.#n(r.containers)+' containers needed · '+this.#n(r.overflow)+' '+unit+' over the one-container limit';
-    this.#out.replaceChildren(this.#el('div',GARMENTS[this.#garment][0].toUpperCase()+' · MAX '+(unit==='units'?'UNITS':'PIECES')+' PER CONTAINER','eyebrow'),
+    this.#out.replaceChildren(this.#el('div',GARMENTS[this.#garment][0].toUpperCase()+(r.estimate?' · ESTIMATED ':' · MAX ')+(unit==='units'?'UNITS':'PIECES')+' PER CONTAINER','eyebrow'),
       this.#el('strong',r.cartons?this.#n(r.pieces)+' '+unit:'No fit','hero-number'),
       this.#el('p',this.#n(r.cartons)+' cartons · '+r.constraints.join(' / ')+(r.bookedCbm===null?'':' · '+cbm(r.bookedCbm)+' agreed cap')),
       ...(decision?[this.#el('p',decision,'garment-decision')]:[]),metrics);
+    if(r.estimate){
+      const missing=[r.weightUnchecked?'carton weight':'',r.stackUnchecked?'safe stacking height':''].filter(Boolean).join(' and ');
+      this.#out.append(this.#el('p','Not checked: '+missing+'. Confirm with your packer before booking.'));
+    }
     if(this.#example)this.#out.append(this.#el('p','Illustrative packing inputs, not standard capacity for this garment. Use a measured trial carton for a real order.'));
     const details=this.#el('details','');
     details.append(this.#el('summary','See carton counts and loading layout'));
     // Bound SVG work for unusually small cartons or edited equipment.
     if(r.grid.count&&r.grid.count<=3000&&r.cartons)details.append(this.#map(r));
-    const checks=[['Cartons / full container',this.#n(r.cartons)],['Load including dunnage',this.#n(r.loadKg,2)+' kg']];
+    const checks=[['Cartons / full container',this.#n(r.cartons)],['Load including dunnage',r.loadKg===null?'Not checked':this.#n(r.loadKg,2)+' kg']];
     if(r.needed!==null)checks.push(['Cartons / order',this.#n(r.needed)],['Pieces / last carton',this.#n(r.lastCartonPieces)]);
     if(r.finalCartons!==null)checks.push(['Cartons / last container',this.#n(r.finalCartons)]);
     details.append(this.#table(['Check','Result'],checks));
@@ -333,7 +348,7 @@ class Planner {
       const eq=this.#values(this.#host.querySelector('#equipFields'));
       const orderValue=this.#host.querySelector('[name="order"]').value;
       const order=this.#mode==='order'||(this.#mode==='garment'&&orderValue!=='')?orderValue:null;
-      const [a,b]=[...this.#host.querySelectorAll('.box')].map(p=>LoadMath.plan(eq,this.#values(p),order));
+      const [a,b]=[...this.#host.querySelectorAll('.box')].map(p=>LoadMath.plan(eq,this.#values(p),order,{allowUnknown:this.#mode==='garment'}));
       if(this.#mode==='garment'){this.#garmentResult(a);return;}
       const r=b&&b.pieces>a.pieces?b:a;
       const sampleText=sample?' Sample inputs are illustrative, not a measured production pack.':'';

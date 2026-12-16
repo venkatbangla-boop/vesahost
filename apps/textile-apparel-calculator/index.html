@@ -18,7 +18,7 @@
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=1" defer></script>
   <script src="./quick-desk.js?v=visual-groups-1" defer></script>
-  <script src="./container-planner.js?v=garment-limits-1" defer></script>
+  <script src="./container-planner.js?v=garment-quick-1" defer></script>
   <script src="./calculator-ui.js?v=visual-groups-1" defer></script>
 </head>
 <body class="formula-page">
@@ -41,10 +41,11 @@
 <div id="orderField" class="fields space"></div>
 <div id="scenarios"></div>
 <div id="sizingFields" hidden></div>
-<div id="equipmentPanel"><div class="section-title"><h3>3. Container type</h3></div>
+<div id="equipmentPanel"><p class="muted" id="eq-note"></p>
+<details id="containerOptions"><summary>Change container type (optional)</summary><p>If you do not know the type yet, use the 40′ High Cube example for a first estimate.</p>
 <div class="choices" aria-label="Container type"><button type="button" data-eq="20">20′ Standard</button><button type="button" data-eq="40">40′ Standard</button><button type="button" data-eq="hc">40′ High Cube</button></div>
-<p class="muted" id="eq-note"></p>
-<details><summary>Actual unit, door &amp; route limits</summary><p>Carrier presets are examples. Enter the booked unit’s measurements and any lower cargo limit.</p>
+</details>
+<details id="equipmentLimits"><summary>Actual unit, door &amp; route limits (optional)</summary><p>Carrier presets are examples. Enter the booked unit’s measurements and any lower cargo limit.</p>
 <div id="equipFields" class="fields space"></div><p>Clearances are total deductions along each axis. Dunnage reduces available payload; an agreed carton CBM limit can reduce it further even when there is physical space.</p></details></div>
 <div class="actions"><button class="primary" type="submit">Calculate plan</button><button type="button" id="sample">Try jacket example</button></div>
 </form>
