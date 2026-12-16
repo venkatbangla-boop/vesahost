@@ -18,7 +18,7 @@
     nothingSaved: ['Values are not saved','মান সংরক্ষিত হয় না','मान सहेजे नहीं जाते','மதிப்புகள் சேமிக்கப்படாது','Los valores no se guardan'],
     loading: ['Opening the catalogue…','ক্যাটালগ খুলছে…','कैटलॉग खुल रहा है…','பட்டியல் திறக்கிறது…','Abriendo el catálogo…'],
     loadError: ['The formula catalogue could not open. Refresh this page and try again.','সূত্রের তালিকা খোলা যায়নি। পৃষ্ঠাটি রিফ্রেশ করে আবার চেষ্টা করুন।','सूत्र कैटलॉग नहीं खुल सका। पृष्ठ रीफ़्रेश करके फिर कोशिश करें।','சூத்திரப் பட்டியல் திறக்கவில்லை. பக்கத்தைப் புதுப்பித்து மீண்டும் முயலுங்கள்.','No se pudo abrir el catálogo. Actualiza la página y vuelve a intentarlo.'],
-    catalogue: ['All calculations','সব হিসাব','सभी गणनाएँ','அனைத்து கணக்குகள்','Todos los cálculos'],
+    catalogue: ['Calculations by process','প্রক্রিয়া অনুযায়ী হিসাব','प्रक्रिया के अनुसार गणना','பிரிவு வாரியான கணக்குகள்','Cálculos por proceso'],
     search: ['Find a formula','সূত্র খুঁজুন','सूत्र खोजें','சூத்திரத்தைத் தேடுங்கள்','Buscar una fórmula'],
     placeholder: ['Search title, topic or number…','নাম, বিষয় বা নম্বর দিয়ে খুঁজুন…','नाम, विषय या संख्या खोजें…','பெயர், தலைப்பு அல்லது எண்ணைத் தேடுங்கள்…','Busca por nombre, tema o número…'],
     mode: ['Calculation mode','হিসাবের ধরন','गणना का प्रकार','கணக்கு வகை','Modo de cálculo'],
@@ -46,7 +46,7 @@
     method: ['Formula and assumptions','সূত্র ও অনুমান','सूत्र और मान्यताएँ','சூத்திரமும் அனுமானங்களும்','Fórmula y supuestos'],
     source: ['Open reference (new tab)','তথ্যসূত্র খুলুন (নতুন ট্যাব)','संदर्भ खोलें (नया टैब)','மேற்கோளைத் திறக்கவும் (புதிய தாவல்)','Abrir referencia (pestaña nueva)'],
     help: ['How to use this calculator','ক্যালকুলেটর ব্যবহারের নিয়ম','इस कैलकुलेटर का उपयोग','இந்தக் கணிப்பானைப் பயன்படுத்துவது எப்படி','Cómo usar esta calculadora'],
-    helpText: ['Search by formula name or use its process group. Select Quick for fewer inputs, or Advanced for methods that need extra settings. Fill example loads sample values without calculating.','সূত্রের নাম লিখুন বা প্রক্রিয়ার ধরন বাছুন। কম ইনপুটের জন্য দ্রুত, বাড়তি সেটিংসের জন্য উন্নত বাছুন। উদাহরণ দিলে শুধু মান বসবে, হিসাব হবে না।','सूत्र खोजें या प्रक्रिया चुनें। कम इनपुट के लिए त्वरित, अतिरिक्त सेटिंग के लिए उन्नत चुनें। उदाहरण भरने से केवल मान आते हैं, गणना नहीं होती।','சூத்திரப் பெயரைத் தேடுங்கள் அல்லது செயல்முறையைத் தேர்ந்தெடுங்கள். குறைந்த உள்ளீடுகளுக்கு விரைவு; கூடுதல் அமைப்புகளுக்கு மேம்பட்ட வகையைத் தேர்ந்தெடுங்கள். எடுத்துக்காட்டு மதிப்புகளை மட்டும் நிரப்பும்.','Busca el nombre de la fórmula o filtra por proceso. Usa Rápidas para menos datos o Avanzadas para métodos con más opciones. El ejemplo carga valores sin calcular.'],
+    helpText: ['Choose a tool from its process section, or find it by name. In its window, enter values or use the example.','বিভাগ থেকে হিসাব বেছে নিন বা নাম দিয়ে খুঁজুন। খোলা উইন্ডোতে মান লিখুন অথবা উদাহরণ ব্যবহার করুন।','प्रक्रिया से गणना चुनें या नाम ढूँढें। खुली विंडो में मान भरें या उदाहरण इस्तेमाल करें।','பிரிவில் கணக்கைத் தேர்வு செய்யுங்கள் அல்லது பெயரைத் தேடுங்கள். திறக்கும் சாளரத்தில் மதிப்புகளை நிரப்புங்கள் அல்லது எடுத்துக்காட்டைப் பயன்படுத்துங்கள்.','Elige una herramienta por proceso o por nombre. En su ventana, introduce valores o usa el ejemplo.'],
     english: ['Technical formula names, field labels, units and method notes are provided in English.','সূত্রের কারিগরি নাম, ক্ষেত্রের লেবেল, একক ও পদ্ধতির নোট ইংরেজিতে রয়েছে।','तकनीकी सूत्र-नाम, फ़ील्ड लेबल, इकाइयाँ और विधि की टिप्पणियाँ अंग्रेज़ी में हैं।','தொழில்நுட்பச் சூத்திரப் பெயர்கள், புலங்கள், அலகுகள், முறைக் குறிப்புகள் ஆங்கிலத்தில் உள்ளன.','Los nombres técnicos de fórmulas, campos, unidades y notas de método se muestran en inglés.'],
     limits: ['Calculations support planning and checks. Follow the current test method, buyer specification and approved data before production or approval.','হিসাব পরিকল্পনা ও যাচাইয়ে সহায়তা করে। উৎপাদন বা অনুমোদনের আগে বর্তমান পরীক্ষাপদ্ধতি, ক্রেতার স্পেসিফিকেশন ও অনুমোদিত তথ্য অনুসরণ করুন।','गणना योजना और जाँच में मदद करती है। उत्पादन या स्वीकृति से पहले मौजूदा परीक्षण विधि, खरीदार विनिर्देश और अनुमोदित डेटा लागू करें।','கணக்குகள் திட்டமிடவும் சரிபார்க்கவும் உதவும். உற்பத்தி அல்லது ஒப்புதலுக்கு முன்பு தற்போதைய சோதனை முறை, வாங்குபவரின் விவரக்குறிப்பு, அங்கீகரிக்கப்பட்ட தரவைப் பின்பற்றுங்கள்.','Los cálculos sirven para planificar y comprobar. Antes de producir o aprobar, aplica el método de prueba vigente, la especificación del comprador y los datos aprobados.'],
     footer: ['Personal demo · Powered by EGENVA','ব্যক্তিগত ডেমো · EGENVA দ্বারা পরিচালিত','निजी डेमो · EGENVA द्वारा संचालित','தனிப்பயன் டெமோ · EGENVA ஆதரவில்','Demostración personal · Desarrollada con EGENVA']
@@ -71,6 +71,52 @@
    * Locale changes only re-render labels/numeric presentation, preserving
    * inputs and the current result. Navigating to another formula clears values.
    */
+  /** Presentation-only workflow launchers; no calculation or business data is copied. */
+  const PACKING = 'Packing & shipping';
+  const WORKFLOWS = Object.freeze([
+    {key:'cartons',title:'Carton CBM & assortment',group:PACKING,icon:'box'},
+    {key:'container',title:'Container load planner',group:PACKING,icon:'container'},
+    {key:'fabric',title:'Fabric booking & stock',group:'Knitting & fabric conversion',icon:'roll'},
+    {key:'sewing',title:'Sewing capacity & staffing',group:'Industrial engineering & production',icon:'clock'},
+    {key:'woven',title:'Woven GSM & target PPI',group:'Weaving & warping',icon:'grid'},
+    {key:'dye',title:'Dye recipe & stock dilution',group:'Dyeing & finishing',icon:'flask'},
+    {key:'thread',title:'Thread & cones by colour',group:'Sewing, trims & embellishment',icon:'cone'}
+  ]);
+  const PROCESS_ICONS = Object.freeze({
+    [PACKING]:'box','Fibre & yarn':'cone','Spinning & winding':'wind','Weaving & warping':'grid',
+    'Knitting & fabric conversion':'roll','Dyeing & finishing':'flask','Testing & lab':'lab',
+    'Pattern, marker & cutting':'cut','Sewing, trims & embellishment':'stitch',
+    'Industrial engineering & production':'clock','Factory quality, costing & mill performance':'chart'
+  });
+  const ICON_PATHS = Object.freeze({
+    box:'m3 7 9-4 9 4v10l-9 4-9-4zm0 0 9 4 9-4m-9 4v10',
+    container:'M2.8 6.5h18.4v11H2.8Zm4.2 0v11m5-11v11m5-11v11M5 4v2.5m14-2.5v2.5',
+    cone:'M8 3h8l4 17H4zm1 3h6m-7 4h8m-9 4h10M3 21h18',
+    wind:'M5 7h14M5 17h14m-11-9v8m8-8v8m-5-6c2-2 3 4 5 2m1 5 3 4',
+    grid:'M4 4h16v16H4zm5 0v16m6-16v16M4 9h16M4 15h16',
+    roll:'M4 7c0-2 3-3 6-3s6 1 6 3-3 3-6 3-6-1-6-3zm0 0v9c0 2 3 3 6 3h10v-4h-4V7m0 8h4',
+    flask:'M9 3h6m-4 0v6l-5 8a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-5-8V3M8 15h8m-4 2v1',
+    lab:'M9 3h6m-5 0v10a3 3 0 1 0 4 0V3m-4 7h4m-8 11h12',
+    cut:'m7 8 10 12m0-12L7 20m0-12a2.5 2.5 0 1 0-3-4 2.5 2.5 0 0 0 3 4zm10 0a2.5 2.5 0 1 0 3-4 2.5 2.5 0 0 0-3 4z',
+    stitch:'M4 19 19 4m-5 0h5v5M4 12c6 0 2 8 10 8m3-3 3 3m-1-6 2 2',
+    clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',
+    chart:'M4 4v16h17M8 17v-3m5 3v-6m5 6V7',
+    meter:'M4 6h16v12H4zm4 2v4m4-4v6m4-6v4',
+    convert:'M4 8h15m-5-4 5 4-5 4m6 4H5m5-4-5 4 5 4',
+    layers:'m3 8 9-5 9 5-9 5zm0 4 9 5 9-5M3 16l9 5 9-5',
+    dial:'M4 18a8 8 0 1 1 16 0H4zm8-8v5m-5-3 2 2m8-2-2 2',
+    weight:'M8 7a4 4 0 1 1 8 0m-8 0h8l4 13H4z',
+    trend:'M4 4v16h16M7 16l4-4 3 2 5-7',
+    target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-5h.01'
+  });
+
+  /** Familiar instrument glyphs supplement group icons for closely related tiles. */
+  const TILE_ICONS=Object.freeze({1:'convert',2:'layers',3:'meter',4:'wind',5:'dial',6:'stitch',7:'trend',8:'weight',
+    9:'target',10:'dial',11:'meter',12:'wind',13:'layers',14:'chart',15:'target',16:'convert',17:'grid',
+    23:'clock',25:'grid',28:'clock',30:'weight',31:'convert',32:'chart',34:'flask',35:'convert',
+    40:'meter',45:'lab',49:'meter',51:'grid',55:'layers',63:'clock',65:'clock',67:'target',75:'grid',
+    76:'dial',79:'flask',80:'chart'});
+
   class VesaCalculatorWorkspace {
     #engine;
     #document;
@@ -78,7 +124,6 @@
     #models;
     #dom;
     #language = 'en';
-    #mode = 'all';
     #selected;
     #results = null;
     #error = '';
@@ -140,10 +185,14 @@
       const refilter = () => this.#renderDirectory();
       d.formulaSearch.addEventListener('input', refilter);
       d.formulaGroup.addEventListener('change', refilter);
-      for (const button of this.#document.querySelectorAll('[data-formula-mode]')) {
-        button.addEventListener('click', () => { this.#mode = button.dataset.formulaMode; refilter(); });
-      }
       d.formulaList.addEventListener('click', event => {
+        const workflow=event.target.closest('button[data-workflow-id]');
+        if(workflow){
+          const key=workflow.dataset.workflowId;
+          const host=this.#document.getElementById(key==='container'?'containerPlanner':'quickDesk');
+          host?.dispatchEvent(new CustomEvent(key==='container'?'vesa-open-load-planner':'vesa-open-workflow',{detail:key}));
+          return;
+        }
         const button = event.target.closest('button[data-formula-id]');
         if (!button) return;
         this.#launcher = button;
@@ -197,7 +246,7 @@
       const select = this.#dom.formulaGroup;
       const previous = select.value;
       select.replaceChildren(this.#option('', this.#copy('allGroups')));
-      for (const group of new Set(this.#models.map(model => model.group))) {
+      for (const group of new Set([PACKING,...this.#models.map(model => model.group)])) {
         select.append(this.#option(group, this.#group(group)));
       }
       select.value = previous;
@@ -209,6 +258,7 @@
 
     /** Group labels use presentation translations without mutating an engine identifier. */
     #group(group) {
+      if(group===PACKING)return ['Packing & shipping','প্যাকিং ও শিপিং','पैकिंग और शिपिंग','பேக்கிங் & ஷிப்பிங்','Empaque y envío'][LANGUAGES.indexOf(this.#language)];
       return GROUPS[String(group).trim().toLowerCase()]?.[LANGUAGES.indexOf(this.#language) - 1] || group;
     }
 
@@ -225,57 +275,66 @@
       return el;
     }
 
-    /** Filter the visible launch tiles by mode and process; calculations remain unchanged. */
+    /** Match one combined library; workflow and technical controls never duplicate a launcher. */
     #matches() {
-      const term = this.#dom.formulaSearch.value.trim().toLowerCase();
-      const group = this.#dom.formulaGroup.value;
-      return this.#models.filter(model => {
-        if (this.#mode !== 'all' && model.mode !== this.#mode) return false;
-        if (group && model.group !== group) return false;
-        if (!term) return true;
-        if (/^#?0*\d+$/.test(term)) return Number(term.replace('#', '')) === model.id;
-        return [model.title, model.group, this.#group(model.group), model.description, model.formula]
-          .some(value => String(value || '').toLowerCase().includes(term));
+      const term=this.#dom.formulaSearch.value.trim().toLowerCase();
+      const group=this.#dom.formulaGroup.value;
+      return [...WORKFLOWS,...this.#models].filter(item=>{
+        if(group&&item.group!==group)return false;
+        if(!term)return true;
+        if(/^#?0*\d+$/.test(term))return Number(term.replace('#',''))===item.id;
+        return [item.title,item.group,this.#group(item.group),item.description,item.formula]
+          .some(value=>String(value||'').toLowerCase().includes(term));
       });
     }
 
-    /** Render every matching definition as one launch button under a visible process heading. */
+    /** Create a decorative process glyph from local allowlisted vector paths only. */
+    #icon(name) {
+      const ns='http://www.w3.org/2000/svg', doc=this.#document, svg=doc.createElementNS(ns,'svg'), path=doc.createElementNS(ns,'path');
+      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+      path.setAttribute('d',ICON_PATHS[name]||ICON_PATHS.meter);
+      svg.append(path);return svg;
+    }
+
+    /** Render the sections and preserve focus when a locale refresh rebuilds the buttons. */
     #renderDirectory() {
-      const d = this.#dom, doc = this.#document, groups = new Map();
-      for (const button of doc.querySelectorAll('[data-formula-mode]')) {
-        button.setAttribute('aria-pressed', String(button.dataset.formulaMode === this.#mode));
-      }
-      const matches = this.#matches();
-      const focused = doc.activeElement?.dataset?.formulaId;
-      for(const model of matches){
-        if(!groups.has(model.group))groups.set(model.group,[]);
-        groups.get(model.group).push(model);
-      }
+      const d=this.#dom,doc=this.#document,groups=new Map(),matches=this.#matches(),active=doc.activeElement?.dataset;
+      for(const group of new Set([PACKING,...this.#models.map(m=>m.group)]))groups.set(group,[]);
+      for(const item of matches)groups.get(item.group)?.push(item);
       d.formulaList.replaceChildren();
       for(const [i,[group,entries]] of [...groups].entries()){
-        const section=doc.createElement('section'), title=doc.createElement('h3'), grid=doc.createElement('div');
-        title.id='gallery-process-'+i;
-        title.textContent=this.#group(group);
-        section.className='formula-gallery-section';
-        section.dataset.tint=String(i%6);
-        section.setAttribute('aria-labelledby',title.id);
+        if(!entries.length)continue;
+        const section=doc.createElement('section'),title=doc.createElement('h3'),grid=doc.createElement('div'),titleLabel=doc.createElement('span');
+        const icon=PROCESS_ICONS[group]||'meter';
+        title.id='gallery-process-'+i;titleLabel.textContent=this.#group(group);
+        title.append(this.#icon(icon),titleLabel);
+        section.className='formula-gallery-section';section.dataset.tint=String(i%6);section.setAttribute('aria-labelledby',title.id);
         grid.className='formula-gallery-grid';
-        for(const model of entries){
-          const button=doc.createElement('button'), label=doc.createElement('span'), arrow=doc.createElement('span');
-          button.type='button';
-          button.dataset.formulaId=model.id;
-          button.setAttribute('aria-haspopup','dialog');
-          button.setAttribute('aria-controls','formulaDetails');
-          label.lang='en';label.textContent=model.title;
-          arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
-          button.append(label,arrow);
-          grid.append(button);
+        for(const item of entries){
+          const button=doc.createElement('button'),label=doc.createElement('span'),arrow=doc.createElement('span'),badge=doc.createElement('span');
+          button.type='button';button.setAttribute('aria-haspopup','dialog');
+          if(item.key){
+            button.dataset.workflowId=item.key;
+            if(item.key==='container')button.setAttribute('data-open-planner','');
+            button.setAttribute('aria-controls',item.key==='container'?'containerPlanner':'quickWorkflowDialog');
+          }else{
+            button.dataset.formulaId=item.id;button.setAttribute('aria-controls','formulaDetails');
+          }
+          badge.className='gallery-tile-icon';badge.append(this.#icon(item.icon||TILE_ICONS[item.id]||icon));
+          label.className='gallery-tile-label';label.lang='en';label.textContent=item.title;
+          arrow.className='gallery-tile-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+          button.append(badge,label,arrow);grid.append(button);
         }
-        section.append(title,grid);
-        d.formulaList.append(section);
+        section.append(title,grid);d.formulaList.append(section);
       }
-      d.formulaCount.textContent = matches.length ? '' : this.#copy('empty');
-      if(focused&&/^\d+$/.test(focused))d.formulaList.querySelector('[data-formula-id="'+focused+'"]')?.focus({preventScroll:true});
+      d.formulaCount.textContent=matches.length?'':this.#copy('empty');
+      if(active?.formulaId||active?.workflowId){
+        for(const tile of d.formulaList.querySelectorAll('button')){
+          if((active.formulaId&&tile.dataset.formulaId===active.formulaId)||(active.workflowId&&tile.dataset.workflowId===active.workflowId)){
+            tile.focus({preventScroll:true});break;
+          }
+        }
+      }
     }
 
     /** Open a definition, rebuild the appropriate input panel and clear the previous formula’s ephemeral data. */

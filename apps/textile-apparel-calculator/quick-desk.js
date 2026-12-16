@@ -84,13 +84,16 @@
 
     /** Mount only after independently loaded math and build the static shell once. */
     mount(){
-      const favourites=['cartons','fabric','sewing','woven','dye','thread'];
-      this.#host.innerHTML=`<h2 class="decision-sr" id="quickDeskTitle">Calculator tools</h2>
-        <nav class="decision-picks" aria-label="Choose a calculation">${favourites.map(key=>{
-          const item=TOOLS[key];
-          return `<button type="button" aria-haspopup="dialog" data-quick-tool="${key}" aria-pressed="false" style="--tool-ink:${item.color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg><span>${item.label}</span></button>`;
-        }).join('')}<button type="button" aria-haspopup="dialog" data-open-planner><svg viewBox="0 0 24 24" aria-hidden="true" style="--tool-ink:#c2dcff"><path d="M3 7h18v10H3zm4 0v10m5-10v10m5-10v10"/></svg><span>Container load</span></button></nav><dialog class="decision-dialog calc-dialog" aria-labelledby="quickDialogTitle"><div class="calc-dialog-toolbar"><strong id="quickDialogTitle">Calculator</strong><button type="button" data-decision="close">Close</button></div><div class="decision-room"></div></dialog>`;
+      this.#host.innerHTML=`<h2 class="decision-sr" id="quickDeskTitle">Workflow calculator windows</h2>
+        <dialog id="quickWorkflowDialog" class="decision-dialog calc-dialog" aria-labelledby="quickDialogTitle"><div class="calc-dialog-toolbar"><strong id="quickDialogTitle">Calculator</strong><button type="button" data-decision="close">Close</button></div><div class="decision-room"></div></dialog>`;
       this.#dialog=this.#host.querySelector('.decision-dialog');
+      this.#host.addEventListener('vesa-open-workflow', event=>{
+        const tool=event.detail;
+        if(!Object.hasOwn(TOOLS,tool))return;
+        if(tool!==this.#key){this.#key=tool;this.#mode=undefined;this.#render();}
+        if(!this.#dialog.open)this.#dialog.showModal();
+        this.#dialog.scrollTop=0;
+      });
       this.#host.addEventListener('click', e=>this.#click(e));
       this.#host.addEventListener('input',()=>this.#clear());
       this.#host.addEventListener('change',event=>{
@@ -117,7 +120,6 @@
       this.#mode=this.#mode||tool.modes?.[0]?.[0];
       const volume=this.#key==='cartons'&&this.#mode==='volume';
       this.#schema=this.#key==='cartons'&&this.#mode==='limit'?[]:volume?tool.alternateRows:(tool.rows||[]);
-      for(const b of this.#host.querySelectorAll('[data-quick-tool]')) b.setAttribute('aria-pressed',String(b.dataset.quickTool===this.#key));
       this.#host.style.setProperty('--desk-color',tool.color);
       this.#dialog.querySelector('#quickDialogTitle').textContent=tool.label;
       const carton=this.#key==='cartons';
@@ -185,21 +187,8 @@
     }
 
     #click(event){
-      const ref=event.target.closest('[data-reference]');
-      if(ref){
-        const detail=document.getElementById('formulaReference');
-        if(detail)detail.open=true;
-        return;
-      }
       const b=event.target.closest('button');
       if(!b||b.type==='submit')return;
-      if(b.dataset.quickTool){
-        if(b.dataset.quickTool!==this.#key){this.#key=b.dataset.quickTool;this.#mode=undefined;this.#render();}
-        if(!this.#dialog.open)this.#dialog.showModal();
-        this.#dialog.scrollTop=0;
-        return;
-      }
-      if(b.hasAttribute('data-open-planner')){this.#openPlanner();return;}
       const mode=b.dataset.decisionMode;
       if(mode&&mode!==this.#mode){
         const stay=this.#values(this.#form,true);

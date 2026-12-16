@@ -130,7 +130,7 @@ class BrowserProof {
     assert.equal(await page.locator('#appCatalogue a[href^="/apps/"]').count(), 1);
     if (await tile.count()) await tile.first().waitFor();
     await link.click();
-    await page.locator('#quickDesk').waitFor();
+    await page.locator('#quickWorkflowDialog').waitFor({state:'attached'});
     assert.equal(await page.locator('#formulaList [data-formula-id]').count(),80);
     assert.equal(await page.locator('main dialog[open]').count(),0);
     await page.locator('#formulaSearch').waitFor();
@@ -184,16 +184,14 @@ class BrowserProof {
   /** Check modes, all launch tiles, empty searches and the alternate GSM workflow. */
   async controls(page, registry) {
     const search = page.locator('#formulaSearch');
-    const quick = page.locator('[data-formula-mode="quick"]');
-    const all = page.locator('[data-formula-mode="all"]');
+    const process = page.locator('#formulaGroup');
     await search.fill('');
-    await quick.click();
-    assert.equal(await quick.getAttribute('aria-pressed'), 'true');
-    for (const card of await page.locator('[data-formula-id]').all()) {
-      const id = Number(await card.getAttribute('data-formula-id'));
-      assert.equal(registry.find(formula => formula.id === id).mode, 'quick');
-    }
-    await all.click();
+    await process.selectOption('Packing & shipping');
+    assert.equal(await page.locator('[data-workflow-id]').count(),2);
+    assert.equal(await page.locator('[data-formula-id]').count(),0);
+    await process.selectOption('');
+    assert.equal(await page.locator('#formulaList [data-workflow-id]').count(),7);
+    assert.equal(await page.locator('#formulaList button .gallery-tile-icon svg').count(),87);
     assert.equal(await page.locator('#formulaList [data-formula-id]').count(),registry.length);
     assert.ok(await page.locator('.formula-gallery-section').count()>5);
     const last=page.locator('#formulaList [data-formula-id="80"]');
@@ -254,15 +252,15 @@ class BrowserProof {
     const desk=page.locator('#quickDesk');
     const result=desk.locator('.decision-result strong');
     const note=desk.locator('.decision-result > p');
-    const open=async key=>{if(await desk.locator('dialog[open]').count())await act('close');await desk.locator(`[data-quick-tool="${key}"]`).click();};
+    const open=async key=>{if(await desk.locator('dialog[open]').count())await act('close');await page.locator(`[data-workflow-id="${key}"]`).click();};
     const act=key=>desk.locator(`[data-decision="${key}"]`).first().click();
     const mode=key=>desk.locator(`[data-decision-mode="${key}"]`).click();
     const calc=()=>desk.getByRole('button',{name:'Calculate',exact:true}).click();
     const field=(key,i=0)=>desk.locator(`input[name="${key}"]`).nth(i);
-    await desk.waitFor();
-    assert.equal(await desk.locator('[data-quick-tool]').count(),6);
-    assert.equal(await desk.locator('[data-quick-tool]').first().textContent(),'Carton CBM');
-    assert.equal(await desk.locator('[data-quick-tool="cartons"]').getAttribute('aria-pressed'),'true');
+    await desk.locator('dialog').waitFor({state:'attached'});
+    assert.equal(await desk.locator('nav button').count(),0);
+    assert.equal(await page.locator('#formulaList [data-workflow-id]').count(),7);
+    assert.match(await page.locator('#formulaList .formula-gallery-section').first().innerText(),/CBM/);
     assert.doesNotMatch(await page.locator('main').innerText(),/80 formula/i);
     assert.doesNotMatch(await desk.innerText(),/Production target|Invoice line/);
     for(const [key,expected] of [['fabric','9,500 pcs'],['sewing','562 pcs'],['cartons','7.2 m³'],
@@ -298,7 +296,7 @@ class BrowserProof {
   /** Check the integrated factory journey via phone controls, including draft-to-measured safety gates. */
   async loading(page) {
     const desk=page.locator('#quickDesk'), planner=page.locator('#containerPlanner');
-    await desk.getByRole('button',{name:'Container load',exact:true}).click();
+    await page.locator('[data-workflow-id="container"]').click();
     await planner.waitFor();
     assert.ok(await planner.evaluate(dialog=>dialog.matches(':modal')), 'loading planner is a native top-layer window');
     await planner.getByRole('button',{name:'Find a carton',exact:true}).click();
@@ -320,7 +318,7 @@ class BrowserProof {
     assert.equal(await planner.locator('.hero-number').textContent(),'2 containers');
     await planner.getByRole('button',{name:'Back to tools',exact:true}).click();
     assert.equal(await planner.isVisible(),false);
-    await desk.locator('[data-quick-tool="cartons"]').click();
+    await page.locator('[data-workflow-id="cartons"]').click();
     await desk.locator('[data-decision-mode="assort"]').click();
     await desk.locator('[data-decision="example"]').click();
     await desk.getByRole('button',{name:'Use this carton in Container Load'}).click();
@@ -328,7 +326,7 @@ class BrowserProof {
     assert.equal(await planner.locator('.box [name="pcs"]').inputValue(),'24');
     assert.equal(await planner.locator('.box [name="gross"]').inputValue(),'');
     await planner.getByRole('button',{name:'Back to tools',exact:true}).click();
-    await desk.locator('[data-quick-tool="fabric"]').click();
+    await page.locator('[data-workflow-id="fabric"]').click();
     await desk.locator('[data-decision="example"]').click();
     const body=desk.locator('fieldset').first();
     await body.locator('[name="basis"]').selectOption('area');
@@ -337,7 +335,7 @@ class BrowserProof {
     await desk.getByRole('button',{name:'Calculate',exact:true}).click();
     assert.equal(await desk.locator('.decision-result strong').textContent(),'9,500 pcs');
     assert.match(await desk.locator('.decision-result').innerText(),/144 g\/pc/);
-    assert.doesNotMatch(await page.locator('main').innerText(),/private preview|80 formula/i);
+    assert.doesNotMatch(await page.locator('main').innerText(),/private preview|80 formula|all calculations/i);
     await desk.locator('[data-decision="close"]').click();
   }
 

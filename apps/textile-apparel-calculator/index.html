@@ -8,7 +8,7 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=catalogue-release-1">
+  <link rel="stylesheet" href="./styles.css?v=visual-groups-1">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
@@ -17,9 +17,9 @@
   <script src="./apparel-formulas.js?v=1" defer></script>
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=1" defer></script>
-  <script src="./quick-desk.js?v=catalogue-release-1" defer></script>
+  <script src="./quick-desk.js?v=visual-groups-1" defer></script>
   <script src="./container-planner.js?v=2" defer></script>
-  <script src="./calculator-ui.js?v=catalogue-release-1" defer></script>
+  <script src="./calculator-ui.js?v=visual-groups-1" defer></script>
 </head>
 <body class="formula-page">
   <main id="formulaMain" tabindex="-1" class="formula-main">
@@ -57,17 +57,12 @@
     <noscript><p>Turn on JavaScript to use the calculator. No external service is required.</p></noscript>
     <div id="formulaWorkspace" class="formula-library" hidden>
       <section class="formula-card formula-directory" aria-labelledby="formulaCatalogueTitle">
-        <h2 id="formulaCatalogueTitle" data-copy="catalogue">All calculations</h2>
+        <h2 id="formulaCatalogueTitle" class="decision-sr" data-copy="catalogue">Calculations by process</h2>
         <div class="formula-filter">
           <label for="formulaSearch" data-copy="search">Find a formula</label>
           <input id="formulaSearch" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Search title, topic or number…" data-placeholder="placeholder">
           <label for="formulaGroup" data-copy="category">Process</label>
           <select id="formulaGroup"></select>
-        </div>
-        <div class="formula-modes" role="group" aria-label="Calculation mode" data-aria="mode">
-          <button type="button" data-formula-mode="all" aria-pressed="true" data-copy="all">All</button>
-          <button type="button" data-formula-mode="quick" aria-pressed="false" data-copy="quick">Quick</button>
-          <button type="button" data-formula-mode="advanced" aria-pressed="false" data-copy="advanced">Advanced</button>
         </div>
         <p id="formulaCount" class="formula-count" role="status" aria-live="polite"></p>
         <div id="formulaList" class="formula-gallery" aria-label="Available calculations" data-aria="available"></div>
