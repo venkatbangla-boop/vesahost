@@ -130,6 +130,9 @@ class BrowserProof {
     assert.equal(await page.locator('#appCatalogue a[href^="/apps/"]').count(), 1);
     if (await tile.count()) await tile.first().waitFor();
     await link.click();
+    await page.locator('#quickDesk').waitFor();
+    assert.equal(await page.locator('#formulaReference').getAttribute('open'),null);
+    await page.locator('#formulaReference summary').click();
     await page.locator('#formulaSearch').waitFor();
     assert.equal(await page.locator('#calculatorTitle').textContent(), NAMES[locale]);
     assert.equal(new URL(page.url()).pathname, ROUTE);
@@ -138,6 +141,7 @@ class BrowserProof {
 
   /** Select a formula by its title, without relying on internal state. */
   async select(page, definition) {
+    if(await page.locator('#formulaReference').getAttribute('open')===null) await page.locator('#formulaReference summary').click();
     const search = page.locator('#formulaSearch');
     await search.fill(definition.title);
     const card = page.locator(`[data-formula-id="${definition.id}"]`);
@@ -236,53 +240,96 @@ class BrowserProof {
     assert.notEqual(await field.inputValue(), sentinel, 'calculator input survived reload');
   }
 
-  /** Verify production entry controls, both CBM directions and reused app math with synthetic values. */
+  /** Exercise all six decisions with visible phone controls and synthetic examples. */
   async quickDesk(page) {
-    const desk = page.locator('#quickDesk');
-    const result = desk.locator('.quick-result strong');
-    const button = action => desk.locator(`[data-quick-action="${action}"]`);
-    const field = (key, index = 0) => desk.locator(`input[name="${key}"]`).nth(index);
-    const enter = async (values, index = 0) => {
-      for (const [key, value] of Object.entries(values)) await field(key,index).fill(String(value));
-    };
-    const calc = () => desk.getByRole('button',{name:'Calculate',exact:true}).click();
+    const desk=page.locator('#quickDesk');
+    const result=desk.locator('.decision-result strong');
+    const note=desk.locator('.decision-result > p');
+    const open=key=>desk.locator(`[data-quick-tool="${key}"]`).click();
+    const act=key=>desk.locator(`[data-decision="${key}"]`).first().click();
+    const mode=key=>desk.locator(`[data-decision-mode="${key}"]`).click();
+    const calc=()=>desk.getByRole('button',{name:'Calculate',exact:true}).click();
+    const field=(key,i=0)=>desk.locator(`input[name="${key}"]`).nth(i);
     await desk.waitFor();
-    await enter({length:60,width:40,height:30,count:100});
-    await calc();
-    assert.equal(await result.textContent(),'7.2 m³');
-    await button('add').click();
-    await enter({length:20,width:10,height:10,count:2},1);
-    await desk.locator('select[name="unit"]').nth(1).selectOption('in');
-    await calc();
-    assert.equal(await result.textContent(),'7.265548 m³');
-    await button('remove').click();
-    assert.equal(await result.count(),0,'changing row composition clears stale results');
-    await button('reverse').click();
-    await button('example').click();
-    assert.equal(await result.textContent(),'111 ctns');
-    await field('budget').fill('0.072');
-    await calc();
-    assert.equal(await result.textContent(),'1 ctns','exact equality includes one carton');
-    await field('budget').fill('0.0719');
-    await calc();
-    assert.equal(await result.textContent(),'0 ctns','volume below one carton is zero');
-    await field('height').fill('0');
-    await calc();
-    assert.equal(await result.count(),0);
-    assert.match(await desk.locator('.quick-error').innerText(),/Check/);
-    for (const [tool, expected] of [['fabric','1555.2000 kg'],['invoice','3725.50'],['target','470 pcs']]) {
-      await desk.locator(`[data-quick-tool="${tool}"]`).click();
-      await button('example').click();
-      assert.equal(await result.textContent(),expected,tool);
+    assert.equal(await desk.locator('[data-quick-tool]').count(),6);
+    assert.equal(await desk.locator('[data-quick-tool]').first().textContent(),'Carton CBM');
+    assert.equal(await desk.locator('[data-quick-tool="cartons"]').getAttribute('aria-pressed'),'true');
+    assert.doesNotMatch(await page.locator('main').innerText(),/80 formula/i);
+    assert.doesNotMatch(await desk.innerText(),/Production target|Invoice line/);
+    for(const [key,expected] of [['fabric','9,500 pcs'],['sewing','562 pcs'],['cartons','7.2 m³'],
+      ['woven','128.57 GSM'],['dye','772 L'],['thread','26 cones']]){
+      await open(key);await act('example');
+      assert.equal(await result.textContent(),expected,key);
+      assert.ok(await desk.locator('tbody tr').count()>0);
     }
-    await field('good').fill('2450');
-    await calc();
-    assert.equal(await result.textContent(),'50 pcs');
-    assert.match(await desk.locator('.quick-result').innerText(),/Above target/i);
-    await button('reset').click();
-    assert.equal(await field('good').inputValue(),'');
+    await open('fabric');await act('example');
+    assert.match(await note.innerText(),/Limited by Rib/);
+    await field('stock',1).fill('');await calc();assert.equal(await result.textContent(),'1,775.74 kg');
+    await open('sewing');await mode('staff');await act('example');
+    assert.equal(await result.textContent(),'22 operators');
+    await field('breaks').fill('480');await calc();
     assert.equal(await result.count(),0);
-    await desk.locator('[data-quick-tool="carton"]').click();
+    assert.match(await desk.locator('.decision-error').innerText(),/less than/);
+    await open('cartons');await mode('volume');await act('example');
+    assert.equal(await result.textContent(),'7.2 m³');
+    await act('add');for(const [k,v] of Object.entries({length:40,width:30,height:25,qty:10})) await field(k,1).fill(String(v));
+    await calc();assert.equal(await result.textContent(),'7.5 m³');
+    await act('remove');await calc();assert.equal(await result.textContent(),'7.2 m³');
+    await mode('assort');await act('example');assert.equal(await result.textContent(),'1.152 m³');
+    await mode('limit');await act('example');assert.equal(await result.textContent(),'111 cartons');
+    await open('woven');await mode('ppi');await act('example');
+    assert.equal(await result.textContent(),'72 PPI');
+    await open('dye');await act('example');await field('stock').fill('0.1');await calc();
+    assert.equal(await result.count(),0);
+    assert.match(await desk.locator('.decision-error').innerText(),/exceed/);
+    await act('clear');assert.equal(await field('fabric').inputValue(),'');
+    await open('fabric');
+  }
+
+  /** Check the integrated factory journey via phone controls, including draft-to-measured safety gates. */
+  async loading(page) {
+    const desk=page.locator('#quickDesk'), planner=page.locator('#containerPlanner');
+    await desk.getByRole('button',{name:'Container load',exact:true}).click();
+    await planner.waitFor();
+    assert.ok(await page.evaluate(() => document.getElementById('planner-title').getBoundingClientRect().top
+      >= document.querySelector('.vesa-workspace').getBoundingClientRect().bottom-1), 'planner heading is not covered by sticky navigation');
+    await planner.getByRole('button',{name:'Find a carton',exact:true}).click();
+    await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
+    assert.match(await planner.locator('.hero-number').textContent(),/cm/);
+    await planner.locator('[data-size-result="0"]').click();
+    assert.equal(await planner.locator('.box [name="pcs"]').inputValue(),'12');
+    assert.equal(await planner.locator('.box [name="gross"]').inputValue(),'');
+    assert.equal(await planner.locator('.box [name="stack"]').inputValue(),'');
+    await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
+    assert.equal(await planner.locator('.hero-number').textContent(),'5,460 pcs');
+    assert.match(await planner.locator('#out').innerText(),/Straight rows/);
+    assert.match(await planner.locator('#out').innerText(),/Rotated rows/);
+    await planner.getByRole('button',{name:'Compare packs',exact:true}).click();
+    await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
+    assert.match(await planner.locator('.hero-number').textContent(),/2,172/);
+    await planner.getByRole('button',{name:'Containers / order',exact:true}).click();
+    await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
+    assert.equal(await planner.locator('.hero-number').textContent(),'2 containers');
+    await planner.getByRole('button',{name:'Back to tools',exact:true}).click();
+    assert.equal(await planner.isVisible(),false);
+    await desk.locator('[data-quick-tool="cartons"]').click();
+    await desk.locator('[data-decision-mode="assort"]').click();
+    await desk.locator('[data-decision="example"]').click();
+    await desk.getByRole('button',{name:'Use this carton in Container Load'}).click();
+    assert.equal(await planner.locator('.box [name="l"]').inputValue(),'60');
+    assert.equal(await planner.locator('.box [name="pcs"]').inputValue(),'24');
+    assert.equal(await planner.locator('.box [name="gross"]').inputValue(),'');
+    await planner.getByRole('button',{name:'Back to tools',exact:true}).click();
+    await desk.locator('[data-quick-tool="fabric"]').click();
+    await desk.locator('[data-decision="example"]').click();
+    const body=desk.locator('fieldset').first();
+    await body.locator('[name="basis"]').selectOption('area');
+    await body.locator('[name="area"]').fill('8000');
+    await body.locator('[name="gsm"]').fill('180');
+    await desk.getByRole('button',{name:'Calculate',exact:true}).click();
+    assert.equal(await desk.locator('.decision-result strong').textContent(),'9,500 pcs');
+    assert.match(await desk.locator('.decision-result').innerText(),/144 g\/pc/);
+    assert.doesNotMatch(await page.locator('main').innerText(),/private preview|80 formula/i);
   }
 
   /** Cover every formula in Chromium and targeted phone/localized states. */
@@ -292,6 +339,7 @@ class BrowserProof {
     try {
       await this.directory(desktop.page, 'en');
       await this.quickDesk(desktop.page);
+      await this.loading(desktop.page);
       for (const definition of registry) await this.runExample(desktop.page, definition);
       await this.controls(desktop.page, registry);
       await this.privacy(desktop.page, desktop.activity, registry.find(row => row.id === 30));
@@ -304,7 +352,7 @@ class BrowserProof {
       const mobile = await this.context(width, locale);
       try {
         await this.directory(mobile.page, locale);
-        if (width === 320) await this.quickDesk(mobile.page);
+        if (width === 320) { await this.quickDesk(mobile.page); await this.loading(mobile.page); }
         await this.geometry(mobile.page, width);
         await this.runExample(mobile.page, registry.find(row => row.id === 49));
         await this.geometry(mobile.page, width);
@@ -338,7 +386,7 @@ class BrowserProof {
     } finally {
       await regression.context.close();
     }
-    console.log('PASS 80 Chromium formula examples, privacy and empty input, four mobile locales, all 21 existing routes, and representative PPM/AQL/TNA workflows');
+    console.log('PASS integrated planning, 80 Chromium reference examples, privacy and empty input, four mobile locales, all 21 existing routes, and representative PPM/AQL/TNA workflows');
   }
 
   /** Run the suite and always release browser/network resources on failure. */

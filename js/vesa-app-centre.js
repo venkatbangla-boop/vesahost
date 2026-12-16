@@ -27,6 +27,7 @@ const TASK_ALIASES=new Map([
  ['டம்மி பேக்கிங்க் லிஸ்டு','packing-container#po-packing-check'],['டம்மி பேக்கிங் லிஸ்ட்','packing-container#po-packing-check'],
  ['பேக்கிங் லிஸ்ட் ஒப்பீடு','packing-container#po-packing-check'],['পিও ও প্যাকিং তালিকা','packing-container#po-packing-check'],
  ['पीओ और पैकिंग सूची','packing-container#po-packing-check'],['pedido y lista de empaque','packing-container#po-packing-check'],
+ ['container load calculator','textile-apparel-calculator'],['carton cbm','textile-apparel-calculator'],
  ['gsm calculator','textile-apparel-calculator'],['yarn count','textile-apparel-calculator'],
  ['textile formulas','textile-apparel-calculator'],['ஆடை கணக்கீடு','textile-apparel-calculator'],
  ['গার্মেন্টস গণনা','textile-apparel-calculator'],['कपड़ा गणना','textile-apparel-calculator'],
@@ -140,7 +141,7 @@ const TASKS=Object.freeze({
 });
 /* Short user-facing actions only. Neither task names nor translations create business approval. */
 const SUMMARIES=Object.freeze({
- 'textile-apparel-calculator':['80 formulas for yarn, fabric, dyeing, cutting, sewing and quality. Inputs are not saved.','সুতা, কাপড়, রং, কাটিং, সেলাই ও মানের ৮০টি সূত্র। ইনপুট সংরক্ষণ হয় না।','यार्न, कपड़े, रंगाई, कटिंग, सिलाई और गुणवत्ता के 80 फ़ॉर्मूले। इनपुट सेव नहीं होते।','நூல், துணி, சாயமிடுதல், கட்டிங், தையல், தரம் என 80 ஃபார்முலாக்கள். உள்ளீடுகள் சேமிக்கப்படாது.','80 fórmulas de hilo, tela, tintura, corte, costura y calidad. Las entradas no se guardan.'],
+ 'textile-apparel-calculator':['Fabric booking, sewing capacity, carton CBM and container planning. Inputs are not saved.','কাপড় বুকিং, সেলাই সক্ষমতা, কার্টন সিবিএম ও কনটেইনার পরিকল্পনা।','कपड़ा बुकिंग, सिलाई क्षमता, कार्टन CBM और कंटेनर योजना।','துணி புக்கிங், தையல் திறன், கார்ட்டன் CBM, கண்டெய்னர் திட்டம்.','Reserva de tela, capacidad de costura, CBM de cajas y planificación de contenedores.'],
  aql:['Check garment quality, selected cartons and inspection reports.','পোশাকের মান, কার্টন নির্বাচন ও পরিদর্শন রিপোর্ট দেখুন।','गारमेंट गुणवत्ता, कार्टन चयन और निरीक्षण रिपोर्ट देखें।','கார்மெண்ட் தரம், கார்ட்டன் தேர்வு, inspection report பார்க்கவும்.',"Revisa la calidad de las prendas, los cartones seleccionados y los informes de inspección."],
  ppm:['Review pre-production readiness, checkpoints and follow-ups.','প্রি-প্রোডাকশন প্রস্তুতি, চেকপয়েন্ট ও ফলো-আপ দেখুন।','प्री-प्रोडक्शन तैयारी, चेकपॉइंट और फॉलो-अप देखें।','Production readiness, checkpoints, follow-up வேலைகளைப் பார்க்கவும்.',"Revisa la preparación previa a producción, los puntos de control y los seguimientos."],
  tna:['Plan milestones, critical activities and order dates.','কাজের মাইলস্টোন, জরুরি কাজ ও অর্ডারের তারিখ পরিকল্পনা করুন।','माइलस्टोन, जरूरी काम और ऑर्डर की तारीखें प्लान करें।','Milestones, critical activities, ஆர்டர் தேதிகளைத் திட்டமிடவும்.',"Planifica hitos, actividades críticas y fechas de los pedidos."],

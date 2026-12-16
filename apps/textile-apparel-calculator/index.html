@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Public personal demo of 80 textile and apparel calculations. Values stay in this page and are not saved or uploaded.">
+  <meta name="description" content="Textile and apparel planning tools. Inputs are not saved or uploaded.">
   <meta name="theme-color" content="#f8f4ed">
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./styles.css?v=planner-release-1">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
@@ -16,12 +16,10 @@
   <script src="./textile-formulas.js?v=1" defer></script>
   <script src="./apparel-formulas.js?v=1" defer></script>
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
-  <script src="/apps/fabric-trims/src/domain/material-engine.js?v=quick-desk-1" defer></script>
-  <script src="/apps/production-tracker/src/domain/stage-flow.js" defer></script>
-  <script src="/apps/production-tracker/src/domain/wip-balance.js" defer></script>
-  <script src="/apps/shipment-documentation/src/domain/shipment-engine.js" defer></script>
-  <script src="./quick-desk.js?v=1" defer></script>
-  <script src="./calculator-ui.js?v=3" defer></script>
+  <script src="./decision-engines.js?v=1" defer></script>
+  <script src="./quick-desk.js?v=planner-release-1" defer></script>
+  <script src="./container-planner.js?v=1" defer></script>
+  <script src="./calculator-ui.js?v=planner-release-1" defer></script>
 </head>
 <body class="formula-page">
   <main id="formulaMain" tabindex="-1" class="formula-main">
@@ -30,8 +28,35 @@
       <p class="formula-intro__notice" data-copy="privacy">Public demo · Inputs are not saved or uploaded. Use non-confidential values.</p>
     </section>
     <section id="quickDesk" class="quick-desk" aria-labelledby="quickDeskTitle" lang="en" hidden></section>
+    <section id="containerPlanner" aria-labelledby="planner-title" lang="en" hidden>
+
+<header><div><h2 id="planner-title" tabindex="-1">Container Planner</h2><p>Jackets &amp; other floor-loaded cartons</p></div><button type="button" id="plannerBack">Back to tools</button></header>
+<nav aria-label="Planning actions"><button data-mode="size" aria-pressed="false"><b aria-hidden="true">◇</b> Find a carton</button><button data-mode="fit" aria-pressed="true"><b aria-hidden="true">▱</b> Pieces / container</button><button data-mode="compare" aria-pressed="false"><b aria-hidden="true">↔</b> Compare packs</button><button data-mode="order" aria-pressed="false"><b aria-hidden="true">▦</b> Containers / order</button></nav>
+<div class="stage">
+<form class="card" id="calc" novalidate autocomplete="off">
+<div id="sizingFields" hidden></div><div id="equipmentPanel"><div class="section-title"><h3>Equipment</h3></div>
+<div class="choices" aria-label="Container type"><button type="button" data-eq="20">20′ Standard</button><button type="button" data-eq="40">40′ Standard</button><button type="button" data-eq="hc">40′ High Cube</button></div>
+<p class="muted" id="eq-note"></p>
+<details><summary>Actual unit, door &amp; route limits</summary><p>Carrier presets are examples. Enter the booked unit’s measurements and any lower route limit.</p>
+<div id="equipFields" class="fields space"></div><p>Clearances are total deductions along each axis, not per side. Deduct dunnage and securing weight from available payload.</p></details></div>
+<div id="scenarios"></div>
+<div id="orderField" class="fields space" hidden></div>
+<div class="actions"><button class="primary" type="submit">Calculate plan</button><button type="button" id="sample">Try jacket example</button></div>
+</form>
+<section id="out" class="result" aria-live="polite" aria-atomic="true"></section>
+</div>
+<section class="after"><details><summary>What to measure on the factory floor</summary><ol class="check">
+<li>Fold and polybag representative actual jackets under the approved method. Use the bulkiest size/assortment expected in the pack. Fabric GSM does not predict folded thickness or gross jacket weight.</li>
+<li>Trial-pack and seal the export carton. Record actual pcs/carton, maximum outside length × width × height including bulges, and scale-measured gross kg. Repeat if you change the fold, pack count or carton.</li>
+<li>Confirm permitted stacked layers, approved upright orientation, loading clearances, rated container and route payload. Validate with a trial stuffing plan before quoting a final count.</li></ol></details>
+<details><summary>How the estimate works and source specs</summary>
+<p>Each carton stays upright. The calculator checks individually through the door, compares uniform and mixed 90° rows or lanes on one layer, then applies verified stack height and payload. It shows a constructed rectangular layout, not an optimal solution or loading approval. No pallets, garment-on-hanger, mixed carton SKUs in one load, floor point loading, axle balance, or cargo-securing approval.</p>
+<p class="url-row">Hapag-Lloyd examples: <a href="https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/20-standard.html">20′ Standard</a> · <a href="https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/40-standard.html">40′ Standard</a> · <a href="https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/40-standard-high-cube.html">40′ High Cube</a>. <a href="https://www.imo.org/en/ourwork/safety/pages/ctu-code.aspx">IMO/ILO/UNECE CTU Code</a>.</p></details></section>
+    </section>
     <p id="formulaLoad" class="formula-load" role="status" data-copy="loading">Opening the catalogue…</p>
     <noscript><p>Turn on JavaScript to use the calculator. No external service is required.</p></noscript>
+    <details id="formulaReference" class="formula-reference">
+      <summary data-copy="reference">Methods &amp; conversions</summary>
     <div id="formulaWorkspace" class="formula-workspace" hidden>
       <section class="formula-card formula-directory" aria-labelledby="formulaCatalogueTitle">
         <h2 id="formulaCatalogueTitle" data-copy="catalogue">Formula catalogue</h2>
@@ -80,6 +105,7 @@
         </aside>
       </section>
     </div>
+    </details>
     <details id="formulaGuide" class="formula-card formula-guide">
       <summary id="formulaHelpSummary" data-copy="help">How to use this calculator</summary>
       <p data-copy="helpText">Search by formula name or use its process group. Select Quick for fewer inputs, or Advanced for methods that need extra settings. Fill example loads sample values without calculating.</p>

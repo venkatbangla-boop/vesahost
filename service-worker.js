@@ -347,7 +347,9 @@ self.addEventListener('activate', event => {
 // This also defeats old HTTP and CacheStorage copies from the removed 3 apps.
 const ROLLBACK_DISCOVERY_PATHS = new Set([
   '/apps', '/apps/', '/apps/index.html', '/login', '/login/', '/login/index.html',
-  '/js/auth.js', '/js/vesa-workspace-shell.js', '/js/app-catalogue.js', '/js/vesa-app-centre.js'
+  '/js/auth.js', '/js/vesa-workspace-shell.js', '/js/app-catalogue.js', '/js/vesa-app-centre.js',
+  // Calculator HTML must revalidate after a release; only its discovery paths are added.
+  '/apps/textile-apparel-calculator', '/apps/textile-apparel-calculator/', '/apps/textile-apparel-calculator/index.html'
 ]);
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;

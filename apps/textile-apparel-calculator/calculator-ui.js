@@ -11,6 +11,7 @@
   const INTL = Object.freeze({en:'en',bn:'bn',hi:'hi',ta:'ta',es:'es'});
   const COPY = Object.freeze({
     title: ['Calculator','ক্যালকুলেটর','कैलकुलेटर','கணிப்பான்','Calculadora'],
+    reference: ['Methods & conversions','পদ্ধতি ও একক রূপান্তর','विधियाँ और इकाई रूपांतरण','கணக்கு முறைகள் & அலகு மாற்றங்கள்','Métodos y conversiones'],
     kicker: ['VESA ENGINEERING TOOLS','VESA প্রকৌশল টুলস','VESA इंजीनियरिंग टूल','VESA பொறியியல் கருவிகள்','HERRAMIENTAS DE INGENIERÍA VESA'],
     intro: ['From yarn preparation to factory performance. Choose a calculation, enter your values and see the result and its working basis.','সুতা প্রস্তুতি থেকে কারখানার কর্মদক্ষতা পর্যন্ত। হিসাব বেছে মান লিখুন, তারপর ফল ও হিসাবের ভিত্তি দেখুন।','धागे की तैयारी से कारखाने के प्रदर्शन तक। गणना चुनें, मान भरें और परिणाम व उसका आधार देखें।','நூல் தயாரிப்பு முதல் தொழிற்சாலை செயல்திறன் வரை. கணக்கைத் தேர்வுசெய்து, மதிப்புகளை உள்ளிட்டு முடிவையும் அதன் அடிப்படையையும் பாருங்கள்.','De la preparación del hilo al rendimiento de fábrica. Elige un cálculo, introduce los valores y consulta el resultado y su fundamento.'],
     privacy: ['Public demo · Inputs are not saved or uploaded. Use non-confidential values.','সর্বজনীন ব্যক্তিগত ডেমো। মান সংরক্ষণ বা আপলোড হয় না। গোপন তথ্য ব্যবহার করবেন না।','सार्वजनिक निजी डेमो। मान सहेजे या अपलोड नहीं होते। गोपनीय जानकारी न डालें।','பொது தனிப்பயன் டெமோ. மதிப்புகள் சேமிக்கப்படவோ பதிவேற்றப்படவோ மாட்டாது. ரகசியத் தகவல்களை உள்ளிட வேண்டாம்.','Demostración personal pública. Los valores no se guardan ni se cargan. No uses información confidencial.'],
@@ -106,13 +107,15 @@
     /** Mount once after deferred scripts load; subscribe to the platform locale, not a new locale store. */
     mount() {
       const session = global.VesaAuth?.session?.();
-      this.#shell = new global.VesaWorkspaceShell.VesaWorkspaceShell({
+      if (!this.#document.documentElement.hasAttribute('data-offline-preview')) {
+        this.#shell = new global.VesaWorkspaceShell.VesaWorkspaceShell({
         root: this.#document.body,
         descriptor: {id:'textile-apparel-calculator', name:'Calculator', contentTarget:'#formulaMain',
           route:'/apps/textile-apparel-calculator/', savedState:'Values are not saved', userRole:session?.role || ''},
         callbacks: {menu:name => this.#navigateMenu(name)}
       });
-      this.#shell.mount();
+        this.#shell.mount();
+      }
       this.#bind();
       this.#dom.formulaLoad.hidden = true;
       this.#dom.formulaWorkspace.hidden = false;
@@ -181,7 +184,7 @@
         if (el.dataset.placeholder) el.setAttribute('placeholder', this.#copy(el.dataset.placeholder));
       }
       this.#document.title = this.#copy('title') + ' | VESA';
-      this.#shell.setSavedState(this.#copy('nothingSaved'));
+      this.#shell?.setSavedState(this.#copy('nothingSaved'));
       const select = this.#dom.formulaGroup;
       const previous = select.value;
       select.replaceChildren(this.#option('', this.#copy('allGroups')));
@@ -256,9 +259,7 @@
         li.append(button);
         d.formulaList.append(li);
       }
-      d.formulaCount.textContent = matches.length
-        ? this.#copy('count', {from:this.#number(offset + 1),to:this.#number(offset + page.length),total:this.#number(matches.length)})
-        : this.#copy('empty');
+      d.formulaCount.textContent = matches.length ? '' : this.#copy('empty');
       d.formulaPageActions.hidden = pages < 2;
       d.formulaPageNumber.textContent = this.#copy('page', {page:this.#number(this.#page),total:this.#number(pages)});
       d.formulaPrevious.disabled = this.#page === 1;

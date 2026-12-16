@@ -190,3 +190,120 @@ test('registry data, result rows, and result arrays cannot be changed by callers
   if (!Object.isFrozen(definitions)) definitions.pop(); // a disposable copy is also safe
   assert.equal(engine.list().length,80);
 });
+
+const decision = require('../decision-engines.js');
+
+test('fabric booking distinguishes true loss, allowance and a missing stock limit', () => {
+  const rows=[{label:'Body',grams:144,loss:8,stock:1600},{label:'Rib',grams:20,loss:5,stock:200}];
+  const d=decision.fabric({quantity:10000,lossBasis:'loss'},rows);
+  assert.ok(Math.abs(d.parts[0].kg-1565.2173913043478)<1e-10);
+  assert.ok(Math.abs(d.parts[1].kg-210.526315789474)<1e-10);
+  assert.equal(d.capacity,9500);
+  assert.deepEqual(d.limit,['Rib']);
+  assert.ok(Math.abs(decision.fabric({quantity:10000,lossBasis:'extra'},rows).parts[0].kg-1555.2)<1e-10);
+  assert.equal(decision.fabric({quantity:1,lossBasis:'loss'},[{...rows[0],stock:''}]).capacity,null);
+  assert.equal(decision.fabric({quantity:1,lossBasis:'loss'},[{...rows[0],stock:0}]).capacity,0);
+  assert.throws(()=>decision.fabric({quantity:1,lossBasis:'loss'},[{...rows[0],loss:100}]),/loss or buffer/);
+});
+
+test('sewing rounds available output down and staffing up on a known shift',()=>{
+  const v={shift:480,breaks:30,smv:12,efficiency:75};
+  assert.equal(decision.sewing({...v,solve:'output',operators:20}).output,562);
+  const r=decision.sewing({...v,solve:'staff',target:600});
+  assert.equal(r.net,450);
+  assert.equal(r.operators,22);
+  assert.equal(r.output,618);
+  assert.equal(decision.sewing({...v,solve:'staff',target:450}).operators,16);
+  assert.throws(()=>decision.sewing({...v,breaks:480,solve:'output',operators:20}),/Break minutes/);
+});
+
+test('mixed carton plans isolate short sizes and volume-only mode mixes dimensions',()=>{
+  const r=decision.cartons({length:60,width:40,height:30,unit:'cm'},[
+    {label:'S',pieces:105,ratio:6},{label:'M',pieces:180,ratio:12},{label:'L',pieces:95,ratio:6}]);
+  assert.equal(r.full,15);assert.equal(r.partial,1);assert.equal(r.loose,20);
+  assert.deepEqual(r.leftovers.map(a=>a.left),[15,0,5]);assert.ok(Math.abs(r.cbm-1.152)<1e-12);
+  const b=decision.volume([{length:60,width:40,height:30,unit:'cm',qty:100},{length:20,width:10,height:10,unit:'in',qty:2}]);
+  assert.ok(Math.abs(b.cbm-7.265548256)<1e-9);
+  assert.equal(decision.cartonLimit({length:60,width:40,height:30,unit:'cm',budget:8}).count,111);
+  assert.equal(decision.cartonLimit({length:60,width:40,height:30,unit:'cm',budget:.072}).count,1);
+  assert.throws(()=>decision.volume([{length:60,width:40,height:30,unit:'cm',qty:0}]),/carton quantity/);
+});
+
+test('woven reverse keeps warp contribution fixed and rejects an impossible low GSM',()=>{
+  const v={epi:80,warp:30,warpUnit:'ne',warpCrimp:8,weft:24,weftUnit:'ne',weftCrimp:6};
+  const r=decision.woven({...v,solve:'gsm',ppi:60});
+  assert.ok(Math.abs(r.gsm-128.57059432716537)<1e-10);
+  const reverse=decision.woven({...v,solve:'ppi',target:140});
+  assert.equal(reverse.ppi,72);assert.ok(reverse.gsm>=140);
+  assert.ok(decision.woven({...v,solve:'gsm',ppi:71}).gsm<140);
+  assert.throws(()=>decision.woven({...v,solve:'ppi',target:60}),/Warp alone/);
+});
+
+test('dye recipe converts OWF and g/L independently, then checks total stock volume',()=>{
+  const v={fabric:100,liquor:8};
+  const rows=[{dose:1.2,basis:'owf',stock:60},{dose:2,basis:'gl',stock:200}];
+  const r=decision.dye(v,rows);
+  assert.deepEqual([r.bath,r.stock,r.diluent],[800,28,772]);
+  assert.deepEqual(r.parts.map(a=>a.grams),[1200,1600]);
+  assert.throws(()=>decision.dye(v,[{...rows[0],stock:.1}]),/exceed/);
+});
+
+test('thread orders aggregate equal colours but never round one combined spool total',()=>{
+  const v={pieces:10000,waste:8,cone:5000,usable:95};
+  const r=decision.thread(v,[{label:'Navy',seam:55,repeats:2,multiplier:5},
+    {label:'navy',seam:45,repeats:1,multiplier:7},{label:'White',seam:25,repeats:2,multiplier:5}]);
+  assert.equal(r.cone,4750);assert.equal(r.cones,26);
+  assert.deepEqual(r.parts.map(a=>a.cones),[20,6]);
+  assert.throws(()=>decision.thread({...v,usable:0},[{seam:25,repeats:2,multiplier:5}]),/usable cone/);
+});
+
+const {LoadMath,EQUIPMENT}=require('../container-planner.js');
+test('area × GSM can estimate a material starting at the cutting table',()=>{
+  const r=decision.fabric({quantity:10000,lossBasis:'loss'},[{label:'Body',basis:'area',area:8000,gsm:180,loss:8,stock:1600}]);
+  assert.equal(r.parts[0].netGrams,144);
+  assert.equal(r.capacity,10222);
+  assert.ok(Math.abs(r.total-1565.2173913043)<1e-8);
+});
+test('jacket planner proves exact research fixture by orientation and lower route limit',()=>{
+  const base={...EQUIPMENT.hc,cl:3.2,cw:5,ch:5,dw:230,dh:255,extra:100,road:''};
+  const box={l:60,w:40,h:40,pcs:12,gross:15,stack:6};
+  const r=LoadMath.plan(base,box,20000);
+  assert.deepEqual(r.layouts.map(o=>[o.layer,o.pieces]),[[100,7200],[90,6480],[110,7920]]);
+  assert.equal(r.pieces,7920);assert.equal(r.cartons,660);assert.equal(r.cartonCbm,.096);
+  assert.equal(r.containers,3);assert.equal(r.finalCartons,347);assert.equal(r.lastCartonPieces,8);
+  assert.equal(LoadMath.plan({...base,road:9100},box).pieces,7200);
+  assert.equal(LoadMath.plan({...base,dh:39},box).pieces,0);
+  assert.equal(LoadMath.plan(base,{...box,stack:1}).cartons,110);
+  assert.throws(()=>LoadMath.plan(base,{...box,gross:''}),/sealed gross/);
+});
+test('proposed carton contains the folded items in a whole grid and honors hard dimensions',()=>{
+  const q={l:36,w:28,h:5,qty:12,wall:2,maxL:80,maxW:70,maxH:55};
+  const candidates=LoadMath.size(q);
+  assert.ok(candidates.length);
+  for(const r of candidates){
+    assert.ok(r.a*r.b*r.c>=12);
+    assert.ok(r.L<=q.maxL&&r.W<=q.maxW&&r.H<=q.maxH);
+    assert.ok(r.L>=r.a*(r.rotated?q.w:q.l)+q.wall);
+    assert.ok(r.W>=r.b*(r.rotated?q.l:q.w)+q.wall);
+    assert.ok(r.H>=r.c*q.h+q.wall);
+  }
+  assert.deepEqual(LoadMath.size({...q,maxL:25,maxW:30}),[]);
+});
+test('a previously cached Calculator HTML tries the network first and keeps only its own offline fallback',async()=>{
+  const {readFileSync}=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+  const callbacks={};
+  let requested=null,fail=false;
+  const stale={id:'old-calculator'},fresh={ok:true,clone:()=>({})};
+  vm.runInNewContext(readFileSync(path.join(__dirname,'../../../service-worker.js'),'utf8'),{
+    self:{location:{origin:'https://vesaent.test'},addEventListener:(name,fn)=>{callbacks[name]=fn;}},
+    URL,Response,fetch:async (r,o)=>{requested=o.cache;if(fail)throw Error('offline');return fresh;},
+    caches:{open:async()=>({match:async()=>stale,put:async()=>{}})}
+  });
+  const check=async()=>{
+    let response;
+    callbacks.fetch({request:{method:'GET',mode:'navigate',url:'https://vesaent.test/apps/textile-apparel-calculator/'},respondWith:p=>{response=p;},waitUntil:()=>{}});
+    return response;
+  };
+  assert.equal(await check(),fresh);assert.equal(requested,'no-store');
+  fail=true;assert.equal(await check(),stale);
+});
