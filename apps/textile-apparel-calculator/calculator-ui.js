@@ -80,7 +80,7 @@
     {key:'sewing',title:'Sewing capacity & staffing',group:'Industrial engineering & production',icon:'clock'},
     {key:'woven',title:'Woven GSM & target PPI',group:'Weaving & warping',icon:'grid'},
     {key:'dye',title:'Dye recipe & stock dilution',group:'Dyeing & finishing',icon:'flask'},
-    {key:'thread',title:'Thread & cones by colour',group:'Sewing, trims & embellishment',icon:'cone'}
+    {key:'thread',title:'Thread & cones by colour',group:'Sewing, trims & embellishment',icon:'threadSet'}
   ]);
   const PROCESS_ICONS = Object.freeze({
     [PACKING]:'box','Fibre & yarn':'cone','Spinning & winding':'wind','Weaving & warping':'grid',
@@ -92,6 +92,7 @@
     box:'m3 7 9-4 9 4v10l-9 4-9-4zm0 0 9 4 9-4m-9 4v10',
     container:'M2.8 6.5h18.4v11H2.8Zm4.2 0v11m5-11v11m5-11v11M5 4v2.5m14-2.5v2.5',
     cone:'M8 3h8l4 17H4zm1 3h6m-7 4h8m-9 4h10M3 21h18',
+    threadSet:'M4 7h4l2 11H2zm6-3h4l2 14h-6zm6 3h4l2 11h-6M3 12h5m3-2h4m2 2h4M2 21h20',
     wind:'M5 7h14M5 17h14m-11-9v8m8-8v8m-5-6c2-2 3 4 5 2m1 5 3 4',
     grid:'M4 4h16v16H4zm5 0v16m6-16v16M4 9h16M4 15h16',
     roll:'M4 7c0-2 3-3 6-3s6 1 6 3-3 3-6 3-6-1-6-3zm0 0v9c0 2 3 3 6 3h10v-4h-4V7m0 8h4',
@@ -107,15 +108,86 @@
     dial:'M4 18a8 8 0 1 1 16 0H4zm8-8v5m-5-3 2 2m8-2-2 2',
     weight:'M8 7a4 4 0 1 1 8 0m-8 0h8l4 13H4z',
     trend:'M4 4v16h16M7 16l4-4 3 2 5-7',
-    target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-5h.01'
+    target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-5h.01',
+    yarnLength:'M5 4h9l3 13H2zm12 12c6-1 4 5 1 5H7m-2-12h8',
+    tension:'M4 8H2m2-3-2 3 2 3m16-3h2m-2-3 2 3-2 3M6 8h12m-8 4v6h4v-6',
+    waves:'M3 8c3-6 6 6 9 0s6 6 9 0M3 16c3-6 6 6 9 0s6 6 9 0',
+    fiber:'M3 20c2-9 8-14 18-16C18 14 12 18 3 20zm4-4 9-8m-7 6v-4m3 2h4',
+    flywheel:'M10 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm0-8 4-3m-4 3-3-4m3 4v5M19 5l2-2',
+    contract:'M3 8h7m-3-3 3 3-3 3m14-3h-7m3-3-3 3 3 3M5 16h14M7 19h10',
+    ratio:'M5 7h.1m14 10h.1M6 18 18 6M5 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm14 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z',
+    grain:'M9 3v8m5-8v8m5-8v8M4 6h17M4 10h17M4 14h17M4 18h17m-12-4v7m5-7v7m5-7v7',
+    wavyThread:'M4 15c3 0 3-7 6-7s3 7 6 7 3-7 5-7M4 19h17',
+    warpEnd:'M4 5v14m5-14v14m5-14v14m5-14v14M2 9h20M2 15h20M3 3h16',
+    reed:'M4 5h16v14H4zm3 0v14m3-14v14m4-14v14m3-14v14M3 22h18',
+    beam:'M3 6h4v12H3zm14 0h4v12h-4zM7 8h10M7 12h10M7 16h10M3 21h18',
+    shuttle:'M3 12 8 7h8l5 5-5 5H8zm5 0h8M5 21h14',
+    coat:'M4 16h16M4 20h16M10 3h4v7l-2 4-2-4zm0 5h4',
+    loops:'M4 18C0 8 11 5 9 13s9 7 7 0c-2-8 9-5 5 5M5 5h14',
+    axes:'M5 4v15h15M5 15h15M9 4v15m5-15v15m5-15v15M5 10h15',
+    stretch:'M3 6h18M3 19h18m-15-8c0-5 5-5 5 0s6 5 6 0M3 13l2-2-2-2m18 0-2 2 2 2',
+    needleBed:'M3 16h18v4H3zM7 4v12m5-12v12m5-12v12M5 6h4m6 0h4',
+    unravel:'M3 11c0-4 6-5 8-2 3 4-4 8-4 4 0-5 8-3 8 0s3 4 6 2M4 20h16',
+    fabricScale:'M3 10h18v10H3zM7 10V5h10v5m-5 5 2-2m-4 2a2 2 0 0 1 4 0',
+    tag:'M4 4h8l8 8-8 8-8-8zm5 5h.05m3 2 5 5',
+    beaker:'M6 4h12m-10 0v15h8V4m-8 7h8m-8 4h4',
+    dropper:'m14 4 6 6m-9-3 6 6-7 7-5 1 1-5zm-8 15h16',
+    droplet:'M12 3c3 5 7 8 7 12a7 7 0 0 1-14 0c0-4 4-7 7-12zm-3 13 2 2',
+    finish:'M3 14h18M3 18h18m-14 0v3m5-3v3m5-3v3M7 8l2-3 2 3m3 1 2-3 2 3',
+    fade:'M3 5h18v14H3zm4 3v8m5-6v4m5-3v2',
+    shrink:'M4 4h16v16H4zm3 3 3 3m-3 0h3V7m7 10-3-3m3 0h-3v3',
+    wash:'M3 10l2 10h14l2-10M4 13c3 3 5-3 8 0s6-3 8 0M7 6h10',
+    skew:'m7 4 13 5-3 11-13-5zm-2 6 13 5M12 6l-3 11',
+    recover:'M5 9a7 7 0 1 1 1 9M5 4v5h5m-1 7 3 2 3-2',
+    swatches:'M4 5h11v11H4zM10 10h10v10H10zm-2-2 8 8',
+    air:'M3 8h11c4 0 4-5 1-5m-12 9h15c4 0 4-5 1-5M3 16h10c4 0 4 5 1 5',
+    burst:'M12 3v4m0 10v4M3 12h4m10 0h4M6 6l3 3m6 6 3 3m0-12-3 3m-6 6-3 3m6-8 2 2-2 2-2-2z',
+    seam:'M4 4v16m16-16v16M4 6h16M4 10h16M4 14h16M4 18h16',
+    grade:'M3 20V5h5v5h5v5h6v5zM11 5l4 4m0-4v4h-4',
+    marker:'M3 4h18v16H3zm3 3h5v9H6zm8 0h4v5h-4zm0 8h4v2h-4',
+    compare:'M3 6h7v12H3zm11 0h7v12h-7zm-3 4h2m-2 4h2',
+    measuring:'M3 7h18v10H3zm3 0v4m3-4v6m3-6v4m3-4v6m3-6v4',
+    pattern:'M3 18 8 4l6 6 6-2-2 10zm4-4 8 1m-2-4-2 7',
+    rolls:'M3 7h18v5H3zm2 5v5h14v-5M7 17v4m10-4v4',
+    plusFabric:'M3 5h9v14H3zm12 7h7m-3.5-3.5v7m-13-5h4',
+    needle:'M5 18 18 5a2 2 0 0 1 2 2L7 20zm12-10 1-1M3 12c7 0 5 9 16 9',
+    coneStack:'M6 4h5l3 12H3zm8 5h4l3 11h-7M5 9h6m-7 4h8',
+    zigzag:'m3 15 4-7 4 7 4-7 4 7 2-3m-18 7h18',
+    elastic:'M3 14h2l2-5 3 8 2-8 3 8 2-8 2 5h2M3 5h18',
+    diagonal:'M4 4h16v16H4zm0 6 6-6m-6 12L16 4M8 20 20 8m-6 12 6-6',
+    iron:'M3 17h18v3H3zm2 0a9 9 0 0 1 9-8h5l2 8M13 9V6h5m-11 5 2-4',
+    embroidery:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4c5-4 5 4 0 4 5 2 3 6 0 1-3 5-5 1 0-1-5 0-5-8 0-4Z',
+    print:'M3 7h18v12H3zm4 4h10m-9 4h7M3 4h14',
+    stopwatch:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm0-8V9m-2-6h4m4 4 2-2',
+    line:'M3 7h4v5H3zm7 0h4v9h-4zm7 0h4v12h-4zm-14 14h18',
+    bottleneck:'M3 5h18v4l-6 6v5H9v-5L3 9zm6 2h6',
+    balance:'M12 4v16m-5 0h10M5 7h14M5 7l-3 7h6zm14 0-3 7h6z',
+    flow:'M3 7h5v5H3zm8 5h5v5h-5zm7 5h4v4h-4zM8 9h6v3m2 2h4v3',
+    cost:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3-12h-4c-3 0-3 3 0 3h2c3 0 3 3 0 3H9m3-8v10',
+    checklist:'M6 5h13v16H6zm3-2h7v4H9zm0 10 2 2 4-4',
+    firstPass:'M4 12l5 5L20 6M4 6h7m-7 14h15',
+    score:'M4 5h16v15H4zM4 10h16m-11 0v10m6-10v10',
+    bell:'M3 19h18M4 16c5 0 4-10 8-10s3 10 8 10m-8-9v12',
+    variance:'M3 6h18M4 18h16M8 15V9m-2 2 2-2 2 2m6-2v6m-2-2 2 2 2-2',
+    energy:'m13 3-9 11h7l-1 7 10-11h-7z'
   });
 
-  /** Familiar instrument glyphs supplement group icons for closely related tiles. */
-  const TILE_ICONS=Object.freeze({1:'convert',2:'layers',3:'meter',4:'wind',5:'dial',6:'stitch',7:'trend',8:'weight',
-    9:'target',10:'dial',11:'meter',12:'wind',13:'layers',14:'chart',15:'target',16:'convert',17:'grid',
-    23:'clock',25:'grid',28:'clock',30:'weight',31:'convert',32:'chart',34:'flask',35:'convert',
-    40:'meter',45:'lab',49:'meter',51:'grid',55:'layers',63:'clock',65:'clock',67:'target',75:'grid',
-    76:'dial',79:'flask',80:'chart'});
+  /** Authored pictograms in catalogue order. The art and colour are decorative, not input data. */
+  const TILE_ICONS=Object.freeze([
+    'convert','layers','yarnLength','wind','tension','stretch','trend','weight','target','flywheel',
+    'contract','cone','fiber','chart','ratio','swatches','grain','wavyThread','warpEnd','reed',
+    'beam','shuttle','clock','coat','loops','axes','dial','needleBed','unravel','fabricScale',
+    'roll','tag','beaker','dropper','flask','droplet','finish','fade','convert','shrink',
+    'wash','skew','tension','recover','swatches','air','burst','seam','contract','grade',
+    'marker','compare','measuring','pattern','rolls','plusFabric','needle','coneStack','zigzag','elastic',
+    'diagonal','iron','embroidery','print','stopwatch','line','target','bottleneck','balance','clock',
+    'flow','cost','checklist','firstPass','score','bell','layers','variance','droplet','energy'
+  ]);
+
+  /** Palette accents are stable for a tool even when filtering rearranges the gallery. */
+  const TILE_TINTS=Object.freeze([
+    'mint','violet','sky','orange','pink','lime','rose','teal','blue','amber','iris','aqua'
+  ]);
 
   class VesaCalculatorWorkspace {
     #engine;
@@ -291,7 +363,7 @@
     /** Create a decorative process glyph from local allowlisted vector paths only. */
     #icon(name) {
       const ns='http://www.w3.org/2000/svg', doc=this.#document, svg=doc.createElementNS(ns,'svg'), path=doc.createElementNS(ns,'path');
-      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
       path.setAttribute('d',ICON_PATHS[name]||ICON_PATHS.meter);
       svg.append(path);return svg;
     }
@@ -320,7 +392,12 @@
           }else{
             button.dataset.formulaId=item.id;button.setAttribute('aria-controls','formulaDetails');
           }
-          badge.className='gallery-tile-icon';badge.append(this.#icon(item.icon||TILE_ICONS[item.id]||icon));
+          const emblem=item.icon||TILE_ICONS[item.id-1]||icon;
+          const colorIndex=item.key?WORKFLOWS.indexOf(item)*5+1:(item.id-1)*5+Math.floor((item.id-1)/12);
+          badge.className='gallery-tile-icon';
+          badge.dataset.color=TILE_TINTS[colorIndex%TILE_TINTS.length];
+          badge.setAttribute('aria-hidden','true');
+          badge.append(this.#icon(emblem));
           label.className='gallery-tile-label';label.lang='en';label.textContent=item.title;
           arrow.className='gallery-tile-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
           button.append(badge,label,arrow);grid.append(button);

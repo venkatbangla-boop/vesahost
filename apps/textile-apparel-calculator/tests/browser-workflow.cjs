@@ -192,6 +192,30 @@ class BrowserProof {
     await process.selectOption('');
     assert.equal(await page.locator('#formulaList [data-workflow-id]').count(),7);
     assert.equal(await page.locator('#formulaList button .gallery-tile-icon svg').count(),87);
+    const badges=page.locator('#formulaList .gallery-tile-icon');
+    const iconProof=await badges.evaluateAll(nodes=>nodes.map(node=>{
+      const style=getComputedStyle(node);
+      const svg=node.querySelector('svg');
+      return {key:node.parentElement.dataset.formulaId??node.parentElement.dataset.workflowId,
+        color:node.dataset.color,path:svg.querySelector('path').getAttribute('d'),
+        visible:node.getBoundingClientRect().width>=22,decorative:svg.getAttribute('aria-hidden'),
+        ink:style.getPropertyValue('--icon-ink').trim(),deep:style.getPropertyValue('--icon-deep').trim()};
+    }));
+    assert.equal(new Set(iconProof.map(x=>x.color)).size,12);
+    assert.ok(new Set(iconProof.map(x=>x.path)).size>=75);
+    assert.equal(new Set(iconProof.map(x=>x.path+"|"+x.color)).size,87);
+    assert.ok(iconProof.every(x=>x.visible&&x.decorative==='true'));
+    const luminance=hex=>{
+      const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+      return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+    };
+    assert.ok(iconProof.every(x=>(luminance(x.deep)+.05)/(luminance(x.ink)+.05)>=4.5));
+    const key='52',chosen=iconProof.find(x=>x.key===key);
+    await search.fill(key);
+    assert.equal(await badges.count(),1);
+    assert.equal(await badges.first().getAttribute('data-color'),chosen.color);
+    await search.fill('');
+
     assert.equal(await page.locator('#formulaList [data-formula-id]').count(),registry.length);
     assert.ok(await page.locator('.formula-gallery-section').count()>5);
     const last=page.locator('#formulaList [data-formula-id="80"]');

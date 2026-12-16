@@ -263,16 +263,30 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 .formula-main #containerPlanner > header { position:sticky; inset-block-start:0; z-index:2; background:var(--vesa-surface-soft,#edf5f1); }
 
 
-/* A single horizontal icon per named tool. Colour is a visual cue, never the label. */
+/* Stable, high-contrast tool badges. Process colour stays on the section header. */
 .formula-gallery-section { background:color-mix(in srgb,var(--vesa-surface) 95%,var(--tile-tone)); }
-.formula-gallery-section h3 svg,.gallery-tile-icon svg { width:18px;height:18px;display:block;stroke:#183d38;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none; }
-.formula-gallery-section h3 svg { flex:none;box-sizing:content-box;background:var(--tile-tone);border-radius:7px;padding:4px; }
-.gallery-tile-icon { display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:7px;background:color-mix(in srgb,var(--tile-tone) 75%,white); }
-.formula-gallery-grid button:nth-child(even) .gallery-tile-icon { background:color-mix(in srgb,var(--tile-tone) 65%,#fdf2c4); }
-.formula-gallery-grid button:nth-child(3n) .gallery-tile-icon { background:color-mix(in srgb,var(--tile-tone) 65%,#dcecff); }
-.formula-gallery-grid button { min-height:49px; border-radius:8px; }
+.formula-gallery-section h3 svg,.gallery-tile-icon svg { width:20px;height:20px;display:block;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none; }
+.formula-gallery-section h3 svg { flex:none;box-sizing:content-box;color:#183d38;background:var(--tile-tone);border-radius:7px;padding:4px; }
+.gallery-tile-icon { --icon-light:#d7fff1;--icon-deep:#79dfbc;--icon-ink:#064638;
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;color:var(--icon-ink);
+  background:linear-gradient(145deg,var(--icon-light) 8%,var(--icon-deep) 92%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--icon-ink) 22%,transparent),inset 0 2px 0 #ffffff70;
+}
+.gallery-tile-icon[data-color="violet"] {--icon-light:#f3e7ff;--icon-deep:#c8a3fa;--icon-ink:#3f1972;}
+.gallery-tile-icon[data-color="sky"] {--icon-light:#dcf8ff;--icon-deep:#87ddf9;--icon-ink:#06425e;}
+.gallery-tile-icon[data-color="orange"] {--icon-light:#ffedcb;--icon-deep:#ffb576;--icon-ink:#65280b;}
+.gallery-tile-icon[data-color="pink"] {--icon-light:#ffe3f6;--icon-deep:#f7a7dc;--icon-ink:#68194d;}
+.gallery-tile-icon[data-color="lime"] {--icon-light:#f2ffca;--icon-deep:#b8df64;--icon-ink:#35450a;}
+.gallery-tile-icon[data-color="rose"] {--icon-light:#ffe3e5;--icon-deep:#ffa4af;--icon-ink:#6c1b28;}
+.gallery-tile-icon[data-color="teal"] {--icon-light:#d7fff9;--icon-deep:#72ddcf;--icon-ink:#004842;}
+.gallery-tile-icon[data-color="blue"] {--icon-light:#e2eaff;--icon-deep:#a6baff;--icon-ink:#142e74;}
+.gallery-tile-icon[data-color="amber"] {--icon-light:#fff2c4;--icon-deep:#f9cd68;--icon-ink:#593b00;}
+.gallery-tile-icon[data-color="iris"] {--icon-light:#efedff;--icon-deep:#b9b0ff;--icon-ink:#302573;}
+.gallery-tile-icon[data-color="aqua"] {--icon-light:#d7f9ff;--icon-deep:#6fd7eb;--icon-ink:#00475c;}
+.formula-gallery-grid button { min-height:51px; border-radius:9px;gap:.43rem; }
 .formula-gallery-grid button[data-workflow-id] { border-color:color-mix(in srgb,var(--vesa-border) 55%,var(--tile-tone)); }
-@media(max-width:355px){.gallery-tile-icon{flex-basis:22px;width:22px;height:24px}.gallery-tile-icon svg{width:15px;height:15px}.formula-gallery-grid button{gap:.22rem;padding-inline:.35rem;}}
+@media(max-width:355px){.gallery-tile-icon{flex-basis:28px;width:28px;height:29px;border-radius:8px}.gallery-tile-icon svg{width:18px;height:18px}.formula-gallery-grid button{gap:.27rem;padding-inline:.35rem;}}
+@media(forced-colors:active){.gallery-tile-icon,.formula-gallery-section h3 svg{color:ButtonText;background:ButtonFace;border:1px solid ButtonText;}}
 
 /* Garment planning: compact colour chips and decision metrics, scoped to its own dialog. */
 #containerPlanner #garmentChoices button {border-inline-start:4px solid var(--chip,#5db69c)}
