@@ -236,12 +236,62 @@ class BrowserProof {
     assert.notEqual(await field.inputValue(), sentinel, 'calculator input survived reload');
   }
 
+  /** Verify production entry controls, both CBM directions and reused app math with synthetic values. */
+  async quickDesk(page) {
+    const desk = page.locator('#quickDesk');
+    const result = desk.locator('.quick-result strong');
+    const button = action => desk.locator(`[data-quick-action="${action}"]`);
+    const field = (key, index = 0) => desk.locator(`input[name="${key}"]`).nth(index);
+    const enter = async (values, index = 0) => {
+      for (const [key, value] of Object.entries(values)) await field(key,index).fill(String(value));
+    };
+    const calc = () => desk.getByRole('button',{name:'Calculate',exact:true}).click();
+    await desk.waitFor();
+    await enter({length:60,width:40,height:30,count:100});
+    await calc();
+    assert.equal(await result.textContent(),'7.2 m³');
+    await button('add').click();
+    await enter({length:20,width:10,height:10,count:2},1);
+    await desk.locator('select[name="unit"]').nth(1).selectOption('in');
+    await calc();
+    assert.equal(await result.textContent(),'7.265548 m³');
+    await button('remove').click();
+    assert.equal(await result.count(),0,'changing row composition clears stale results');
+    await button('reverse').click();
+    await button('example').click();
+    assert.equal(await result.textContent(),'111 ctns');
+    await field('budget').fill('0.072');
+    await calc();
+    assert.equal(await result.textContent(),'1 ctns','exact equality includes one carton');
+    await field('budget').fill('0.0719');
+    await calc();
+    assert.equal(await result.textContent(),'0 ctns','volume below one carton is zero');
+    await field('height').fill('0');
+    await calc();
+    assert.equal(await result.count(),0);
+    assert.match(await desk.locator('.quick-error').innerText(),/Check/);
+    for (const [tool, expected] of [['fabric','1555.2000 kg'],['invoice','3725.50'],['target','470 pcs']]) {
+      await desk.locator(`[data-quick-tool="${tool}"]`).click();
+      await button('example').click();
+      assert.equal(await result.textContent(),expected,tool);
+    }
+    await field('good').fill('2450');
+    await calc();
+    assert.equal(await result.textContent(),'50 pcs');
+    assert.match(await desk.locator('.quick-result').innerText(),/Above target/i);
+    await button('reset').click();
+    assert.equal(await field('good').inputValue(),'');
+    assert.equal(await result.count(),0);
+    await desk.locator('[data-quick-tool="carton"]').click();
+  }
+
   /** Cover every formula in Chromium and targeted phone/localized states. */
   async prove() {
     const registry = [...textile,...apparel];
     const desktop = await this.context(1440);
     try {
       await this.directory(desktop.page, 'en');
+      await this.quickDesk(desktop.page);
       for (const definition of registry) await this.runExample(desktop.page, definition);
       await this.controls(desktop.page, registry);
       await this.privacy(desktop.page, desktop.activity, registry.find(row => row.id === 30));
@@ -254,6 +304,7 @@ class BrowserProof {
       const mobile = await this.context(width, locale);
       try {
         await this.directory(mobile.page, locale);
+        if (width === 320) await this.quickDesk(mobile.page);
         await this.geometry(mobile.page, width);
         await this.runExample(mobile.page, registry.find(row => row.id === 49));
         await this.geometry(mobile.page, width);

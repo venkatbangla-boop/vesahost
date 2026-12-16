@@ -7,7 +7,7 @@ class PackingEngineProof{
   const match=html.match(/<script>\s*(\(function\(root\)[\s\S]*?)<\/script>/);
   assert(match,'Domain must be accessible inside one HTML.');
   const data=new Map(),localStorage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
-  const ctx={module:{exports:{}},localStorage,Date,Math,JSON};ctx.globalThis=ctx;
+  const ctx={module:{exports:{}},localStorage,Date,Math,JSON,VesaCartonMath:require('../carton-math.js')};ctx.globalThis=ctx;
   vm.runInNewContext(match[1],ctx,{filename:'app01-inline.js'});
   return {...ctx.module.exports,data};
  }

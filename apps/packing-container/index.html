@@ -177,6 +177,7 @@ body{margin:0;background:var(--canvas,#f3f6fa);color:var(--ink,#17263d);font:14p
  <div id="packDialogBody"></div>
 </dialog>
 <input id="packFile" type="file" accept=".vesapack,application/json" hidden>
+<script src="/apps/packing-container/carton-math.js?v=1"></script>
 <script>
 (function(root){
 'use strict';
@@ -197,7 +198,9 @@ const rounded=(n,p=4)=>n===null||!Number.isFinite(n)?'Needs Information':String(
  * Exceptions/invalid entries appear in errors and cannot be saved as valid.
  */
 class PackingMath {
- static m(value,unit){return positive(value)?value*({cm:.01,mm:.001,in:.0254}[unit]||NaN):NaN;}
+ // Packing records retain their historical unit contract; Calculator may use metres.
+ static m(value,unit){return ['cm','mm','in'].includes(unit)?root.VesaCartonMath.metres(value,unit):NaN;}
+ static volume(spec){return ['cm','mm','in'].includes(spec.unit)?root.VesaCartonMath.volume(spec.length,spec.width,spec.height,spec.unit):NaN;}
  static kg(value,unit){return positive(value)?value*({kg:1,lb:.45359237}[unit]||NaN):NaN;}
  /** Only homogeneous sourced pieces-per-carton may be rounded automatically. */
  static cartonsNeeded(pieces,per){return integer(pieces)&&integer(per)&&pieces>0&&per>0?
@@ -235,7 +238,7 @@ class PackingMath {
    for(const spec of plan.cartonSpecs){
      if(specById.has(spec.id))errors.push('Duplicate carton specification.');
      specById.set(spec.id,spec);
-     const cbm=this.m(spec.length,spec.unit)*this.m(spec.width,spec.unit)*this.m(spec.height,spec.unit);
+     const cbm=this.volume(spec);
      const gross=this.kg(spec.grossWeight,spec.weightUnit),net=this.kg(spec.netWeight,spec.weightUnit);
      if(!trim(spec.code)||!trim(spec.sourceRef)||!Number.isFinite(cbm)||!Number.isFinite(gross)||
        !Number.isFinite(net)||gross<net)errors.push('Carton dimensions, sourced net and gross weights must be positive; gross must be at least net.');
@@ -274,7 +277,7 @@ class PackingMath {
          errors.push('Carton identifiers overlap between packing entries.');
      }
      registered.push(range);
-     const cbm=this.m(spec.length,spec.unit)*this.m(spec.width,spec.unit)*this.m(spec.height,spec.unit);
+     const cbm=this.volume(spec);
      const gross=this.kg(spec.grossWeight,spec.weightUnit);
      const partialGross=partialSum>0?this.kg(config.partialGrossWeight,spec.weightUnit):0;
      if(partialSum>0&&!Number.isFinite(partialGross)){grossKnown=false;notes.push('Partial-carton actual gross weight is missing. Overall weight needs information.');}

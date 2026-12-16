@@ -42,14 +42,17 @@ class FabricEngine{
   return conversion.rounding==='half-up-4'?(n+div/2n)/div:n/div;
  }
  static demand(req){
-  if(!Number.isSafeInteger(req.orderPieces)||req.orderPieces<1||
-    !this.trim(req.consumptionSource)||!this.trim(req.wastageSource)||
-    !['down-4','half-up-4'].includes(req.demandRounding))return null;
-  const consumption=this.parse(req.consumptionPerPiece),wastage=this.parse(req.wastagePct,4,true);
+  if(!this.trim(req.consumptionSource)||!this.trim(req.wastageSource))return null;
+  return this.estimateDemand(req.orderPieces,req.consumptionPerPiece,req.wastagePct,req.demandRounding);
+ }
+ /** Stateless planning estimate in four-decimal fixed-point units; never validates or authorizes a booking. */
+ static estimateDemand(pieces,perPiece,waste,rounding){
+  if(!Number.isSafeInteger(pieces)||pieces<1||!['down-4','half-up-4'].includes(rounding))return null;
+  const consumption=this.parse(perPiece),wastage=this.parse(waste,4,true);
   if(consumption===null||wastage===null||wastage>1000000n)return null;
-  const raw=BigInt(req.orderPieces)*consumption*(1000000n+wastage);
+  const raw=BigInt(pieces)*consumption*(1000000n+wastage);
   const result=raw/1000000n,rem=raw%1000000n;
-  return req.demandRounding==='half-up-4'&&rem>=500000n?result+1n:result;
+  return rounding==='half-up-4'&&rem>=500000n?result+1n:result;
  }
  static create(seed={},practice=false){
   const now=new Date().toISOString();

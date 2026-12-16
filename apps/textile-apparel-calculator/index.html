@@ -8,23 +8,28 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=1">
+  <link rel="stylesheet" href="./styles.css?v=2">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
   <script src="./formula-engine.js?v=1" defer></script>
   <script src="./textile-formulas.js?v=1" defer></script>
   <script src="./apparel-formulas.js?v=1" defer></script>
-  <script src="./calculator-ui.js?v=2" defer></script>
+  <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
+  <script src="/apps/fabric-trims/src/domain/material-engine.js?v=quick-desk-1" defer></script>
+  <script src="/apps/production-tracker/src/domain/stage-flow.js" defer></script>
+  <script src="/apps/production-tracker/src/domain/wip-balance.js" defer></script>
+  <script src="/apps/shipment-documentation/src/domain/shipment-engine.js" defer></script>
+  <script src="./quick-desk.js?v=1" defer></script>
+  <script src="./calculator-ui.js?v=3" defer></script>
 </head>
 <body class="formula-page">
   <main id="formulaMain" tabindex="-1" class="formula-main">
     <section class="formula-intro" aria-labelledby="calculatorTitle">
-      <p class="formula-kicker" data-copy="kicker">VESA ENGINEERING TOOLS</p>
       <h1 id="calculatorTitle" data-copy="title">Calculator</h1>
-      <p data-copy="intro">From yarn preparation to factory performance. Choose a calculation, enter your values and see the result and its working basis.</p>
-      <p class="formula-intro__notice" data-copy="privacy">Public personal demo. Values are not saved or uploaded. Use non-confidential inputs.</p>
+      <p class="formula-intro__notice" data-copy="privacy">Public demo · Inputs are not saved or uploaded. Use non-confidential values.</p>
     </section>
+    <section id="quickDesk" class="quick-desk" aria-labelledby="quickDeskTitle" lang="en" hidden></section>
     <p id="formulaLoad" class="formula-load" role="status" data-copy="loading">Opening the catalogue…</p>
     <noscript><p>Turn on JavaScript to use the calculator. No external service is required.</p></noscript>
     <div id="formulaWorkspace" class="formula-workspace" hidden>
