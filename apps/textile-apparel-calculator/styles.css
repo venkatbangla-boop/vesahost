@@ -273,3 +273,16 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 .formula-gallery-grid button { min-height:49px; border-radius:8px; }
 .formula-gallery-grid button[data-workflow-id] { border-color:color-mix(in srgb,var(--vesa-border) 55%,var(--tile-tone)); }
 @media(max-width:355px){.gallery-tile-icon{flex-basis:22px;width:22px;height:24px}.gallery-tile-icon svg{width:15px;height:15px}.formula-gallery-grid button{gap:.22rem;padding-inline:.35rem;}}
+
+/* Garment planning: compact colour chips and decision metrics, scoped to its own dialog. */
+#containerPlanner #garmentChoices button {border-inline-start:4px solid var(--chip,#5db69c)}
+#containerPlanner #garmentChoices button:nth-child(2) {--chip:#609bdf}
+#containerPlanner #garmentChoices button:nth-child(3) {--chip:#a980d3}
+#containerPlanner #garmentChoices button:nth-child(4) {--chip:#dc927b}
+#containerPlanner #garmentChoices button:nth-child(5) {--chip:#d4a353}
+#containerPlanner .garment-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:.6rem 0}
+#containerPlanner .garment-metric {background:#214d44;border:1px solid #507e72;border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
+#containerPlanner .garment-metric b {display:block;color:#fff;font-size:1.05rem;font-variant-numeric:tabular-nums}
+#containerPlanner .garment-metric span {color:#d4ede2;font-size:.72rem}
+#containerPlanner .result details summary {color:#c4ead9}
+#containerPlanner .result .garment-decision {background:#d5f5e4;color:#163e33;border-radius:7px;padding:7px 8px;font-weight:800}

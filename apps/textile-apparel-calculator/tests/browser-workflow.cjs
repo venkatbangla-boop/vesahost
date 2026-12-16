@@ -299,6 +299,38 @@ class BrowserProof {
     await page.locator('[data-workflow-id="container"]').click();
     await planner.waitFor();
     assert.ok(await planner.evaluate(dialog=>dialog.matches(':modal')), 'loading planner is a native top-layer window');
+    assert.equal(await planner.locator('[data-garment]').count(),5);
+    await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
+    assert.equal(await planner.locator('.hero-number').textContent(),'5,460 pcs');
+    assert.match(await planner.locator('#out').innerText(),/2 containers needed · 4,540 pcs over the one-container limit/);
+    assert.equal(await planner.locator('.garment-metric').filter({hasText:'Packed CBM / container'}).locator('b').textContent(),'55.351 CBM');
+    assert.equal(await planner.locator('.garment-metric').filter({hasText:'Total order carton CBM'}).locator('b').textContent(),'101.376 CBM');
+    await planner.locator('[name="order"]').fill('5460');
+    await planner.getByRole('button',{name:'Calculate plan',exact:true}).click();
+    assert.match(await planner.locator('#out').innerText(),/1 container is enough/);
+    await planner.locator('[name="order"]').fill('16381');
+    await planner.getByRole('button',{name:'Calculate plan',exact:true}).click();
+    assert.match(await planner.locator('#out').innerText(),/4 containers needed/);
+    await planner.locator('#equipmentPanel summary').click();
+    await planner.locator('#equipFields [name="cbm"]').fill('1.01376');
+    await planner.locator('[name="order"]').fill('101');
+    await planner.getByRole('button',{name:'Calculate plan',exact:true}).click();
+    assert.equal(await planner.locator('.hero-number').textContent(),'100 pcs');
+    assert.match(await planner.locator('#out').innerText(),/2 containers needed · 1 pcs over the one-container limit/);
+    await planner.locator('#equipFields [name="cbm"]').fill('');
+    await planner.locator('#equipmentPanel summary').click();
+    await planner.locator('[name="order"]').fill('5460');
+    for(const [key,pcs] of [['tee','60'],['polo','40'],['dress','24'],['kids','48']]){
+      await planner.locator('[data-garment="'+key+'"]').click();
+      assert.equal(await planner.locator('.box [name="pcs"]').inputValue(),'');
+      await planner.locator('#sample').click();
+      assert.equal(await planner.locator('.box [name="pcs"]').inputValue(),pcs);
+      assert.match(await planner.locator('#out').innerText(),/Illustrative packing inputs/);
+      assert.equal(await planner.locator('[name="order"]').inputValue(),'5460');
+    }
+    await planner.locator('[data-garment="jacket"]').click();
+    await planner.locator('[name="order"]').fill('10000');
+    await planner.getByText('More packing tools',{exact:true}).click();
     await planner.getByRole('button',{name:'Find a carton',exact:true}).click();
     await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
     assert.match(await planner.locator('.hero-number').textContent(),/cm/);
@@ -308,6 +340,8 @@ class BrowserProof {
     assert.equal(await planner.locator('.box [name="stack"]').inputValue(),'');
     await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
     assert.equal(await planner.locator('.hero-number').textContent(),'5,460 pcs');
+    await planner.getByRole('button',{name:'Pieces / container',exact:true}).click();
+    await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
     assert.match(await planner.locator('#out').innerText(),/Straight rows/);
     assert.match(await planner.locator('#out').innerText(),/Rotated rows/);
     await planner.getByRole('button',{name:'Compare packs',exact:true}).click();

@@ -276,6 +276,25 @@ test('jacket planner proves exact research fixture by orientation and lower rout
   assert.equal(LoadMath.plan(base,{...box,stack:1}).cartons,110);
   assert.throws(()=>LoadMath.plan(base,{...box,gross:''}),/sealed gross/);
 });
+test('garment results separate envelope, packed CBM and order; count partial cartons conservatively',()=>{
+  const eq={...EQUIPMENT.hc,cl:3.2,cw:5,ch:5,dw:230,dh:255,extra:100,road:''};
+  const box={l:60,w:40,h:40,pcs:12,gross:15,stack:6};
+  const at=order=>LoadMath.plan(eq,box,order);
+  const r=at(7921);
+  assert.ok(Math.abs(r.insideCbm-76.34304)<1e-9);
+  assert.equal(r.clearCbm,73.14);
+  assert.equal(r.packedCbm,63.36);
+  assert.ok(Math.abs(r.orderCbm-63.456)<1e-9);
+  assert.equal(r.overflow,1);assert.equal(r.finalPieces,1);assert.equal(r.finalCbm,.096);
+  assert.equal(at(7920).containers,1);assert.equal(r.containers,2);
+  assert.equal(at(23761).containers,4);
+  assert.equal(at(null).orderCbm,null);
+  const capped=LoadMath.plan({...eq,cbm:50},box,7000);
+  assert.equal(capped.cartons,520);assert.equal(capped.pieces,6240);assert.equal(capped.containers,2);
+  assert.deepEqual(capped.constraints,['Agreed CBM']);
+  const noFit=LoadMath.plan({...eq,cbm:.05},box,100);
+  assert.equal(noFit.containers,null);assert.equal(noFit.overflow,100);
+});
 test('proposed carton contains the folded items in a whole grid and honors hard dimensions',()=>{
   const q={l:36,w:28,h:5,qty:12,wall:2,maxL:80,maxW:70,maxH:55};
   const candidates=LoadMath.size(q);

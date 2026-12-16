@@ -8,7 +8,7 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=visual-groups-1">
+  <link rel="stylesheet" href="./styles.css?v=garment-load-1">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
@@ -18,7 +18,7 @@
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=1" defer></script>
   <script src="./quick-desk.js?v=visual-groups-1" defer></script>
-  <script src="./container-planner.js?v=2" defer></script>
+  <script src="./container-planner.js?v=garment-load-1" defer></script>
   <script src="./calculator-ui.js?v=visual-groups-1" defer></script>
 </head>
 <body class="formula-page">
@@ -30,23 +30,31 @@
     <section id="quickDesk" class="quick-desk" aria-labelledby="quickDeskTitle" lang="en" hidden></section>
     <dialog id="containerPlanner" class="calc-dialog" aria-labelledby="planner-title" lang="en">
 
-<header><div><h2 id="planner-title" tabindex="-1">Container Planner</h2><p>Jackets &amp; other floor-loaded cartons</p></div><button type="button" id="plannerBack">Back to tools</button></header>
-<nav aria-label="Planning actions"><button data-mode="size" aria-pressed="false"><b aria-hidden="true">◇</b> Find a carton</button><button data-mode="fit" aria-pressed="true"><b aria-hidden="true">▱</b> Pieces / container</button><button data-mode="compare" aria-pressed="false"><b aria-hidden="true">↔</b> Compare packs</button><button data-mode="order" aria-pressed="false"><b aria-hidden="true">▦</b> Containers / order</button></nav>
+<header><div><h2 id="planner-title" tabindex="-1">Garment Container Planner</h2><p>Pieces per container, packed CBM and containers for your order.</p></div><button type="button" id="plannerBack">Back to tools</button></header>
 <div class="stage">
 <form class="card" id="calc" novalidate autocomplete="off">
-<div id="sizingFields" hidden></div><div id="equipmentPanel"><div class="section-title"><h3>Equipment</h3></div>
+<section aria-labelledby="garmentHeading">
+<h3 id="garmentHeading">1. Choose a garment</h3>
+<div id="garmentChoices" class="choices" role="group" aria-labelledby="garmentHeading"></div>
+<p class="muted" id="garmentNote"></p>
+</section>
+<div id="orderField" class="fields space"></div>
+<div id="scenarios"></div>
+<div id="sizingFields" hidden></div>
+<div id="equipmentPanel"><div class="section-title"><h3>3. Container type</h3></div>
 <div class="choices" aria-label="Container type"><button type="button" data-eq="20">20′ Standard</button><button type="button" data-eq="40">40′ Standard</button><button type="button" data-eq="hc">40′ High Cube</button></div>
 <p class="muted" id="eq-note"></p>
-<details><summary>Actual unit, door &amp; route limits</summary><p>Carrier presets are examples. Enter the booked unit’s measurements and any lower route limit.</p>
-<div id="equipFields" class="fields space"></div><p>Clearances are total deductions along each axis, not per side. Deduct dunnage and securing weight from available payload.</p></details></div>
-<div id="scenarios"></div>
-<div id="orderField" class="fields space" hidden></div>
+<details><summary>Actual unit, door &amp; route limits</summary><p>Carrier presets are examples. Enter the booked unit’s measurements and any lower cargo limit.</p>
+<div id="equipFields" class="fields space"></div><p>Clearances are total deductions along each axis. Dunnage reduces available payload; an agreed carton CBM limit can reduce it further even when there is physical space.</p></details></div>
 <div class="actions"><button class="primary" type="submit">Calculate plan</button><button type="button" id="sample">Try jacket example</button></div>
 </form>
 <section id="out" class="result" aria-live="polite" aria-atomic="true"></section>
 </div>
+<details class="after"><summary>More packing tools</summary>
+<nav aria-label="Planning actions"><button type="button" data-mode="garment" aria-pressed="true">Garment order</button><button type="button" data-mode="size" aria-pressed="false"><b aria-hidden="true">◇</b> Find a carton</button><button type="button" data-mode="fit" aria-pressed="false"><b aria-hidden="true">▱</b> Pieces / container</button><button type="button" data-mode="compare" aria-pressed="false"><b aria-hidden="true">↔</b> Compare packs</button><button type="button" data-mode="order" aria-pressed="false"><b aria-hidden="true">▦</b> Containers / order</button></nav>
+</details>
 <section class="after"><details><summary>What to measure on the factory floor</summary><ol class="check">
-<li>Fold and polybag representative actual jackets under the approved method. Use the bulkiest size/assortment expected in the pack. Fabric GSM does not predict folded thickness or gross jacket weight.</li>
+<li>Fold and polybag representative actual garments under the approved method. Use the bulkiest size/assortment expected in the pack. Fabric GSM does not predict folded thickness or packed weight.</li>
 <li>Trial-pack and seal the export carton. Record actual pcs/carton, maximum outside length × width × height including bulges, and scale-measured gross kg. Repeat if you change the fold, pack count or carton.</li>
 <li>Confirm permitted stacked layers, approved upright orientation, loading clearances, rated container and route payload. Validate with a trial stuffing plan before quoting a final count.</li></ol></details>
 <details><summary>How the estimate works and source specs</summary>
