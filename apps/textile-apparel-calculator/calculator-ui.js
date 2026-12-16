@@ -11,14 +11,14 @@
   const INTL = Object.freeze({en:'en',bn:'bn',hi:'hi',ta:'ta',es:'es'});
   const COPY = Object.freeze({
     title: ['Calculator','ক্যালকুলেটর','कैलकुलेटर','கணிப்பான்','Calculadora'],
-    reference: ['Methods & conversions','পদ্ধতি ও একক রূপান্তর','विधियाँ और इकाई रूपांतरण','கணக்கு முறைகள் & அலகு மாற்றங்கள்','Métodos y conversiones'],
+    close: ['Close','বন্ধ করুন','बंद करें','மூடு','Cerrar'],
     kicker: ['VESA ENGINEERING TOOLS','VESA প্রকৌশল টুলস','VESA इंजीनियरिंग टूल','VESA பொறியியல் கருவிகள்','HERRAMIENTAS DE INGENIERÍA VESA'],
     intro: ['From yarn preparation to factory performance. Choose a calculation, enter your values and see the result and its working basis.','সুতা প্রস্তুতি থেকে কারখানার কর্মদক্ষতা পর্যন্ত। হিসাব বেছে মান লিখুন, তারপর ফল ও হিসাবের ভিত্তি দেখুন।','धागे की तैयारी से कारखाने के प्रदर्शन तक। गणना चुनें, मान भरें और परिणाम व उसका आधार देखें।','நூல் தயாரிப்பு முதல் தொழிற்சாலை செயல்திறன் வரை. கணக்கைத் தேர்வுசெய்து, மதிப்புகளை உள்ளிட்டு முடிவையும் அதன் அடிப்படையையும் பாருங்கள்.','De la preparación del hilo al rendimiento de fábrica. Elige un cálculo, introduce los valores y consulta el resultado y su fundamento.'],
     privacy: ['Public demo · Inputs are not saved or uploaded. Use non-confidential values.','সর্বজনীন ব্যক্তিগত ডেমো। মান সংরক্ষণ বা আপলোড হয় না। গোপন তথ্য ব্যবহার করবেন না।','सार्वजनिक निजी डेमो। मान सहेजे या अपलोड नहीं होते। गोपनीय जानकारी न डालें।','பொது தனிப்பயன் டெமோ. மதிப்புகள் சேமிக்கப்படவோ பதிவேற்றப்படவோ மாட்டாது. ரகசியத் தகவல்களை உள்ளிட வேண்டாம்.','Demostración personal pública. Los valores no se guardan ni se cargan. No uses información confidencial.'],
     nothingSaved: ['Values are not saved','মান সংরক্ষিত হয় না','मान सहेजे नहीं जाते','மதிப்புகள் சேமிக்கப்படாது','Los valores no se guardan'],
     loading: ['Opening the catalogue…','ক্যাটালগ খুলছে…','कैटलॉग खुल रहा है…','பட்டியல் திறக்கிறது…','Abriendo el catálogo…'],
     loadError: ['The formula catalogue could not open. Refresh this page and try again.','সূত্রের তালিকা খোলা যায়নি। পৃষ্ঠাটি রিফ্রেশ করে আবার চেষ্টা করুন।','सूत्र कैटलॉग नहीं खुल सका। पृष्ठ रीफ़्रेश करके फिर कोशिश करें।','சூத்திரப் பட்டியல் திறக்கவில்லை. பக்கத்தைப் புதுப்பித்து மீண்டும் முயலுங்கள்.','No se pudo abrir el catálogo. Actualiza la página y vuelve a intentarlo.'],
-    catalogue: ['Formula catalogue','সূত্রের তালিকা','सूत्र कैटलॉग','சூத்திரப் பட்டியல்','Catálogo de fórmulas'],
+    catalogue: ['All calculations','সব হিসাব','सभी गणनाएँ','அனைத்து கணக்குகள்','Todos los cálculos'],
     search: ['Find a formula','সূত্র খুঁজুন','सूत्र खोजें','சூத்திரத்தைத் தேடுங்கள்','Buscar una fórmula'],
     placeholder: ['Search title, topic or number…','নাম, বিষয় বা নম্বর দিয়ে খুঁজুন…','नाम, विषय या संख्या खोजें…','பெயர், தலைப்பு அல்லது எண்ணைத் தேடுங்கள்…','Busca por nombre, tema o número…'],
     mode: ['Calculation mode','হিসাবের ধরন','गणना का प्रकार','கணக்கு வகை','Modo de cálculo'],
@@ -79,12 +79,11 @@
     #dom;
     #language = 'en';
     #mode = 'all';
-    #page = 1;
     #selected;
     #results = null;
     #error = '';
     #notice = '';
-    #pageSize = 8;
+    #launcher;
 
     /** Accept only the injected calculator engine and this page document. */
     constructor(engine, document) {
@@ -93,7 +92,7 @@
       this.#models = engine.list();
       this.#dom = {};
       for (const id of ['formulaLoad','formulaWorkspace','formulaSearch','formulaGroup','formulaCount','formulaList',
-        'formulaPageActions','formulaPrevious','formulaNext','formulaPageNumber','formulaDetails','formulaMeta','formulaTitle',
+        'formulaDetails','formulaClose','formulaMeta','formulaTitle',
         'formulaDescription','formulaForm','formulaInputs','formulaExample','formulaReset','formulaError','formulaNotice',
         'formulaResults','formulaResultValues','formulaExpression','formulaAssumptions','formulaSource','formulaGuide']) {
         const element = document.getElementById(id);
@@ -130,25 +129,35 @@
         this.#dom.formulaGuide.open = true;
         this.#document.getElementById('formulaHelpSummary')?.focus();
       }
-      if (name === 'Edit') this.#firstField()?.focus();
+      if (name === 'Edit') (this.#dom.formulaDetails.open?this.#firstField():this.#dom.formulaSearch)?.focus();
       if (name === 'View') this.#dom.formulaSearch.focus();
-      if (name === 'Tools') this.#dom.formulaTitle.focus();
+      if (name === 'Tools') this.#dom.formulaSearch.focus();
     }
 
     /** Wire local DOM events. The sole global subscription observes existing preference changes. */
     #bind() {
       const d = this.#dom;
-      const refilter = () => { this.#page = 1; this.#renderDirectory(); };
+      const refilter = () => this.#renderDirectory();
       d.formulaSearch.addEventListener('input', refilter);
       d.formulaGroup.addEventListener('change', refilter);
       for (const button of this.#document.querySelectorAll('[data-formula-mode]')) {
         button.addEventListener('click', () => { this.#mode = button.dataset.formulaMode; refilter(); });
       }
-      d.formulaPrevious.addEventListener('click', () => this.#turnPage(-1));
-      d.formulaNext.addEventListener('click', () => this.#turnPage(1));
       d.formulaList.addEventListener('click', event => {
         const button = event.target.closest('button[data-formula-id]');
-        if (button) this.#select(Number(button.dataset.formulaId), true);
+        if (!button) return;
+        this.#launcher = button;
+        this.#select(Number(button.dataset.formulaId), false);
+        d.formulaDetails.showModal();
+        d.formulaDetails.scrollTop = 0;
+        d.formulaTitle.focus({preventScroll:true});
+      });
+      d.formulaClose.addEventListener('click', () => d.formulaDetails.close());
+      d.formulaDetails.addEventListener('close', () => {
+        d.formulaForm.reset();
+        this.#syncConditionalFields();
+        this.#clearFeedback();
+        (this.#launcher?.isConnected?this.#launcher:d.formulaSearch).focus({preventScroll:true});
       });
       d.formulaForm.addEventListener('submit', event => { event.preventDefault(); this.#calculate(); });
       const formChanged = () => {
@@ -216,7 +225,7 @@
       return el;
     }
 
-    /** Bound search and paging to the selected mode and exact process identifier. */
+    /** Filter the visible launch tiles by mode and process; calculations remain unchanged. */
     #matches() {
       const term = this.#dom.formulaSearch.value.trim().toLowerCase();
       const group = this.#dom.formulaGroup.value;
@@ -230,49 +239,43 @@
       });
     }
 
-    /** Render only the current eight matches; preserve focus on active controls whenever possible. */
+    /** Render every matching definition as one launch button under a visible process heading. */
     #renderDirectory() {
-      const d = this.#dom;
-      for (const button of this.#document.querySelectorAll('[data-formula-mode]')) {
+      const d = this.#dom, doc = this.#document, groups = new Map();
+      for (const button of doc.querySelectorAll('[data-formula-mode]')) {
         button.setAttribute('aria-pressed', String(button.dataset.formulaMode === this.#mode));
       }
       const matches = this.#matches();
-      const pages = Math.max(1, Math.ceil(matches.length / this.#pageSize));
-      this.#page = Math.max(1, Math.min(this.#page, pages));
-      const offset = (this.#page - 1) * this.#pageSize;
-      const page = matches.slice(offset, offset + this.#pageSize);
-      const focused = this.#document.activeElement?.dataset?.formulaId;
+      const focused = doc.activeElement?.dataset?.formulaId;
+      for(const model of matches){
+        if(!groups.has(model.group))groups.set(model.group,[]);
+        groups.get(model.group).push(model);
+      }
       d.formulaList.replaceChildren();
-      for (const model of page) {
-        const li = this.#document.createElement('li');
-        const button = this.#document.createElement('button');
-        const number = this.#document.createElement('span');
-        const title = this.#document.createElement('span');
-        button.type = 'button';
-        button.dataset.formulaId = model.id;
-        button.setAttribute('aria-pressed', String(model.id === this.#selected));
-        number.className = 'formula-number';
-        number.textContent = '#' + this.#number(model.id);
-        title.lang = 'en';
-        title.textContent = model.title;
-        button.append(number, title);
-        li.append(button);
-        d.formulaList.append(li);
+      for(const [i,[group,entries]] of [...groups].entries()){
+        const section=doc.createElement('section'), title=doc.createElement('h3'), grid=doc.createElement('div');
+        title.id='gallery-process-'+i;
+        title.textContent=this.#group(group);
+        section.className='formula-gallery-section';
+        section.dataset.tint=String(i%6);
+        section.setAttribute('aria-labelledby',title.id);
+        grid.className='formula-gallery-grid';
+        for(const model of entries){
+          const button=doc.createElement('button'), label=doc.createElement('span'), arrow=doc.createElement('span');
+          button.type='button';
+          button.dataset.formulaId=model.id;
+          button.setAttribute('aria-haspopup','dialog');
+          button.setAttribute('aria-controls','formulaDetails');
+          label.lang='en';label.textContent=model.title;
+          arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+          button.append(label,arrow);
+          grid.append(button);
+        }
+        section.append(title,grid);
+        d.formulaList.append(section);
       }
       d.formulaCount.textContent = matches.length ? '' : this.#copy('empty');
-      d.formulaPageActions.hidden = pages < 2;
-      d.formulaPageNumber.textContent = this.#copy('page', {page:this.#number(this.#page),total:this.#number(pages)});
-      d.formulaPrevious.disabled = this.#page === 1;
-      d.formulaNext.disabled = this.#page === pages;
-      if (focused && /^\d+$/.test(focused)) d.formulaList.querySelector('[data-formula-id="' + focused + '"]')?.focus({preventScroll:true});
-    }
-
-    /** Move within the current result set; avoid losing focus when a directional button becomes disabled. */
-    #turnPage(direction) {
-      this.#page += direction;
-      this.#renderDirectory();
-      const control = direction > 0 ? this.#dom.formulaNext : this.#dom.formulaPrevious;
-      if (control.disabled) (this.#dom.formulaList.querySelector('button') || this.#dom.formulaSearch).focus();
+      if(focused&&/^\d+$/.test(focused))d.formulaList.querySelector('[data-formula-id="'+focused+'"]')?.focus({preventScroll:true});
     }
 
     /** Open a definition, rebuild the appropriate input panel and clear the previous formula’s ephemeral data. */
@@ -305,7 +308,6 @@
       d.formulaExample.disabled = !model.sample?.inputs;
       this.#clearFeedback();
       this.#renderSelectionLabel();
-      this.#renderDirectory();
       if (focus) d.formulaTitle.focus();
     }
 

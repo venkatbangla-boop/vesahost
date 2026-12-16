@@ -79,6 +79,7 @@
     #form;
     #schema=[];
     #engine;
+    #dialog;
     constructor(host,engine){this.#host=host;this.#engine=engine;}
 
     /** Mount only after independently loaded math and build the static shell once. */
@@ -87,8 +88,9 @@
       this.#host.innerHTML=`<h2 class="decision-sr" id="quickDeskTitle">Calculator tools</h2>
         <nav class="decision-picks" aria-label="Choose a calculation">${favourites.map(key=>{
           const item=TOOLS[key];
-          return `<button type="button" data-quick-tool="${key}" aria-pressed="false" style="--tool-ink:${item.color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg><span>${item.label}</span></button>`;
-        }).join('')}<button type="button" data-open-planner><svg viewBox="0 0 24 24" aria-hidden="true" style="--tool-ink:#c2dcff"><path d="M3 7h18v10H3zm4 0v10m5-10v10m5-10v10"/></svg><span>Container load</span></button></nav><div class="decision-room"></div>`;
+          return `<button type="button" aria-haspopup="dialog" data-quick-tool="${key}" aria-pressed="false" style="--tool-ink:${item.color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg><span>${item.label}</span></button>`;
+        }).join('')}<button type="button" aria-haspopup="dialog" data-open-planner><svg viewBox="0 0 24 24" aria-hidden="true" style="--tool-ink:#c2dcff"><path d="M3 7h18v10H3zm4 0v10m5-10v10m5-10v10"/></svg><span>Container load</span></button></nav><dialog class="decision-dialog calc-dialog" aria-labelledby="quickDialogTitle"><div class="calc-dialog-toolbar"><strong id="quickDialogTitle">Calculator</strong><button type="button" data-decision="close">Close</button></div><div class="decision-room"></div></dialog>`;
+      this.#dialog=this.#host.querySelector('.decision-dialog');
       this.#host.addEventListener('click', e=>this.#click(e));
       this.#host.addEventListener('input',()=>this.#clear());
       this.#host.addEventListener('change',event=>{
@@ -117,6 +119,7 @@
       this.#schema=this.#key==='cartons'&&this.#mode==='limit'?[]:volume?tool.alternateRows:(tool.rows||[]);
       for(const b of this.#host.querySelectorAll('[data-quick-tool]')) b.setAttribute('aria-pressed',String(b.dataset.quickTool===this.#key));
       this.#host.style.setProperty('--desk-color',tool.color);
+      this.#dialog.querySelector('#quickDialogTitle').textContent=tool.label;
       const carton=this.#key==='cartons';
       const title=volume?'Carton CBM':carton&&this.#mode==='limit'?'Carton limit':carton?'Size assortment':tool.why;
       const description=volume?'Enter the outside dimensions and carton quantity.':carton&&this.#mode==='limit'?'Find how many cartons fit a volume allowance.':tool.desc;
@@ -172,6 +175,7 @@
 
     /** Same document only. Never send carton dimensions in a query string or persist them. */
     #openPlanner(detail){
+      if(this.#dialog.open)this.#dialog.close();
       document.getElementById('containerPlanner')?.dispatchEvent(new CustomEvent('vesa-open-load-planner',{detail}));
     }
 
@@ -189,8 +193,11 @@
       }
       const b=event.target.closest('button');
       if(!b||b.type==='submit')return;
-      if(b.dataset.quickTool&&b.dataset.quickTool!==this.#key){
-        this.#key=b.dataset.quickTool;this.#mode=undefined;this.#render();return;
+      if(b.dataset.quickTool){
+        if(b.dataset.quickTool!==this.#key){this.#key=b.dataset.quickTool;this.#mode=undefined;this.#render();}
+        if(!this.#dialog.open)this.#dialog.showModal();
+        this.#dialog.scrollTop=0;
+        return;
       }
       if(b.hasAttribute('data-open-planner')){this.#openPlanner();return;}
       const mode=b.dataset.decisionMode;
@@ -201,6 +208,7 @@
         return;
       }
       switch(b.dataset.decision){
+        case 'close':this.#dialog.close();break;
         case 'add':this.#add()?.querySelector('input')?.focus();this.#clear();break;
         case 'remove':b.closest('fieldset').remove();this.#syncRows();this.#clear();this.#host.querySelector('[data-decision="add"]').focus();break;
         case 'example':this.#example();break;

@@ -8,7 +8,7 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=planner-release-1">
+  <link rel="stylesheet" href="./styles.css?v=catalogue-release-1">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
@@ -17,9 +17,9 @@
   <script src="./apparel-formulas.js?v=1" defer></script>
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=1" defer></script>
-  <script src="./quick-desk.js?v=planner-release-1" defer></script>
-  <script src="./container-planner.js?v=1" defer></script>
-  <script src="./calculator-ui.js?v=planner-release-1" defer></script>
+  <script src="./quick-desk.js?v=catalogue-release-1" defer></script>
+  <script src="./container-planner.js?v=2" defer></script>
+  <script src="./calculator-ui.js?v=catalogue-release-1" defer></script>
 </head>
 <body class="formula-page">
   <main id="formulaMain" tabindex="-1" class="formula-main">
@@ -28,7 +28,7 @@
       <p class="formula-intro__notice" data-copy="privacy">Public demo · Inputs are not saved or uploaded. Use non-confidential values.</p>
     </section>
     <section id="quickDesk" class="quick-desk" aria-labelledby="quickDeskTitle" lang="en" hidden></section>
-    <section id="containerPlanner" aria-labelledby="planner-title" lang="en" hidden>
+    <dialog id="containerPlanner" class="calc-dialog" aria-labelledby="planner-title" lang="en">
 
 <header><div><h2 id="planner-title" tabindex="-1">Container Planner</h2><p>Jackets &amp; other floor-loaded cartons</p></div><button type="button" id="plannerBack">Back to tools</button></header>
 <nav aria-label="Planning actions"><button data-mode="size" aria-pressed="false"><b aria-hidden="true">◇</b> Find a carton</button><button data-mode="fit" aria-pressed="true"><b aria-hidden="true">▱</b> Pieces / container</button><button data-mode="compare" aria-pressed="false"><b aria-hidden="true">↔</b> Compare packs</button><button data-mode="order" aria-pressed="false"><b aria-hidden="true">▦</b> Containers / order</button></nav>
@@ -52,14 +52,12 @@
 <details><summary>How the estimate works and source specs</summary>
 <p>Each carton stays upright. The calculator checks individually through the door, compares uniform and mixed 90° rows or lanes on one layer, then applies verified stack height and payload. It shows a constructed rectangular layout, not an optimal solution or loading approval. No pallets, garment-on-hanger, mixed carton SKUs in one load, floor point loading, axle balance, or cargo-securing approval.</p>
 <p class="url-row">Hapag-Lloyd examples: <a href="https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/20-standard.html">20′ Standard</a> · <a href="https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/40-standard.html">40′ Standard</a> · <a href="https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/40-standard-high-cube.html">40′ High Cube</a>. <a href="https://www.imo.org/en/ourwork/safety/pages/ctu-code.aspx">IMO/ILO/UNECE CTU Code</a>.</p></details></section>
-    </section>
+    </dialog>
     <p id="formulaLoad" class="formula-load" role="status" data-copy="loading">Opening the catalogue…</p>
     <noscript><p>Turn on JavaScript to use the calculator. No external service is required.</p></noscript>
-    <details id="formulaReference" class="formula-reference">
-      <summary data-copy="reference">Methods &amp; conversions</summary>
-    <div id="formulaWorkspace" class="formula-workspace" hidden>
+    <div id="formulaWorkspace" class="formula-library" hidden>
       <section class="formula-card formula-directory" aria-labelledby="formulaCatalogueTitle">
-        <h2 id="formulaCatalogueTitle" data-copy="catalogue">Formula catalogue</h2>
+        <h2 id="formulaCatalogueTitle" data-copy="catalogue">All calculations</h2>
         <div class="formula-filter">
           <label for="formulaSearch" data-copy="search">Find a formula</label>
           <input id="formulaSearch" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Search title, topic or number…" data-placeholder="placeholder">
@@ -72,15 +70,10 @@
           <button type="button" data-formula-mode="advanced" aria-pressed="false" data-copy="advanced">Advanced</button>
         </div>
         <p id="formulaCount" class="formula-count" role="status" aria-live="polite"></p>
-        <ul id="formulaList" class="formula-list" aria-label="Available calculations" data-aria="available"></ul>
-        <div id="formulaPageActions" class="formula-page-actions" hidden>
-          <button id="formulaPrevious" type="button" data-copy="previous">Previous</button>
-          <span id="formulaPageNumber"></span>
-          <button id="formulaNext" type="button" data-copy="next">Next</button>
-        </div>
+        <div id="formulaList" class="formula-gallery" aria-label="Available calculations" data-aria="available"></div>
       </section>
-      <section id="formulaDetails" class="formula-card formula-details" aria-labelledby="formulaTitle">
-        <p id="formulaMeta" class="formula-kicker"></p>
+      <dialog id="formulaDetails" class="formula-card formula-details calc-dialog" aria-labelledby="formulaTitle">
+        <div class="calc-dialog-toolbar"><p id="formulaMeta" class="formula-kicker"></p><button id="formulaClose" type="button" data-copy="close">Close</button></div>
         <h2 id="formulaTitle" tabindex="-1" lang="en"></h2>
         <p id="formulaDescription" class="formula-description" lang="en"></p>
         <form id="formulaForm" autocomplete="off" method="dialog" novalidate>
@@ -103,9 +96,8 @@
           <p id="formulaAssumptions" lang="en" hidden></p>
           <a id="formulaSource" target="_blank" rel="noopener noreferrer" data-copy="source" hidden>Open reference (new tab)</a>
         </aside>
-      </section>
+      </dialog>
     </div>
-    </details>
     <details id="formulaGuide" class="formula-card formula-guide">
       <summary id="formulaHelpSummary" data-copy="help">How to use this calculator</summary>
       <p data-copy="helpText">Search by formula name or use its process group. Select Quick for fewer inputs, or Advanced for methods that need extra settings. Fill example loads sample values without calculating.</p>

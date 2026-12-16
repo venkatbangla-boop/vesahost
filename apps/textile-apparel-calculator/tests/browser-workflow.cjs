@@ -131,8 +131,8 @@ class BrowserProof {
     if (await tile.count()) await tile.first().waitFor();
     await link.click();
     await page.locator('#quickDesk').waitFor();
-    assert.equal(await page.locator('#formulaReference').getAttribute('open'),null);
-    await page.locator('#formulaReference summary').click();
+    assert.equal(await page.locator('#formulaList [data-formula-id]').count(),80);
+    assert.equal(await page.locator('main dialog[open]').count(),0);
     await page.locator('#formulaSearch').waitFor();
     assert.equal(await page.locator('#calculatorTitle').textContent(), NAMES[locale]);
     assert.equal(new URL(page.url()).pathname, ROUTE);
@@ -141,12 +141,13 @@ class BrowserProof {
 
   /** Select a formula by its title, without relying on internal state. */
   async select(page, definition) {
-    if(await page.locator('#formulaReference').getAttribute('open')===null) await page.locator('#formulaReference summary').click();
+    if(await page.locator('#formulaDetails').getAttribute('open')!==null)await page.locator('#formulaClose').click();
     const search = page.locator('#formulaSearch');
     await search.fill(definition.title);
     const card = page.locator(`[data-formula-id="${definition.id}"]`);
     await card.waitFor();
     await card.click();
+    assert.ok(await page.locator('#formulaDetails[open]').isVisible());
     assert.ok((await page.locator('#formulaTitle').innerText()).includes(definition.title));
   }
 
@@ -169,6 +170,8 @@ class BrowserProof {
         `#${definition.id}: expected ${value}, got ${observed}`);
     }
     assert.ok((await page.locator('#formulaExpression').innerText()).trim());
+    await page.locator('#formulaClose').click();
+    assert.equal(await page.locator('#formulaDetails[open]').count(),0);
   }
 
   /** Mobile layout regressions fail for horizontal page overflow. */
@@ -178,7 +181,7 @@ class BrowserProof {
       `viewport ${width}px, rendered widths: ${dimensions}`);
   }
 
-  /** Check mode, pagination, empty searches and the alternate GSM workflow. */
+  /** Check modes, all launch tiles, empty searches and the alternate GSM workflow. */
   async controls(page, registry) {
     const search = page.locator('#formulaSearch');
     const quick = page.locator('[data-formula-mode="quick"]');
@@ -191,9 +194,14 @@ class BrowserProof {
       assert.equal(registry.find(formula => formula.id === id).mode, 'quick');
     }
     await all.click();
-    const first = await page.locator('#formulaList [data-formula-id]').first().getAttribute('data-formula-id');
-    await page.locator('#formulaNext').click();
-    assert.notEqual(await page.locator('#formulaList [data-formula-id]').first().getAttribute('data-formula-id'), first);
+    assert.equal(await page.locator('#formulaList [data-formula-id]').count(),registry.length);
+    assert.ok(await page.locator('.formula-gallery-section').count()>5);
+    const last=page.locator('#formulaList [data-formula-id="80"]');
+    await last.click();
+    assert.equal(await page.locator('#formulaDetails[open]').count(),1);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#formulaDetails[open]').count(),0);
+    assert.equal(await page.locator(':focus').getAttribute('data-formula-id'),'80');
     await search.fill('no-formula-matches-this-synthetic-query');
     assert.equal(await page.locator('#formulaList [data-formula-id]').count(), 0);
     const definition = registry.find(row => row.id === 30);
@@ -210,6 +218,7 @@ class BrowserProof {
     assert.ok(Math.abs(Number(await results.first().getAttribute('data-result-value')) - 67.81149494976426) < 1e-9);
     await page.locator('#formulaReset').click();
     assert.ok(!await page.locator('#formulaResults').isVisible());
+    await page.locator('#formulaClose').click();
   }
 
   /** Check that a recognisable synthetic input is only in the active document. */
@@ -245,7 +254,7 @@ class BrowserProof {
     const desk=page.locator('#quickDesk');
     const result=desk.locator('.decision-result strong');
     const note=desk.locator('.decision-result > p');
-    const open=key=>desk.locator(`[data-quick-tool="${key}"]`).click();
+    const open=async key=>{if(await desk.locator('dialog[open]').count())await act('close');await desk.locator(`[data-quick-tool="${key}"]`).click();};
     const act=key=>desk.locator(`[data-decision="${key}"]`).first().click();
     const mode=key=>desk.locator(`[data-decision-mode="${key}"]`).click();
     const calc=()=>desk.getByRole('button',{name:'Calculate',exact:true}).click();
@@ -283,7 +292,7 @@ class BrowserProof {
     assert.equal(await result.count(),0);
     assert.match(await desk.locator('.decision-error').innerText(),/exceed/);
     await act('clear');assert.equal(await field('fabric').inputValue(),'');
-    await open('fabric');
+    await act('close');
   }
 
   /** Check the integrated factory journey via phone controls, including draft-to-measured safety gates. */
@@ -291,8 +300,7 @@ class BrowserProof {
     const desk=page.locator('#quickDesk'), planner=page.locator('#containerPlanner');
     await desk.getByRole('button',{name:'Container load',exact:true}).click();
     await planner.waitFor();
-    assert.ok(await page.evaluate(() => document.getElementById('planner-title').getBoundingClientRect().top
-      >= document.querySelector('.vesa-workspace').getBoundingClientRect().bottom-1), 'planner heading is not covered by sticky navigation');
+    assert.ok(await planner.evaluate(dialog=>dialog.matches(':modal')), 'loading planner is a native top-layer window');
     await planner.getByRole('button',{name:'Find a carton',exact:true}).click();
     await planner.getByRole('button',{name:'Try jacket example',exact:true}).click();
     assert.match(await planner.locator('.hero-number').textContent(),/cm/);
@@ -330,6 +338,7 @@ class BrowserProof {
     assert.equal(await desk.locator('.decision-result strong').textContent(),'9,500 pcs');
     assert.match(await desk.locator('.decision-result').innerText(),/144 g\/pc/);
     assert.doesNotMatch(await page.locator('main').innerText(),/private preview|80 formula/i);
+    await desk.locator('[data-decision="close"]').click();
   }
 
   /** Cover every formula in Chromium and targeted phone/localized states. */

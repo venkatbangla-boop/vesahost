@@ -123,10 +123,7 @@ class Planner {
       if(button.dataset.eq){this.#setEquipment(button.dataset.eq);this.#empty();}
       if(button.id==='sample')this.#sample();
       if(button.id==='plannerBack'){
-        this.#host.hidden=true;
-        const open=document.querySelector('[data-open-planner]');
-        open?.focus({preventScroll:true});
-        open?.scrollIntoView({block:'nearest'});
+        this.#host.close();
       }
       const candidate=button.dataset.sizeResult;
       if(candidate!==undefined&&this.#sizing[candidate]){
@@ -136,8 +133,9 @@ class Planner {
         this.#host.querySelector('.box [name="gross"]')?.focus();
       }
     });
+    this.#host.addEventListener('close',()=>document.querySelector('[data-open-planner]')?.focus({preventScroll:true}));
     this.#host.addEventListener('vesa-open-load-planner',event=>{
-      this.#host.hidden=false;
+      if(!this.#host.open)this.#host.showModal();
       const detail=event.detail;
       if(detail&&[detail.l,detail.w,detail.h].every(Number.isFinite)){
         this.#mode='fit';
@@ -145,7 +143,7 @@ class Planner {
         this.#out.replaceChildren(this.#el('div','CARTON DIMENSIONS COPIED','eyebrow'),this.#el('p','Confirm these outer dimensions and enter measured gross, pieces per carton and verified stack layers.'));
       }
       this.#host.querySelector('#planner-title').focus({preventScroll:true});
-      this.#host.scrollIntoView({block:'start'});
+      this.#host.scrollTop=0;
     });
     this.#form.addEventListener('input',()=>this.#empty());
     this.#form.addEventListener('submit',e=>{e.preventDefault();this.#calc();this.#showResult();});

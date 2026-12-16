@@ -233,3 +233,45 @@
 .decision-handoff{margin:.45rem .3rem 0 0;padding:.35rem .55rem;min-height:44px;border:1px solid #73a597;border-radius:7px;background:#23514b;color:white;font:inherit;font-size:.75rem;cursor:pointer;}
 
 #containerPlanner,#containerPlanner .result,.decision-picks [data-open-planner]{scroll-margin-block-start:calc(var(--vesa-workspace-height,65px) + .65rem)}
+
+/* Uncollapsed launch gallery: visual process groups, one touch-sized tile per method. */
+.formula-gallery { display:grid; gap:.88rem; margin-block-start:.72rem; }
+.formula-gallery-section { --tile-tone:#75c9b0; min-width:0; background:var(--vesa-bg); padding:.55rem; border-radius:10px; border:1px solid var(--vesa-border); }
+.formula-gallery-section[data-tint="1"]{--tile-tone:#efbd79}
+.formula-gallery-section[data-tint="2"]{--tile-tone:#a5bffa}
+.formula-gallery-section[data-tint="3"]{--tile-tone:#d6b8f0}
+.formula-gallery-section[data-tint="4"]{--tile-tone:#f0b8c1}
+.formula-gallery-section[data-tint="5"]{--tile-tone:#b0d28d}
+.formula-gallery-section h3 { margin:0 0 .45rem; font-size:.93rem; padding-inline-start:.46rem; border-inline-start:4px solid var(--tile-tone); }
+.formula-gallery-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.formula-gallery-grid button { display:flex; gap:.3rem; justify-content:space-between; align-items:center; text-align:start; line-height:1.17; min-height:44px;
+  min-width:0; padding:.43rem .5rem; font-size:.81rem; border-color:var(--vesa-border); background:var(--vesa-surface); }
+.formula-gallery-grid button > span:first-child { min-width:0; overflow-wrap:anywhere; }
+.formula-gallery-grid button > span:last-child { flex:none; opacity:.75; }
+.formula-gallery-grid button:hover { background:color-mix(in srgb,var(--vesa-surface) 80%,var(--tile-tone)); }
+.formula-directory { margin-block:.65rem 0; }
+.formula-directory h2 { margin-block:0 .28rem; }
+@media(min-width:660px){.formula-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(min-width:1060px){.formula-gallery-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+
+/* Native top-layer dialogs keep one task in view without new tabs or popup blockers. */
+body:has(.calc-dialog[open]) { overflow:hidden; }
+.formula-main .calc-dialog { position:fixed; inset:0; margin:auto; max-width:none; width:min(calc(100vw - 18px),820px); max-height:calc(100dvh - 24px);
+  overflow:auto; overscroll-behavior:contain; background:var(--vesa-bg); color:var(--vesa-text); border:1px solid var(--vesa-border); border-radius:13px; }
+.formula-main .calc-dialog:not([open]) { display:none; }
+.formula-main .calc-dialog::backdrop { background:#081e27b3; }
+.formula-main .calc-dialog:focus-visible { outline:none; }
+.formula-main .decision-dialog { padding:0; }
+.formula-main .decision-dialog .decision-room { margin:.45rem; }
+.formula-main .calc-dialog-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:.36rem .44rem; border-block-end:1px solid var(--vesa-border); }
+.formula-main .calc-dialog-toolbar button { flex:none; min-height:44px; padding-inline:.62rem; font-size:.78rem; }
+.formula-main .decision-dialog .calc-dialog-toolbar { background:var(--vesa-surface); position:sticky; inset-block-start:0; z-index:1; }
+.formula-main #formulaDetails { width:min(calc(100vw - 18px),650px); }
+.formula-main #formulaDetails h2 { margin-block:.7rem .25rem; font-size:clamp(1.16rem,4vw,1.6rem); }
+.formula-main #containerPlanner { padding:clamp(8px,2vw,15px); }
+@media(max-width:485px){.formula-main .calc-dialog{width:calc(100vw - 12px);max-height:calc(100dvh - 14px);}}
+#containerPlanner:not([open]) { display:none; }
+.decision-picks button,.formula-gallery-grid button { scroll-margin-block-start:calc(var(--vesa-workspace-height,65px) + 8px); }
+
+.formula-main #formulaDetails .calc-dialog-toolbar { position:sticky; inset-block-start:0; z-index:2; background:var(--vesa-bg); }
+.formula-main #containerPlanner > header { position:sticky; inset-block-start:0; z-index:2; background:var(--vesa-surface-soft,#edf5f1); }
