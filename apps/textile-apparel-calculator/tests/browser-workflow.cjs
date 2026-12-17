@@ -659,6 +659,7 @@ class BrowserProof {
     await page.reload();await page.locator('[data-workflow-id="container"]').click();
     await planner.getByRole('button',{name:'I have a carton',exact:true}).click();
     await planner.getByRole('button',{name:'Check my carton count',exact:true}).click();
+    assert.equal(await planner.getByRole('button',{name:'I have a carton',exact:true}).getAttribute('aria-pressed'),'true');
     await planner.locator('#buyerShipping > summary').click();
     const f=name=>planner.locator('#buyerPanel [name="'+name+'"]');
     for(const [key,value] of Object.entries({oL:60,oW:40,oH:22,iL:56,iW:36,iH:20,uL:28,uW:18,uH:2,net:230,wrap:10,tare:600,limit:15,checkCount:60}))await f(key).fill(String(value));

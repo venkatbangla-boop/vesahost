@@ -586,7 +586,8 @@ class Planner {
   }
   #render(boxes=[]){
     this.#syncBlister();this.#syncSizeUnit();
-    for(const b of this.#host.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===this.#mode&&(this.#mode!=='buyer'||Boolean(b.dataset.startCheck)===(this.#buyerVariant==='check'))));
+    // A nested carton check still belongs to the parent measured-carton path.
+    for(const b of this.#host.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===this.#mode));
     const sizing=this.#mode==='size',buyer=this.#mode==='buyer';
     this.#host.querySelector('#buyerHeading').textContent=this.#buyerVariant==='compare'?'Compare two pack counts':this.#buyerVariant==='check'?'Check pieces against carton space':'Find pieces per carton';
     this.#host.querySelector('#planner-intent-note').textContent = sizing?'Enter your target and measure one folded pack.':buyer
