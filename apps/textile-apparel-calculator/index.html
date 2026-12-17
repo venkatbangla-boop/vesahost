@@ -8,7 +8,7 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=tool-art-1">
+  <link rel="stylesheet" href="./styles.css?v=packing-profiles-1">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
@@ -18,7 +18,7 @@
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=optional-inputs-1" defer></script>
   <script src="./quick-desk.js?v=optional-inputs-1" defer></script>
-  <script src="./container-planner.js?v=garment-quick-1" defer></script>
+  <script src="./container-planner.js?v=packing-profiles-1" defer></script>
   <script src="./calculator-ui.js?v=tool-art-1" defer></script>
 </head>
 <body class="formula-page">
@@ -37,11 +37,32 @@
 <h3 id="garmentHeading">1. Choose a garment</h3>
 <div id="garmentChoices" class="choices" role="group" aria-labelledby="garmentHeading"></div>
 <p class="muted" id="garmentNote"></p>
+<label class="packing-style">Specific style (optional)<select id="packingStyle"><option value="">Choose Men’s, Women’s or Kids’ style</option></select></label>
+<h4 id="packingHeading">Packing method</h4>
+<div id="packingMethod" class="choices" role="group" aria-labelledby="packingHeading"></div>
+<p class="muted" id="packNote" aria-live="polite"></p>
+<div id="blisterCount" hidden>
+<div class="fields dimensions">
+<label>Pieces per blister<input id="pcsPerBlister" type="number" min="1" step="1" inputmode="numeric"></label>
+<label>Blisters per carton<input id="blistersPerCarton" type="number" min="1" step="1" inputmode="numeric"></label>
+</div>
+<button type="button" id="applyBlisterCount">Use this pieces/carton count</button>
+<p class="muted" id="blisterStatus" role="status"></p>
+</div>
 </section>
 <div id="orderField" class="fields space"></div>
 <div id="scenarios"></div>
 <div id="sizingFields" hidden></div>
 <div id="equipmentPanel"><p class="muted" id="eq-note"></p>
+<section id="planningCapPanel" aria-labelledby="planningCapHeading">
+<h4 id="planningCapHeading">40′ High Cube · VESA planning target</h4>
+<div class="choices" role="group" aria-labelledby="planningCapHeading">
+<button type="button" data-planning-cap="63" aria-pressed="false">63 CBM</button>
+<button type="button" data-planning-cap="64" aria-pressed="false">64 CBM</button>
+<button type="button" data-planning-cap="none" aria-pressed="true">No target</button>
+</div>
+<p class="muted">VESA route allowances vary from 60–68 CBM. Enter the agreed route cap under limits. The lower of target and route cap applies; carton fit and weight are separate checks.</p>
+</section>
 <details id="containerOptions"><summary>Change container type (optional)</summary><p>If you do not know the type yet, use the 40′ High Cube example for a first estimate.</p>
 <div class="choices" aria-label="Container type"><button type="button" data-eq="20">20′ Standard</button><button type="button" data-eq="40">40′ Standard</button><button type="button" data-eq="hc">40′ High Cube</button></div>
 </details>

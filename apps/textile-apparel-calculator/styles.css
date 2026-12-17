@@ -300,3 +300,15 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 #containerPlanner .garment-metric span {color:#d4ede2;font-size:.72rem}
 #containerPlanner .result details summary {color:#c4ead9}
 #containerPlanner .result .garment-decision {background:#d5f5e4;color:#163e33;border-radius:7px;padding:7px 8px;font-weight:800}
+
+
+/* Packing profiles share the planner chips without changing the gallery. */
+#containerPlanner .packing-style{display:grid;gap:.25rem;margin:.55rem 0}
+#containerPlanner .packing-style select{width:100%;min-width:0}
+#containerPlanner :is(#packingHeading,#planningCapHeading){margin:.55rem 0 .35rem}
+#containerPlanner #packingMethod button{border-inline-start:4px solid var(--pack-accent,#5db69c)}
+#containerPlanner #packingMethod button:nth-child(2){--pack-accent:#77abef}
+#containerPlanner #packingMethod button:nth-child(3){--pack-accent:#c194ef}
+#containerPlanner #packingMethod button:nth-child(4){--pack-accent:#eb9d7d}
+#containerPlanner #packingMethod button:nth-child(5){--pack-accent:#edc76b}
+#containerPlanner #packingMethod button:nth-child(6){--pack-accent:#99c57e}
