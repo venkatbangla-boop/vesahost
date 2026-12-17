@@ -14,16 +14,16 @@
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
   <script src="./formula-engine.js?v=decision-first-1" defer></script>
   <script src="./textile-formulas.js?v=screen-first-1" defer></script>
-  <script src="./apparel-formulas.js?v=screen-first-1" defer></script>
+  <script src="./apparel-formulas.js?v=operator-qa-1" defer></script>
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
-  <script src="./decision-engines.js?v=decision-first-1" defer></script>
+  <script src="./decision-engines.js?v=operator-qa-1" defer></script>
 
-  <script src="./container-planner.js?v=actual-pack-1" defer></script>
+  <script src="./container-planner.js?v=operator-qa-1" defer></script>
   <script src="./textile-goal-modes.js?v=knowns-2" defer></script>
   <script src="./apparel-goal-modes.js?v=knowns-2" defer></script>
-  <script src="./workflow-goal-modes.js?v=knowns-2" defer></script>
-  <script src="./quick-desk.js?v=knowns-2" defer></script>
-  <script src="./calculator-ui.js?v=knowns-2" defer></script>
+  <script src="./workflow-goal-modes.js?v=operator-qa-1" defer></script>
+  <script src="./quick-desk.js?v=operator-qa-1" defer></script>
+  <script src="./calculator-ui.js?v=operator-qa-1" defer></script>
 </head>
 <body class="formula-page">
   <main id="formulaMain" tabindex="-1" class="formula-main">
@@ -47,6 +47,8 @@
 <button type="button" data-mode="buyer" aria-pressed="false">I have a carton</button>
 <button type="button" data-mode="size" aria-pressed="false">I know how many pieces</button>
 </div><p class="muted" id="planner-intent-note">Enter the measurements for your decision.</p>
+<p class="muted" id="plannerInputNotice" role="status" hidden></p>
+<button type="button" id="plannerReturnDraft" hidden>Return to previous carton inputs</button>
 
 
 
@@ -149,9 +151,9 @@
 <button type="button" data-planning-cap="64" aria-pressed="false">64 CBM</button>
 <button type="button" data-planning-cap="none" aria-pressed="true">No target</button>
 </div>
-<p class="muted">VESA route allowances vary from 60–68 CBM. Enter the agreed route cap under limits. The lower of target and route cap applies; carton fit and weight are separate checks.</p>
+<p class="muted">Optional VESA planning targets, not route allowances. Enter the confirmed route cap under limits. The model uses the lower target; it does not confirm a shipment.</p>
 </section>
-<details id="containerOptions"><summary>Change container type (optional)</summary><p>If you do not know the type yet, use the 40′ High Cube example for a first estimate.</p>
+<details id="containerOptions"><summary>Change container type (optional)</summary><p>Carrier examples are for modeling only. Before booking, confirm availability and the actual unit and route limits.</p>
 <div class="choices" aria-label="Container type"><button type="button" data-eq="20">20′ Standard</button><button type="button" data-eq="40">40′ Standard</button><button type="button" data-eq="hc">40′ High Cube</button></div>
 </details>
 <details id="equipmentLimits"><summary>Actual unit, door &amp; route limits (optional)</summary><p>Carrier presets are examples. Enter the booked unit’s measurements and any lower cargo limit.</p>

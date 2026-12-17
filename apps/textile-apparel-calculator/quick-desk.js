@@ -86,7 +86,7 @@
     sewing:{top:{label:'Add breaks or line efficiency',keys:['breaks','efficiency']}},
     cartons:{top:{label:'Add outer dimensions for CBM',keys:['length','width','height','unit'],mode:'assort'}},
     woven:{top:{label:'Add warp and weft crimp',keys:['warpCrimp','weftCrimp']}},
-    dye:{row:{label:'Add stock strength for stock volume',keys:['stock']}},
+    dye:{row:{label:'Add stock strength for stock volume',keys:['stock','goalStockStrength']}},
     thread:{top:{label:'Add waste or cone details',keys:['waste','cone','usable']}}
   });
 
@@ -147,6 +147,8 @@
       this.#host.addEventListener('change',event=>{
         // Numeric input queues on input, not its blur-time change before a button click.
         if(!event.target.matches('select'))return;
+        this.#wovenUnit(event.target);
+        this.#cartonUnit(event.target);
         if(event.target.name==='basis'&&this.#key==='fabric') this.#materialFields(event.target.closest('fieldset'));
         this.#queueCalculation();
       });
@@ -158,10 +160,13 @@
     /** Only authored schema descriptors are used to render HTML; operator text is output via textContent. */
     #field(f){
       const {key,label,unit,type,options}=f;
-      const optional=OPTIONAL[this.#key]?.includes(key)||(this.#key==='cartons'&&
+      const optional=f.optional||OPTIONAL[this.#key]?.includes(key)||(this.#key==='cartons'&&
         (this.#mode==='assort'&&['length','width','height'].includes(key)||key==='qty'||key==='budget'));
       let control;
-      if(type==='select') control=`<select name="${key}">${options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+      if(type==='select'){
+        const explicit=f.explicit||this.#key==='woven'&&['warpUnit','weftUnit'].includes(key);
+        control=`<select name="${key}"${explicit?' required data-count-basis':''}>${explicit?'<option value="" disabled selected>Choose tex or Ne</option>':''}${options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
+      }
       else if(type==='text') control=`<input name="${key}" type="text" maxlength="55" spellcheck="false">`;
       else control=`<input name="${key}" type="number" min="0" step="${type==='whole'?'1':'any'}" inputmode="${type==='whole'?'numeric':'decimal'}" ${optional?'':'required'}>`;
       return `<label><span>${label}${optional?' (optional)':''}</span><span class="decision-field${unit?' has-unit':''}">${control}${unit?`<span aria-hidden="true">${unit}</span>`:''}</span></label>`;
@@ -199,6 +204,7 @@
       this.#form=this.#host.querySelector('form');
       this.#rows=0;
       if(this.#schema.length)this.#add();
+      this.#primeUnits();
       this.#clear();
     }
 
@@ -215,9 +221,43 @@
       };
     }
 
+    /** Never interpret an existing yarn count using a different count system.
+     * Loading an authored example/draft establishes the unit without clearing it. */
+    #wovenUnit(select,restoring=false){
+      if(!select.matches('[data-count-basis]'))return;
+      const key={warpUnit:'warp',weftUnit:'weft',goalCountUnit:'goalTex'}[select.name];
+      const input=this.#form.elements.namedItem(key);
+      if(!input)return;
+      if(!restoring&&select.dataset.priorUnit&&select.dataset.priorUnit!==select.value)input.value='';
+      select.dataset.priorUnit=select.value;
+      const label=input.labels[0]?.firstElementChild;
+      if(!label)return;
+      // Reuse the original label rather than appending the unit repeatedly.
+      label.dataset.countLabel??=label.textContent;
+      label.textContent=label.dataset.countLabel+(select.value?' ('+(select.value==='ne'?'Ne':'tex')+')':'');
+    }
+
+    /** A real unit switch invalidates dimensions only in the affected carton.
+     * Quantity and other measured rows remain on their original basis. */
+    #cartonUnit(select,restoring=false){
+      if(this.#key!=='cartons'||!select?.matches('select[name="unit"]'))return;
+      if(!restoring&&select.dataset.priorUnit&&select.dataset.priorUnit!==select.value){
+        const scope=select.closest('fieldset')||this.#form;
+        for(const key of ['length','width','height'])scope.querySelector('[name="'+key+'"]').value='';
+      }
+      select.dataset.priorUnit=select.value;
+    }
+
+    /** Record restored selectors' units without altering example or draft inputs. */
+    #primeUnits(){
+      for(const unit of this.#form.querySelectorAll('[data-count-basis]'))this.#wovenUnit(unit,true);
+      if(this.#key==='cartons')for(const unit of this.#form.querySelectorAll('select[name="unit"]'))this.#cartonUnit(unit,true);
+    }
+
     /** Open details containing actual numeric values on draft restore/example.
      * Default unit selectors alone are not evidence of an entered dimension. */
     #revealFilledOptions(){
+      this.#primeUnits();
       for(const details of this.#form.querySelectorAll('.decision-optional')){
         if([...details.querySelectorAll('input')].some(input=>input.value!==''))details.open=true;
       }
@@ -242,6 +282,7 @@
       group.innerHTML=`<legend>${this.#mode==='volume'?'Carton size':this.#goal()?.rowName||TOOLS[this.#key].rowName} ${index}</legend>${fields.core}${fields.next}
         ${index===1?'':'<button type="button" class="decision-secondary" data-decision="remove">Remove row</button>'}`;
       wrapper.append(group);
+      this.#cartonUnit(group.querySelector('select[name="unit"]'),true);
       this.#materialFields(group);
       this.#syncRows();
       return group;
@@ -348,10 +389,11 @@
         for(const key of SHARED[this.#key]||[]) if(Object.hasOwn(from.top,key))top[key]=from.top[key];
         return {top,rows:existing?.rows||[]};
       }
-      if(existing||fromMode==='volume'&&from.rows.length!==1)return existing;
+      // A proposed or volume-limit carton is not a measured shipment row.
+      if(existing||this.#mode==='volume'||fromMode==='volume'&&from.rows.length!==1)return existing;
       const source=fromMode==='volume'?from.rows[0]:from.top;
       const dimensions=Object.fromEntries(dims.filter(f=>Object.hasOwn(source,f.key)).map(f=>[f.key,source[f.key]]));
-      return this.#mode==='volume'?{top:{},rows:[dimensions]}:{top:dimensions,rows:[]};
+      return {top:dimensions,rows:[]};
     }
 
     /** Exit the fixture without letting it replace or leak into any real mode. */
@@ -439,19 +481,24 @@
           headings:['Packing metric','Result'],rows:[['One carton',vol(r.each)],['Available volume',r.budget===null?'Not entered':vol(r.budget)],['Planned volume',r.count===null?'Not calculated':vol(r.count*r.each)]]};
       }
       if(this.#key==='cartons'&&this.#mode==='volume'){
-        const r=e.volume(rows);
-        return {label:r.cbm===null?(r.parts.length===1?'CBM of one carton':'CBM by carton size'):'Shipment volume',
-          value:r.cbm===null?(r.parts.length===1?vol(r.parts[0].each):'Shipment total pending'):vol(r.cbm),
-          shortLabel:r.cbm===null&&r.parts.length>1?'First carton size':undefined,
-          shortValue:r.cbm===null&&r.parts.length>1?vol(r.parts[0].each):undefined,
-          note:r.cbm===null?'Enter carton quantities for shipment volume.':n(r.cartons)+' cartons. Volume only.',
-          headings:['Carton type','Size CBM','Row total'],rows:r.parts.map(p=>[p.name,vol(p.each),p.qty===null?'Needs carton quantity':vol(p.each*p.qty)])};
+        const r=e.volume(rows), knownSize=r.parts.find(p=>p.each!==null);
+        if(!knownSize)throw new RangeError('Enter complete outside dimensions for at least one measured carton row.');
+        const label=r.cbm!==null?'Shipment volume':r.subtotal!==null?'Measured CBM subtotal':r.parts.length===1?'CBM of one carton':'First measured carton size';
+        const value=vol(r.cbm??r.subtotal??knownSize.each);
+        const excluded=r.parts.length-r.completeRows;
+        const note=r.cbm!==null?n(r.cartons)+' cartons. Volume only.':(r.subtotal===null?'Enter carton quantities for shipment volume.':
+          n(r.counted)+(r.counted===1?' carton in ':' cartons in ')+n(r.completeRows)+' complete '+(r.completeRows===1?'row':'rows')+'; this is not the shipment total.')+
+          (r.parts.length>1?' '+n(excluded)+' incomplete '+(excluded===1?'row is':'rows are')+' excluded.':'');
+        return {label,value,note,
+          headings:['Carton type','Size CBM','Row total'],rows:r.parts.map(p=>[p.name,p.each===null?'Needs outside dimensions':vol(p.each),
+            p.each===null?'Not included':p.qty===null?'Needs carton quantity':vol(p.each*p.qty)])};
       }
       if(this.#key==='cartons'){
         const r=e.cartons(v,rows);
-        return {label:r.cbm===null?'Full assortment cartons':'Estimated shipment volume',value:r.cbm===null?n(r.full)+' full cartons':vol(r.cbm),
-          note:n(r.full)+' full assortment cartons + '+n(r.partial)+' loose cartons for '+n(r.loose)+' residual pieces. Loose mixing requires approval.'+(r.cbm===null?' Enter carton dimensions to calculate CBM.':''),
-          headings:['Size','Full-carton allocation','Loose pieces'],rows:r.leftovers.map(p=>[p.name,n(p.pieces-p.left),n(p.left)])};
+        return {label:r.fullCbm===null?'Full assortment cartons':'Full assortment cartons only',value:r.fullCbm===null?n(r.full)+' full cartons':vol(r.fullCbm),
+          note:n(r.full)+' full assortment cartons. '+(r.loose>0?n(r.loose)+' unapproved residual pieces excluded from this CBM. Confirm their assortment and actual packing separately.':'No residual pieces.')+
+          (r.fullCbm===null?' Enter carton dimensions to calculate CBM.':''),
+          headings:['Size','Full-carton allocation','Residual pieces (excluded)'],rows:r.leftovers.map(p=>[p.name,n(p.pieces-p.left),n(p.left)])};
       }
       if(this.#key==='woven'){
         const r=e.woven(v);
@@ -490,7 +537,11 @@
       clearTimeout(this.#liveTimer);
       this.#clear();
       const error=this.#host.querySelector('.decision-error');
-      const invalid=[...this.#form.querySelectorAll('input:not(:disabled)')].find(el=>!el.validity.valid);
+      const volume=this.#key==='cartons'&&this.#mode==='volume';
+      const invalid=[...this.#form.querySelectorAll('input:not(:disabled),select:not(:disabled)')].find(el=>
+        !el.validity.valid&&!(volume&&el.validity.valueMissing&&!el.validity.badInput));
+      if(live&&volume&&![...this.#form.querySelectorAll('fieldset')].some(group=>
+        ['length','width','height'].every(key=>Number(group.querySelector('[name="'+key+'"]').value)>0)))return;
       if(invalid){if(live)return;const details=invalid.closest('details');if(details)details.open=true;invalid.setAttribute('aria-invalid','true');error.textContent='Check the highlighted entry.';error.hidden=false;invalid.focus();return;}
       try{
         const v=this.#values(this.#form,true);v.solve=this.#mode;
@@ -511,13 +562,10 @@
         const body=table.createTBody();
         for(const values of result.rows){const row=body.insertRow();for(const v of values)row.append(this.#el('td',v));}
         aside.append(table);
-        const dimensions=this.#mode==='assort'?v:rows[0];
-        if(this.#key==='cartons'&&(this.#mode==='assort'||(this.#mode==='volume'&&rows.length===1))&&
-           ['length','width','height'].every(key=>Number(dimensions?.[key])>0)){
-          const input=this.#mode==='assort'?v:rows[0];
-          const toCm=value=>100*global.VesaCartonMath.metres(Number(value),input.unit);
-          const detail={l:toCm(input.length),w:toCm(input.width),h:toCm(input.height),
-            pcs:this.#mode==='assort'?rows.reduce((sum,row)=>sum+Number(row.ratio),0):undefined};
+        if(volume&&rows.length===1){
+          const input=rows[0], toCm=value=>100*global.VesaCartonMath.metres(Number(value),input.unit);
+          // This is a reference for one dimensioned carton type, never a verified packing count.
+          const detail={l:toCm(input.length),w:toCm(input.width),h:toCm(input.height),source:'carton-cbm-reference'};
           const use=this.#el('button','Use this carton in Container Load','decision-handoff');
           use.type='button';
           use.addEventListener('click',()=>this.#openPlanner(detail));

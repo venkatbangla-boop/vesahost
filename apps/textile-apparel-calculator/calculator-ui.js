@@ -131,6 +131,9 @@
     reset: ['Clear values','মান মুছুন','मान साफ़ करें','மதிப்புகளை அழியுங்கள்','Borrar valores'],
     exampleLoaded: ['Example loaded.','উদাহরণ ভরা হয়েছে।','उदाहरण भर गया।','எடுத்துக்காட்டு நிரப்பப்பட்டது.','Ejemplo cargado.'],
     optionalInvalid: ['Check the highlighted optional input. Its result is not included.','ঐচ্ছিক ইনপুটটি যাচাই করুন। এর ফল অন্তর্ভুক্ত করা হয়নি।','हाइलाइट किया गया वैकल्पिक इनपुट जाँचें। उसका नतीजा शामिल नहीं है।','குறித்துக் காட்டிய optional input-ஐ சரிபார்க்கவும். அதற்கான முடிவு சேர்க்கப்படவில்லை.','Revisa el campo opcional marcado. Su resultado no está incluido.'],
+    threadBasisNeeded:['Choose Use Coats reference or enter a measured factor to calculate thread.','সুতো হিসাব করতে Coats রেফারেন্স বেছে নিন বা মাপা ফ্যাক্টর লিখুন।','धागे की गणना के लिए Coats संदर्भ चुनें या मापा गया फ़ैक्टर दर्ज करें।','நூல் அளவைக் கணக்கிட Coats reference-ஐ தேர்வு செய்யவும் அல்லது அளந்த factor-ஐ உள்ளிடவும்.','Elige la referencia Coats o introduce un factor medido para calcular el hilo.'],
+    measuredThreadNeeded:['Enter a positive measured factor for this stitch.','এই সেলাইয়ের জন্য ধনাত্মক মাপা ফ্যাক্টর লিখুন।','इस सिलाई के लिए धनात्मक मापा फ़ैक्टर दर्ज करें।','இந்தத் தையலுக்கு அளந்த factor-ஐ பூஜ்ஜியத்தை விட அதிகமாக உள்ளிடவும்.','Introduce un factor medido mayor que cero para esta puntada.'],
+    affectedExceedsInspected:['Affected garments cannot exceed inspected garments.','ত্রুটিযুক্ত পোশাকের সংখ্যা পরিদর্শিত পোশাকের চেয়ে বেশি হতে পারে না।','प्रभावित वस्त्रों की संख्या जाँचे गए वस्त्रों से अधिक नहीं हो सकती।','குறைபாடுள்ள ஆடைகளின் எண்ணிக்கை ஆய்வு செய்த மொத்த ஆடைகளை விட அதிகமாக இருக்க முடியாது.','Las prendas afectadas no pueden superar las prendas inspeccionadas.'],
     partialReady: ['Showing results for the inputs entered.','দেওয়া ইনপুটের ফল দেখানো হচ্ছে।','दिए गए इनपुट के नतीजे दिखाए जा रहे हैं।','நீங்கள் கொடுத்த அளவுகளுக்கான முடிவுகள் மட்டும் காட்டப்படுகின்றன.','Se muestran los resultados de los datos introducidos.'],
     resetDone: ['Input values cleared.','ইনপুটের মান মুছে ফেলা হয়েছে।','भरे हुए मान साफ़ हो गए।','உள்ளீட்டு மதிப்புகள் அழிக்கப்பட்டன.','Valores borrados.'],
     choose: ['Select an option','একটি বিকল্প বেছে নিন','कोई विकल्प चुनें','ஒரு தேர்வை எடுங்கள்','Selecciona una opción'],
@@ -180,15 +183,18 @@
     {key:'dye',title:'Dye recipe & stock dilution',group:'Dyeing & finishing',icon:'flask'},
     {key:'thread',title:'Thread & cones by colour',group:'Sewing, trims & embellishment',icon:'threadSet'}
   ]);
-  // The directory owns language aliases; labels and source formulas keep their original units.
-  const TAMIL_TASKS = Object.freeze({
-    container:['கண்டெய்னர்','கண்டைனர்','கன்டெய்னர்','கண்டெய்னர்ல எத்தனை பீஸ்','கண்டைனர்ல எத்தனை பீஸ்','எத்தனை கண்டெய்னர்','எத்தனை பீஸ்'],
-    cartons:['கார்ட்டன்','காட்டன் பாக்ஸ்','கார்ட்டனில் எத்தனை பீஸ்','கார்ட்டன் சிபிஎம்','சிபிஎம்','எத்தனை பீஸ்'],
+  // Search terms are indexed alongside, not substituted for, tool labels or engine IDs.
+  const TASK_ALIASES = Object.freeze({
+    container:['கண்டெய்னர்','கண்டைனர்','கன்டெய்னர்','கண்டெய்னர்ல எத்தனை பீஸ்','கண்டைனர்ல எத்தனை பீஸ்','எத்தனை கண்டெய்னர்','எத்தனை பீஸ்','capacidad del contenedor','contenedores necesarios'],
+    cartons:['கார்ட்டன்','காட்டன் பாக்ஸ்','கார்ட்டனில் எத்தனை பீஸ்','கார்ட்டன் சிபிஎம்','சிபிஎம்','எத்தனை பீஸ்','volumen de cajas de cartón','volumen de cajas de carton','metros cúbicos','metros cubicos','m³'],
     fabric:['எவ்வளவு துணி','எவ்வளவு ஃபேப்ரிக்','துணி தேவை','ஃபேப்ரிக் கன்சம்ப்ஷன்','துணி எடை'],
     sewing:['தையல் திறன்','தையல் ஆட்கள்','எத்தனை ஆபரேட்டர்'],
     woven:['நெய்த துணி','ஜிஎஸ்எம்','ஃபேப்ரிக் ஜிஎஸ்எம்'],
     dye:['டை ரெசிபி','சாயம் எவ்வளவு','சாயக் கணக்கு'],
-    thread:['தையல் நூல்','எவ்வளவு நூல்','எத்தனை கோன்']
+    thread:['தையல் நூல்','எவ்வளவு நூல்','எத்தனை கோன்'],
+    30:['துணி எடை','துணி ஜிஎஸ்எம்','gramaje de tela'],
+    31:['துணி ரோல் எடை','துணி எடை','peso del rollo'],
+    34:['சாயம்','சாய அளவு','dosis de tinte']
   });
   // Create real fieldset groups without changing engine keys or evaluation order.
   const FIELD_GROUPS = Object.freeze({
@@ -197,11 +203,21 @@
   });
   // One engine key may represent different physical inputs. These labels only
   // describe the chosen basis, and do not supply defaults or convert a value.
+  const COUNT_UNITS = Object.freeze(['Ne','Nm','tex','dtex','denier']);
+  const unitLabels = (units,name,title) => Object.fromEntries(units.map(unit=>[unit,{[name]:title+' ('+unit+')'}]));
+  const widthLabels = {open:{width:'Usable open width (cm)'},flat:{width:'Tubular laid-flat width (cm)'}};
   const BASIS_LABELS = Object.freeze({
+    1:{key:'unit',labels:unitLabels(COUNT_UNITS,'count','Yarn count')},
+    2:[{key:'unitA',labels:unitLabels(COUNT_UNITS,'countA','Yarn A count')},
+      {key:'unitB',labels:unitLabels(COUNT_UNITS,'countB','Yarn B count')}],
+    4:{key:'unit',labels:unitLabels(['TPI','TPM'],'twist','Measured twist')},
     30:{key:'basis',labels:{
       swatch:{mass:'Dry swatch weight (g)'},gsm:{mass:'Known fabric weight (g/m²)'},oz:{mass:'Known fabric weight (oz/yd²)'}
     }},
-    31:{key:'from',labels:{kg:{amount:'Net fabric weight, excluding core (kg)'},m:{amount:'Running length (m)'}}},
+    31:[{key:'from',labels:{kg:{amount:'Net fabric weight, excluding core (kg)'},m:{amount:'Running length (m)'}}},
+      {key:'widthBasis',labels:widthLabels}],
+    32:[{key:'from',labels:{kg:{price:'Quoted price (currency/kg)'},m:{price:'Quoted price (currency/m)'},yd:{price:'Quoted price (currency/yd)'}}},
+      {key:'widthBasis',labels:widthLabels}],
     33:{key:'from',labels:{kg:{amount:'Dry fabric weight (kg)'},L:{amount:'Bath volume (L)'}}},
     34:{key:'basis',labels:{
       owf:{batch:'Dry fabric weight (kg)',dose:'Recipe dose (%)'},gL:{batch:'Bath volume (L)',dose:'Recipe dose (g/L)'}
@@ -209,6 +225,14 @@
     42:{key:'method',labels:{
       offset:{a:'Signed offset (cm)',b:'Reference span (cm)'},diagonal:{a:'Diagonal AC (cm)',b:'Diagonal BD (cm)'}
     }}
+  });
+  const GOAL_BASIS_LABELS = Object.freeze({
+    'second-yarn-count':{key:'unit',labels:unitLabels(COUNT_UNITS,'known','Yarn A count')},
+    'target-count':{key:'unit',labels:unitLabels(['TPI','TPM'],'twist','Measured twist')},
+    'roll-gsm':{key:'widthBasis',labels:widthLabels},
+    'roll-linear-weight':[{key:'widthBasis',labels:widthLabels},
+      {key:'basis',labels:{kg:{amount:'Net roll weight (kg)'},m:{amount:'Running length (m)'}}}],
+    'length-price':{key:'basis',labels:{m:{price:'Quoted price (currency/m)'},yd:{price:'Quoted price (currency/yd)'}}}
   });
   const PROCESS_ICONS = Object.freeze({
     [PACKING]:'box','Fibre & yarn':'cone','Spinning & winding':'wind','Weaving & warping':'grid',
@@ -507,7 +531,7 @@
         if(!term)return true;
         if(/^#?0*\d+$/.test(term))return Number(term.replace('#',''))===item.id;
         const goal=item.key?WORKFLOW_GOALS[item.key]:GOALS[item.id-1];
-        const names=[item.title,item.group,this.#group(item.group),item.description,item.formula,goal,global.VesaWorkflowGoalModes?.goals[item.key]?.label,...(this.#goals[item.id]?.modes||[]).map(mode=>mode.label),...(TAMIL_TASKS[item.key]||[])].map(value=>String(value||'').toLowerCase());
+        const names=[item.title,item.group,this.#group(item.group),item.description,item.formula,goal,global.VesaWorkflowGoalModes?.goals[item.key]?.label,...(this.#goals[item.id]?.modes||[]).map(mode=>mode.label),...(TASK_ALIASES[item.key??item.id]||[])].map(value=>String(value||'').normalize('NFC').toLowerCase());
         if(names.some(value=>value.includes(term)))return true;
         const words=term.match(/[\p{L}\p{M}\p{N}]+/gu)||[];
         const useful=words.filter(word=>!['how','many','much','do','i','a','the','my','this','is','does','what','will','can','to','of','in','per','for','on','should','are'].includes(word));
@@ -809,27 +833,33 @@
      * clear inactive values so tab order, validation, and engine input agree.
      */
     #syncConditionalFields() {
-      if(this.#alternate)return;
       const model = this.#engine.get(this.#selected);
       const form = this.#dom.formulaForm;
-      const basis=BASIS_LABELS[model?.id];
-      if(basis){
-        const chooser=form.elements.namedItem(basis.key);
-        const choices=basis.labels[chooser.value];
-        const keys=Object.keys(Object.values(basis.labels)[0]);
+      const fields = this.#alternate?.fields || model?.fields || [];
+      for(const basis of this.#basisRules()){
+        const chooser = form.elements.namedItem(basis.key);
+        if(!chooser) continue;
+        const choices = basis.labels[chooser.value];
+        const keys = Object.keys(Object.values(basis.labels)[0]);
         for(const key of keys){
-          const input=form.elements.namedItem(key);
-          const label=input.labels[0];
-          const original=model.fields.find(field=>field.key===key);
-          label.textContent=choices?.[key]||original.label+(original.unit?' ('+original.unit+')':'');
-          input.closest('.formula-field').hidden=!choices;
-          input.disabled=!choices;
-          // A number entered as grams is not the same input as that number in GSM.
-          // Clear on a real mode switch, not on an example fill/reset.
-          if(choices&&chooser.dataset.lastBasis&&chooser.dataset.lastBasis!==chooser.value)input.value='';
+          const input = form.elements.namedItem(key);
+          const label = input.labels[0];
+          const original = fields.find(field=>field.key===key);
+          label.textContent = choices?.[key] || original.label+(original.unit?' ('+original.unit+')':'');
+          input.closest('.formula-field').hidden = !choices;
+          input.disabled = !choices;
+          // A raw number from the previous unit/basis is not evidence in the new one.
+          if(chooser.dataset.lastBasis && chooser.dataset.lastBasis!==chooser.value) input.value='';
         }
-        chooser.dataset.lastBasis=chooser.value;
+        chooser.dataset.lastBasis = chooser.value;
       }
+      if(this.#alternate?.key==='stage-mass-balance'){
+        const spin = form.elements.namedItem('spin');
+        const wind = form.elements.namedItem('wind');
+        wind.disabled = !spin.value || !spin.validity.valid;
+        wind.labels[0].textContent = wind.disabled ? 'Winding yield (%) · enter spinning yield first' : 'Winding yield (%)';
+      }
+      if(this.#alternate)return;
       for (const field of model?.fields || []) {
         if (!field.visibleWhen) continue;
         const control = form.elements.namedItem(field.key);
@@ -846,13 +876,18 @@
       }
     }
 
+    /** Keep basis tracking scoped to the currently rendered form and reset fixtures explicitly. */
+    #basisRules(){
+      const spec=this.#alternate?GOAL_BASIS_LABELS[this.#alternate.key]:BASIS_LABELS[this.#selected];
+      return Array.isArray(spec)?spec:spec?[spec]:[];
+    }
+
     /** Populate the fixture and show its result without simulating a manual submit. */
     #fillExample() {
       const sample = this.#alternate?this.#alternate.sample?.inputs||this.#alternate.sample:this.#engine.get(this.#selected)?.sample?.inputs;
       if (!sample) return;
       this.#dom.formulaForm.reset();
-      const choice=!this.#alternate&&BASIS_LABELS[this.#selected]?.key;
-      if(choice)this.#dom.formulaForm.elements.namedItem(choice).dataset.lastBasis='';
+      for(const rule of this.#basisRules()) this.#dom.formulaForm.elements.namedItem(rule.key).dataset.lastBasis='';
       for (const [key, value] of Object.entries(sample)) {
         const control = this.#dom.formulaForm.elements.namedItem(key);
         if (control) control.value = String(value);
@@ -896,7 +931,10 @@
       try {
         const raw=Object.fromEntries(controls.map(control=>[control.name,optionalBad.includes(control)?'':control.value]));
         this.#results=this.#alternate?this.#solveGoal(raw):partial?this.#engine.evaluateAvailable(this.#selected,raw):this.#engine.evaluate(this.#selected,raw);
-        if(partial&&(optionalBad.length||controls.some(control=>control.value===''))){
+        if(!this.#alternate&&this.#selected===57&&raw.stitch&&raw.length&&
+            (!raw.factor||(raw.stitch==='other'&&Number(raw.factor)===0))){
+          this.#notice=raw.stitch==='other'?'measuredThreadNeeded':'threadBasisNeeded';
+        }else if(partial&&(optionalBad.length||controls.some(control=>control.value===''))){
           if(this.#results.length)this.#notice='partialReady';
           else if(!live){
             this.#error='required';
@@ -905,8 +943,12 @@
           }
         }
       } catch (error) {
-        this.#error = 'invalid';
         this.#notice = error instanceof Error ? error.message : '';
+        if(this.#selected===73&&/exceed inspected garments/i.test(this.#notice)){
+          this.#error='affectedExceedsInspected';
+          this.#notice='';
+          this.#dom.formulaForm.elements.namedItem(this.#alternate?'affected':'defective')?.setAttribute('aria-invalid','true');
+        }else this.#error='invalid';
       }
       if(optionalBad.length&&!this.#error){this.#notice='optionalInvalid';for(const control of optionalBad)control.setAttribute('aria-invalid','true');}
       this.#renderFeedback();

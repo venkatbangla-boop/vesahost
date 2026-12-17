@@ -82,23 +82,33 @@
       const leftovers=parts.map(r=>({...r,left:r.pieces-full*r.ratio}));
       const loose=leftovers.reduce((s,r)=>s+r.left,0);
       const partial=this.#whole(loose/capacity,true);
-      return {full,partial,loose,capacity,total:full+partial,cbm:volume===null?null:(full+partial)*volume,each:volume,leftovers};
+      return {full,partial,loose,capacity,total:full+partial,cbm:volume===null?null:(full+partial)*volume,
+        fullCbm:volume===null?null:full*volume,each:volume,leftovers};
     }
 
-    /** Renders an existing geometry calculation for goods already packed, with mixed dimensions and units. */
+    /** Calculate measured geometry; missing dimensions return no row CBM, not a zero. */
+    static #cartonEach(v) {
+      return cartonMath.volume(this.#positive(v.length,'outer length',1e5),this.#positive(v.width,'outer width',1e5),
+        this.#positive(v.height,'outer height',1e5),this.#basis(v.unit,['cm','mm','in','m']));
+    }
+
+    /** Include only complete measured dimensions and quantities in the subtotal. */
     static volume(rows) {
       const parts=this.#rows(rows).map((r,i)=>{
-        const each=cartonMath.volume(this.#positive(r.length,'outer length',1e5),this.#positive(r.width,'outer width',1e5),
-          this.#positive(r.height,'outer height',1e5),this.#basis(r.unit,['cm','mm','in','m']));
-        return {name:`Carton size ${i+1}`,each,qty:this.#missing(r.qty)?null:this.#integer(r.qty,'carton quantity',1)};
+        const each=['length','width','height','unit'].some(key=>this.#missing(r[key]))?null:this.#cartonEach(r);
+        const qty=this.#missing(r.qty)?null:this.#integer(r.qty,'carton quantity',1);
+        return {name:`Carton size ${i+1}`,each,qty};
       });
-      const incomplete=parts.some(p=>p.qty===null);
-      return {parts,cartons:incomplete?null:parts.reduce((s,r)=>s+r.qty,0),cbm:incomplete?null:parts.reduce((s,r)=>s+r.qty*r.each,0)};
+      const complete=parts.filter(p=>p.each!==null&&p.qty!==null);
+      const done=complete.length===parts.length;
+      const counted=complete.reduce((sum,r)=>sum+r.qty,0), subtotal=complete.reduce((sum,r)=>sum+r.qty*r.each,0);
+      return {parts,cartons:done?counted:null,cbm:done?subtotal:null,
+        subtotal:complete.length?subtotal:null,counted,completeRows:complete.length};
     }
 
     /** Reverse the shared volume calculation for one carton size, without assuming physical fit. */
     static cartonLimit(v) {
-      const each=this.volume([{...v,qty:1}]).parts[0].each;
+      const each=this.#cartonEach(v);
       const budget=this.#missing(v.budget)?null:this.#n(v.budget,'available volume in m³',0);
       return {each,budget,count:budget===null?null:this.#whole(budget/each)};
     }

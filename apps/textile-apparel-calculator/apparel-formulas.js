@@ -229,7 +229,7 @@
       return [
         R(57, 'Sewing thread per garment', G, 'quick', 'Enter a measured factor, or enter 0 for the Coats reference at 7 stitches/cm (about 18 SPI). Reference ratios are indicative minimums. Thickness and setup change thread use; calculate each construction/colour separately.', 'Seam length × selected or verified thread factor × (1 + extra % ÷ 100)',
           [Q('stitch','Stitch construction',[['301','301 lockstitch'],['401','401 chainstitch'],['504','504 three-thread overlock'],['512','512 four-thread mock safety stitch'],['406','406 three-thread coverstitch'],['602','602 four-thread coverstitch'],['other','Other stitch (measured factor required)']]),P('length','Total seam length','m'),F('factor','Measured factor (0 uses reference)','m/m',0,1000),F('extra','Wastage allowance','%',0,999)],
-          v => {const f=v.factor||THREAD_PRESETS[v.stitch]; B(f>0,'Enter a measured factor for this construction.');return O(v.length*f*(1+v.extra/100),'m/pc');}, {stitch:'301',length:4,factor:0,extra:10},11,SOURCES.thread),
+          v => {const f=v.factor||THREAD_PRESETS[v.stitch]; B(f>0,'Enter a measured factor for this construction.');return O(v.length*f*(1+v.extra/100),'m/pc',v.factor?'Thread per garment · measured factor':'Thread per garment · Coats reference');}, {stitch:'301',length:4,factor:0,extra:10},11,SOURCES.thread),
         R(58, 'Thread cone requirement', G, 'quick', 'Calculate separately for each thread type, shade and needle/looper allocation if different. Enter usable metres after any known cone residual.', 'Round up (total required thread length ÷ usable length per cone)',
           [F('length','Required thread length','m'),P('cone','Usable length per cone','m')],
           v => O(Math.ceil(v.length/v.cone),'cones'), {length:10500,cone:5000},3,SOURCES.thread),
@@ -300,7 +300,12 @@
       return [
         R(73, 'DHU vs defective rate', G, 'quick', 'Defects count each finding. Defective garments count each affected garment once, so DHU can exceed 100 while defective rate cannot.', '100 × defects ÷ inspected units; 100 × defective garments ÷ inspected units',
           [N('inspected','Inspected garments'),N('defects','Total defects',0),N('defective','Defective garments',0)],
-          v => {B(v.defective<=v.inspected&&v.defects>=v.defective&&((v.defects>0)===(v.defective>0)),'Defective garments cannot exceed inspected garments or defects; zero defect and defective counts must agree.');return [O(100*v.defects/v.inspected,'defects/100 pcs','DHU'),O(100*v.defective/v.inspected,'%','Defective rate')];}, {inspected:100,defects:11,defective:7},[11,7],SOURCES.points),
+          v => {
+            B(v.defective<=v.inspected,'Affected garments cannot exceed inspected garments.');
+            B(v.defective<=v.defects,'Affected garments cannot exceed total defect findings.');
+            B((v.defects>0)===(v.defective>0),'If defects were found, at least one garment must be affected.');
+            return [O(100*v.defects/v.inspected,'defects/100 pcs','DHU'),O(100*v.defective/v.inspected,'%','Defective rate')];
+          }, {inspected:100,defects:11,defective:7},[11,7],SOURCES.points),
         R(74, 'Right-first-time rate', G, 'quick', 'Use one consistent inspected or processed denominator. Count only first-pass good units, before rework.', '100 × first-pass good units ÷ processed units',
           [N('processed','Units processed'),N('first','Passed without rework',0)],
           v => {B(v.first<=v.processed,'First-pass good units cannot exceed processed units.');return O(100*v.first/v.processed,'%');}, {processed:200,first:186},93,SOURCES.time),
