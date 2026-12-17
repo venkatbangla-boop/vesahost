@@ -312,3 +312,11 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 #containerPlanner #packingMethod button:nth-child(4){--pack-accent:#eb9d7d}
 #containerPlanner #packingMethod button:nth-child(5){--pack-accent:#edc76b}
 #containerPlanner #packingMethod button:nth-child(6){--pack-accent:#99c57e}
+
+/* Buyer trial controls stay inside the container dialog on narrow phones. */
+#containerPlanner .buyer-entry{padding:.25rem .4rem;background:#e7f6ee;border-radius:.65rem}
+#containerPlanner #buyerPanel [data-buyer-variant][aria-pressed="true"]{background:#d5f4e4;color:#173e33;border-color:#407c62}
+#containerPlanner #buyerPanel #buyer15{background:#fff4d8;color:#684f22;border-color:#c39b56}
+#containerPlanner .buyer-result{margin:.75rem 0;padding:.5rem;border:1px solid #4c7468;border-radius:.5rem;min-width:0}
+#containerPlanner .buyer-result h4{margin:0 0 .25rem;color:#d2f7e4}
+#containerPlanner #buyerCompare fieldset>p{margin:0 0 .4rem}

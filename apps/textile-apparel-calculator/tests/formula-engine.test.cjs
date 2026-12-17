@@ -370,3 +370,39 @@ test('a previously cached Calculator HTML tries the network first and keeps only
   assert.equal(await check(),fresh);assert.equal(requested,'no-store');
   fail=true;assert.equal(await check(),stale);
 });
+
+const {BuyerCartonMath}=require('../container-planner.js');
+const buyer=(extra={})=>BuyerCartonMath.read({oL:60,oW:40,oH:32,iL:58,iW:38,iH:28,uL:22,uW:16,uH:4,
+  unitPieces:1,net:240,wrap:10,tare:600,limit:15,wall:2,...extra});
+test('buyer carton combines upright strip geometry and independently checked gross cap',()=>{
+  const d=buyer();
+  assert.equal(d.perLayer,5);
+  assert.equal(d.weightUnits,57);
+  const r=BuyerCartonMath.capacity(d);
+  assert.deepEqual([r.pcs,r.partial,r.limitedBy],[35,false,['Carton space']]);
+  const tall=BuyerCartonMath.capacity(buyer({uH:2}));
+  assert.deepEqual([tall.pcs,tall.limitedBy],[57,['Buyer gross limit']]);
+  assert.equal(BuyerCartonMath.capacity(buyer({uL:70})).pcs,0);
+  assert.equal(BuyerCartonMath.capacity(buyer({uH:35})).pcs,0);
+  assert.equal(BuyerCartonMath.capacity(buyer({limit:.5})).pcs,0);
+});
+test('buyer carton never splits sealed units or substitutes unknown weight inputs',()=>{
+  const bundled=buyer({unitPieces:10,net:2400,wrap:100,iH:''});
+  assert.deepEqual([bundled.weightUnits,BuyerCartonMath.capacity(bundled).pcs,BuyerCartonMath.capacity(bundled).partial],[5,50,true]);
+  assert.match(BuyerCartonMath.option(bundled,57).error,/whole pack-unit/);
+  assert.equal(BuyerCartonMath.capacity(buyer({wrap:''})).partial,true);
+  assert.equal(BuyerCartonMath.capacity(buyer({limit:''})).partial,true);
+  assert.equal(BuyerCartonMath.capacity(buyer({iH:'',limit:''})).pcs,null);
+  assert.equal(BuyerCartonMath.capacity(buyer({unitPieces:''})).pcs,null);
+});
+test('buyer compare preserves changing sealed height, net and gross, CBM and strict fractional cap',()=>{
+  const [a,b]=BuyerCartonMath.comparison(buyer({variant:'compare'}),{countA:40,heightA:22,countB:60,heightB:32});
+  assert.deepEqual([a.h,a.netKg,a.grossKg,a.cbm,a.over],[22,9.6,10.6,.0528,false]);
+  assert.deepEqual([b.h,b.netKg,b.grossKg,b.cbm,b.over],[32,14.4,15.6,.0768,true]);
+  assert.equal(BuyerCartonMath.option(buyer({variant:'compare'}),50).h,42);
+  assert.equal(BuyerCartonMath.option(buyer({limit:14.9996}),40,{grossKg:15}).over,true);
+  assert.equal(BuyerCartonMath.option(buyer(),40,{grossKg:15.0004}).over,true);
+  assert.equal(BuyerCartonMath.option(buyer(),40,{grossKg:15}).over,false);
+  assert.match(BuyerCartonMath.option(buyer(),40,{grossKg:5}).error,/lower than garment net/);
+  assert.throws(()=>buyer({iL:65,variant:'compare'}),/cannot exceed/);
+});
