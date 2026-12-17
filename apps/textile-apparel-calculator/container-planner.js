@@ -274,58 +274,31 @@ class CartonBudgetMath {
 }
 
 /**
- * Converts a volume budget to whole cartons, or an order to full-volume
- * cartons, using a declared single-pack profile. Pure arithmetic; no density
- * is assumed unless the operator chooses a clearly marked synthetic profile.
- * This does not model doors, loading, carton weight, or safe stacking.
+ * Derives whole-carton volume bounds from one identified, measured pack.
+ * Both directions reject incomplete data and use the same declared unit
+ * throughout. No fallback profile, fit, weight or loading is inferred.
  */
 class PackCapacityMath {
-  // Authored catalogue examples. Pack data apply only to the cited item/size.
-  static #catalogue=Object.freeze([
-    ['SOL’S Imperial tee · Zinc 3XL',57,38,35,100,'https://www.sologroup-paris.com/api/technical-sheet/get/en/sol-s-imperial-zinc-3xl#page=2'],
-    ['Roly Austral piqué polo · M',54,38,28,50,'https://roly.eu/en/model_PO6632'],
-    ['Roly Austral piqué polo · XL',61,40,28,50,'https://roly.eu/en/model_PO6632'],
-    ['SOL’S Jules chino · length 33',60,41,20,20,'https://www.sologroup-paris.com/api/technical-sheet/get/en/jules-men-length-33'],
-    ['SOL’S Collins hoodie',55,36,46,25,'https://www.sols-europe.com/gb_sols/pdfpublication/pdf/product/sku/03818/store/20/type/template_map/#page=2'],
-    ['SOL’S Regent Kids tee',42,27,36,100,'https://www.sologroup-paris.com/api/technical-sheet/get/de/regent-kids#page=2'],
-    ['SOL’S Stellar Kids hoodie',56,43,31,25,'https://www.sols-europe.com/gb_sols/pdfpublication/pdf/product/sku/03576/store/11/type/template_map/#page=2']
-  ]);
-  static #names=Object.freeze({tee:'T-shirt · folded',polo:'Polo · flat',jacket:'Jacket · folded',
-    dress:'Dress · folded',kids:'Kids’ tees · folded',blister:'T-shirt · blister',set:'Kids’ outfit · set'});
-  static #profiles=Object.freeze({
-    tee:[[60,40,30,40],[60,40,30,50],[60,40,30,60]],
-    polo:[[60,40,32,30],[60,40,32,40],[60,40,32,50]],
-    jacket:[[64,44,36,6],[64,44,36,8],[64,44,36,10]],
-    dress:[[64,44,36,16],[64,44,36,20],[64,44,36,24]],
-    kids:[[56,38,32,32],[56,38,32,40],[56,38,32,48]],
-    blister:[[60,40,32,24],[60,40,32,32],[60,40,32,40]],
-    set:[[56,38,32,12],[56,38,32,16],[56,38,32,20]]
-  });
-
-  /** Return whole carton counts and full outside volume; include the last
-   * carton at full volume even when the quantity does not fill it. */
-  static rows(kind,source,v){
-    const value=CartonBudgetMath.value.bind(CartonBudgetMath);
+  static row(kind,v){
+    const value=CartonBudgetMath.value;
     const total=kind==='order'?value(v.capacityOrder,'order quantity',1,1e8,true):
       value(v.capacityCbm,'available volume (CBM)',0.001,8000);
-    const trial=source==='demo';
-    const reference=source==='reference';
-    const packs = reference?this.#catalogue:!trial?[[
-      'measured',value(v.capacityL,'carton outside length',1,2000),value(v.capacityW,'carton outside width',1,2000),
-      value(v.capacityH,'carton outside height',1,2000),value(v.capacityCount,'pieces or sets per carton',1,10000,true)
-    ]]:this.#profiles[v.capacityProduct]?.map(([l,w,h,count],i)=>{
-      const override=v['capacityTrial'+(i+1)];
-      return [v.capacityProduct,l,w,h,override?value(override,'trial '+(i+1)+' count',1,10000,true):count];
-    });
-    if(!packs)throw Error('Choose a product and pack example.');
-    return packs.map(([id,length,width,height,count,sourceUrl])=>{
-      const cartonCm3=length*width*height, budgetCm3=total*1e6;
-      // Work in cm³ so common exact carton volumes do not lose a carton at a decimal boundary.
-      let cartons=kind==='order'?Math.ceil(total/count):Math.floor(budgetCm3/cartonCm3);
-      if(kind==='cbm'&&cartons*cartonCm3>budgetCm3)cartons--;
-      return {profile:reference?id:this.#names[id],sourceUrl,unit:id==='set'?'sets':id==='measured'?'units':'pcs',
-        length,width,height,count,cartons,volume:cartons*cartonCm3/1e6,units:kind==='order'?total:cartons*count};
-    });
+    const style=String(v.capacityStyle??'').trim();
+    if(!style)throw Error('Enter the actual style or SKU.');
+    if(style.length>100)throw Error('Use at most 100 characters for the style or SKU.');
+    if(!Object.hasOwn(PACKS,v.capacityPacking))throw Error('Choose the actual packing method.');
+    const unit=v.capacityUnit;
+    if(!['pcs','sets'].includes(unit))throw Error('Choose whether the count is in pieces or sets.');
+    const length=value(v.capacityL,'carton outside length',1,2000);
+    const width=value(v.capacityW,'carton outside width',1,2000);
+    const height=value(v.capacityH,'carton outside height',1,2000);
+    const count=value(v.capacityCount,'known count per carton',1,10000,true);
+    const cartonCm3=length*width*height, budgetCm3=total*1e6;
+    // cm³ arithmetic avoids dividing two rounded CBM decimals at exact boundaries.
+    let cartons=kind==='order'?Math.ceil(total/count):Math.floor(budgetCm3/cartonCm3);
+    if(kind==='cbm'&&cartons*cartonCm3>budgetCm3)cartons--;
+    return {style,packing:PACKS[v.capacityPacking][0],unit,length,width,height,count,cartons,
+      volume:cartons*cartonCm3/1e6,units:kind==='order'?total:cartons*count};
   }
 }
 
@@ -334,8 +307,6 @@ class Planner {
   #mode='garment';
   #buyerVariant='fixed';
   #capacityKind='cbm';
-  #capacitySource='reference';
-  #capacityExample='';
   #liveTimer;
   #garment='jacket';
   #example=false;
@@ -545,8 +516,6 @@ class Planner {
         this.#syncBlister();this.#refreshLive();
       }
       if(button.dataset.capacityKind){this.#capacityKind=button.dataset.capacityKind;this.#syncCapacity();this.#refreshLive();}
-      if(button.dataset.capacitySource){this.#capacitySource=button.dataset.capacitySource;this.#syncCapacity();this.#refreshLive();}
-      if(button.dataset.capacityExample)this.#useCapacityExample(button.dataset.capacityExample);
       if(button.id==='applyBlisterCount')this.#applyBlisterCount();
       if(button.id==='buyer15'){
         this.#restoreDraft();
@@ -618,17 +587,9 @@ class Planner {
     });
     this.#form.addEventListener('input',event=>{
       const input=event.target;
-      if(input.name==='capacityCbm'){this.#capacityExample='';this.#syncCapacity();}
-      if(input.name==='capacityEquipment'){
-        // A type switch drops an untouched HC example, never a manual budget.
-        if(input.value!=='hc'&&this.#capacityExample){
-          this.#form.elements.capacityCbm.value='';this.#capacityExample='';
-        }
-        this.#syncCapacity();
-      }
       if(input.closest('#blisterCount'))this.#host.querySelector('#blisterStatus').textContent='';
       this.#sampleInputs.delete(input);
-      if(this.#example&&(input.closest('#budgetPanel')||input.closest('#buyerPanel')||input.closest('.box')&&['l','w','h','pcs'].includes(input.name)))this.#restoreDraft();
+      if(this.#example&&(input.closest('#buyerPanel')||input.closest('.box')&&['l','w','h','pcs'].includes(input.name)))this.#restoreDraft();
       this.#refreshLive();
     });
     this.#form.addEventListener('submit',e=>{e.preventDefault();clearTimeout(this.#liveTimer);this.#calc();this.#showResult();});
@@ -692,7 +653,7 @@ class Planner {
     this.#host.querySelector('#budgetPanel').hidden=!budget;
     this.#host.querySelector('#packingProfile').hidden=capacity||budget;
     this.#host.querySelector('#buyerHeading').textContent=this.#buyerVariant==='compare'?'Compare two pack counts':this.#buyerVariant==='check'?'Check pieces against carton space':'Find pieces per carton';
-    this.#host.querySelector('#planner-intent-note').textContent = capacity?'Start with one known value. Product packing determines the estimate.':budget?'Start with the order and the shipment volume. No pack measurements are needed for a CBM-only answer.':sizing?'Enter your target and measure one folded pack.':buyer
+    this.#host.querySelector('#planner-intent-note').textContent = capacity?'Enter what you know, then identify and measure the actual carton.':budget?'Order quantity and volume give packing density. Outside carton height needs your own carton base and count.':sizing?'Enter your target and measure one folded pack.':buyer
       ?'Use actual measurements, not the carton’s label size.'
       :'Already packed and counted? Estimate container space from your sealed carton.';
     this.#host.querySelector('#buyerPanel').hidden=!buyer;
@@ -703,12 +664,10 @@ class Planner {
     for(const b of this.#host.querySelectorAll('[data-buyer-variant]'))b.setAttribute('aria-pressed',String(b.dataset.buyerVariant===this.#buyerVariant));
     this.#selectGarment(this.#garment);
     this.#host.querySelector('#sizingFields').hidden=!sizing;
-    this.#host.querySelector('#equipmentPanel').hidden=capacity||sizing||budget&&!this.#host.querySelector('#budgetLayout').checked;
-    this.#host.querySelector('#planningCapPanel').classList.toggle('budget-cap-suppressed',budget);
+    this.#host.querySelector('#equipmentPanel').hidden=capacity||sizing||budget;
     this.#host.querySelector('#scenarios').hidden=capacity||sizing||buyer||budget;
     this.#host.querySelector('#orderField').hidden=!['order','garment','buyer'].includes(this.#mode);
-    if(budget){this.#host.querySelector('#sample').textContent='Try 40,000 pcs at 64 CBM';}
-    this.#host.querySelector('#sample').hidden=capacity;
+    this.#host.querySelector('#sample').hidden=capacity||budget;
     if(buyer||budget||capacity){this.#empty();return;}
     const count=this.#mode==='compare'?2:1;
     const basic=this.#mode==='garment';
@@ -721,83 +680,42 @@ class Planner {
     [...this.#host.querySelectorAll('.box')].forEach((p,i)=>this.#fill(p,boxes[i]||{}));
     this.#empty();
   }
-  /** Update the view without rebuilding controls, keeping entered values
-   * separate for the CBM/order branches and measured/demo sources. */
+  /** Switch which amount is requested, without replacing the measured pack. */
   #syncCapacity(){
     const panel=this.#host.querySelector('#capacityPanel');
     const order=this.#capacityKind==='order';
     panel.querySelector('#capacityCbmField').hidden=order;
     panel.querySelector('#capacityEquipmentField').hidden=order;
-    const options=panel.querySelector('#capacityExampleOptions');
-    const hasBudget=this.#form.elements.capacityCbm.value!=='';
-    options.hidden=order||this.#form.elements.capacityEquipment.value!=='hc';
-    for(const button of options.querySelectorAll('[data-capacity-example]'))button.disabled=hasBudget;
-    options.querySelector('#capacityExampleNote').textContent=hasBudget
-      ? 'VESA planning examples only, not route or equipment allowances. Clear your CBM field to choose an example.'
-      : 'VESA planning examples only, not confirmed allowances for your route or container.';
-    panel.querySelector('#capacityContext').hidden=order;
+    panel.querySelector('#capacityContext').textContent=order
+      ?'Order quantity alone cannot tell you the shipment volume. Use your actual carton details below.'
+      :'CBM alone cannot tell you how many pieces will fit. A container type does not set your usable volume.';
     panel.querySelector('#capacityOrderField').hidden=!order;
-    panel.querySelector('#capacityReference').hidden=this.#capacitySource!=='reference';
-    panel.querySelector('#capacityDemo').hidden=this.#capacitySource!=='demo';
-    panel.querySelector('#capacityMeasured').hidden=this.#capacitySource!=='measured';
     for(const choice of panel.querySelectorAll('[data-capacity-kind]'))choice.setAttribute('aria-pressed',String(choice.dataset.capacityKind===this.#capacityKind));
-    for(const choice of panel.querySelectorAll('[data-capacity-source]'))choice.setAttribute('aria-pressed',String(choice.dataset.capacitySource===this.#capacitySource));
   }
 
-  /** Apply the requested HC example only to a blank budget and track its
-   * origin until the operator edits it or picks a different container. */
-  #useCapacityExample(value){
-    const {capacityCbm,capacityEquipment}=this.#form.elements;
-    if(this.#mode!=='capacity'||this.#capacityKind!=='cbm'||capacityEquipment.value!=='hc'||
-       capacityCbm.value!==''||!['63','64'].includes(value))return;
-    this.#capacityExample=value;capacityCbm.value=value;
-    this.#syncCapacity();this.#refreshLive();capacityCbm.focus();
-  }
-
-  /** Display the declared profiles so synthetic numbers are never mistaken
-   * for measured or approved pack instructions. Only this mode reads them. */
+  /** Show only volume-based results from the entered style, pack and unit. */
   #capacityResult(){
     const panel=this.#host.querySelector('#capacityPanel');
-    const order=this.#capacityKind==='order', demo=this.#capacitySource==='demo';
-    const selected=panel.querySelector('[name="capacityProduct"]');
-    const equipment=panel.querySelector('[name="capacityEquipment"]').value;
-    const data={...this.#values(panel),capacityProduct:selected.value};
-    const rows=PackCapacityMath.rows(this.#capacityKind,this.#capacitySource,data);
-    const reference=this.#capacitySource==='reference', unit=rows[0].unit;
-    const primary=(order?rows.map(r=>r.volume):rows.map(r=>r.units)).sort((a,b)=>a-b);
-    const fmt=n=>this.#n(n,order?6:0);
-    const range=fmt(primary[0])+(primary[0]===primary.at(-1)?'':'–'+fmt(primary.at(-1)));
-    const heading=reference?'MANUFACTURER REFERENCE PACKS':demo?'HYPOTHETICAL PACK ESTIMATE':'MEASURED PACK · VOLUME ESTIMATE';
-    const profile=demo?selected.selectedOptions[0].text+' · Three hypothetical trial counts, not typical or approved packs.':
-      'Using your sealed-carton dimensions and count.';
-    this.#out.replaceChildren(this.#el('div',heading,'eyebrow'),
-      this.#el('strong',reference?rows.length+' published pack examples':range+(order?' CBM':(' '+unit)),'hero-number'),
-      this.#el('p',reference?'Each row uses one manufacturer’s specified product pack. Carton size and count vary by product, size and packing method. These are not your shipment estimates.':profile));
-    if(order&&reference)this.#out.append(this.#el('p','Catalogue packs count individual garments, not sets. For an order in sets, use your measured set pack.'));
-    if(!order&&equipment)this.#out.append(this.#el('p',EQUIPMENT[equipment].name+' · '+(this.#capacityExample?'VESA planning example ':'entered planning budget ')+this.#n(Number(data.capacityCbm),6)+' CBM. Container capacity has not been verified.'));
-    const table=this.#table([reference?'Product / outside carton':'Outside carton','Units/carton','Cartons',order?'Order CBM':'Units estimated'],
-      rows.map(r=>[r.length+' × '+r.width+' × '+r.height+' cm',this.#n(r.count)+(reference?' '+r.unit:''),this.#n(r.cartons),
-        this.#n(order?r.volume:r.units,order?6:0)+(reference&&!order?' '+r.unit:'')]));
-    if(reference)rows.forEach((row,i)=>{
-      const cell=table.tBodies[0].rows[i].cells[0];
-      const link=this.#el('a',row.profile);
-      link.href=row.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';link.style.color='inherit';
-      link.setAttribute('aria-label',row.profile+' · manufacturer pack specification (opens in new tab)');
-      cell.prepend(link,document.createElement('br'));
-    });
-    this.#out.append(table,
-      this.#el('p',order?'Even a partly filled final carton counts at full carton volume.':'Only whole cartons count against the entered volume budget.'),
-      this.#el('p','Volume only. Does not check physical fit, weight, door clearance, safe stacking or shipment approval.'));
+    const order=this.#capacityKind==='order';
+    const {capacityEquipment,capacityPacking,capacityUnit}=this.#form.elements;
+    const data={...this.#values(panel),capacityPacking:capacityPacking.value,capacityUnit:capacityUnit.value};
+    const r=PackCapacityMath.row(this.#capacityKind,data);
+    const equipment=capacityEquipment.value;
+    this.#out.replaceChildren(this.#el('div','YOUR MEASURED PACK · VOLUME ESTIMATE','eyebrow'),
+      this.#el('strong',order?this.#n(r.volume,6)+' CBM':this.#n(r.units)+' '+r.unit,'hero-number'),
+      this.#el('p',r.style+' · '+r.packing));
+    if(!order&&Object.hasOwn(EQUIPMENT,equipment))this.#out.append(this.#el('p',EQUIPMENT[equipment].name+' · entered volume budget '+this.#n(Number(data.capacityCbm),6)+' CBM. Container capacity has not been verified.'));
+    this.#out.append(this.#table(['Outside carton','Count/carton','Cartons',order?'Order CBM':'Count by volume'],[
+      [r.length+' × '+r.width+' × '+r.height+' cm',this.#n(r.count)+' '+r.unit,this.#n(r.cartons),order?this.#n(r.volume,6)+' CBM':this.#n(r.units)+' '+r.unit]
+    ]),this.#el('p',order?'Even a partly filled final carton counts at full carton volume.':'Only whole cartons count against your entered volume budget.'),
+      this.#el('p','Volume only. Does not confirm physical fit, weight, door clearance, safe stacking or shipment approval.'));
   }
 
   #sample(){
+    if(this.#mode==='capacity'||this.#mode==='budget')return;
     this.#restoreDraft();
     clearTimeout(this.#liveTimer);
     this.#example=true;
-    if(this.#mode==='budget'){
-      this.#seed(this.#host.querySelector('#budgetPanel'),{budgetQty:40000,budgetCbm:64,budgetLength:60,budgetWidth:40,budgetPieces:''});
-      this.#calc(true);return;
-    }
     if(this.#mode==='buyer'){
       this.#seed(this.#host.querySelector('#buyerPanel'),{oL:60,oW:40,oH:32,iL:58,iW:38,iH:30,uL:28,uW:18,uH:2,
         unitPieces:1,net:240,wrap:10,tare:600,limit:15,checkCount:60,checkGross:'',countA:40,heightA:22,grossA:'',countB:60,heightB:32,grossB:'',wall:2,stack:''});
@@ -832,7 +750,7 @@ class Planner {
     button.querySelector('span').textContent=text?'Result · see details':'Result updates as you type';
   }
   #el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
-  #empty(){this.#updatePreview('');this.#out.classList.remove('bad');this.#out.replaceChildren(this.#el('div','LOADING ESTIMATE','eyebrow'),this.#el('p',this.#mode==='capacity'?'Enter your known value to compare manufacturer pack references, or use a measured pack.':this.#mode==='buyer'?'Add a carton or pack measurement to see a live estimate.':'Enter the carton size and pieces in one carton to see the estimate as you type.'));}
+  #empty(){this.#updatePreview('');this.#out.classList.remove('bad');this.#out.replaceChildren(this.#el('div','LOADING ESTIMATE','eyebrow'),this.#el('p',this.#mode==='capacity'?'To calculate, enter the amount, actual style, packing method and count unit, all three sealed carton dimensions, and its known count.':this.#mode==='budget'?'Enter both quantity and total CBM for packing density.':this.#mode==='buyer'?'Add a carton or pack measurement to see a live estimate.':'Enter the carton size and pieces in one carton to see the estimate as you type.'));}
   #table(head,rows){
     const t=document.createElement('table'),tr=t.createTHead().insertRow();
     for(const h of head){const el=this.#el('th',h);el.scope='col';tr.append(el);}
@@ -904,53 +822,35 @@ class Planner {
     details.append(this.#table(['Check','Result'],checks));
     this.#out.append(details,this.#el('p','Same carton size throughout, including the partly filled final carton. Confirm the loading plan with your packer.'));
   }
-  /** Give a density immediately and only then calculate trial bounds from a
-   * visible reference base. Measured CBM is never presented as a budget. */
+  /** Separate observed density from a required density. A carton height
+   * bound is possible only with all three operator-entered carton inputs. */
   #budgetResult(){
     const panel=this.#host.querySelector('#budgetPanel'),v=this.#values(panel),measured=this.#host.querySelector('#budgetMeasured').checked;
-    const layout=!measured&&this.#host.querySelector('#budgetLayout').checked;
-    this.#host.querySelector('#budgetLayoutLabel').hidden=measured;
     this.#host.querySelector('#budgetOptions').hidden=measured;
-    this.#host.querySelector('#equipmentPanel').hidden=!layout;
     const read=CartonBudgetMath.value;
     const qty=read(v.budgetQty,'order quantity',1,1e8,true),cbm=read(v.budgetCbm,'total CBM',.001,8000);
     const density=qty/cbm,litres=1000*cbm/qty;
-    this.#out.replaceChildren(this.#el('div',measured?'MEASURED SHIPMENT VOLUME':'VOLUME BUDGET ONLY','eyebrow'),
+    this.#out.replaceChildren(this.#el('div',measured?'OBSERVED PACKING DENSITY':'REQUIRED PACKING DENSITY','eyebrow'),
       this.#el('strong',this.#n(density,3)+' pcs per CBM','hero-number'),
-      this.#el('p',this.#n(litres,6)+' L of shipment volume per ordered piece. This is not the size of one garment.'));
-    if(measured){this.#out.append(this.#el('p','Measured total '+this.#n(cbm,6)+' CBM. Enter carton dimensions or a measured packed carton in the other modes to check fit.'));return;}
-    let l,w,counts;
-    try{
-      l=read(v.budgetLength,'reference outside carton length',5,2000);
-      w=read(v.budgetWidth,'reference outside carton width',5,2000);
-      counts=v.budgetPieces?[read(v.budgetPieces,'trial pieces per carton',1,10000,true)]:[40,50,60];
-    }catch(error){
-      this.#out.append(this.#el('p',error.message+' Only the carton height estimate needs this.'));
+      this.#el('p',this.#n(litres,6)+' L per ordered piece from the '+(measured?'measured shipment volume':'entered volume budget')+'. This is not garment size, carton dimensions or a pieces-per-carton estimate.'));
+    if(measured)return;
+    if(![v.budgetLength,v.budgetWidth,v.budgetPieces].every(value=>value!=='')){
+      this.#out.append(this.#el('p','To estimate an outside height limit, enter your carton’s outside length, width and confirmed pieces per carton.'));
       return;
     }
-    let eq=layout?this.#values(this.#host.querySelector('#equipFields')):null;
-    let rows;
-    try{rows=counts.map(n=>CartonBudgetMath.row(qty,cbm,l,w,n,eq));}
-    catch(error){
-      eq=null;
-      rows=counts.map(n=>CartonBudgetMath.row(qty,cbm,l,w,n,null));
-      this.#out.append(this.#el('p',error.message+' CBM-only heights remain below.'));
+    let l,w,count;
+    try{
+      l=read(v.budgetLength,'outside carton length',5,2000);
+      w=read(v.budgetWidth,'outside carton width',5,2000);
+      count=read(v.budgetPieces,'pieces per carton',1,10000,true);
+    }catch(error){
+      this.#out.append(this.#el('p',error.message+' Only the height calculation needs this.'));
+      return;
     }
-    // Put one explicit trial count beside its limit rather than suggesting that a
-    // span of heights fits every count. The remaining alternatives stay in the table.
-    if(eq)this.#out.querySelector('.eyebrow').textContent='CBM BUDGET + MODEL LAYOUT';
-    const first=rows[0], limit=eq?first.layoutHeight:first.volumeHeight;
-    this.#out.querySelector('.hero-number').textContent=this.#n(first.count)+' pcs/carton: '+
-      (limit>0?'up to '+this.#n(limit,1)+' cm '+(eq?'in model':'by CBM'):(eq?'no modeled fit':'below 0.1 cm by CBM'));
-    const show=n=>n>0?this.#n(n,1)+' cm':'No fit at 0.1 cm';
-    this.#out.append(this.#el('h3','Trial outside base: '+this.#n(l,2)+' × '+this.#n(w,2)+' cm'),
-      this.#table(['Pcs / carton','Cartons','CBM-only height',...(eq?['With model layout']:[])],
-        rows.map(r=>[this.#n(r.count),this.#n(r.cartons),show(r.volumeHeight),
-          ...(eq?[r.layers?show(r.layoutHeight)+' · '+r.layers+' layers':'No upright layer in model']:[])])),
-      this.#el('p','Maximum outside heights are rounded down. Even a partial last carton uses a full box.'));
-    if(eq)this.#out.append(this.#el('p','Illustrative geometry only: selected container preset, entered allowances, door and same carton base. Actual pack fit, safe stacking, payload and securing remain unchecked.'));
-    else this.#out.append(this.#el('p','Choose the layout comparison to see a separate geometric bound. Check actual fold, weight and loading before quoting.'));
-    if(this.#example)this.#out.append(this.#el('p','Illustrative order, not your packing measurements.'));
+    const row=CartonBudgetMath.row(qty,cbm,l,w,count,null),height=row.volumeHeight;
+    this.#out.append(this.#el('h3','Maximum outside height by CBM: '+(height>0?this.#n(height,1)+' cm':'below 0.1 cm')),
+      this.#table(['Entered outside base','Entered pieces/carton','Cartons for order'],[[this.#n(l,2)+' × '+this.#n(w,2)+' cm',this.#n(count),this.#n(row.cartons)]]),
+      this.#el('p','Height is rounded down. The final carton uses full volume even if partly filled. Check garment fit, weight and loading separately.'));
   }
 
   #calc(sample=false,live=false){

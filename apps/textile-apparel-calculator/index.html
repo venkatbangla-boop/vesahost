@@ -8,7 +8,7 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=knowns-2">
+  <link rel="stylesheet" href="./styles.css?v=actual-pack-1">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
@@ -18,7 +18,7 @@
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=decision-first-1" defer></script>
 
-  <script src="./container-planner.js?v=knowns-2" defer></script>
+  <script src="./container-planner.js?v=actual-pack-1" defer></script>
   <script src="./textile-goal-modes.js?v=knowns-2" defer></script>
   <script src="./apparel-goal-modes.js?v=knowns-2" defer></script>
   <script src="./workflow-goal-modes.js?v=knowns-2" defer></script>
@@ -87,34 +87,18 @@
     <label id="capacityOrderField" hidden>Order quantity (pcs or sets)<input name="capacityOrder" type="number" min="1" max="100000000" step="1" inputmode="numeric"></label>
     <label id="capacityEquipmentField">Container type (optional)<select name="capacityEquipment"><option value="">None selected</option><option value="20">20′ Standard</option><option value="40">40′ Standard</option><option value="hc">40′ High Cube</option></select></label>
   </div>
-  <p class="muted" id="capacityContext">Enter the usable CBM budget. A container name is only a label, not a confirmed allowance.</p>
-  <div id="capacityExampleOptions" hidden>
-    <p class="muted" id="capacityExampleNote">VESA planning examples only, not confirmed allowances for your route or container.</p>
-    <div class="choices" role="group" aria-label="40′ High Cube planning examples" aria-describedby="capacityExampleNote">
-      <button type="button" data-capacity-example="63">Use 63 CBM</button>
-      <button type="button" data-capacity-example="64">Use 64 CBM</button>
+  <p class="muted" id="capacityContext">CBM alone cannot tell you how many pieces will fit. A container type does not set your usable volume.</p>
+  <fieldset id="capacityMeasured"><legend>Your actual sealed carton</legend>
+    <p class="muted">Use the style and packing method actually used in this carton. No measurements, pieces or pack details are assumed.</p>
+    <div class="fields space">
+      <label>Actual style or SKU<input name="capacityStyle" type="text" maxlength="100" required></label>
+      <label>Actual packing method<select name="capacityPacking" required>
+        <option value="">Select method</option><option value="flat">Individual flat pack</option>
+        <option value="blister">Blister pack</option><option value="stack">Folded stack</option>
+        <option value="assort">Size assortment</option><option value="set">Retail set</option><option value="bulk">Bulk pack</option>
+      </select></label>
+      <label>Count unit<select name="capacityUnit" required><option value="">Select unit</option><option value="pcs">Pieces</option><option value="sets">Sets</option></select></label>
     </div>
-  </div>
-  <div class="choices" role="group" aria-label="Basis for the estimate">
-    <button type="button" data-capacity-source="reference" aria-pressed="true">Compare manufacturer packs</button>
-    <button type="button" data-capacity-source="demo" aria-pressed="false">Try hypothetical counts</button>
-    <button type="button" data-capacity-source="measured" aria-pressed="false">Use my measured pack</button>
-  </div>
-  <p id="capacityReference" class="muted">Published pack examples, not your pack. Counts and carton sizes can vary by size and packing method.</p>
-  <div id="capacityDemo" hidden>
-    <p class="muted"><strong>Hypothetical only.</strong> Compare invented trial counts for one illustrative carton. Clear a field to use the example count.</p>
-    <label>Product and pack example<select name="capacityProduct">
-      <option value="tee">T-shirt · individually folded</option><option value="polo">Polo · flat packed</option>
-      <option value="jacket">Jacket · folded</option><option value="dress">Dress · folded</option>
-      <option value="kids">Kids’ tees · folded</option><option value="blister">T-shirt · two-piece blister</option>
-      <option value="set">Kids’ outfit · retail set</option></select></label>
-    <div class="fields dimensions">
-      <label>Trial count A<input name="capacityTrial1" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
-      <label>Trial count B<input name="capacityTrial2" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
-      <label>Trial count C<input name="capacityTrial3" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
-    </div>
-  </div>
-  <fieldset id="capacityMeasured" hidden><legend>One sealed carton</legend>
     <div class="fields dimensions">
       <label>Outside length (cm)<input name="capacityL" type="number" min="1" max="2000" step="any" inputmode="decimal"></label>
       <label>Outside width (cm)<input name="capacityW" type="number" min="1" max="2000" step="any" inputmode="decimal"></label>
@@ -125,21 +109,20 @@
   </fieldset>
 </section>
 <section id="budgetPanel" aria-labelledby="budgetHeading" hidden>
-  <h3 id="budgetHeading">What carton height stays within my CBM?</h3>
+  <h3 id="budgetHeading">What packing density does my order need?</h3>
   <div class="fields space">
     <label>Order quantity (pcs)<input name="budgetQty" type="number" min="1" max="100000000" step="1" inputmode="numeric"></label>
     <label>Total CBM<input name="budgetCbm" type="number" min="0.001" max="8000" step="any" inputmode="decimal"></label>
   </div>
   <label class="budget-toggle"><input id="budgetMeasured" type="checkbox"> This is measured shipment CBM, not a limit</label>
-  <details id="budgetOptions"><summary>Change trial carton base or pieces per carton</summary>
-    <p class="muted">The reference outside base is 60 × 40 cm. Change it to compare another carton. The trial counts are not recommendations.</p>
+  <details id="budgetOptions"><summary>Add your carton base and pieces per carton</summary>
+    <p class="muted">Enter outside length and width and the confirmed count. No carton size or count is assumed.</p>
     <div class="fields dimensions">
-      <label>Outside length (cm)<input name="budgetLength" type="number" min="5" max="2000" step="any" inputmode="decimal" value="60"></label>
-      <label>Outside width (cm)<input name="budgetWidth" type="number" min="5" max="2000" step="any" inputmode="decimal" value="40"></label>
-      <label>Trial pieces/carton<input name="budgetPieces" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
+      <label>Outside length (cm)<input name="budgetLength" type="number" min="5" max="2000" step="any" inputmode="decimal"></label>
+      <label>Outside width (cm)<input name="budgetWidth" type="number" min="5" max="2000" step="any" inputmode="decimal"></label>
+      <label>Confirmed pieces/carton<input name="budgetPieces" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
     </div>
   </details>
-  <label class="budget-toggle" id="budgetLayoutLabel"><input id="budgetLayout" type="checkbox"> Also compare the selected container layout</label>
   <p class="muted">CBM alone cannot confirm carton fit or a one-container load.</p>
 </section><details id="packingProfile"><summary>Garment style and packing method (optional)</summary><section aria-labelledby="garmentHeading">
 <h3 id="garmentHeading">Garment type</h3>

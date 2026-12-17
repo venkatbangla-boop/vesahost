@@ -419,3 +419,10 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 #containerPlanner #budgetOptions {margin:.32rem 0;}
 #containerPlanner #budgetHeading {margin-bottom:.38rem;}
 #containerPlanner #budgetPanel>.muted {margin-top:.35rem;}
+
+/* Keep real packing selections readable on phones. Measurements remain a
+   separate three-axis grid, independent of style, pack, and count units. */
+@media (max-width: 540px) {
+  #containerPlanner #capacityMeasured>.fields.space {grid-template-columns:minmax(0,1fr) minmax(0,.65fr);}
+  #containerPlanner #capacityMeasured>.fields.space>label:first-child {grid-column:1 / -1;}
+}

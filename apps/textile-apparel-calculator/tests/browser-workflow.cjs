@@ -782,17 +782,42 @@ class BrowserProof {
     assert.equal(await planner.locator('[name="capacityOrder"]').isVisible(),false);
     await planner.locator('[name="capacityEquipment"]').selectOption('hc');
     assert.equal(await cbm.inputValue(),'');
-    await planner.locator('[data-capacity-example="64"]').click();
-    assert.equal(await cbm.inputValue(),'64');
     await cbm.fill('65');
-    await out.locator('tbody tr').last().waitFor();
-    assert.equal(await out.locator('tbody tr').count(),7);
-    assert.equal(await out.locator('a[href^="https://"]').count(),7);
-    await planner.locator('[data-capacity-source="measured"]').click();
-    for(const [key,value] of Object.entries({capacityL:60,capacityW:40,capacityH:32,capacityCount:40}))
-      await planner.locator(`[name="${key}"]`).fill(String(value));
-    await out.getByText('33,840 units',{exact:true}).waitFor();
+    await planner.getByRole('button',{name:'Calculate now',exact:true}).click();
+    assert.equal(await out.locator('tbody tr').count(),0);
+    assert.doesNotMatch(await out.innerText(),/\d[\d,]*\s+(pieces|pcs|units|sets)|hypothetical|published pack examples/i);
+    assert.equal(await planner.locator('[data-capacity-source], [data-capacity-example]').count(),0);
+    const cap=key=>planner.locator(`[name="capacity${key}"]`);
+    for(const [key,value] of Object.entries({L:60,W:40,H:32,Count:40}))await cap(key).fill(String(value));
+    await planner.getByRole('button',{name:'Calculate now',exact:true}).click();
+    assert.doesNotMatch(await out.innerText(),/33,840/,'dimensions and count cannot identify an unspecified pack');
+    await cap('Style').fill('POLO-290');
+    await cap('Packing').selectOption('flat');
+    await cap('Unit').selectOption('pcs');
+    await out.locator('.hero-number').filter({hasText:/^33,840 pcs$/}).waitFor();
     assert.match(await out.innerText(),/846/);
+    await cap('Count').fill('40.5');
+    await out.locator('.hero-number').filter({hasText:/^33,840 pcs$/}).waitFor({state:'hidden'});
+    await cap('Count').fill('40');
+    await planner.locator('[data-capacity-kind="order"]').click();
+    await cap('Order').fill('40001');
+    await out.locator('.hero-number').filter({hasText:/^76\.8768 CBM$/}).waitFor();
+    assert.match(await out.innerText(),/1,001/);
+    await planner.locator('[data-mode="budget"]').click();
+    for(const field of ['budgetLength','budgetWidth','budgetPieces'])
+      assert.equal(await planner.locator(`[name="${field}"]`).inputValue(),'');
+    await planner.locator('[name="budgetQty"]').fill('40000');
+    await planner.locator('[name="budgetCbm"]').fill('64');
+    await out.getByText('625 pcs per CBM',{exact:true}).waitFor();
+    assert.doesNotMatch(await out.innerText(),/\d+(?:\.\d+)? cm/,'height needs explicit carton base and count');
+    const disclosure=planner.locator('#budgetOptions');
+    if(await disclosure.locator('summary').count()&&await disclosure.getAttribute('open')===null)await disclosure.locator('summary').click();
+    for(const [key,value] of Object.entries({budgetLength:60,budgetWidth:40,budgetPieces:40}))
+      await planner.locator(`[name="${key}"]`).fill(String(value));
+    await out.getByText(/26\.6 cm/).first().waitFor();
+    await planner.locator('#budgetMeasured').check();
+    await out.getByText(/26\.6 cm/).first().waitFor({state:'hidden'});
+    assert.match(await out.innerText(),/OBSERVED PACKING DENSITY/);
     assert.ok(await planner.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await planner.locator('#plannerBack').click();
     console.log(`PASS CBM paths, ${cases.length} known-input formula cases and ${quick.length} Quick Desk routes at ${page.viewportSize().width}px`);
@@ -814,13 +839,15 @@ class BrowserProof {
       await this.directory(desktop.page, 'en');
       await this.quickDesk(desktop.page);
       await this.loading(desktop.page);
-      await this.knownStarts(desktop.page);
       await this.optionalInputs(desktop.page);
       for (const definition of registry) await this.runExample(desktop.page, definition);
       await this.controls(desktop.page, registry);
       await this.partialResults(desktop.page,registry);
       await this.privacy(desktop.page, desktop.activity, registry.find(row => row.id === 30));
       await this.geometry(desktop.page, 1440);
+      // The known-input suite uses its own fresh page state; it must not leave
+      // selected Quick Desk modes in the legacy regression setup.
+      await this.knownStarts(desktop.page);
       assert.deepEqual(desktop.errors, []);
     } finally {
       await desktop.context.close();
