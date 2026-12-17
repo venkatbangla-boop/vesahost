@@ -406,3 +406,38 @@ test('buyer compare preserves changing sealed height, net and gross, CBM and str
   assert.match(BuyerCartonMath.option(buyer(),40,{grossKg:5}).error,/lower than garment net/);
   assert.throws(()=>buyer({iL:65,variant:'compare'}),/cannot exceed/);
 });
+
+test('13 scoped calculators preserve full sample output and expose only usable partial rows',()=>{
+  const check=(id,raw,expected)=>assert.deepEqual(engine.evaluateAvailable(id,raw).map(row=>[row.label,row.value]),expected);
+  check(4,{twist:1000,unit:'TPM'},[['Turns per inch',25.4],['Turns per metre',1000]]);
+  check(41,{lb:50,la:48,wb:40},[['Length change',-4]]);
+  check(41,{wb:40,wa:39},[['Width change',-2.5]]);
+  check(44,{base:10,relaxed:11},[['Growth',10]]);
+  const marker=engine.evaluateAvailable(52,{aLen:9,aSets:6,bLen:8.4,bSets:6});
+  assert.equal(marker.length,1);assert.equal(marker[0].label,'Fabric saved');assert.ok(Math.abs(marker[0].value-.1)<1e-12);
+  check(57,{stitch:'301',length:4},[]);
+  check(57,{stitch:'301',length:4,factor:0},[['Before wastage · Coats reference',10]]);
+  check(57,{stitch:'other',length:4,factor:0},[]);
+  check(60,{relaxed:60,overlap:2},[['Cut length',62]]);
+  check(60,{relaxed:60,overlap:0},[['Cut length',60]]);
+  check(63,{pcs:21,heads:10},[['Embroidery batches',3]]);
+  check(63,{pcs:21,heads:10,stitches:6000,spm:600},[['Embroidery batches',3],['Stitching only · handling not included',30]]);
+  check(65,{observed:10,rating:90},[['Basic time',9]]);
+  check(68,{aTime:2,aCount:2,bTime:3},[['Operation A',60]]);
+  check(68,{aTime:2,aCount:2,bTime:3,bCount:1},[['Operation A',60],['Operation B',20],['Lowest capacity among entered operations',20]]);
+  check(73,{inspected:100,defects:0},[['DHU',0]]);
+  check(73,{inspected:100,defective:7},[['Defective rate',7]]);
+  assert.throws(()=>engine.evaluateAvailable(73,{inspected:100,defective:101}),/cannot exceed/);
+  assert.throws(()=>engine.evaluateAvailable(73,{inspected:100,defective:7,defects:6}),/cannot exceed/);
+  check(77,{body:.2,priceBody:5,rib:.03},[['Body',1],['Subtotal · completed components only',1]]);
+  check(79,{fresh:20000,reused:'',output:1000},[['Freshwater',20]]);
+  check(79,{fresh:'',reused:0,output:1000},[['Reuse',0]]);
+  check(80,{electric:600,thermal:'',output:400},[['Electricity',1.5]]);
+  check(80,{electric:600,thermal:0,output:400},[['Electricity',1.5],['Thermal',0],['Total',1.5]]);
+  assert.throws(()=>engine.evaluateAvailable(80,{electric:600,thermal:-1,output:400}),/at least 0/);
+  for(const id of [4,41,44,52,57,60,63,65,68,73,77,79,80]){
+    const data=engine.get(id).sample.inputs;
+    assert.deepEqual(engine.evaluateAvailable(id,data),engine.evaluate(id,data),'full output parity #'+id);
+  }
+  assert.throws(()=>engine.evaluate(65,{observed:10,rating:90}),/Allowance is required/);
+});

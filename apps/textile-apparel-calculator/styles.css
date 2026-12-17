@@ -320,3 +320,9 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 #containerPlanner .buyer-result{margin:.75rem 0;padding:.5rem;border:1px solid #4c7468;border-radius:.5rem;min-width:0}
 #containerPlanner .buyer-result h4{margin:0 0 .25rem;color:#d2f7e4}
 #containerPlanner #buyerCompare fieldset>p{margin:0 0 .4rem}
+
+/* Optional formula refinements span the current responsive input grid. */
+.formula-refinement { grid-column: 1 / -1; padding: .55rem .7rem; border: 1px solid currentColor; border-radius: .6rem; min-width: 0; }
+.formula-refinement > summary { cursor: pointer; display: list-item; min-height: 36px; line-height: 1.4; align-content: center; font-weight: 675; }
+.formula-refinement > .formula-inputs { margin-top: .55rem; }
+.formula-reference-btn { justify-self: start; min-height: 44px; grid-column: 1 / -1; }

@@ -183,6 +183,45 @@ class BrowserProof {
     assert.equal(await page.locator('#formulaDetails[open]').count(),0);
   }
 
+  /** Start with minimal inputs on real cards; optional fields never block unrelated rows. */
+  async partialResults(page,registry) {
+    const f=key=>page.locator(`#formulaForm [name="${key}"]`);
+    const rows=page.locator('#formulaResults [data-result-value]');
+    const active=async(id,fills,number)=>{
+      await this.select(page,registry.find(row=>row.id===id));
+      for(const [k,v] of Object.entries(fills))await f(k).fill(String(v));
+      await page.locator(`#formulaResults [data-result-value="${number}"]`).first().waitFor();
+    };
+    const close=()=>page.keyboard.press('Escape');
+    await active(41,{lb:50,la:48},-4);
+    assert.equal(await f('wb').isVisible(),false);
+    await page.getByText('Add width measurements',{exact:true}).click();
+    await f('wb').fill('40');await f('wa').fill('39');
+    await page.locator('#formulaResults [data-result-value="-2.5"]').waitFor();
+    assert.equal(await rows.count(),2);await close();
+    await active(65,{observed:10,rating:90},9);
+    assert.equal(await f('allow').isVisible(),false);
+    await page.getByText('Add allowance for standard time',{exact:true}).click();
+    await f('allow').fill('10');
+    await f('basis').selectOption('standard');
+    await page.locator('#formulaResults [data-result-value="10"]').waitFor();await close();
+    await active(80,{electric:600,output:400},1.5);
+    assert.equal(await page.getByText('Total',{exact:true}).count(),0);
+    await page.getByText('Add non-overlapping thermal energy',{exact:true}).click();
+    await f('thermal').fill('0');await page.getByText('Total',{exact:true}).waitFor();
+    await f('thermal').fill('');
+    await page.locator('#formulaResults [data-result-value="1.5"]').waitFor();
+    assert.equal(await page.getByText('Total',{exact:true}).count(),0);await close();
+    await this.select(page,registry.find(row=>row.id===57));
+    await f('stitch').selectOption('301');await f('length').fill('4');
+    assert.equal(await rows.count(),0);
+    await page.getByRole('button',{name:'Use Coats reference'}).click();
+    await page.locator('#formulaResults [data-result-value="10"]').waitFor();
+    assert.match(await page.locator('#formulaResults').innerText(),/Coats reference/);
+    await close();
+    await page.locator('#formulaSearch').fill('');
+  }
+
   /** Mobile layout regressions fail for horizontal page overflow. */
   async geometry(page, width) {
     const dimensions = await page.evaluate(() => [document.documentElement.scrollWidth, document.body.scrollWidth]);
@@ -611,6 +650,7 @@ class BrowserProof {
       await this.optionalInputs(desktop.page);
       for (const definition of registry) await this.runExample(desktop.page, definition);
       await this.controls(desktop.page, registry);
+      await this.partialResults(desktop.page,registry);
       await this.privacy(desktop.page, desktop.activity, registry.find(row => row.id === 30));
       await this.geometry(desktop.page, 1440);
       assert.deepEqual(desktop.errors, []);
@@ -621,7 +661,7 @@ class BrowserProof {
       const mobile = await this.context(width, locale);
       try {
         await this.directory(mobile.page, locale);
-        if (width === 320) { await this.quickDesk(mobile.page); await this.loading(mobile.page); await this.optionalInputs(mobile.page); }
+        if (width === 320) { await this.partialResults(mobile.page,registry); await this.quickDesk(mobile.page); await this.loading(mobile.page); await this.optionalInputs(mobile.page); }
         await this.geometry(mobile.page, width);
         await this.runExample(mobile.page, registry.find(row => row.id === 49));
         await this.geometry(mobile.page, width);

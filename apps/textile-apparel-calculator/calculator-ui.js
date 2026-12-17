@@ -37,6 +37,7 @@
     example: ['Fill example','উদাহরণ পূরণ করুন','उदाहरण भरें','எடுத்துக்காட்டை நிரப்புங்கள்','Cargar ejemplo'],
     reset: ['Clear values','মান মুছুন','मान साफ़ करें','மதிப்புகளை அழியுங்கள்','Borrar valores'],
     exampleLoaded: ['Example loaded.','উদাহরণ ভরা হয়েছে।','उदाहरण भर गया।','எடுத்துக்காட்டு நிரப்பப்பட்டது.','Ejemplo cargado.'],
+    partialReady: ['Showing results for the inputs entered.','দেওয়া ইনপুটের ফল দেখানো হচ্ছে।','दिए गए इनपुट के नतीजे दिखाए जा रहे हैं।','நீங்கள் கொடுத்த அளவுகளுக்கான முடிவுகள் மட்டும் காட்டப்படுகின்றன.','Se muestran los resultados de los datos introducidos.'],
     resetDone: ['Input values cleared.','ইনপুটের মান মুছে ফেলা হয়েছে।','भरे हुए मान साफ़ हो गए।','உள்ளீட்டு மதிப்புகள் அழிக்கப்பட்டன.','Valores borrados.'],
     choose: ['Select an option','একটি বিকল্প বেছে নিন','कोई विकल्प चुनें','ஒரு தேர்வை எடுங்கள்','Selecciona una opción'],
     required: ['Fill in each required field with a valid value.','প্রতিটি প্রয়োজনীয় ঘরে বৈধ মান দিন।','हर आवश्यक फ़ील्ड में सही मान भरें।','ஒவ்வொரு கட்டாயப் புலத்திலும் செல்லுபடியாகும் மதிப்பை உள்ளிடுங்கள்.','Completa cada campo obligatorio con un valor válido.'],
@@ -202,6 +203,7 @@
     #notice = '';
     #launcher;
     #liveTimer;
+    #refinements = [];
 
     /** Accept only the injected calculator engine and this page document. */
     constructor(engine, document) {
@@ -278,6 +280,7 @@
       d.formulaDetails.addEventListener('close', () => {
         clearTimeout(this.#liveTimer);
         d.formulaForm.reset();
+        this.#resetRefinements();
         this.#syncConditionalFields();
         this.#clearFeedback();
         (this.#launcher?.isConnected?this.#launcher:d.formulaSearch).focus({preventScroll:true});
@@ -288,11 +291,16 @@
         this.#queueCalculation();
       };
       d.formulaForm.addEventListener('input', formChanged);
-      d.formulaForm.addEventListener('change', formChanged);
+      // Numeric inputs already update on input. Their later blur/change must
+      // not clear the result and move a summary or button under the pointer.
+      d.formulaForm.addEventListener('change', event => {
+        if (event.target.matches('select')) formChanged();
+      });
       d.formulaExample.addEventListener('click', () => this.#fillExample());
       d.formulaReset.addEventListener('click', () => {
         clearTimeout(this.#liveTimer);
         d.formulaForm.reset();
+        this.#resetRefinements();
         this.#syncConditionalFields();
         this.#clearFeedback('resetDone');
         this.#firstField()?.focus();
@@ -429,7 +437,7 @@
       clearTimeout(this.#liveTimer);
       this.#selected = id;
       d.formulaTitle.textContent = model.title;
-      d.formulaDescription.textContent = model.description;
+      d.formulaDescription.textContent = model.id===57?'Enter total seam length and choose a stitch. Apply the named reference or enter a measured factor; the reference is an indicative minimum at 7 stitches/cm.':model.description;
       d.formulaExpression.textContent = model.formula;
       const assumptions = Array.isArray(model.assumptions) ? model.assumptions.join(' ') : (model.assumptions || model.note || '');
       d.formulaAssumptions.textContent = String(assumptions);
@@ -443,7 +451,7 @@
           d.formulaSource.hidden = false;
         }
       } catch { /* An absent or non-HTTPS reference remains hidden. */ }
-      d.formulaInputs.replaceChildren(...model.fields.map(field => this.#field(field)));
+      this.#renderFields(model);
       this.#syncConditionalFields();
       d.formulaExample.disabled = !model.sample?.inputs;
       this.#clearFeedback();
@@ -458,8 +466,46 @@
       this.#dom.formulaMeta.textContent = '#' + this.#number(model.id) + ' · ' + this.#group(model.group) + ' · ' + this.#copy(model.mode);
     }
 
+    /** Keep first-result fields visible and place independent refinements
+     * in native details. Hiding a refinement never changes its entered value. */
+    #renderFields(model) {
+      const doc=this.#document,host=this.#dom.formulaInputs;
+      this.#refinements=this.#engine.refinements(model.id);
+      const optional=new Set(this.#refinements.flatMap(group=>group.keys));
+      host.replaceChildren(...model.fields.filter(field=>!optional.has(field.key)).map(field=>this.#field(field)));
+      if(model.id===57){
+        const preset=doc.createElement('button');
+        preset.type='button';
+        preset.className='formula-reference-btn';
+        preset.textContent='Use Coats reference';
+        host.append(preset);
+        const stitch=this.#dom.formulaForm.elements.namedItem('stitch');
+        const sync=()=>{preset.disabled=!stitch.value||stitch.value==='other';};
+        stitch.addEventListener('change',sync);
+        sync();
+        preset.addEventListener('click',()=>{
+          const factor=this.#dom.formulaForm.elements.namedItem('factor');
+          factor.value='0';factor.dispatchEvent(new Event('input',{bubbles:true}));
+          this.#queueCalculation();
+        });
+      }
+      for(const group of this.#refinements){
+        const details=doc.createElement('details'),summary=doc.createElement('summary'),grid=doc.createElement('div');
+        details.className='formula-refinement';summary.textContent=group.label;grid.className='formula-inputs';
+        grid.append(...group.keys.map(key=>this.#field(model.fields.find(field=>field.key===key),true)));
+        details.append(summary,grid);host.append(details);
+      }
+    }
+
+    /** Clear disclosure state when the current draft is discarded. */
+    #resetRefinements() {
+      for(const group of this.#dom.formulaInputs.querySelectorAll('.formula-refinement'))group.open=false;
+      const ref=this.#dom.formulaInputs.querySelector('.formula-reference-btn');
+      if(ref)ref.disabled=true;
+    }
+
     /** Produce native labelled number/select controls. The engine remains the final validator. */
-    #field(field) {
+    #field(field,optional=false) {
       const doc = this.#document;
       const item = doc.createElement('div');
       const label = doc.createElement('label');
@@ -468,7 +514,7 @@
       item.dataset.fieldKey = field.key;
       label.htmlFor = control.id = 'formula-input-' + field.key;
       control.name = field.key;
-      control.required = true;
+      control.required = !optional;
       control.autocomplete = 'off';
       label.textContent = field.label;
       if (field.unit) {
@@ -527,6 +573,9 @@
         const control = this.#dom.formulaForm.elements.namedItem(key);
         if (control) control.value = String(value);
       }
+      for(const group of this.#dom.formulaInputs.querySelectorAll('.formula-refinement'))group.open=true;
+      const reference=this.#dom.formulaInputs.querySelector('.formula-reference-btn');
+      if(reference)reference.disabled=false;
       this.#syncConditionalFields();
       this.#calculate({live:true,notice:'exampleLoaded'});
       this.#firstField()?.focus();
@@ -548,7 +597,8 @@
       const controls = [...this.#dom.formulaInputs.querySelectorAll('input:not(:disabled),select:not(:disabled)')];
       this.#clearFeedback();
       this.#notice = notice;
-      const invalid = controls.filter(control => !control.value || !control.validity.valid);
+      const partial=this.#refinements.length>0;
+      const invalid = controls.filter(control => partial ? (control.validity.badInput||control.value!==''&&!control.validity.valid) : !control.value||!control.validity.valid);
       if (invalid.length) {
         if (live) return;
         for (const control of invalid) control.setAttribute('aria-invalid', 'true');
@@ -558,7 +608,16 @@
         return;
       }
       try {
-        this.#results = this.#engine.evaluate(this.#selected, Object.fromEntries(controls.map(control => [control.name, control.value])));
+        const raw=Object.fromEntries(controls.map(control=>[control.name,control.value]));
+        this.#results=partial?this.#engine.evaluateAvailable(this.#selected,raw):this.#engine.evaluate(this.#selected,raw);
+        if(partial&&controls.some(control=>control.value==='')){
+          if(this.#results.length)this.#notice='partialReady';
+          else if(!live){
+            this.#error='required';
+            const missing=controls.find(control=>control.required&&!control.value);
+            if(missing){missing.setAttribute('aria-invalid','true');missing.focus();}
+          }
+        }
       } catch (error) {
         this.#error = 'invalid';
         this.#notice = error instanceof Error ? error.message : '';

@@ -7,6 +7,115 @@
 (function registerFormulaEngine(global) {
   'use strict';
 
+  /**
+   * Output dependencies for the 13 audited cards. Keeps preview-only rows
+   * separate from the frozen full-input catalogue and its public evaluate API.
+   * All supplied values have already passed the authored field validators.
+   */
+  class PartialFormulaRules {
+    static #groups = Object.freeze({
+      4:[['Add cotton count for twist multiplier',['ne']]],
+      41:[['Add width measurements',['wb','wa']]],
+      44:[['Add stretched length for recovery',['peak']]],
+      52:[['Add price for cost savings',['price']]],
+      57:[['Add measured factor or wastage',['factor','extra']]],
+      60:[['Add attachment length for ratio',['attachment']]],
+      63:[['Add stitch count and speed',['stitches','spm']],['Add handling time',['handling']]],
+      65:[['Add allowance for standard time',['allow','basis']]],
+      68:[['Add operation B',['bTime','bCount']],['Add operation C',['cTime','cCount']]],
+      73:[['Add affected garment count',['defective']]],
+      77:[['Add rib',['rib','priceRib']],['Add contrast',['contrast','priceContrast']],['Add lining',['lining','priceLining']]],
+      79:[['Add reused water',['reused']]],
+      80:[['Add non-overlapping thermal energy',['thermal']]]
+    });
+
+    /** Expose a fresh UI description without exposing mutable authored groups. */
+    static groups(id){
+      return (this.#groups[id]||[]).map(([label,keys])=>({label,keys:[...keys]}));
+    }
+
+    /** Emit only rows whose own prerequisites exist. Zero is a real input. */
+    static rows(entry,v){
+      const has=(...keys)=>keys.every(k=>Object.hasOwn(v,k));
+      const rows=[];
+      const add=(label,value,unit)=>rows.push({label,value,unit});
+      switch(entry.id){
+        case 4:
+          if(has('twist','unit')){
+            const tpi=v.unit==='TPM'?v.twist*.0254:v.twist;
+            add('Turns per inch',tpi,'TPI');add('Turns per metre',tpi/.0254,'TPM');
+          }
+          break;
+        case 41:
+          if(has('lb','la'))add('Length change',100*(v.la-v.lb)/v.lb,'%');
+          if(has('wb','wa'))add('Width change',100*(v.wa-v.wb)/v.wb,'%');
+          break;
+        case 44:
+          if(has('base','relaxed'))add('Growth',100*(v.relaxed-v.base)/v.base,'%');
+          break;
+        case 52:
+          if(has('aLen','aSets','bLen','bSets'))add('Fabric saved',v.aLen/v.aSets-v.bLen/v.bSets,'m/pc');
+          break;
+        case 57:
+          if(has('stitch','length','factor')&&(v.stitch!=='other'||v.factor>0)){
+            const reference=!v.factor;
+            const {value,unit}=entry.calculate({...v,factor:v.factor,extra:0});
+            add(reference?'Before wastage · Coats reference':'Before wastage · measured factor',value,unit);
+            if(has('extra'))add(reference?'With wastage · Coats reference':'With wastage · measured factor',
+              entry.calculate({...v,factor:v.factor}).value,unit);
+          }
+          break;
+        case 60:
+          if(has('relaxed','overlap'))add('Cut length',v.relaxed+v.overlap,'cm');
+          if(has('relaxed','attachment'))add('Attachment ratio',v.attachment/v.relaxed,'×');
+          break;
+        case 63:
+          if(has('pcs','heads')){
+            const batches=Math.ceil(v.pcs/v.heads);add('Embroidery batches',batches,'batches');
+            if(has('stitches','spm'))add('Stitching only · handling not included',batches*v.stitches/v.spm,'min');
+          }
+          break;
+        case 65:
+          if(has('observed','rating'))add('Basic time',v.observed*v.rating/100,'min');
+          break;
+        case 68: {
+          const capacities=[];
+          for(const k of ['a','b','c'])if(has(k+'Time',k+'Count')){
+            if((v[k+'Time']===0)!==(v[k+'Count']===0))throw new RangeError('Enter both a positive cycle time and station count, or leave the operation blank.');
+            if(v[k+'Time']>0)capacities.push([k.toUpperCase(),60*v[k+'Count']/v[k+'Time']]);
+          }
+          for(const [name,value] of capacities)add('Operation '+name,value,'pcs/h');
+          if(capacities.length>1)add('Lowest capacity among entered operations',Math.min(...capacities.map(row=>row[1])),'pcs/h');
+          break;
+        }
+        case 73:
+          if(has('inspected','defects'))add('DHU',100*v.defects/v.inspected,'defects/100 pcs');
+          if(has('inspected','defective')){
+            if(v.defective>v.inspected)throw new RangeError('Affected garments cannot exceed inspected garments.');
+            add('Defective rate',100*v.defective/v.inspected,'%');
+          }
+          break;
+        case 77: {
+          let subtotal=0,count=0;
+          for(const [name,key,price] of [['Body','body','priceBody'],['Rib','rib','priceRib'],['Contrast','contrast','priceContrast'],['Lining','lining','priceLining']]){
+            if(has(key,price)){const value=v[key]*v[price];subtotal+=value;count++;add(name,value,'currency/pc');}
+          }
+          if(count)add('Subtotal · completed components only',subtotal,'currency/pc');
+          break;
+        }
+        case 79:
+          if(has('output','fresh'))add('Freshwater',v.fresh/v.output,'L/kg');
+          if(has('output','reused'))add('Reuse',v.reused/v.output,'L/kg');
+          break;
+        case 80:
+          if(has('output','electric'))add('Electricity',v.electric/v.output,'kWh/kg');
+          if(has('output','thermal'))add('Thermal',v.thermal/3.6/v.output,'kWh/kg');
+          break;
+      }
+      return rows;
+    }
+  }
+
   /** Immutable catalogue registry; one instance may serve all UI calculations.
    * Calls are synchronous and retain no submitted input or computed output.
    */
@@ -60,6 +169,36 @@
         }
       }
       const output = entry.calculate(Object.freeze(values));
+      return this.#normalize(output);
+    }
+
+    /** Optional input group descriptors for the user-facing form. */
+    refinements(id){return this.get(id)?PartialFormulaRules.groups(Number(id)):[];}
+
+    /**
+     * Validate supplied inputs, then return either all strict outputs or only
+     * available standalone rows. A blank field is omitted, never coerced to zero.
+     */
+    evaluateAvailable(id,raw){
+      const entry=this.get(id);
+      if(!entry)throw new RangeError('Choose a listed formula.');
+      if(!this.refinements(id).length)return this.evaluate(id,raw);
+      if(raw===null||typeof raw!=='object'||Array.isArray(raw))throw new TypeError('Enter the required values.');
+      const declared=new Set(entry.fields.map(field=>field.key));
+      if(Object.keys(raw).some(key=>!declared.has(key)))throw new TypeError('An unexpected input was supplied.');
+      const values=Object.create(null);
+      for(const field of entry.fields){
+        if(field.visibleWhen&&raw[field.visibleWhen.key]!==field.visibleWhen.value)continue;
+        if(!Object.hasOwn(raw,field.key)||(typeof raw[field.key]==='string'&&raw[field.key].trim()===''))continue;
+        values[field.key]=this.#input(field,raw);
+      }
+      if(entry.fields.every(f=>Object.hasOwn(values,f.key)))return this.evaluate(id,raw);
+      const rows=PartialFormulaRules.rows(entry,Object.freeze(values));
+      return rows.length?this.#normalize(rows):Object.freeze([]);
+    }
+
+    /** Normalize finite, immutable rows from either execution path. */
+    #normalize(output){
       const rows = Array.isArray(output) ? output : [output];
       if (!rows.length || rows.length > 30) throw new RangeError('No usable result was produced.');
       return Object.freeze(rows.map(row => {
