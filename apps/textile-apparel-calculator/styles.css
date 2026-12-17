@@ -332,3 +332,66 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 #containerPlanner .planner-intent { font-weight: 800; margin: 0; }
 #containerPlanner .buyer-entry { margin-bottom: .3rem; }
 #containerPlanner #planner-intent-note { margin: .15rem 0 .75rem; }
+
+/* First-use shell: let the measurement and the live answer outrank method notes. */
+.formula-main #formulaDetails .calc-dialog-toolbar {padding-inline:0; min-height:56px;}
+.formula-main .calc-dialog-toolbar .calc-live-preview {
+  flex:1 1 0;min-width:0;min-height:46px;display:grid;align-content:center;justify-items:start;
+  gap:1px;text-align:start;padding:.27rem .65rem;line-height:1.15;
+  color:var(--vesa-text);background:var(--vesa-surface-soft);border-color:var(--vesa-border);
+}
+.formula-main .calc-live-preview span {display:block;max-inline-size:100%;overflow-wrap:break-word;}
+.formula-main .calc-live-preview strong {display:block;max-inline-size:100%;font-size:.99rem;font-variant-numeric:tabular-nums;overflow-wrap:break-word;}
+.formula-main .calc-live-preview strong:empty {display:none;}
+.formula-main .calc-live-preview:disabled {opacity:.72;}
+.formula-main .calc-live-preview:not(:disabled) {border-inline-start:4px solid #36a884;}
+#formulaDetails .formula-intent {color:var(--vesa-text);margin:.1rem 0 .65rem;font-weight:650;line-height:1.35;}
+#formulaDetails .formula-inputs {gap:.65rem .55rem;margin-block:.55rem .75rem;}
+#formulaDetails .formula-field label {line-height:1.26;}
+#formulaDetails input,#formulaDetails select {min-height:44px;font-size:1rem;}
+#formulaDetails .formula-method {padding:.25rem .65rem;margin-block:.75rem 0;}
+.formula-method > summary {min-height:44px;align-content:center;cursor:pointer;font-weight:670;}
+#formulaDetails .formula-results {scroll-margin-block-start:5.5rem;}
+.formula-measure-group {grid-column:1/-1;min-width:0;margin:0;padding:.25rem .55rem 0;border:1px solid var(--vesa-border);border-radius:8px;}
+.formula-measure-group legend {font-weight:700;padding-inline:.25rem;}
+#formulaDetails .formula-measure-group .formula-inputs {grid-template-columns:repeat(2,minmax(0,1fr));}
+#formulaDetails .formula-measure-group .formula-inputs:has(.formula-field:nth-child(3)) {grid-template-columns:repeat(3,minmax(0,1fr));}
+#containerPlanner :is(.packing-style select,input,select) {font-size:1rem;max-inline-size:100%;min-inline-size:0;}
+#containerPlanner .packing-style {min-inline-size:0;}
+#containerPlanner .packing-style select {text-overflow:ellipsis;}
+@media(max-width:360px) {
+  .formula-gallery-grid {grid-template-columns:1fr;}
+  .formula-gallery-grid .gallery-tile-label {overflow-wrap:normal;}
+  .formula-main #formulaDetails {padding-inline:.65rem;}
+}
+
+/* Quick Desk action row and first-answer strip share one fixed, compact header. */
+.formula-main .decision-dialog .decision-toolbar {display:grid;gap:0;padding:0;}
+.decision-toolbar-row,.decision-toolbar-output {display:flex;align-items:center;gap:.4rem;padding:.28rem .45rem;min-width:0;}
+.decision-toolbar-row strong,.decision-summary {flex:1 1 0;min-width:0;overflow-wrap:break-word;}
+.decision-toolbar-row strong {font-size:.85rem;line-height:1.15;}
+.decision-toolbar-output {background:var(--vesa-surface-soft);border-block-start:1px solid var(--vesa-border);}
+.decision-summary {font-size:.85rem;line-height:1.15;}
+.decision-summary strong {font-variant-numeric:tabular-nums;}
+.decision-optional {margin-block:.4rem;}
+#quickWorkflowResult {scroll-margin-block-start:7rem;}
+.decision-summary {display:grid;gap:.1rem;}
+.decision-summary strong {font-size:.99rem;}
+.formula-main .decision-dialog .decision-toolbar {justify-content:stretch;}
+
+/* Carton choices and the first sizing decision stay visible on small phones. */
+#containerPlanner .planner-toolbar {display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;padding:.2rem .28rem .45rem;}
+#containerPlanner .planner-bar {display:flex;align-items:center;justify-content:space-between;gap:.45rem;}
+#containerPlanner .planner-bar #planner-title {font-size:clamp(1.1rem,4.2vw,1.65rem);}
+#containerPlanner .planner-bar #plannerBack {min-height:44px;flex:none;}
+#containerPlanner #plannerPreview {display:grid;align-content:center;justify-items:start;min-height:46px;padding:.3rem .55rem;text-align:start;}
+#containerPlanner #plannerPreview strong {color:inherit;font-size:.92rem;}
+#containerPlanner #plannerPreview:disabled {opacity:.75;cursor:default;}
+#containerPlanner .carton-verdict {font-size:1rem;font-weight:800;padding:.45rem;background:#d5f5e4;color:#163e33;border-radius:7px;margin-block:.35rem;}
+#containerPlanner .carton-verdict[data-state="blocked"] {background:#ffe2d6;color:#671c0d;}
+#containerPlanner .carton-verdict[data-state="unchecked"] {background:#f7eccb;color:#523a05;}
+#containerPlanner #out {scroll-margin-block-start:7.5rem;}
+#containerPlanner .buyer-entry {background:transparent;padding:0;}
+#containerPlanner #packingProfile,#containerPlanner #buyerShipping {margin-block:.35rem;}
+#containerPlanner #buyerPanel fieldset {margin-block:.35rem .45rem;}
+#containerPlanner #buyerPanel legend {font-size:.85rem;}

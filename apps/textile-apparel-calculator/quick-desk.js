@@ -77,6 +77,16 @@
     dye:['liquor','stock'],thread:['waste','cone','usable']
   });
 
+  // A disclosure only changes visibility: all names, defaults and model inputs stay intact.
+  const NEXT_INPUTS=Object.freeze({
+    fabric:{row:{label:'Add loss, allowance or stock',keys:['loss','stock']}},
+    sewing:{top:{label:'Add breaks or line efficiency',keys:['breaks','efficiency']}},
+    cartons:{top:{label:'Add outer dimensions for CBM',keys:['length','width','height','unit'],mode:'assort'}},
+    woven:{top:{label:'Add warp and weft crimp',keys:['warpCrimp','weftCrimp']}},
+    dye:{row:{label:'Add stock strength for stock volume',keys:['stock']}},
+    thread:{top:{label:'Add waste or cone details',keys:['waste','cone','usable']}}
+  });
+
   // These keys measure the same thing in both directions; mode-specific inputs never merge.
   const SHARED=Object.freeze({
     sewing:['shift','breaks','smv','efficiency'],
@@ -105,7 +115,12 @@
     /** Mount only after independently loaded math and build the static shell once. */
     mount(){
       this.#host.innerHTML=`<h2 class="decision-sr" id="quickDeskTitle">Workflow calculator windows</h2>
-        <dialog id="quickWorkflowDialog" class="decision-dialog calc-dialog" aria-labelledby="quickDialogTitle"><div class="calc-dialog-toolbar"><strong id="quickDialogTitle">Calculator</strong><button type="button" data-decision="result" disabled>Result ↓</button><button type="button" data-decision="close">Close</button></div><div class="decision-room"></div></dialog>`;
+        <dialog id="quickWorkflowDialog" class="decision-dialog calc-dialog" aria-labelledby="quickDialogTitle">
+          <div class="calc-dialog-toolbar decision-toolbar">
+            <div class="decision-toolbar-row"><strong id="quickDialogTitle" tabindex="-1" autofocus>Calculator</strong><button type="button" data-decision="example">Try example</button><button type="button" data-decision="close">Close</button></div>
+            <div class="decision-toolbar-output"><div class="decision-summary" role="status" aria-live="polite" aria-atomic="true"></div><button type="button" data-decision="result" disabled aria-controls="quickWorkflowResult">Result ↓</button></div>
+          </div><div class="decision-room"></div>
+        </dialog>`;
       this.#dialog=this.#host.querySelector('.decision-dialog');
       this.#host.addEventListener('vesa-open-workflow', event=>{
         const tool=event.detail;
@@ -159,21 +174,44 @@
       this.#dialog.querySelector('#quickDialogTitle').textContent=tool.label;
       const carton=this.#key==='cartons';
       const title=volume?'How much volume will the shipment use?':carton&&this.#mode==='limit'?'How many cartons fit by volume?':carton?'How many full assortment cartons can ship?':DECISIONS[this.#key]?.[this.#mode]||tool.why;
-      const description=volume?'Enter outside dimensions for one carton. Add quantity to get shipment volume.':carton&&this.#mode==='limit'?'Find how many cartons fit a volume allowance.':tool.desc;
+      const description=volume?'Use outside carton dimensions.':carton&&this.#mode==='limit'?'Volume only; physical fit is not checked.':tool.desc;
+      this.#dialog.querySelector('[data-decision="example"]').textContent=this.#preview?'Back to my inputs':'Try example';
+      const top=this.#fieldSections([...(volume?[]:tool.fields),...(tool.extra?.[this.#mode]||[])],'top');
       this.#host.querySelector('.decision-room').innerHTML=`<form class="decision-form" autocomplete="off" novalidate>
-        <div class="decision-title${carton?' decision-title--carton':''}"><div><p>${tool.tag}</p><h3>${title}</h3><span>${description}</span></div>${carton?this.#cartonDiagram():''}</div>
-        ${carton?'':`<ol class="decision-flow">${tool.flow.map((step,i)=>`<li><b>${i+1}</b> ${step}</li>`).join('')}</ol>`}
-        ${tool.modes?`<div class="decision-modes" role="group" aria-label="Calculation direction">${tool.modes.map(([m,label])=>`<button type="button" data-decision-mode="${m}" aria-pressed="${m===this.#mode}">${label}</button>`).join('')}</div>`:''}
-        ${this.#preview?'<p class="decision-preview">Example only. Your job data is held for this visit. Choose Back to my inputs to continue.</p>':''}
-        <div class="decision-fields">${[...(volume?[]:tool.fields),...(tool.extra?.[this.#mode]||[])].map(f=>this.#field(f)).join('')}</div>
+        ${this.#preview?'<p class="decision-preview">Example only. Your inputs have not changed.</p>':''}
+        ${tool.modes?`<div class="decision-modes" role="group" aria-label="What do you want to find?">${tool.modes.map(([m,label])=>`<button type="button" data-decision-mode="${m}" aria-pressed="${m===this.#mode}">${label}</button>`).join('')}</div>`:''}
+        <div class="decision-title${volume?' decision-title--carton':''}"><div><h3>${title}</h3>${volume?`<span>${description}</span>`:''}</div>${volume?this.#cartonDiagram():''}</div>
+        ${top.core}
         ${this.#schema.length?`<div class="decision-rowset"></div><button type="button" class="decision-secondary" data-decision="add">+ Add ${volume?'carton size':tool.rowName.toLowerCase()}</button>`:''}
-        <div class="decision-actions"><button type="submit">Calculate</button><button type="button" data-decision="example">${this.#preview?'Back to my inputs':'Try example'}</button><button type="button" data-decision="clear">Clear</button></div>
-        <p class="decision-error" role="alert" hidden></p><details class="decision-method"><summary>Calculation basis</summary><p>${tool.note}</p></details>
-        </form><aside class="decision-result" role="status" aria-live="polite" aria-atomic="true"></aside>`;
+        ${top.next}
+        <div class="decision-actions"><button type="submit">Calculate</button><button type="button" data-decision="clear">Clear</button></div>
+        <p class="decision-error" role="alert" hidden></p><details class="decision-method"><summary>Calculation basis</summary><p>${description}</p><p>${tool.note}</p>${carton?'':`<ol class="decision-flow">${tool.flow.map((step,i)=>`<li><b>${i+1}</b> ${step}</li>`).join('')}</ol>`}</details>
+        </form><aside id="quickWorkflowResult" class="decision-result" aria-label="Calculation details" tabindex="-1"></aside>`;
       this.#form=this.#host.querySelector('form');
       this.#rows=0;
       if(this.#schema.length)this.#add();
       this.#clear();
+    }
+
+    /** Place minimum controls first. Closed details remain in the form, so
+     * validation, drafting and model collection see each field exactly once. */
+    #fieldSections(fields,scope){
+      const group=NEXT_INPUTS[this.#key]?.[scope];
+      const disclosed=group&&(!group.mode||group.mode===this.#mode)?group:null;
+      const core=fields.filter(f=>!disclosed?.keys.includes(f.key));
+      const more=fields.filter(f=>disclosed?.keys.includes(f.key));
+      return {
+        core:core.length?`<div class="decision-fields">${core.map(f=>this.#field(f)).join('')}</div>`:'',
+        next:more.length?`<details class="decision-method decision-optional"><summary>${disclosed.label}</summary><div class="decision-fields">${more.map(f=>this.#field(f)).join('')}</div></details>`:''
+      };
+    }
+
+    /** Open details containing actual numeric values on draft restore/example.
+     * Default unit selectors alone are not evidence of an entered dimension. */
+    #revealFilledOptions(){
+      for(const details of this.#form.querySelectorAll('.decision-optional')){
+        if([...details.querySelectorAll('input')].some(input=>input.value!==''))details.open=true;
+      }
     }
 
     /** Static diagram ties L/W/H to the outer faces without taking form space. */
@@ -191,7 +229,8 @@
       if(!wrapper||wrapper.children.length>=16)return null;
       const index=++this.#rows;
       const group=document.createElement('fieldset');
-      group.innerHTML=`<legend>${this.#mode==='volume'?'Carton size':TOOLS[this.#key].rowName} ${index}</legend><div class="decision-fields">${this.#schema.map(x=>this.#field(x)).join('')}</div>
+      const fields=this.#fieldSections(this.#schema,'row');
+      group.innerHTML=`<legend>${this.#mode==='volume'?'Carton size':TOOLS[this.#key].rowName} ${index}</legend>${fields.core}${fields.next}
         ${index===1?'':'<button type="button" class="decision-secondary" data-decision="remove">Remove row</button>'}`;
       wrapper.append(group);
       this.#materialFields(group);
@@ -225,7 +264,7 @@
 
     #click(event){
       const b=event.target.closest('button');
-      if(!b||b.type==='submit')return;
+      if(!b||b.type==='submit'||b.getAttribute('aria-disabled')==='true')return;
       const mode=b.dataset.decisionMode;
       if(mode&&mode!==this.#mode){
         this.#remember();
@@ -244,19 +283,19 @@
         case 'result':{
           const result=this.#host.querySelector('.decision-result');
           result.focus({preventScroll:true});
-          result.scrollIntoView({block:'nearest',behavior:'instant'});
+          result.scrollIntoView({block:'start',behavior:'instant'});
           break;
         }
         case 'add':this.#add()?.querySelector('input')?.focus();this.#queueCalculation();break;
         case 'remove':b.closest('fieldset').remove();this.#syncRows();this.#queueCalculation();this.#host.querySelector('[data-decision="add"]').focus();break;
         case 'example':
-          if(this.#preview){this.#endPreview();this.#form.querySelector('[data-decision="example"]').focus({preventScroll:true});}
+          if(this.#preview){this.#endPreview();b.focus({preventScroll:true});}
           else this.#example();
           break;
         case 'clear':
           if(this.#preview){this.#endPreview();}
           else {this.#render();this.#remember();}
-          this.#form.querySelector('input')?.focus();break;
+          this.#form.querySelector('input,select')?.focus();break;
       }
     }
 
@@ -286,6 +325,7 @@
         const group=i===0?this.#form.querySelector('fieldset'):this.#add();
         if(group){this.#fill(group,values);this.#materialFields(group);}
       }
+      this.#revealFilledOptions();
     }
 
     /** Copy only physically interchangeable inputs. Never pick dimensions from multiple carton rows,
@@ -320,8 +360,9 @@
         const group=i===0?this.#form.querySelector('fieldset'):this.#add();
         this.#fill(group,sample);this.#materialFields(group);
       }
+      this.#revealFilledOptions();
       this.#calculate();
-      this.#form.querySelector('[data-decision="example"]')?.focus({preventScroll:true});
+      this.#dialog.querySelector('[data-decision="example"]').focus({preventScroll:true});
     }
 
     #el(tag,value,style){
@@ -329,13 +370,29 @@
       if(style)el.className=style;
       return el;
     }
+    /** Keep the sticky one-line decision and jump in sync with the full output.
+     * Pending/invalid states must never retain a number from a previous input. */
+    #showSummary(result){
+      const summary=this.#dialog.querySelector('.decision-summary');
+      const jump=this.#dialog.querySelector('[data-decision="result"]');
+      const label=result?.shortLabel??result?.label??'Result';
+      const value=result?.shortValue??result?.value??'Enter inputs';
+      if(summary.dataset.label!==label||summary.dataset.value!==value){
+        summary.replaceChildren(this.#el('span',label),this.#el('strong',value));
+        summary.dataset.label=label;summary.dataset.value=value;
+      }
+      // aria-disabled keeps keyboard focus on the jump if an edit invalidates its target.
+      jump.setAttribute('aria-disabled',String(!result));
+      jump.disabled=false;
+    }
+
     #clear(){
       const error=this.#host.querySelector('.decision-error');
       const result=this.#host.querySelector('.decision-result');
       if(!error||!result)return;
       error.hidden=true;error.textContent='';
       for(const el of this.#form.querySelectorAll('[aria-invalid]'))el.removeAttribute('aria-invalid');
-      this.#host.querySelector('[data-decision="result"]').disabled=true;
+      this.#showSummary(null);
       result.replaceChildren(this.#el('span','DECISION OUTPUT'),this.#el('p','Enter your job data or tap Try example.'));
     }
     #n(v,precision=2){return new Intl.NumberFormat('en',{maximumFractionDigits:precision}).format(v);}
@@ -370,6 +427,8 @@
         const r=e.volume(rows);
         return {label:r.cbm===null?(r.parts.length===1?'CBM of one carton':'CBM by carton size'):'Shipment volume',
           value:r.cbm===null?(r.parts.length===1?vol(r.parts[0].each):'Shipment total pending'):vol(r.cbm),
+          shortLabel:r.cbm===null&&r.parts.length>1?'First carton size':undefined,
+          shortValue:r.cbm===null&&r.parts.length>1?vol(r.parts[0].each):undefined,
           note:r.cbm===null?'Enter carton quantities for shipment volume.':n(r.cartons)+' cartons. Volume only.',
           headings:['Carton type','Size CBM','Row total'],rows:r.parts.map(p=>[p.name,vol(p.each),p.qty===null?'Needs carton quantity':vol(p.each*p.qty)])};
       }
@@ -388,7 +447,8 @@
       }
       if(this.#key==='dye'){
         const r=e.dye(v,rows);
-        return {label:r.diluent===null?(r.bath===null?'Dye dose by addition':'Working bath volume'):'Make-up liquid',
+        const firstDose=r.bath===null?r.parts.find(p=>p.grams!==null):null;
+        return {shortLabel:firstDose?'First available dose':undefined,shortValue:firstDose?n(firstDose.grams)+' g':undefined,label:r.diluent===null?(r.bath===null?'Dye dose by addition':'Working bath volume'):'Make-up liquid',
           value:r.diluent===null?(r.bath===null?'See dose masses below':n(r.bath)+' L'):n(r.diluent)+' L',
           note:r.diluent===null?'Make-up liquid needs the bath volume and all stock strengths. Doses in g/L need the liquor ratio.':n(r.bath)+' L working bath minus '+n(r.stock)+' L combined stock.',
           split:r.diluent===null?null:r.stock/r.bath,headings:['Addition','Dose mass','Stock liquid'],rows:r.parts.map(p=>[p.name,p.grams===null?'Needs liquor ratio':n(p.grams)+' g',p.litres===null?'Not calculated':n(p.litres)+' L'])};
@@ -416,14 +476,13 @@
       this.#clear();
       const error=this.#host.querySelector('.decision-error');
       const invalid=[...this.#form.querySelectorAll('input:not(:disabled)')].find(el=>!el.validity.valid);
-      if(invalid){if(live)return;invalid.setAttribute('aria-invalid','true');error.textContent='Check the highlighted entry.';error.hidden=false;invalid.focus();return;}
+      if(invalid){if(live)return;const details=invalid.closest('details');if(details)details.open=true;invalid.setAttribute('aria-invalid','true');error.textContent='Check the highlighted entry.';error.hidden=false;invalid.focus();return;}
       try{
         const v=this.#values(this.#form,true);v.solve=this.#mode;
         const rows=[...this.#form.querySelectorAll('fieldset')].map(group=>this.#values(group));
         const result=this.#model(v,rows);
         const aside=this.#host.querySelector('.decision-result');
-        aside.tabIndex=-1;
-        this.#host.querySelector('[data-decision="result"]').disabled=false;
+        this.#showSummary(result);
         aside.replaceChildren(this.#el('span',result.label),this.#el('strong',result.value),this.#el('p',result.note));
         if(Number.isFinite(result.split)){
           const meter=this.#el('progress','', 'decision-meter');

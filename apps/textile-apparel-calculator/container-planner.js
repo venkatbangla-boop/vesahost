@@ -357,7 +357,15 @@ class Planner {
     if(!r.unitKnown)rows.push(['Pack-unit count','Not checked; enter pieces in one blister or bundle.']);
     const space=r.space;
     const state={exceeds:'Does not fit the carton',spare:'Fits by size, space left',fits:r.heightEstimated?'Fits the proposed dimensions only':'Fits by size',unchecked:'Not checked: measure one folded pack and the carton’s usable space.'};
-    rows.push(['Carton fit',state[space.status]]);
+    // Fit precedes buyer weight. A passing scale check never overrides shape.
+    const max=space.maxUnits===null||packPieces===null?null:space.maxUnits*packPieces;
+    const verdictHeading=space.status==='exceeds'
+      ? this.#n(r.quantity)+' pieces don’t fit'+(max===null?'':'. Space for '+this.#n(max)+' by size')+'.'
+      : r.over===true?'Over buyer gross cap':state[space.status];
+    const headline=this.#el('p',verdictHeading,'carton-verdict');
+    headline.dataset.state=space.status==='exceeds'||r.over===true?'blocked':space.status;
+    card.append(headline);
+    rows.unshift(['Carton fit',state[space.status]]);
     if(space.maxUnits!==null&&packPieces!==null)rows.push(['Space limit',this.#n(space.maxUnits*packPieces)+' pieces by size']);
     if(space.requiredOuter!==null&&space.status==='exceeds'&&!r.noFootprint)
       rows.push(['Estimated outside height needed',this.#n(space.requiredOuter,3)+' cm']);
@@ -399,7 +407,9 @@ class Planner {
     }else{
       const r=BuyerCartonMath.capacity(d);
       const title=r.pcs===null?'Add a pack measurement or weight':!r.pcs?'No pack unit fits':this.#n(r.pcs)+' pieces / carton';
-      this.#out.append(this.#el('strong',title,'hero-number'));
+      const number=this.#el('strong',title,'hero-number');
+      if(r.pcs===null)number.dataset.pending='true';
+      this.#out.append(number);
       const issues=[r.sizeUnits===null?'carton space':'',d.weightUnits===null?'buyer weight limit':'',d.pieces===null?'pieces per pack unit':''].filter(Boolean);
       if(r.limitedBy.length)this.#out.append(this.#el('p',(r.partial?'Partial estimate · ':'Trial estimate · ')+r.limitedBy.join(' and ')+'.'));
       if(issues.length)this.#out.append(this.#el('p','Not checked: '+issues.join(', ')+'.'));
@@ -412,6 +422,7 @@ class Planner {
    * steal focus, scroll or show red errors for unfinished input during typing. */
   #refreshLive(){
     clearTimeout(this.#liveTimer);
+    this.#updatePreview('');
     this.#liveTimer=setTimeout(()=>{if(this.#host.open)this.#calc(false,true);},110);
   }
 
@@ -476,6 +487,7 @@ class Planner {
       }
       if(button.dataset.eq&&this.#setEquipment(button.dataset.eq))this.#refreshLive();
       if(button.id==='sample')this.#sample();
+      if(button.id==='plannerPreview'){this.#showResult(true);return;}
       if(button.id==='plannerBack'){
         this.#host.close();
       }
@@ -576,9 +588,10 @@ class Planner {
     this.#syncBlister();this.#syncSizeUnit();
     for(const b of this.#host.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===this.#mode&&(this.#mode!=='buyer'||Boolean(b.dataset.startCheck)===(this.#buyerVariant==='check'))));
     const sizing=this.#mode==='size',buyer=this.#mode==='buyer';
-    this.#host.querySelector('#planner-intent-note').textContent = sizing?'Start with your target count and measure one folded pack to find a trial carton size.':buyer
-      ?(this.#buyerVariant==='check'?'Measure the usable inner carton and one folded pack, then enter the count you want to check.':'Measure the usable inner carton and one folded pack. The calculator finds the count.')
-      :'Already trial-packed? Enter the sealed outside dimensions and counted pieces for the shipping estimate.';
+    this.#host.querySelector('#buyerHeading').textContent=this.#buyerVariant==='compare'?'Compare two pack counts':this.#buyerVariant==='check'?'Check pieces against carton space':'Find pieces per carton';
+    this.#host.querySelector('#planner-intent-note').textContent = sizing?'Enter your target and measure one folded pack.':buyer
+      ?'Use actual measurements, not the carton’s label size.'
+      :'Already packed and counted? Estimate container space from your sealed carton.';
     this.#host.querySelector('#buyerPanel').hidden=!buyer;
     this.#host.querySelector('#buyerCompare').hidden=this.#buyerVariant!=='compare';
     this.#host.querySelector('#buyerCheck').hidden=this.#buyerVariant!=='check';
@@ -596,7 +609,7 @@ class Planner {
     const checks='<div class="fields space">'+this.#field('gross',basic?'Packed carton weight (kg)':'Gross kg / carton',basic)+
       this.#field('stack',basic?'Max cartons stacked high':'Verified stack layers',basic)+'</div>';
     const packingChecks=basic?'<details><summary>Carton weight &amp; stacking (optional)</summary><p>Enter the weight of one packed carton and how many cartons can safely be stacked high. Leave either blank if unknown.</p>'+checks+'</details>':checks;
-    this.#host.querySelector('#scenarios').innerHTML=Array.from({length:count},(_,i)=>`<fieldset class="box"><legend>${count===2?'Trial pack '+(i?'B':'A'):'2. Packed carton • outside measurements'}</legend>
+    this.#host.querySelector('#scenarios').innerHTML=Array.from({length:count},(_,i)=>`<fieldset class="box"><legend>${count===2?'Trial pack '+(i?'B':'A'):'Packed carton: outside measurements'}</legend>
       <div class="fields dimensions">${[['l','Length (cm)'],['w','Width (cm)'],['h','Height (cm)']].map(([k,l])=>this.#field(k,l)).join('')}</div>
       <div class="fields space">${this.#field('pcs','Pieces in one carton')}</div>${packingChecks}</fieldset>`).join('');
     [...this.#host.querySelectorAll('.box')].forEach((p,i)=>this.#fill(p,boxes[i]||{}));
@@ -623,11 +636,24 @@ class Planner {
     this.#calc(true);
     this.#showResult();
   }
-  #showResult(){
-    if(root.matchMedia('(max-width: 680px)').matches) this.#out.scrollIntoView({block:'start'});
+  /** Scroll only for explicit requests, leaving input focus intact during live work. */
+  #showResult(focus=false){
+    if(focus||root.matchMedia('(max-width: 680px)').matches)this.#out.scrollIntoView({block:'start'});
+    if(focus)this.#out.focus({preventScroll:true});
+  }
+  /** Mirror the current decision in the sticky header, without duplicating
+   * inputs or recalculating. Null means find the first available digest. */
+  #updatePreview(value=null){
+    const button=this.#host.querySelector('#plannerPreview');
+    const primary=this.#buyerVariant==='compare'&&this.#mode==='buyer'
+      ? this.#out.querySelector('.carton-verdict[data-state="blocked"]')||this.#out.querySelector('.carton-verdict')
+      : this.#out.querySelector('.hero-number:not([data-pending]),.carton-verdict');
+    const text=value??primary?.textContent??'';
+    button.disabled=!text;button.querySelector('strong').textContent=text;
+    button.querySelector('span').textContent=text?'Result · see details':'Result updates as you type';
   }
   #el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
-  #empty(){this.#out.classList.remove('bad');this.#out.replaceChildren(this.#el('div','LOADING ESTIMATE','eyebrow'),this.#el('p',this.#mode==='buyer'?'Add a carton or pack measurement to see a live estimate.':'Enter the carton size and pieces in one carton to see the estimate as you type.'));}
+  #empty(){this.#updatePreview('');this.#out.classList.remove('bad');this.#out.replaceChildren(this.#el('div','LOADING ESTIMATE','eyebrow'),this.#el('p',this.#mode==='buyer'?'Add a carton or pack measurement to see a live estimate.':'Enter the carton size and pieces in one carton to see the estimate as you type.'));}
   #table(head,rows){
     const t=document.createElement('table'),tr=t.createTHead().insertRow();
     for(const h of head){const el=this.#el('th',h);el.scope='col';tr.append(el);}
@@ -760,7 +786,7 @@ class Planner {
         ]));
       }
       this.#out.append(this.#el('p','Planning estimate only. Confirm the actual unit, load distribution and securing with the packer.'));
-    }catch(error){if(live&&/^(Enter |Check .*\(.*\)\.$)/.test(error.message)){this.#out.append(this.#el('p',error.message));return;}this.#out.classList.add('bad');this.#out.replaceChildren(this.#el('div','CHECK INPUT','eyebrow'),this.#el('p',error.message));}
+    }catch(error){if(live&&/^(Enter |Check .*\(.*\)\.$)/.test(error.message)){this.#out.append(this.#el('p',error.message));return;}this.#out.classList.add('bad');this.#out.replaceChildren(this.#el('div','CHECK INPUT','eyebrow'),this.#el('p',error.message));}finally{this.#updatePreview();}
   }
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={LoadMath,BuyerCartonMath,EQUIPMENT};

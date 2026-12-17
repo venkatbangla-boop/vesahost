@@ -178,6 +178,7 @@ class BrowserProof {
       assert.ok(Number.isFinite(observed) && Math.abs(observed - value) <= Math.max(0.0051, Math.abs(value)*1e-10),
         `#${definition.id}: expected ${value}, got ${observed}`);
     }
+    await page.locator('#formulaMethod > summary').click();
     assert.ok((await page.locator('#formulaExpression').innerText()).trim());
     await page.locator('#formulaClose').click();
     assert.equal(await page.locator('#formulaDetails[open]').count(),0);
@@ -296,6 +297,7 @@ class BrowserProof {
     assert.ok(Math.abs(Number(await results.first().getAttribute('data-result-value')) - 67.81149494976426) < 1e-9);
     await page.locator('#formulaForm [name="basis"]').selectOption('swatch');
     assert.equal(await results.count(),0);
+    await page.locator('#formulaForm [name="mass"]').fill('2');
     await page.locator('#formulaForm [name="area"]').fill('100');
     await results.first().waitFor();
     assert.equal(await results.first().getAttribute('data-result-value'),'200');
@@ -405,6 +407,44 @@ class BrowserProof {
     await act('close');
   }
 
+  /** Check first-use task search and an answer that remains on-screen while editing.
+   * Uses synthetic swatch values; does not depend on text clipping or screenshots alone. */
+  async screenFirst(page, registry) {
+    const search=page.locator('#formulaSearch');
+    for(const [query,key] of [['கண்டெய்னர்','container'],['எத்தனை பீஸ்','container'],['எவ்வளவு துணி','fabric'],['container load','container'],['fabric booking','fabric']]){
+      await search.fill(query);
+      assert.ok(await page.locator('#formulaList [data-workflow-id="'+key+'"]').count(),query);
+    }
+    await this.select(page,registry.find(row=>row.id===30));
+    const box=page.locator('#formulaDetails');
+    assert.equal(await box.locator('#formulaMethod').getAttribute('open'),null);
+    await box.locator('[name=basis]').selectOption('swatch');
+    assert.match(await box.locator('label[for=formula-input-mass]').innerText(),/weight.*\(g\)/);
+    await box.locator('[name=mass]').fill('2');
+    await box.locator('[name=area]').fill('100');
+    await box.locator('#formulaJump:not([disabled])').waitFor();
+    const value=box.locator('#formulaJumpValue');
+    assert.match(await value.innerText(),/200/);
+    const bounds=await value.boundingBox();
+    assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=844,'first result outside phone viewport');
+    assert.ok(await box.locator('[name=area]').evaluate(input=>input===document.activeElement),'result should not take focus');
+    await box.locator('#formulaJump').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'formulaResults');
+    await box.locator('[name=basis]').selectOption('gsm');
+    assert.equal(await box.locator('[name=mass]').inputValue(),'','old units were silently reused');
+    assert.ok(await box.locator('#formulaJump').isDisabled());
+    assert.match(await box.locator('label[for=formula-input-mass]').innerText(),/g\/m²/);
+    await box.locator('#formulaClose').click();
+    for(const [id,label,value] of [[32,'Price per metre','3 /m'],[65,'Standard time','10 min']]){
+      await this.select(page,registry.find(row=>row.id===id));
+      await box.locator('#formulaExample').click();
+      assert.equal(await box.locator('#formulaJumpLabel').innerText(),label);
+      assert.equal(await box.locator('#formulaJumpValue').innerText(),value);
+      await box.locator('#formulaClose').click();
+    }
+    await search.fill('');
+  }
+
   /** Check the integrated factory journey via phone controls, including draft-to-measured safety gates. */
   async loading(page) {
     const desk=page.locator('#quickDesk'), planner=page.locator('#containerPlanner');
@@ -460,6 +500,7 @@ class BrowserProof {
     await planner.locator('#equipFields [name="cbm"]').fill('');
     await planner.locator('#equipmentLimits summary').click();
     await planner.locator('[name="order"]').fill('5460');
+    await planner.locator('#packingProfile > summary').click();
     for(const [key,pcs] of [['tee','60'],['polo','40'],['dress','24'],['kids','48']]){
       await planner.locator('[data-garment="'+key+'"]').click();
       assert.equal(await planner.locator('.box [name="pcs"]').inputValue(),'');
@@ -527,6 +568,7 @@ class BrowserProof {
     assert.equal(await planner.locator('#packingStyle optgroup').count(),3);
     assert.equal(await planner.locator('#packingStyle optgroup option').count(),20);
     assert.equal(await planner.locator('[data-pack]').count(),6);
+    if(await planner.locator('#packingProfile').getAttribute('open')===null)await planner.locator('#packingProfile > summary').click();
     await planner.locator('#packingStyle').selectOption({label:'Crew-neck tee'});
     assert.equal(await box('pcs').inputValue(),'');
     await order.fill('40000');
@@ -551,6 +593,7 @@ class BrowserProof {
     await field('cbm').fill('60');await run();
     assert.equal(await metric('Effective carton CBM limit'),'60 CBM');
     await planner.locator('#equipmentLimits summary').click();
+    if(await planner.locator('#packingProfile').getAttribute('open')===null)await planner.locator('#packingProfile > summary').click();
     await planner.locator('#packingStyle').selectOption({label:'Woven blouse'});
     assert.equal(await order.inputValue(),'40000');
     assert.equal(await box('pcs').inputValue(),'80');
@@ -576,23 +619,25 @@ class BrowserProof {
     for(const width of [320,390,1440]){
       await page.setViewportSize({width,height:860});await page.reload();
       await page.locator('[data-workflow-id="container"]').click();
-      await planner.getByRole('button',{name:'Find pieces / carton',exact:true}).click();
+      await planner.getByRole('button',{name:'I have a carton',exact:true}).click();
+      if(await planner.locator('#packingProfile').getAttribute('open')===null)await planner.locator('#packingProfile > summary').click();
       await planner.locator('#packingStyle').selectOption({label:'Crew-neck tee'});
+      await planner.locator('#buyerShipping > summary').click();
       const buyerField=name=>planner.locator('#buyerPanel [name="'+name+'"]');
       const buyerFill=async values=>{for(const [k,v] of Object.entries(values))await buyerField(k).fill(String(v));};
       await order.fill('40000');await preset('64 CBM');
       await buyerFill({oL:60,oW:40,oH:32,iL:58,iW:38,iH:28,uL:22,uW:16,uH:4,net:240,wrap:10,tare:600});
       await planner.getByRole('button',{name:'Use 15 kg buyer cap',exact:true}).click();
-      await planner.getByText('35 pieces / carton',{exact:true}).waitFor();
+      await planner.locator('#out').getByText('35 pieces / carton',{exact:true}).waitFor();
       assert.match(await planner.locator('#out').innerText(),/Carton space/);
       await buyerField('uH').fill('2');
-      await planner.getByText('57 pieces / carton',{exact:true}).waitFor();
+      await planner.locator('#out').getByText('57 pieces / carton',{exact:true}).waitFor();
       assert.match(await planner.locator('#out').innerText(),/Buyer gross limit/);
       await planner.getByRole('button',{name:'Compare 2 pack counts',exact:true}).click();
       await buyerFill({countA:40,heightA:22,countB:60,heightB:32});
       const optionA=planner.locator('.buyer-result').filter({hasText:'Option A'});
       const optionB=planner.locator('.buyer-result').filter({hasText:'Option B'});
-      await optionB.getByText('Over buyer gross cap',{exact:true}).waitFor();
+      await optionB.locator('td').getByText('Over buyer gross cap',{exact:true}).waitFor();
       assert.match(await optionA.innerText(),/10\.6 kg[\s\S]*Within entered buyer gross cap/);
       assert.match(await optionB.innerText(),/0\.0768 CBM[\s\S]*15\.6 kg[\s\S]*Over buyer gross cap/);
       assert.doesNotMatch(await optionB.innerText(),/Estimated containers/);
@@ -612,18 +657,21 @@ class BrowserProof {
     }
     await page.setViewportSize({width:390,height:860});
     await page.reload();await page.locator('[data-workflow-id="container"]').click();
+    await planner.getByRole('button',{name:'I have a carton',exact:true}).click();
     await planner.getByRole('button',{name:'Check my carton count',exact:true}).click();
+    await planner.locator('#buyerShipping > summary').click();
     const f=name=>planner.locator('#buyerPanel [name="'+name+'"]');
     for(const [key,value] of Object.entries({oL:60,oW:40,oH:22,iL:56,iW:36,iH:20,uL:28,uW:18,uH:2,net:230,wrap:10,tare:600,limit:15,checkCount:60}))await f(key).fill(String(value));
     await planner.getByText('Does not fit the carton',{exact:true}).waitFor();
+    assert.match(await planner.locator('#plannerPreview strong').innerText(),/60 pieces.*40 by size/);
     assert.equal(await planner.getByText('Estimated pieces / container',{exact:true}).count(),0);
     await f('checkCount').fill('40');
-    await planner.getByText('Fits by size',{exact:true}).waitFor();
+    await planner.locator('#out td').getByText('Fits by size',{exact:true}).waitFor();
     await f('iH').fill('30');await f('oH').fill('32');
-    await planner.getByText('Fits by size, space left',{exact:true}).waitFor();
+    await planner.locator('#out td').getByText('Fits by size, space left',{exact:true}).waitFor();
     await f('uH').fill('');
-    await planner.getByText(/Not checked: measure one folded pack/).waitFor();
-    await planner.getByRole('button',{name:'Find carton dimensions',exact:true}).click();
+    await planner.locator('#out td').getByText(/Not checked: measure one folded pack/).waitFor();
+    await planner.getByRole('button',{name:'I know how many pieces',exact:true}).click();
     for(const [k,v] of Object.entries({qty:40,l:28,w:18,h:2}))await planner.locator('#sizingFields [name="'+k+'"]').fill(String(v));
     await planner.getByText(/Minimum inside size/).waitFor();
     assert.equal(await planner.locator('[data-size-result]').count(),0);
@@ -701,7 +749,7 @@ class BrowserProof {
       const mobile = await this.context(width, locale);
       try {
         await this.directory(mobile.page, locale);
-        if (width === 320) { await this.partialResults(mobile.page,registry); await this.quickDesk(mobile.page); await this.loading(mobile.page); await this.optionalInputs(mobile.page); }
+        if (width === 320) { await this.screenFirst(mobile.page,registry); await this.partialResults(mobile.page,registry); await this.quickDesk(mobile.page); await this.loading(mobile.page); await this.optionalInputs(mobile.page); }
         await this.geometry(mobile.page, width);
         await this.runExample(mobile.page, registry.find(row => row.id === 49));
         await this.geometry(mobile.page, width);

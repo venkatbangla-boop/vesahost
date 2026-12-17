@@ -20,10 +20,10 @@
     "How much variation is there in these readings?",
     "What weight should I invoice at the agreed moisture regain?",
     "How much is the fibre stream drafted?",
-    "How much yarn can this ring frame make in a shift?",
+    "How much yarn can this ring frame produce? Add time and efficiency for the shift estimate.",
     "How much did the yarn shorten after twisting?",
     "How many kilos can these winding heads run per hour?",
-    "How much raw fibre do I need to buy?",
+    "How much raw fibre do I need? Use 100% yield for any skipped stage.",
     "How many yarn imperfections are there per kilometre?",
     "How uniform is this cotton fibre length?",
     "What is the fibre percentage after blending two feeds?",
@@ -48,9 +48,9 @@
     "How much stock solution goes into this dilution?",
     "How much liquid did the fabric pick up?",
     "How much dry finish could this bath leave behind?",
-    "How much dye left the bath for the fabric?",
+    "What percentage of the starting dye is no longer in the bath? This does not measure fixation.",
     "What did this process yield, and how much was lost?",
-    "What GSM could I get after finishing and shrinkage?",
+    "What GSM could I get after finishing? Enter shrinkage or loss as negative, growth or gain as positive, and 0 if unchanged.",
     "How much did the length or width change after washing?",
     "How much did the fabric twist or skew?",
     "How far did the fabric stretch under load?",
@@ -113,7 +113,7 @@
     loadError: ['The formula catalogue could not open. Refresh this page and try again.','সূত্রের তালিকা খোলা যায়নি। পৃষ্ঠাটি রিফ্রেশ করে আবার চেষ্টা করুন।','सूत्र कैटलॉग नहीं खुल सका। पृष्ठ रीफ़्रेश करके फिर कोशिश करें।','சூத்திரப் பட்டியல் திறக்கவில்லை. பக்கத்தைப் புதுப்பித்து மீண்டும் முயலுங்கள்.','No se pudo abrir el catálogo. Actualiza la página y vuelve a intentarlo.'],
     catalogue: ['Calculations by process','প্রক্রিয়া অনুযায়ী হিসাব','प्रक्रिया के अनुसार गणना','பிரிவு வாரியான கணக்குகள்','Cálculos por proceso'],
     search: ['Find a formula','সূত্র খুঁজুন','सूत्र खोजें','சூத்திரத்தைத் தேடுங்கள்','Buscar una fórmula'],
-    placeholder: ['Search title, topic or number…','নাম, বিষয় বা নম্বর দিয়ে খুঁজুন…','नाम, विषय या संख्या खोजें…','பெயர், தலைப்பு அல்லது எண்ணைத் தேடுங்கள்…','Busca por nombre, tema o número…'],
+    placeholder: ['Search title, topic or number…','নাম, বিষয় বা নম্বর দিয়ে খুঁজুন…','नाम, विषय या संख्या खोजें…','எ.கா. கண்டெய்னர், துணி, GSM…','Busca por nombre, tema o número…'],
     mode: ['Calculation mode','হিসাবের ধরন','गणना का प्रकार','கணக்கு வகை','Modo de cálculo'],
     category: ['Process','প্রক্রিয়া','प्रक्रिया','செயல்முறை','Proceso'],
     allGroups: ['All processes','সব প্রক্রিয়া','सभी प्रक्रियाएँ','அனைத்து செயல்முறைகள்','Todos los procesos'],
@@ -177,6 +177,36 @@
     {key:'dye',title:'Dye recipe & stock dilution',group:'Dyeing & finishing',icon:'flask'},
     {key:'thread',title:'Thread & cones by colour',group:'Sewing, trims & embellishment',icon:'threadSet'}
   ]);
+  // The directory owns language aliases; labels and source formulas keep their original units.
+  const TAMIL_TASKS = Object.freeze({
+    container:['கண்டெய்னர்','கண்டைனர்','கன்டெய்னர்','கண்டெய்னர்ல எத்தனை பீஸ்','கண்டைனர்ல எத்தனை பீஸ்','எத்தனை கண்டெய்னர்','எத்தனை பீஸ்'],
+    cartons:['கார்ட்டன்','காட்டன் பாக்ஸ்','கார்ட்டனில் எத்தனை பீஸ்','கார்ட்டன் சிபிஎம்','சிபிஎம்','எத்தனை பீஸ்'],
+    fabric:['எவ்வளவு துணி','எவ்வளவு ஃபேப்ரிக்','துணி தேவை','ஃபேப்ரிக் கன்சம்ப்ஷன்','துணி எடை'],
+    sewing:['தையல் திறன்','தையல் ஆட்கள்','எத்தனை ஆபரேட்டர்'],
+    woven:['நெய்த துணி','ஜிஎஸ்எம்','ஃபேப்ரிக் ஜிஎஸ்எம்'],
+    dye:['டை ரெசிபி','சாயம் எவ்வளவு','சாயக் கணக்கு'],
+    thread:['தையல் நூல்','எவ்வளவு நூல்','எத்தனை கோன்']
+  });
+  // Create real fieldset groups without changing engine keys or evaluation order.
+  const FIELD_GROUPS = Object.freeze({
+    17:[['Warp',['epi','warp','warpCrimp']],['Weft',['ppi','weft','weftCrimp']]],
+    45:[['Reference colour',['L1','a1','b1']],['Sample colour',['L2','a2','b2']]]
+  });
+  // One engine key may represent different physical inputs. These labels only
+  // describe the chosen basis, and do not supply defaults or convert a value.
+  const BASIS_LABELS = Object.freeze({
+    30:{key:'basis',labels:{
+      swatch:{mass:'Dry swatch weight (g)'},gsm:{mass:'Known fabric weight (g/m²)'},oz:{mass:'Known fabric weight (oz/yd²)'}
+    }},
+    31:{key:'from',labels:{kg:{amount:'Net fabric weight, excluding core (kg)'},m:{amount:'Running length (m)'}}},
+    33:{key:'from',labels:{kg:{amount:'Dry fabric weight (kg)'},L:{amount:'Bath volume (L)'}}},
+    34:{key:'basis',labels:{
+      owf:{batch:'Dry fabric weight (kg)',dose:'Recipe dose (%)'},gL:{batch:'Bath volume (L)',dose:'Recipe dose (g/L)'}
+    }},
+    42:{key:'method',labels:{
+      offset:{a:'Signed offset (cm)',b:'Reference span (cm)'},diagonal:{a:'Diagonal AC (cm)',b:'Diagonal BD (cm)'}
+    }}
+  });
   const PROCESS_ICONS = Object.freeze({
     [PACKING]:'box','Fibre & yarn':'cone','Spinning & winding':'wind','Weaving & warping':'grid',
     'Knitting & fabric conversion':'roll','Dyeing & finishing':'flask','Testing & lab':'lab',
@@ -308,7 +338,7 @@
       for (const id of ['formulaLoad','formulaWorkspace','formulaSearch','formulaGroup','formulaCount','formulaList',
         'formulaDetails','formulaClose','formulaMeta','formulaTitle',
         'formulaDescription','formulaIntent','formulaForm','formulaInputs','formulaExample','formulaReset','formulaError','formulaNotice',
-        'formulaResults','formulaResultValues','formulaExpression','formulaAssumptions','formulaSource','formulaGuide']) {
+        'formulaResults','formulaResultValues','formulaJump','formulaJumpLabel','formulaJumpValue','formulaMethod','formulaExpression','formulaAssumptions','formulaSource','formulaGuide']) {
         const element = document.getElementById(id);
         if (!element) throw new Error('Calculator markup incomplete.');
         this.#dom[id] = element;
@@ -367,8 +397,15 @@
         this.#launcher = button;
         this.#select(Number(button.dataset.formulaId), false);
         d.formulaDetails.showModal();
+        d.formulaMethod.open = false;
         d.formulaDetails.scrollTop = 0;
         d.formulaTitle.focus({preventScroll:true});
+      });
+      // Explicit navigation only; typing never moves the viewport or focus.
+      d.formulaJump.addEventListener('click', () => {
+        if (d.formulaResults.hidden) return;
+        d.formulaResults.scrollIntoView({block:'start'});
+        d.formulaResults.focus({preventScroll:true});
       });
       d.formulaClose.addEventListener('click', () => d.formulaDetails.close());
       d.formulaDetails.addEventListener('close', () => {
@@ -454,16 +491,16 @@
 
     /** Match one combined library; workflow and technical controls never duplicate a launcher. */
     #matches() {
-      const term=this.#dom.formulaSearch.value.trim().toLowerCase();
+      const term=this.#dom.formulaSearch.value.normalize('NFC').trim().toLowerCase();
       const group=this.#dom.formulaGroup.value;
       return [...WORKFLOWS,...this.#models].filter(item=>{
         if(group&&item.group!==group)return false;
         if(!term)return true;
         if(/^#?0*\d+$/.test(term))return Number(term.replace('#',''))===item.id;
         const goal=item.key?WORKFLOW_GOALS[item.key]:GOALS[item.id-1];
-        const names=[item.title,item.group,this.#group(item.group),item.description,item.formula,goal].map(value=>String(value||'').toLowerCase());
+        const names=[item.title,item.group,this.#group(item.group),item.description,item.formula,goal,...(TAMIL_TASKS[item.key]||[])].map(value=>String(value||'').toLowerCase());
         if(names.some(value=>value.includes(term)))return true;
-        const words=term.match(/[a-z0-9]+/g)||[];
+        const words=term.match(/[\p{L}\p{M}\p{N}]+/gu)||[];
         const useful=words.filter(word=>!['how','many','much','do','i','a','the','my','this','is','does','what','will','can','to','of','in','per','for','on','should','are'].includes(word));
         return useful.length>1&&useful.every(word=>names.some(value=>value.includes(word)));
       });
@@ -571,7 +608,18 @@
       const doc=this.#document,host=this.#dom.formulaInputs;
       this.#refinements=this.#engine.refinements(model.id);
       const optional=new Set(this.#refinements.flatMap(group=>group.keys));
-      host.replaceChildren(...model.fields.filter(field=>!optional.has(field.key)).map(field=>this.#field(field)));
+      const groups=FIELD_GROUPS[model.id]||[];
+      const grouped=new Set(groups.flatMap(([,keys])=>keys));
+      host.replaceChildren(...model.fields.filter(field=>!optional.has(field.key)&&!grouped.has(field.key)).map(field=>this.#field(field)));
+      for(const [title,keys] of groups){
+        const group=doc.createElement('fieldset'), heading=doc.createElement('legend'), grid=doc.createElement('div');
+        group.className='formula-measure-group';
+        grid.className='formula-inputs';
+        heading.textContent=title;
+        grid.append(...keys.filter(key=>!optional.has(key)).map(key=>this.#field(model.fields.find(field=>field.key===key))));
+        group.append(heading,grid);
+        host.append(group);
+      }
       if(model.id===57){
         const preset=doc.createElement('button');
         preset.type='button';
@@ -647,6 +695,24 @@
     #syncConditionalFields() {
       const model = this.#engine.get(this.#selected);
       const form = this.#dom.formulaForm;
+      const basis=BASIS_LABELS[model?.id];
+      if(basis){
+        const chooser=form.elements.namedItem(basis.key);
+        const choices=basis.labels[chooser.value];
+        const keys=Object.keys(Object.values(basis.labels)[0]);
+        for(const key of keys){
+          const input=form.elements.namedItem(key);
+          const label=input.labels[0];
+          const original=model.fields.find(field=>field.key===key);
+          label.textContent=choices?.[key]||original.label+(original.unit?' ('+original.unit+')':'');
+          input.closest('.formula-field').hidden=!choices;
+          input.disabled=!choices;
+          // A number entered as grams is not the same input as that number in GSM.
+          // Clear on a real mode switch, not on an example fill/reset.
+          if(choices&&chooser.dataset.lastBasis&&chooser.dataset.lastBasis!==chooser.value)input.value='';
+        }
+        chooser.dataset.lastBasis=chooser.value;
+      }
       for (const field of model?.fields || []) {
         if (!field.visibleWhen) continue;
         const control = form.elements.namedItem(field.key);
@@ -668,6 +734,8 @@
       const sample = this.#engine.get(this.#selected)?.sample?.inputs;
       if (!sample) return;
       this.#dom.formulaForm.reset();
+      const choice=BASIS_LABELS[this.#selected]?.key;
+      if(choice)this.#dom.formulaForm.elements.namedItem(choice).dataset.lastBasis='';
       for (const [key, value] of Object.entries(sample)) {
         const control = this.#dom.formulaForm.elements.namedItem(key);
         if (control) control.value = String(value);
@@ -739,6 +807,22 @@
     /** First real field for keyboard shortcuts, examples and reset. */
     #firstField() { return this.#dom.formulaInputs.querySelector('input:not(:disabled),select:not(:disabled)'); }
 
+    /** Pick an answer to the posed question rather than echoing an input or
+     * intermediate result. Keeps engine result ordering and values untouched. */
+    #primaryResult() {
+      if (!this.#results?.length) return null;
+      const model=this.#selected;
+      if(model===32){
+        const quoted=this.#dom.formulaForm.elements.namedItem('from')?.value;
+        return this.#results.find(result=>result.unit!=='/'+quoted)||this.#results[0];
+      }
+      if(model===65)return this.#results.find(result=>result.label==='Standard time')||this.#results[0];
+      if(model===68)return this.#results.find(result=>/bottleneck|lowest capacity/i.test(result.label))||this.#results[0];
+      const labels={45:'Shade difference',57:'Thread per garment',77:'Fabric cost per garment'};
+      const first=this.#results[0];
+      return first.label||!labels[model]?first:{...first,label:labels[model]};
+    }
+
     /** Write output through text nodes only. The result DOM carries canonical values for verification. */
     #renderFeedback() {
       const d = this.#dom;
@@ -751,6 +835,11 @@
         else d.formulaNotice.removeAttribute('lang');
       }
       d.formulaResultValues.replaceChildren();
+      // Only show the current valid first result; do not duplicate its announcement.
+      const first=this.#primaryResult();
+      d.formulaJump.disabled = !first;
+      d.formulaJumpLabel.textContent = first?.label || this.#copy('result');
+      d.formulaJumpValue.textContent = first ? this.#number(first.value)+(first.unit?' '+first.unit:'') : '';
       if (!this.#results?.length) {
         d.formulaResults.hidden = true;
         return;

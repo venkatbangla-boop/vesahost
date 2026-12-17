@@ -8,18 +8,18 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=decision-first-1">
+  <link rel="stylesheet" href="./styles.css?v=screen-first-1">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
   <script src="./formula-engine.js?v=decision-first-1" defer></script>
-  <script src="./textile-formulas.js?v=decision-first-1" defer></script>
-  <script src="./apparel-formulas.js?v=1" defer></script>
+  <script src="./textile-formulas.js?v=screen-first-1" defer></script>
+  <script src="./apparel-formulas.js?v=screen-first-1" defer></script>
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=decision-first-1" defer></script>
-  <script src="./quick-desk.js?v=decision-first-1" defer></script>
-  <script src="./container-planner.js?v=decision-first-1" defer></script>
-  <script src="./calculator-ui.js?v=decision-first-1" defer></script>
+  <script src="./quick-desk.js?v=screen-first-1" defer></script>
+  <script src="./container-planner.js?v=screen-first-1" defer></script>
+  <script src="./calculator-ui.js?v=screen-first-1" defer></script>
 </head>
 <body class="formula-page">
   <main id="formulaMain" tabindex="-1" class="formula-main">
@@ -30,21 +30,50 @@
     <section id="quickDesk" class="quick-desk" aria-labelledby="quickDeskTitle" lang="en" hidden></section>
     <dialog id="containerPlanner" class="calc-dialog" aria-labelledby="planner-title" lang="en">
 
-<header><div><h2 id="planner-title" tabindex="-1">Garment Container Planner</h2><p>Pieces per container, packed CBM and containers for your order.</p></div><button type="button" id="plannerBack">Back to tools</button></header>
+<header class="planner-toolbar">
+<div class="planner-bar"><h2 id="planner-title" tabindex="-1">Garment Container Planner</h2><button type="button" id="plannerBack">Back to tools</button></div>
+<button type="button" id="plannerPreview" class="calc-live-preview" aria-controls="out" disabled><span>Result updates as you type</span><strong></strong></button>
+</header>
 <div class="stage">
 <form class="card" id="calc" novalidate autocomplete="off">
-<p class="planner-intent">What do you need to decide?</p>
+<p class="planner-intent">What do you know now?</p>
 <div class="choices buyer-entry" role="group" aria-label="Carton planning method">
-<button type="button" data-mode="size" aria-pressed="false">Find carton dimensions</button>
-<button type="button" data-mode="buyer" data-start-check="true" aria-pressed="false">Check my carton count</button>
-<button type="button" data-mode="garment" aria-pressed="true">Known carton count</button>
-<button type="button" data-mode="buyer" aria-pressed="false">Find pieces / carton</button>
-</div><p class="muted" id="planner-intent-note">Use measurements if you want to verify what fits.</p>
-<section aria-labelledby="garmentHeading">
-<h3 id="garmentHeading">1. Choose a garment</h3>
+<button type="button" data-mode="buyer" aria-pressed="false">I have a carton</button>
+<button type="button" data-mode="size" aria-pressed="false">I know how many pieces</button>
+</div><p class="muted" id="planner-intent-note">Enter the measurements for your decision.</p>
+
+
+
+<div id="scenarios"></div>
+<section id="buyerPanel" aria-labelledby="buyerHeading" hidden>
+<h3 id="buyerHeading">Find pieces per carton</h3>
+<fieldset id="buyerMeasure"><legend>Usable inside carton size</legend>
+<div id="buyerInside" class="fields dimensions"></div>
+</fieldset>
+<fieldset><legend>One folded garment, blister or bundle</legend>
+<div id="buyerUnitSize" class="fields dimensions"></div>
+</fieldset>
+<div class="choices" role="group" aria-label="Optional carton checks">
+<button type="button" data-buyer-variant="fixed" aria-pressed="true">Find capacity</button>
+<button type="button" data-buyer-variant="check" aria-pressed="false">Check my carton count</button>
+<button type="button" data-buyer-variant="compare" aria-pressed="false">Compare 2 pack counts</button>
+</div>
+<div id="buyerCheck" hidden><fieldset><legend>Count to verify</legend><div id="buyerCheckFields" class="fields"></div></fieldset></div>
+<div id="buyerCompare" hidden><fieldset><legend>Two trials · same carton base</legend>
+<p class="muted">Add each sealed height or enter the total top + bottom allowance to estimate it from the pack layers.</p>
+<div id="buyerCounts" class="fields dimensions"></div></fieldset></div>
+<details id="buyerShipping"><summary>Outside carton size and buyer weight (optional)</summary>
+<fieldset><legend>Sealed carton outside size</legend><div id="buyerOuter" class="fields dimensions"></div></fieldset>
+<fieldset><legend>Weight and limits</legend><div id="buyerMass" class="fields space"></div><div id="buyerLimits" class="fields space"></div>
+<button type="button" id="buyer15">Use 15 kg buyer cap</button></fieldset>
+</details>
+<div class="choices"><button type="button" data-mode="garment">I already packed and counted it</button></div>
+</section>
+<div id="sizingFields" hidden></div><details id="packingProfile"><summary>Garment style and packing method (optional)</summary><section aria-labelledby="garmentHeading">
+<h3 id="garmentHeading">Garment type</h3>
 <div id="garmentChoices" class="choices" role="group" aria-labelledby="garmentHeading"></div>
 <p class="muted" id="garmentNote"></p>
-<label class="packing-style">Specific style (optional)<select id="packingStyle"><option value="">Choose Men’s, Women’s or Kids’ style</option></select></label>
+<label class="packing-style">Specific style (optional)<select id="packingStyle"><option value="">Choose a style</option></select></label>
 <h4 id="packingHeading">Packing method</h4>
 <div id="packingMethod" class="choices" role="group" aria-labelledby="packingHeading"></div>
 <p class="muted" id="packNote" aria-live="polite"></p>
@@ -56,31 +85,7 @@
 <button type="button" id="applyBlisterCount">Use this pieces/carton count</button>
 <p class="muted" id="blisterStatus" role="status"></p>
 </div>
-</section>
-<div id="orderField" class="fields space"></div>
-
-<div id="scenarios"></div>
-<section id="buyerPanel" aria-labelledby="buyerHeading" hidden>
-<h3 id="buyerHeading">2. Plan your buyer’s carton</h3>
-<div class="choices" role="group" aria-label="Buyer carton method">
-<button type="button" data-buyer-variant="fixed" aria-pressed="true">Fixed carton</button>
-<button type="button" data-buyer-variant="check" aria-pressed="false">Check count</button>
-<button type="button" data-buyer-variant="compare" aria-pressed="false">Compare 2 pack counts</button>
-<button type="button" id="buyer15">Use 15 kg buyer cap</button>
-</div>
-<p class="muted">Use the cap agreed with your buyer. No cap is assumed.</p>
-<fieldset><legend>Carton and buyer limit</legend><div id="buyerOuter" class="fields dimensions"></div>
-<div id="buyerLimits" class="fields space"></div></fieldset>
-<details id="buyerMeasure" open><summary>Inside carton + one folded pack</summary>
-<p>Measure the space inside and one garment, blister or bundle as packed. A whole blister stays together.</p>
-<div id="buyerInside" class="fields dimensions"></div><div id="buyerUnitSize" class="fields dimensions space"></div>
-<div id="buyerMass" class="fields space"></div></details>
-<div id="buyerCheck" hidden><fieldset><legend>Count to verify</legend><div id="buyerCheckFields" class="fields"></div></fieldset></div>
-<div id="buyerCompare" hidden><fieldset><legend>Two trials · same carton base</legend>
-<p class="muted">Add each sealed height or enter the total top + bottom allowance to estimate it from the pack layers.</p>
-<div id="buyerCounts" class="fields dimensions"></div></fieldset></div>
-</section>
-<div id="sizingFields" hidden></div>
+</section></details><div id="orderField" class="fields space"></div>
 <div id="equipmentPanel"><p class="muted" id="eq-note"></p>
 <section id="planningCapPanel" aria-labelledby="planningCapHeading">
 <h4 id="planningCapHeading">40′ High Cube · VESA planning target</h4>
@@ -98,7 +103,7 @@
 <div id="equipFields" class="fields space"></div><p>Clearances are total deductions along each axis. Dunnage reduces available payload; an agreed carton CBM limit can reduce it further even when there is physical space.</p></details></div>
 <div class="actions"><button class="primary" type="submit">Calculate now</button><button type="button" id="sample">Try jacket example</button></div>
 </form>
-<section id="out" class="result" aria-live="polite" aria-atomic="true"></section>
+<section id="out" class="result" tabindex="-1" aria-label="Container calculation details"></section>
 </div>
 <details class="after"><summary>More packing tools</summary>
 <nav aria-label="Planning actions"><button type="button" data-mode="garment" aria-pressed="true">Garment order</button><button type="button" data-mode="size" aria-pressed="false"><b aria-hidden="true">◇</b> Find a carton</button><button type="button" data-mode="fit" aria-pressed="false"><b aria-hidden="true">▱</b> Pieces / container</button><button type="button" data-mode="compare" aria-pressed="false"><b aria-hidden="true">↔</b> Compare packs</button><button type="button" data-mode="order" aria-pressed="false"><b aria-hidden="true">▦</b> Containers / order</button></nav>
@@ -126,10 +131,13 @@
         <div id="formulaList" class="formula-gallery" aria-label="Available calculations" data-aria="available"></div>
       </section>
       <dialog id="formulaDetails" class="formula-card formula-details calc-dialog" aria-labelledby="formulaTitle">
-        <div class="calc-dialog-toolbar"><p id="formulaMeta" class="formula-kicker"></p><button id="formulaClose" type="button" data-copy="close">Close</button></div>
+        <div class="calc-dialog-toolbar"><button id="formulaJump" class="calc-live-preview" type="button" disabled aria-controls="formulaResults">
+            <span id="formulaJumpLabel" data-copy="result">Result</span>
+            <strong id="formulaJumpValue"></strong>
+          </button><button id="formulaClose" type="button" data-copy="close">Close</button></div>
         <h2 id="formulaTitle" tabindex="-1" lang="en"></h2>
         <p id="formulaIntent" class="formula-intent" lang="en"></p>
-        <p id="formulaDescription" class="formula-description" lang="en"></p>
+
         <form id="formulaForm" autocomplete="off" method="dialog" novalidate>
           <div id="formulaInputs" class="formula-inputs" lang="en"></div>
           <div class="formula-actions">
@@ -140,16 +148,18 @@
           <p id="formulaError" class="formula-error" role="alert" hidden></p>
           <p id="formulaNotice" role="status" aria-live="polite"></p>
         </form>
-        <div id="formulaResults" class="formula-results" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <div id="formulaResults" class="formula-results" tabindex="-1" role="status" aria-live="polite" aria-atomic="true" hidden>
           <h3 data-copy="result">Result</h3>
           <dl id="formulaResultValues"></dl>
         </div>
-        <aside class="formula-method" aria-labelledby="formulaMethodTitle">
-          <h3 id="formulaMethodTitle" data-copy="method">Formula and assumptions</h3>
+        <details id="formulaMethod" class="formula-method">
+          <summary data-copy="method">Formula and assumptions</summary>
+          <p id="formulaMeta" class="formula-kicker"></p>
+          <p id="formulaDescription" class="formula-description" lang="en"></p>
           <p id="formulaExpression" lang="en"></p>
           <p id="formulaAssumptions" lang="en" hidden></p>
           <a id="formulaSource" target="_blank" rel="noopener noreferrer" data-copy="source" hidden>Open reference (new tab)</a>
-        </aside>
+        </details>
       </dialog>
     </div>
     <details id="formulaGuide" class="formula-card formula-guide">

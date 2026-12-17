@@ -155,10 +155,10 @@
           [positive('count', 'Yarn count', ''), choose('unit', 'Input unit', countOptions)],
           v => TextileMath.countResults(TextileMath.toTex(v.count, v.unit)),
           {count:50, unit:'Nm'}, [29.52706237241178, 50, 20, 200, 180]),
-        C(2, 'Resultant ply count', 'advanced', 'Combine two yarn types with equal or unequal counts; enter zero plies for an unused second type. Twist contraction is excluded.',
+        C(2, 'Resultant ply count', 'advanced', 'Enter the count, unit and ply count for yarn A. Open Add a second yarn type only when the construction uses a different count. Twist contraction is excluded.',
           'Resultant tex = (tex A × A plies) + (tex B × B plies).', refs.yarn,
-          [positive('countA','Yarn A count',''), choose('unitA','Yarn A unit',countOptions), whole('pliesA','A plies',''),
-           positive('countB','Yarn B count',''), choose('unitB','Yarn B unit',countOptions), whole('pliesB','B plies','',0)],
+          [positive('countA','Yarn A count',''), choose('unitA','Yarn A unit',countOptions), whole('pliesA','Number of plies of yarn A',''),
+           positive('countB','Yarn B count',''), choose('unitB','Yarn B unit',countOptions), whole('pliesB','Number of plies of yarn B','',0)],
           v => {
             const total = TextileMath.toTex(v.countA,v.unitA)*v.pliesA + TextileMath.toTex(v.countB,v.unitB)*v.pliesB;
             return [result(total,'tex','Resultant count'),result(neToTexNumerator/total,'Ne','Equivalent cotton count')];
@@ -214,9 +214,9 @@
           [positive('speed','Winding speed','m/min'),whole('heads','Assigned heads',''),use(),tex()],
           v => result(TextileMath.yarnKg(v.speed*60*v.heads*v.efficiency/100,v.tex),'kg/h'),
           {speed:1000,heads:20,efficiency:80,tex:30}, 28.8),
-        C(13, 'Raw fibre requirement', 'advanced', 'Calculate backward through up to three consecutive stages. Use 100% for unused stages; do not add stage loss percentages.',
+        C(13, 'Raw fibre requirement', 'advanced', 'Enter the final yarn weight and the yield after each stage. Enter 100% for a stage you skip, not 0%. Consecutive yields multiply.',
           'Input kg = target yarn kg ÷ product of stage yields as fractions.', refs.spin,
-          [kg('target','Target yarn'),percent('prep','Preparation yield',0.0001),percent('spin','Spinning yield',0.0001),percent('wind','Winding yield',0.0001)],
+          [kg('target','Target finished yarn weight'),percent('prep','Preparation yield',0.0001),percent('spin','Spinning yield',0.0001),percent('wind','Winding yield',0.0001)],
           v => result(v.target/(v.prep*v.spin*v.wind/1e6),'kg fibre'), {target:720,prep:90,spin:80,wind:100}, 1000),
         C(14, 'Yarn imperfection index', 'advanced', 'Use thin, thick and nep counts measured over the same specimen and the same selected thresholds.',
           'IPI per km = (thin + thick + neps) ÷ tested kilometres.', refs.uster,
@@ -289,10 +289,10 @@
           'Mean loop length (mm) = measured yarn mm ÷ stitch count.', refs.course,
           [positive('length','Unravelled yarn length','mm'),whole('stitches','Counted stitches','stitches')],
           v => result(v.length/v.stitches,'mm/stitch'), {length:300,stitches:100}, 3),
-        C(30, 'Measured GSM and oz/yd²', 'quick', 'Enter dry swatch grams and area, or convert a known weight in either direction. If weighing multiple swatches together, enter their combined area.',
+        C(30, 'Measured GSM and oz/yd²', 'quick', 'Choose the unit of the number you have first. For a swatch, enter its dry weight in grams and its measured area in cm². For multiple swatches weighed together, enter their total weight and area.',
           'GSM = grams × 10,000 ÷ area cm²; oz/yd² = GSM ÷ 33.90574747… using exact ounce and yard definitions.', refs.gsm,
-          [choose('basis','Measurement type',[['swatch','Swatch mass in grams'],['gsm','Known weight in GSM'],['oz','Known weight in oz/yd²']]),
-           positive('mass','Enter value in the selected unit',''),{...positive('area','Measured swatch area','cm²'),visibleWhen:{key:'basis',value:'swatch'}}],
+          [choose('basis','Input type and unit',[['swatch','Dry swatch weight (g)'],['gsm','Known fabric weight (g/m²)'],['oz','Known fabric weight (oz/yd²)']]),
+           positive('mass','Weight in the selected unit',''),{...positive('area','Measured swatch area','cm²'),visibleWhen:{key:'basis',value:'swatch'}}],
           v => {
             let value;
             switch (v.basis) {
@@ -305,14 +305,14 @@
           }, {basis:'swatch',mass:1.8,area:100}, [180,5.308834442695762]),
         C(31, 'Fabric roll kg ↔ running metres', 'advanced', 'Use net fabric weight without the core. The calculator doubles only a tubular laid-flat width to obtain the total fabric surface.',
           'kg/m = GSM × effective width (m) ÷ 1,000; divide kg by kg/m or multiply m by kg/m.', refs.gsm,
-          [positive('amount','Roll quantity',''),choose('from','Input quantity unit',[['kg','Net weight (kg)'],['m','Running length (m)']]),gsm(),cm('width','Usable fabric width'),widthBasis()],
+          [choose('from','What do you know?',[['kg','Net fabric weight (kg)'],['m','Running length (m)']]),positive('amount','Roll quantity',''),gsm(),cm('width','Usable fabric width'),widthBasis()],
           v => {
             const perMeter = TextileMath.kgPerMeter(v.gsm,v.width,v.widthBasis);
             return v.from === 'kg' ? result(v.amount/perMeter,'m') : result(v.amount*perMeter,'kg');
           }, {amount:20,from:'kg',gsm:180,width:160,widthBasis:'open'}, 69.44444444444444),
-        C(32, 'Fabric price by kg, metre or yard', 'advanced', 'Price outputs retain the input currency. Compare only the same specification and usable width; this does not convert currencies.',
+        C(32, 'Fabric price by kg, metre or yard', 'advanced', 'Select the basis printed on your quote, then enter its price. Add GSM and usable width to convert between weight and length. The currency is unchanged.',
           'Price/m = price/kg × kg/m; price/yd = price/m × 0.9144.', refs.si,
-          [field('price','Input price','currency'),choose('from','Price basis',[['kg','per kg'],['m','per metre'],['yd','per yard']]),gsm(),cm('width','Usable fabric width'),widthBasis()],
+          [choose('from','Quoted price basis',[['kg','Price per kilogram'],['m','Price per running metre'],['yd','Price per running yard']]),field('price','Quoted price on that basis','currency'),gsm(),widthBasis(),cm('width','Usable fabric width')],
           v => {
             const perMeter = TextileMath.kgPerMeter(v.gsm,v.width,v.widthBasis);
             const perM = v.from === 'kg' ? v.price*perMeter : v.from === 'yd' ? v.price/units.yardM : v.price;
@@ -320,12 +320,12 @@
           }, {price:10,from:'kg',gsm:200,width:150,widthBasis:'open'}, [10,3,2.7432]),
         C(33, 'Dye bath liquor ratio', 'quick', 'Ratio means litres per kg of dry fabric, e.g. 1:8 means enter 8 L/kg. Choose the known quantity.',
           'Bath L = fabric kg × L/kg; fabric kg = bath L ÷ L/kg.', refs.wet,
-          [positive('amount','Known quantity',''),choose('from','Known quantity unit',[['kg','Dry fabric (kg)'],['L','Bath volume (L)']]),positive('ratio','Liquor per kg of dry fabric','L/kg')],
+          [choose('from','What do you know?',[['kg','Dry fabric (kg)'],['L','Bath volume (L)']]),positive('amount','Known quantity',''),positive('ratio','Liquor per kg of dry fabric','L/kg')],
           v => v.from === 'kg' ? result(v.amount*v.ratio,'L bath') : result(v.amount/v.ratio,'kg fabric'),
           {amount:40,from:'kg',ratio:8}, 320),
-        C(34, 'Dye or chemical dose', 'quick', 'Choose percent on weight of dry fabric (OWF) or g/L of bath. Enter dry kg for OWF, and bath litres for g/L.',
+        C(34, 'Dye or chemical dose', 'quick', 'Select the dosing basis first. For % OWF, enter dry fabric weight in kg and the recipe percentage (e.g. 2.5 for 2.5%). For g/L, enter bath volume in litres and the grams per litre.',
           'OWF: grams = fabric kg × 10 × percentage; g/L: grams = bath litres × dosage.', refs.wet,
-          [choose('basis','Dose basis',[['owf','% OWF and dry fabric kg'],['gL','g/L and bath litres']]),positive('batch','Dry fabric kg or bath L',''),field('dose','Recipe dose (% or g/L)','')],
+          [choose('basis','Dosing basis',[['owf','% of dry fabric weight (OWF)'],['gL','Grams per litre of bath (g/L)']]),positive('batch','Dry fabric weight (kg) or bath volume (L)',''),field('dose','Recipe dose in the selected unit','')],
           v => result(v.basis === 'owf' ? 10*v.batch*v.dose : v.batch*v.dose,'g'),
           {basis:'owf',batch:40,dose:2.5}, 1000),
         C(35, 'Stock solution dilution', 'quick', 'Use identical concentration units such as g/L, and an additive liquid-volume basis. A stronger solution needs concentrate, not dilution.',
@@ -345,9 +345,9 @@
           'Dry solids add-on (%) = wet pickup % × bath solids % ÷ 100.', refs.wet,
           [percent('pickup','Wet pickup',0,1000),percent('solids','Bath solids by mass')],
           v => result(v.pickup*v.solids/100,'%'), {pickup:70,solids:5}, 3.5),
-        C(38, 'Dye bath exhaustion', 'quick', 'Use total dye masses at beginning and end, not concentration alone if bath volume changed. Bath exhaustion is not fixation.',
+        C(38, 'Dye bath exhaustion', 'quick', 'Measures dye no longer present in the bath, not dye fixed to the fabric. Enter total dye mass at the beginning and end; if bath volume changes, concentration alone is insufficient.',
           'Exhaustion (%) = (initial bath dye mass − residual bath dye mass) ÷ initial bath dye mass × 100.', refs.wet,
-          [positive('initial','Initial dye in bath','g'),field('residual','Residual dye in bath','g')],
+          [positive('initial','Dye mass in bath at start','g'),field('residual','Dye mass remaining in bath','g')],
           v => {
             TextileMath.within(v.residual,v.initial,'Residual dye exceeds the initial mass; check units, additions or measurement.');
             return result(100*(v.initial-v.residual)/v.initial,'%');
