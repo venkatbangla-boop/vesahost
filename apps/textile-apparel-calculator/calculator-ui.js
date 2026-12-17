@@ -36,7 +36,7 @@
     calculate: ['Calculate','হিসাব করুন','गणना करें','கணக்கிடுங்கள்','Calcular'],
     example: ['Fill example','উদাহরণ পূরণ করুন','उदाहरण भरें','எடுத்துக்காட்டை நிரப்புங்கள்','Cargar ejemplo'],
     reset: ['Clear values','মান মুছুন','मान साफ़ करें','மதிப்புகளை அழியுங்கள்','Borrar valores'],
-    exampleLoaded: ['Example loaded. Choose Calculate to see its result.','উদাহরণ ভরা হয়েছে। ফল দেখতে হিসাব করুন চাপুন।','उदाहरण भर गया। परिणाम देखने के लिए गणना करें चुनें।','எடுத்துக்காட்டு நிரப்பப்பட்டது. முடிவுக்கு கணக்கிடுங்கள் என்பதைத் தேர்ந்தெடுங்கள்.','Ejemplo cargado. Pulsa Calcular para ver el resultado.'],
+    exampleLoaded: ['Example loaded.','উদাহরণ ভরা হয়েছে।','उदाहरण भर गया।','எடுத்துக்காட்டு நிரப்பப்பட்டது.','Ejemplo cargado.'],
     resetDone: ['Input values cleared.','ইনপুটের মান মুছে ফেলা হয়েছে।','भरे हुए मान साफ़ हो गए।','உள்ளீட்டு மதிப்புகள் அழிக்கப்பட்டன.','Valores borrados.'],
     choose: ['Select an option','একটি বিকল্প বেছে নিন','कोई विकल्प चुनें','ஒரு தேர்வை எடுங்கள்','Selecciona una opción'],
     required: ['Fill in each required field with a valid value.','প্রতিটি প্রয়োজনীয় ঘরে বৈধ মান দিন।','हर आवश्यक फ़ील्ड में सही मान भरें।','ஒவ்வொரு கட்டாயப் புலத்திலும் செல்லுபடியாகும் மதிப்பை உள்ளிடுங்கள்.','Completa cada campo obligatorio con un valor válido.'],
@@ -201,6 +201,7 @@
     #error = '';
     #notice = '';
     #launcher;
+    #liveTimer;
 
     /** Accept only the injected calculator engine and this page document. */
     constructor(engine, document) {
@@ -275,6 +276,7 @@
       });
       d.formulaClose.addEventListener('click', () => d.formulaDetails.close());
       d.formulaDetails.addEventListener('close', () => {
+        clearTimeout(this.#liveTimer);
         d.formulaForm.reset();
         this.#syncConditionalFields();
         this.#clearFeedback();
@@ -283,12 +285,13 @@
       d.formulaForm.addEventListener('submit', event => { event.preventDefault(); this.#calculate(); });
       const formChanged = () => {
         this.#syncConditionalFields();
-        if (this.#results || this.#error || this.#notice) this.#clearFeedback();
+        this.#queueCalculation();
       };
       d.formulaForm.addEventListener('input', formChanged);
       d.formulaForm.addEventListener('change', formChanged);
       d.formulaExample.addEventListener('click', () => this.#fillExample());
       d.formulaReset.addEventListener('click', () => {
+        clearTimeout(this.#liveTimer);
         d.formulaForm.reset();
         this.#syncConditionalFields();
         this.#clearFeedback('resetDone');
@@ -423,6 +426,7 @@
         return;
       }
       const d = this.#dom;
+      clearTimeout(this.#liveTimer);
       this.#selected = id;
       d.formulaTitle.textContent = model.title;
       d.formulaDescription.textContent = model.description;
@@ -514,7 +518,7 @@
       }
     }
 
-    /** Fill, but do not submit, the catalogue fixture and announce that the example is ready. */
+    /** Populate the fixture and show its result without simulating a manual submit. */
     #fillExample() {
       const sample = this.#engine.get(this.#selected)?.sample?.inputs;
       if (!sample) return;
@@ -524,16 +528,29 @@
         if (control) control.value = String(value);
       }
       this.#syncConditionalFields();
-      this.#clearFeedback('exampleLoaded');
+      this.#calculate({live:true,notice:'exampleLoaded'});
       this.#firstField()?.focus();
     }
 
-    /** Route native form values through the domain engine. No results survive invalid submissions or edits. */
-    #calculate() {
+    /** Invalidate the old answer; update once typing settles without stealing focus.
+     * The modal owns the timer and cancels it before reset, close or a new tool. */
+    #queueCalculation() {
+      clearTimeout(this.#liveTimer);
+      if (this.#results || this.#error || this.#notice) this.#clearFeedback();
+      this.#liveTimer = setTimeout(() => {
+        if (this.#dom.formulaDetails.open) this.#calculate({live:true});
+      }, 120);
+    }
+
+    /** Live edits quietly await valid fields; explicit submit retains focus and error feedback. */
+    #calculate({live=false,notice=''}={}) {
+      clearTimeout(this.#liveTimer);
       const controls = [...this.#dom.formulaInputs.querySelectorAll('input:not(:disabled),select:not(:disabled)')];
       this.#clearFeedback();
+      this.#notice = notice;
       const invalid = controls.filter(control => !control.value || !control.validity.valid);
       if (invalid.length) {
+        if (live) return;
         for (const control of invalid) control.setAttribute('aria-invalid', 'true');
         this.#error = 'required';
         this.#renderFeedback();

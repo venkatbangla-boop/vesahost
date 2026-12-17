@@ -151,7 +151,7 @@ class BrowserProof {
     assert.ok((await page.locator('#formulaTitle').innerText()).includes(definition.title));
   }
 
-  /** Exercise the visible example, submit it, and compare all result rows. */
+  /** Verify each published example and a manual input event without Calculate. */
   async runExample(page, definition) {
     await this.select(page, definition);
     await page.locator('#formulaExample').click();
@@ -159,10 +159,19 @@ class BrowserProof {
       if (field.visibleWhen && definition.sample.inputs[field.visibleWhen.key] !== field.visibleWhen.value) continue;
       await page.locator(`#formulaForm [name="${field.key}"]`).waitFor();
     }
-    await page.locator('#formulaCalculate').click();
     const expected = Array.isArray(definition.sample.expected) ? definition.sample.expected : [definition.sample.expected];
     const rows = page.locator('#formulaResults [data-result-value]');
     await rows.first().waitFor();
+    const numeric = definition.fields.find(field=>!field.options&&
+      (!field.visibleWhen||definition.sample.inputs[field.visibleWhen.key]===field.visibleWhen.value));
+    const field=page.locator(`#formulaForm [name="${numeric.key}"]`);
+    const valueBefore=await field.inputValue();
+    await field.fill('');
+    assert.equal(await rows.count(),0,`#${definition.id}: stale result with a blank required input`);
+    assert.equal(await page.locator('#formulaError').isVisible(),false);
+    await field.fill(valueBefore);
+    await rows.first().waitFor();
+    assert.ok(await field.evaluate(el=>el===document.activeElement),`#${definition.id}: live calculation moved focus`);
     assert.equal(await rows.count(), expected.length, `#${definition.id} on-screen result count`);
     for (const [i,value] of expected.entries()) {
       const observed = Number(await rows.nth(i).getAttribute('data-result-value'));
@@ -234,10 +243,17 @@ class BrowserProof {
     await page.locator('#formulaForm [name="basis"]').selectOption('oz');
     assert.ok(!await page.locator('#formulaForm [name="area"]').isVisible());
     await page.locator('#formulaForm [name="mass"]').fill('2');
-    await page.locator('#formulaCalculate').click();
     const results = page.locator('#formulaResults [data-result-value]');
     await results.first().waitFor();
     assert.ok(Math.abs(Number(await results.first().getAttribute('data-result-value')) - 67.81149494976426) < 1e-9);
+    await page.locator('#formulaForm [name="basis"]').selectOption('swatch');
+    assert.equal(await results.count(),0);
+    await page.locator('#formulaForm [name="area"]').fill('100');
+    await results.first().waitFor();
+    assert.equal(await results.first().getAttribute('data-result-value'),'200');
+    await page.locator('#formulaCalculate').click();
+    assert.equal(await results.first().getAttribute('data-result-value'),'200');
+    await page.locator('#formulaForm [name="area"]').fill('105');
     await page.locator('#formulaReset').click();
     assert.ok(!await page.locator('#formulaResults').isVisible());
     await page.locator('#formulaClose').click();
@@ -287,11 +303,19 @@ class BrowserProof {
     assert.match(await page.locator('#formulaList .formula-gallery-section').first().innerText(),/CBM/);
     assert.doesNotMatch(await page.locator('main').innerText(),/80 formula/i);
     assert.doesNotMatch(await desk.innerText(),/Production target|Invoice line/);
-    for(const [key,expected] of [['fabric','9,500 pcs'],['sewing','562 pcs'],['cartons','7.2 m³'],
-      ['woven','128.57 GSM'],['dye','772 L'],['thread','26 cones']]){
+    for(const [key,expected,name,changed] of [['fabric','9,500 pcs','stock','100'],['sewing','562 pcs','operators','30'],
+      ['cartons','7.2 m³','qty','200'],['woven','128.57 GSM','ppi','70'],['dye','772 L','fabric','120'],['thread','26 cones','pieces','20000']]){
       await open(key);await act('example');
       assert.equal(await result.textContent(),expected,key);
       assert.ok(await desk.locator('tbody tr').count()>0);
+      const input=field(name),original=await input.inputValue();
+      await input.fill(changed);
+      await result.waitFor();
+      assert.notEqual(await result.textContent(),expected,key+' live edit');
+      assert.ok(await input.evaluate(e=>e===document.activeElement),key+' focus moved');
+      await input.fill(original);
+      await result.waitFor();
+      assert.equal(await result.textContent(),expected,key+' live restore');
     }
     await open('fabric');await act('example');
     assert.match(await note.innerText(),/Limited by Rib/);
@@ -304,9 +328,15 @@ class BrowserProof {
     await open('cartons');await mode('volume');await act('example');
     assert.equal(await result.textContent(),'7.2 m³');
     await act('add');for(const [k,v] of Object.entries({length:40,width:30,height:25,qty:10})) await field(k,1).fill(String(v));
-    await calc();assert.equal(await result.textContent(),'7.5 m³');
-    await act('remove');await calc();assert.equal(await result.textContent(),'7.2 m³');
+    await result.waitFor();assert.equal(await result.textContent(),'7.5 m³');
+    await act('remove');await result.waitFor();assert.equal(await result.textContent(),'7.2 m³');
     await mode('assort');await act('example');assert.equal(await result.textContent(),'1.152 m³');
+    await desk.getByRole('button',{name:'Use this carton in Container Load'}).waitFor();
+    await field('ratio',1).fill('');
+    assert.equal(await desk.getByRole('button',{name:'Use this carton in Container Load'}).count(),0);
+    assert.equal(await result.count(),0);
+    await field('ratio',1).fill('12');
+    await desk.getByRole('button',{name:'Use this carton in Container Load'}).waitFor();
     await mode('limit');await act('example');assert.equal(await result.textContent(),'111 cartons');
     await open('woven');await mode('ppi');await act('example');
     assert.equal(await result.textContent(),'72 PPI');
@@ -625,7 +655,7 @@ class BrowserProof {
     } finally {
       await regression.context.close();
     }
-    console.log('PASS integrated planning, 80 Chromium reference examples, privacy and empty input, four mobile locales, all 21 existing routes, and representative PPM/AQL/TNA workflows');
+    console.log('PASS integrated planning, 80 live Chromium formula examples and six live Quick Desk tools, privacy and empty input, four mobile locales, all 21 existing routes, and representative PPM/AQL/TNA workflows');
   }
 
   /** Run the suite and always release browser/network resources on failure. */

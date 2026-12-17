@@ -86,6 +86,7 @@
     #schema=[];
     #engine;
     #dialog;
+    #liveTimer;
     constructor(host,engine){this.#host=host;this.#engine=engine;}
 
     /** Mount only after independently loaded math and build the static shell once. */
@@ -98,13 +99,15 @@
         if(!Object.hasOwn(TOOLS,tool))return;
         if(tool!==this.#key){this.#key=tool;this.#mode=undefined;this.#render();}
         if(!this.#dialog.open)this.#dialog.showModal();
+        this.#queueCalculation();
         this.#dialog.scrollTop=0;
       });
       this.#host.addEventListener('click', e=>this.#click(e));
-      this.#host.addEventListener('input',()=>this.#clear());
+      this.#dialog.addEventListener('close',()=>clearTimeout(this.#liveTimer));
+      this.#host.addEventListener('input',()=>this.#queueCalculation());
       this.#host.addEventListener('change',event=>{
         if(event.target.name==='basis'&&this.#key==='fabric') this.#materialFields(event.target.closest('fieldset'));
-        this.#clear();
+        this.#queueCalculation();
       });
       this.#host.addEventListener('submit',e=>{e.preventDefault();this.#calculate();});
       this.#host.hidden=false;
@@ -124,6 +127,7 @@
     }
 
     #render(){
+      clearTimeout(this.#liveTimer);
       const tool=TOOLS[this.#key];
       this.#mode=this.#mode||tool.modes?.[0]?.[0];
       const volume=this.#key==='cartons'&&this.#mode==='volume';
@@ -201,13 +205,14 @@
       if(mode&&mode!==this.#mode){
         const stay=this.#values(this.#form,true);
         this.#mode=mode;this.#render();this.#fill(this.#form,stay,true);
+        this.#queueCalculation();
         this.#form.querySelector('[data-decision-mode="'+mode+'"]')?.focus();
         return;
       }
       switch(b.dataset.decision){
         case 'close':this.#dialog.close();break;
-        case 'add':this.#add()?.querySelector('input')?.focus();this.#clear();break;
-        case 'remove':b.closest('fieldset').remove();this.#syncRows();this.#clear();this.#host.querySelector('[data-decision="add"]').focus();break;
+        case 'add':this.#add()?.querySelector('input')?.focus();this.#queueCalculation();break;
+        case 'remove':b.closest('fieldset').remove();this.#syncRows();this.#queueCalculation();this.#host.querySelector('[data-decision="add"]').focus();break;
         case 'example':this.#example();break;
         case 'clear':this.#render();this.#form.querySelector('input')?.focus();break;
       }
@@ -308,12 +313,22 @@
         headings:['Colour/spec','Thread length','Whole cones'],rows:r.parts.map(p=>[p.name,n(p.metres)+' m',p.cones===null?'Not calculated':n(p.cones)])};
     }
 
-    /** Reject bad fields before computation; render only validated values via textContent. */
-    #calculate(){
+    /** Remove the stale result and its cartoning/copy actions immediately.
+     * Run only against the active desk; render/close cancel queued work. */
+    #queueCalculation(){
+      clearTimeout(this.#liveTimer);
+      if(this.#host.querySelector('.decision-result strong,.decision-error:not([hidden])'))this.#clear();
+      this.#liveTimer=setTimeout(()=>{if(this.#dialog.open)this.#calculate({live:true});},120);
+    }
+
+    /** Recompute against existing engines; only explicit calculation can
+     * move focus or scroll to a result on a compact screen. */
+    #calculate({live=false}={}){
+      clearTimeout(this.#liveTimer);
       this.#clear();
       const error=this.#host.querySelector('.decision-error');
       const invalid=[...this.#form.querySelectorAll('input:not(:disabled)')].find(el=>!el.validity.valid);
-      if(invalid){invalid.setAttribute('aria-invalid','true');error.textContent='Check the highlighted entry.';error.hidden=false;invalid.focus();return;}
+      if(invalid){if(live)return;invalid.setAttribute('aria-invalid','true');error.textContent='Check the highlighted entry.';error.hidden=false;invalid.focus();return;}
       try{
         const v=this.#values(this.#form,true);v.solve=this.#mode;
         const rows=[...this.#form.querySelectorAll('fieldset')].map(group=>this.#values(group));
@@ -356,7 +371,7 @@
           aside.append(copy);
         }
         // On a compact screen reveal completed output without transferring focus.
-        if(global.matchMedia('(max-width: 680px)').matches&&aside.getBoundingClientRect().top>global.innerHeight*.78){
+        if(!live&&global.matchMedia('(max-width: 680px)').matches&&aside.getBoundingClientRect().top>global.innerHeight*.78){
           aside.scrollIntoView({block:'nearest',behavior:global.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
         }
       }catch(e){error.textContent=e instanceof Error?e.message:'Check inputs and try again.';error.hidden=false;}
