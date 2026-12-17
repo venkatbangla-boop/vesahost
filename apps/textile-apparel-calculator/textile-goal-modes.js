@@ -86,6 +86,7 @@
       const M = TextileGoalMath;
       const N = (...x) => M.number(...x);
       const P = (...x) => M.percent(...x);
+      const optional = field => Object.freeze({ ...field, optional:true });
       const W = (key, label, unit) => N(key, label, unit, 1, 1e9, true);
       const C = (...x) => M.choice(...x);
       const O = (label, value, unit) => [M.result(label, value, unit)];
@@ -102,6 +103,9 @@
       const prep = () => P('prep', 'Preparation yield', 0.0001);
       const spin = () => P('spin', 'Spinning yield', 0.0001);
       const wind = () => P('wind', 'Winding yield', 0.0001);
+      // Extract one yarn direction from a small measured swatch, not a whole square metre.
+      const directionFields = direction => [N('area','Measured dry swatch area','cm²'),
+        len('length','Total straightened '+direction+' yarn from swatch'),tex()];
       const ring = () => [N('rpm','Spindle speed','RPM'),N('tpm','Yarn twist','TPM'),
         W('spindles','Assigned spindles','spindles'),N('minutes','Planned shift time','min'),tex()];
       const knit = () => [N('needles','Average active needles per feed','needles'),W('feeds','Active feeds','feeds'),
@@ -167,13 +171,21 @@
             [N('output','Target winding output','kg/h'),W('heads','Assigned heads','heads'),
               P('efficiency','Running efficiency',0.0001),tex()],
             v => O('Required winding speed',v.output*1e6/(60*v.heads*v.efficiency/100*v.tex),'m/min'))),
-        13: E('Enter 100% for a deliberate bypass; missing yields are not assumed.',
+        13: E('Start with raw fibre and preparation yield. Add spinning and then winding yield as known. Enter 100% only for a deliberate bypass.',
           G('stage-mass-balance','Stage outputs from available raw fibre',
-            [kg('raw','Available raw fibre'),prep(),spin(),wind()],
+            [kg('raw','Available raw fibre'),prep(),optional(spin()),optional(wind())],
             v => {
-              const prepared=v.raw*v.prep/100, spun=prepared*v.spin/100, wound=spun*v.wind/100;
-              return [M.result('Prepared fibre',prepared,'kg'),M.result('Spun yarn',spun,'kg'),
-                M.result('Finished wound yarn',wound,'kg'),M.result('Total mass lost',v.raw-wound,'kg')];
+              const prepared=v.raw*v.prep/100;
+              const rows=O('Prepared fibre',prepared,'kg');
+              if (!Object.hasOwn(v,'spin')) {
+                if (Object.hasOwn(v,'wind')) throw new Error('Enter spinning yield before winding yield, or clear winding yield for preparation only.');
+                return rows;
+              }
+              const spun=prepared*v.spin/100;
+              rows.push(M.result('Spun yarn',spun,'kg'));
+              if (!Object.hasOwn(v,'wind')) return rows;
+              const wound=spun*v.wind/100;
+              return [...rows,M.result('Finished wound yarn',wound,'kg'),M.result('Total mass lost',v.raw-wound,'kg')];
             })),
         14: E('A total IPI rate does not reveal the thin, thick or nep count. Measure categories over the same specimen and thresholds.'),
         15: E('Uniformity index requires mean and upper-half mean from the same HVI specimen; it does not reconstruct the distribution.'),
@@ -187,13 +199,19 @@
                 'Target fibre content must be between the two feed compositions.');
               return [M.result('Required feed A',v.total*fraction,'kg'),M.result('Required feed B',v.total*(1-fraction),'kg')];
             })),
-        17: E('Keep yarn counts and crimp on the same fabric-state basis. Does not infer coating, sizing or shrinkage.',
+        17: E('Use dry values on the same fabric-state basis. Extract all yarn in the selected direction and measure its straightened length at comparable tension. Each extraction route reports only one direction, not total GSM. Coating and finishing are not inferred.',
           G('required-ppi','Weft density for a target construction GSM',[gsm(),...woven()],
             v => {
               const slack=M.positive(v.gsm*25.4-v.epi*v.warp*M.factor(v.warpCrimp),
                 'The warp alone meets or exceeds target GSM; positive weft density is not possible.');
               return O('Required weft density',slack/(v.weft*M.factor(v.weftCrimp)),'picks/in');
-            })),
+            }),
+          G('warp-yarn-contribution','Warp contribution from extracted yarn',
+            directionFields('warp'),
+            v => O('Warp contribution only · dry yarn',10*v.length*v.tex/v.area,'g/m²')),
+          G('weft-yarn-contribution','Weft contribution from extracted yarn',
+            directionFields('weft'),
+            v => O('Weft contribution only · dry yarn',10*v.length*v.tex/v.area,'g/m²'))),
         18: E('This translates a crimp specification into geometry, not a replacement for measuring yarn crimp.',
           G('straightened-length','Straightened length at specified crimp',
             [N('span','Measured fabric span','mm'),P('crimp','Specified crimp',0,1e6)],
@@ -257,7 +275,20 @@
         31: E('Use net fabric mass and select the same width basis used to measure the roll; tubular laid-flat width is doubled.',
           G('roll-gsm','GSM inferred from roll measurements',
             [kg('weight','Net roll weight'),len('length','Measured running length'),widthBasis(),widthCm()],
-            v => O('Inferred roll-average GSM',v.weight*1000/(v.length*M.areaWidth(v.width,v.widthBasis)),'g/m²'))),
+            v => O('Inferred roll-average GSM',v.weight*1000/(v.length*M.areaWidth(v.width,v.widthBasis)),'g/m²')),
+          G('roll-linear-weight','Running weight from GSM and width',
+            [N('gsm','Fabric weight','g/m²'),widthBasis(),widthCm(),
+              optional(C('basis','Basis for optional roll quantity',[['kg','Net roll weight (kg)'],['m','Running length (m)']])),
+              optional(N('amount','Roll quantity in selected unit',''))],
+            v => {
+              const perM=v.gsm*M.areaWidth(v.width,v.widthBasis)/1000;
+              const rows=[M.result('Weight per running metre',perM,'kg/m'),
+                M.result('Weight per running yard',perM*0.9144,'kg/yd')];
+              if (!Object.hasOwn(v,'amount')) return rows;
+              if (v.basis === 'kg') return [...rows,M.result('Implied running length',v.amount/perM,'m')];
+              if (v.basis === 'm') return [...rows,M.result('Implied net roll weight',v.amount*perM,'kg')];
+              throw new Error('Select the unit of the entered roll quantity.');
+            })),
         32: E('The original converts all three quote bases with known GSM and width. Length-only conversion does not need fabric specifications.',
           G('length-price','Price per metre and yard without fabric specs',
             [C('basis','Quoted basis',[['m','Per running metre'],['yd','Per running yard']]),
@@ -277,12 +308,25 @@
             v => O('Equivalent dose on dry fabric',v.grams/(10*v.batch),'% OWF')),
           G('reverse-gl','g/L from dye grams and bath volume',
             [N('grams','Dye or chemical mass','g',0),N('batch','Bath volume','L')],
-            v => O('Equivalent dose per litre of bath',v.grams/v.batch,'g/L'))),
-        35: E('An additive-volume calculation with concentration expressed in g/L. Actual process handling is outside this estimate.',
+            v => O('Equivalent dose per litre of bath',v.grams/v.batch,'g/L')),
+          G('bath-and-dose','Bath volume and optional g/L dose from dry load',
+            [kg('load','Dry fabric load'),N('ratio','Approved liquor ratio','L/kg'),
+              optional(N('dose','Recipe dose','g/L',0))],
+            v => {
+              const bath=v.load*v.ratio;
+              const rows=O('Planned bath volume',bath,'L');
+              if (Object.hasOwn(v,'dose')) rows.push(M.result('Dye or chemical to weigh',bath*v.dose,'g'));
+              return rows;
+            })),
+        35: E('Use concentration in g/L measured on the same chemical basis as the required mass. The stock-volume route does not infer diluent or a final volume.',
           G('mixed-strength','Final concentration from stock and diluent amounts',
             [N('stock','Stock concentration','g/L'),N('stockVolume','Stock solution used','L'),N('diluent','Diluent added','L',0)],
             v => [M.result('Projected final concentration',v.stock*(v.stockVolume/(v.stockVolume+v.diluent)),'g/L'),
-              M.result('Combined volume',v.stockVolume+v.diluent,'L')])),
+              M.result('Combined volume',v.stockVolume+v.diluent,'L')]),
+          G('stock-volume-from-mass','Stock liquid for a required chemical mass',
+            [N('mass','Required active dye or chemical mass','g',0),
+              N('strength','Known stock strength of same active substance','g/L')],
+            v => O('Stock solution to measure',1000*(v.mass/v.strength),'mL'))),
         36: E('Target wet weight is only a control point. Measure actual wet mass immediately after padding.',
           G('pad-wet-target','Wet fabric weight at target pickup',
             [N('dry','Dry fabric weight','g'),P('pickup','Target wet pickup',0,1000)],

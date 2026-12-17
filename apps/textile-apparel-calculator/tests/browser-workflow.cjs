@@ -728,14 +728,93 @@ class BrowserProof {
     }
   }
 
+  /** Exercise every added known-input formula and Quick Desk route through the public entry. */
+  async knownStarts(page) {
+    await page.goto(this.origin+ROUTE,{waitUntil:'domcontentloaded'});
+    const cases=[
+      [13,'stage-mass-balance',{raw:1000,prep:90},900],
+      [17,'warp-yarn-contribution',{area:100,length:30,tex:20},60],
+      [17,'weft-yarn-contribution',{area:100,length:20,tex:25},50],
+      [31,'roll-linear-weight',{gsm:180,width:160,widthBasis:'open'},.288],
+      [34,'bath-and-dose',{load:40,ratio:8},320],
+      [35,'stock-volume-from-mass',{mass:50,strength:200},250],
+      [55,'marker-length-from-stock',{stock:102,plies:20,allow:.1},5],
+      [57,'factor-from-sample',{seam:4,thread:10},2.5],
+      [63,'speed-for-deadline',{pieces:21,heads:10,stitches:6000,available:36,handling:2},600],
+      [65,'allowance-from-study',{observed:10,rating:90,standard:10,basis:'standard'},10],
+      [67,'efficiency-for-target',{minutes:4800,pieces:300,smv:12},75],
+      [73,'rate-from-affected',{inspected:100,affected:5},5],
+      [76,'sigma-for-cpk',{low:90,high:110,mean:100,target:1.25},10/3.75]
+    ];
+    const dialog=page.locator('#formulaDetails'), results=page.locator('#formulaResults [data-result-value]');
+    for(const [id,key,values,answer] of cases){
+      await page.locator(`[data-formula-id="${id}"]`).click();
+      await dialog.locator('.formula-known summary').click();
+      const option=dialog.locator(`[data-known-goal="${key}"]`);
+      assert.match(await option.innerText(),/Inputs:/);
+      await option.click();
+      assert.equal(await dialog.locator('#formulaGoal').inputValue(),key);
+      assert.equal(await dialog.locator('.formula-known').getAttribute('open'),null);
+      for(const [name,value] of Object.entries(values)){
+        const field=dialog.locator(`#formulaInputs [name="${name}"]`);
+        if(typeof value==='string')await field.selectOption(value);
+        else await field.fill(String(value));
+      }
+      await results.first().waitFor();
+      assert.ok(Math.abs(Number(await results.first().getAttribute('data-result-value'))-answer)<1e-6,`${id}: ${key}`);
+      assert.ok(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1),`${id} has no horizontal overflow`);
+      await dialog.locator('#formulaClose').click();
+    }
+    const desk=page.locator('#quickDesk'), quick=[['fabric','stock-materials','9,500 pcs'],['dye','dose-bath','1,600 g'],
+      ['thread','length-per-garment','8.65 m/pc'],['cartons','shipment-density','625 pcs/m³'],
+      ['sewing','attended-time','4,800 min'],['woven','ppi-from-warp','78 PPI']];
+    for(const [tool,mode,value] of quick){
+      await page.locator(`[data-workflow-id="${tool}"]`).click();
+      await desk.locator(`[data-decision-mode="${mode}"]`).click();
+      await desk.locator('[data-decision="example"]').click();
+      assert.equal(await desk.locator('.decision-result strong').textContent(),value,mode);
+      await desk.locator('[data-decision="close"]').click();
+    }
+    await page.locator('[data-workflow-id="container"]').click();
+    const planner=page.locator('#containerPlanner'), out=planner.locator('#out');
+    await planner.locator('[data-mode="capacity"]').click();
+    const cbm=planner.locator('[name="capacityCbm"]');
+    assert.equal(await planner.locator('[name="capacityOrder"]').isVisible(),false);
+    await planner.locator('[name="capacityEquipment"]').selectOption('hc');
+    assert.equal(await cbm.inputValue(),'');
+    await planner.locator('[data-capacity-example="64"]').click();
+    assert.equal(await cbm.inputValue(),'64');
+    await cbm.fill('65');
+    await out.locator('tbody tr').last().waitFor();
+    assert.equal(await out.locator('tbody tr').count(),7);
+    assert.equal(await out.locator('a[href^="https://"]').count(),7);
+    await planner.locator('[data-capacity-source="measured"]').click();
+    for(const [key,value] of Object.entries({capacityL:60,capacityW:40,capacityH:32,capacityCount:40}))
+      await planner.locator(`[name="${key}"]`).fill(String(value));
+    await out.getByText('33,840 units',{exact:true}).waitFor();
+    assert.match(await out.innerText(),/846/);
+    assert.ok(await planner.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await planner.locator('#plannerBack').click();
+    console.log(`PASS CBM paths, ${cases.length} known-input formula cases and ${quick.length} Quick Desk routes at ${page.viewportSize().width}px`);
+  }
+
   /** Cover every formula in Chromium and targeted phone/localized states. */
   async prove() {
     const registry = [...textile,...apparel];
+    if(process.env.VESA_KNOWN_ONLY==='1'){
+      for(const width of [320,390,1440]){
+        const run=await this.context(width);
+        try{await this.knownStarts(run.page);assert.deepEqual(run.errors,[]);}
+        finally{await run.context.close();}
+      }
+      return;
+    }
     const desktop = await this.context(1440);
     try {
       await this.directory(desktop.page, 'en');
       await this.quickDesk(desktop.page);
       await this.loading(desktop.page);
+      await this.knownStarts(desktop.page);
       await this.optionalInputs(desktop.page);
       for (const definition of registry) await this.runExample(desktop.page, definition);
       await this.controls(desktop.page, registry);

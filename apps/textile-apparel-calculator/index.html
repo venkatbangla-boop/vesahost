@@ -8,7 +8,7 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=knowns-1">
+  <link rel="stylesheet" href="./styles.css?v=knowns-2">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
@@ -18,12 +18,12 @@
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=decision-first-1" defer></script>
 
-  <script src="./container-planner.js?v=knowns-1" defer></script>
-  <script src="./textile-goal-modes.js?v=knowns-1" defer></script>
-  <script src="./apparel-goal-modes.js?v=knowns-1" defer></script>
-  <script src="./workflow-goal-modes.js?v=knowns-1" defer></script>
-  <script src="./quick-desk.js?v=knowns-1" defer></script>
-  <script src="./calculator-ui.js?v=knowns-1" defer></script>
+  <script src="./container-planner.js?v=knowns-2" defer></script>
+  <script src="./textile-goal-modes.js?v=knowns-2" defer></script>
+  <script src="./apparel-goal-modes.js?v=knowns-2" defer></script>
+  <script src="./workflow-goal-modes.js?v=knowns-2" defer></script>
+  <script src="./quick-desk.js?v=knowns-2" defer></script>
+  <script src="./calculator-ui.js?v=knowns-2" defer></script>
 </head>
 <body class="formula-page">
   <main id="formulaMain" tabindex="-1" class="formula-main">
@@ -42,6 +42,7 @@
 <form class="card" id="calc" novalidate autocomplete="off">
 <p class="planner-intent">What do you know now?</p>
 <div class="choices buyer-entry" role="group" aria-label="Carton planning method">
+<button type="button" data-mode="capacity" aria-pressed="false">Estimate from CBM or order quantity</button>
 <button type="button" data-mode="budget" aria-pressed="false">I know order quantity and CBM</button>
 <button type="button" data-mode="buyer" aria-pressed="false">I have a carton</button>
 <button type="button" data-mode="size" aria-pressed="false">I know how many pieces</button>
@@ -75,6 +76,54 @@
 <div class="choices"><button type="button" data-mode="garment">I already packed and counted it</button></div>
 </section>
 <div id="sizingFields" hidden></div>
+<section id="capacityPanel" aria-labelledby="capacityHeading" hidden>
+  <h3 id="capacityHeading">Estimate pieces or shipment volume</h3>
+  <div class="choices" role="group" aria-label="What you already know">
+    <button type="button" data-capacity-kind="cbm" aria-pressed="true">CBM only</button>
+    <button type="button" data-capacity-kind="order" aria-pressed="false">Order quantity only</button>
+  </div>
+  <div class="fields space">
+    <label id="capacityCbmField">Available volume (CBM)<input name="capacityCbm" type="number" min="0.001" max="8000" step="any" inputmode="decimal"></label>
+    <label id="capacityOrderField" hidden>Order quantity (pcs or sets)<input name="capacityOrder" type="number" min="1" max="100000000" step="1" inputmode="numeric"></label>
+    <label id="capacityEquipmentField">Container type (optional)<select name="capacityEquipment"><option value="">None selected</option><option value="20">20′ Standard</option><option value="40">40′ Standard</option><option value="hc">40′ High Cube</option></select></label>
+  </div>
+  <p class="muted" id="capacityContext">Enter the usable CBM budget. A container name is only a label, not a confirmed allowance.</p>
+  <div id="capacityExampleOptions" hidden>
+    <p class="muted" id="capacityExampleNote">VESA planning examples only, not confirmed allowances for your route or container.</p>
+    <div class="choices" role="group" aria-label="40′ High Cube planning examples" aria-describedby="capacityExampleNote">
+      <button type="button" data-capacity-example="63">Use 63 CBM</button>
+      <button type="button" data-capacity-example="64">Use 64 CBM</button>
+    </div>
+  </div>
+  <div class="choices" role="group" aria-label="Basis for the estimate">
+    <button type="button" data-capacity-source="reference" aria-pressed="true">Compare manufacturer packs</button>
+    <button type="button" data-capacity-source="demo" aria-pressed="false">Try hypothetical counts</button>
+    <button type="button" data-capacity-source="measured" aria-pressed="false">Use my measured pack</button>
+  </div>
+  <p id="capacityReference" class="muted">Published pack examples, not your pack. Counts and carton sizes can vary by size and packing method.</p>
+  <div id="capacityDemo" hidden>
+    <p class="muted"><strong>Hypothetical only.</strong> Compare invented trial counts for one illustrative carton. Clear a field to use the example count.</p>
+    <label>Product and pack example<select name="capacityProduct">
+      <option value="tee">T-shirt · individually folded</option><option value="polo">Polo · flat packed</option>
+      <option value="jacket">Jacket · folded</option><option value="dress">Dress · folded</option>
+      <option value="kids">Kids’ tees · folded</option><option value="blister">T-shirt · two-piece blister</option>
+      <option value="set">Kids’ outfit · retail set</option></select></label>
+    <div class="fields dimensions">
+      <label>Trial count A<input name="capacityTrial1" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
+      <label>Trial count B<input name="capacityTrial2" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
+      <label>Trial count C<input name="capacityTrial3" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
+    </div>
+  </div>
+  <fieldset id="capacityMeasured" hidden><legend>One sealed carton</legend>
+    <div class="fields dimensions">
+      <label>Outside length (cm)<input name="capacityL" type="number" min="1" max="2000" step="any" inputmode="decimal"></label>
+      <label>Outside width (cm)<input name="capacityW" type="number" min="1" max="2000" step="any" inputmode="decimal"></label>
+      <label>Outside height (cm)<input name="capacityH" type="number" min="1" max="2000" step="any" inputmode="decimal"></label>
+      <label>Pieces or sets per carton<input name="capacityCount" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
+    </div>
+    <p class="muted">Use the same unit for both order and carton. Mixed carton sizes need separate estimates.</p>
+  </fieldset>
+</section>
 <section id="budgetPanel" aria-labelledby="budgetHeading" hidden>
   <h3 id="budgetHeading">What carton height stays within my CBM?</h3>
   <div class="fields space">

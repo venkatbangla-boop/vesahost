@@ -1,4 +1,6 @@
-/** Authored single-answer modes for Quick Desk; existing workflow math stays frozen. */
+/** Owns Quick Desk's additive input schemas and pure goal calculations. The
+ * presentation layer owns drafts and input collection; existing engine contracts
+ * are unchanged. Missing evidence never becomes a production commitment. */
 (function registerWorkflowGoals(root) {
   'use strict';
   class WorkflowGoalMath {
@@ -59,6 +61,83 @@
         'This ratio does not verify machine loading limits or approve a recipe.',
         [['Working bath',this.n(bath)+' L'],['Liquor ratio',this.n(ratio)+' L/kg']]);
     }
+    /** Dose each addition on the measured working bath without inferring recipe inputs. */
+    static dyeFromBath(v,entries){
+      const bath=this.number(v.goalBath,'working bath volume');
+      const rows=this.entries(entries).map((r,i)=>{
+        const dose=this.number(r.goalDose,'dose for addition '+(i+1),{zero:true,max:10000});
+        return {name:this.name(r.goalName,'Addition '+(i+1)),dose,mass:bath*dose};
+      });
+      return {...this.answer(rows.length===1?'Weigh this dose':'Dose weights',rows.length===1?this.n(rows[0].mass)+' g':this.n(rows.length)+' additions',
+        this.n(bath)+' L working bath. Each row is a separate dose; no stock liquid or make-up volume is inferred.',rows.map(r=>[r.name,this.n(r.dose)+' g/L',this.n(r.mass)+' g'])),headings:['Addition','Recipe dose','Mass to weigh']};
+    }
+    /** Calculate seam usage before scaling up; merge only a matching entered thread spec. */
+    static threadPerGarment(entries){
+      const groups=new Map();
+      this.entries(entries).forEach((r,i)=>{
+        const alias=this.name(r.goalName,'');const key=alias?'named:'+alias.toLowerCase():'row:'+i;
+        const length=this.number(r.goalSeam,'length of seam '+(i+1),{max:1e6})/100;
+        const repeats=this.number(r.goalRepeats,'repeats for seam '+(i+1),{whole:true,max:10000});
+        const factor=this.number(r.goalFactor,'measured or approved thread factor for seam '+(i+1),{max:1000});
+        const row=groups.get(key)??{name:alias||'Seam '+(i+1),metres:0};row.metres+=length*repeats*factor;groups.set(key,row);
+      });
+      const rows=[...groups.values()];
+      return {...this.answer('Thread per garment',this.n(rows.reduce((sum,row)=>sum+row.metres,0))+' m/pc',
+        'Before waste allowance. Enter the same colour and thread spec to group seams; no order quantity is needed.',rows.map(r=>[r.name,this.n(r.metres)+' m/pc'])),headings:['Thread spec','Per garment']};
+    }
+    /** A complete garment uses every listed material; the scarcest usable stock sets capacity. */
+    static fabricFromStock(entries){
+      const names=new Set();const rows=this.entries(entries).map((r,i)=>{
+        const name=this.name(r.goalName,'');if(!name)throw new RangeError('Name material '+(i+1)+' so the stock can be identified.');
+        if(names.has(name.toLowerCase()))throw new RangeError('Combine stock lots of the same material in one row.');names.add(name.toLowerCase());
+        const stock=this.number(r.goalStock,name+' usable stock',{zero:true});const use=this.number(r.goalRate,name+' gross use per garment');
+        const pieces=Math.floor(this.nearInteger(stock*1000/use));
+        if(!Number.isSafeInteger(pieces))throw new RangeError('Stock coverage exceeds the supported range.');
+        return {name,stock,use,pieces};
+      });
+      const ceiling=Math.min(...rows.map(r=>r.pieces));const limiting=rows.filter(r=>r.pieces===ceiling).map(r=>r.name).join(', ');
+      return {...this.answer('Whole garments covered',this.n(ceiling)+' pcs',
+        'Limited by '+limiting+'. Use stock after reservations and a gross use rate that already includes cutting loss.',rows.map(r=>[r.name,this.n(r.stock)+' kg',this.n(r.use)+' g/pc',this.n(r.pieces)+' pcs'])),headings:['Material','Usable stock','Gross use','Stock ceiling']};
+    }
+    /** Bound row processing and refuse missing or structurally invalid inputs. */
+    static entries(rows){
+      if(!Array.isArray(rows)||!rows.length||rows.length>16||rows.some(r=>r===null||typeof r!=='object'))
+        throw new RangeError('Enter between one and 16 measurement rows.');
+      return rows;
+    }
+    /** Clean names for text-only display. This model never creates HTML. */
+    static name(raw,fallback){return String(raw??'').trim().slice(0,55).replace(/\s+/g,' ')||fallback;}
+    /** Derive density from one measured shipment, not a theoretical container or garment size. */
+    static measuredShipment(v){
+      const pcs=this.number(v.goalQty,'shipment pieces',{whole:true}),cbm=this.number(v.goalCbm,'measured shipment CBM');
+      const density=pcs/cbm,litres=1000*cbm/pcs;
+      if(!Number.isFinite(density))throw new RangeError('Enter a usable measured shipment volume.');
+      const show=n=>n>0&&n<.000001?n.toExponential(3):this.n(n);
+      return this.answer('Pieces per measured cubic metre',show(density)+' pcs/m³',
+        'Shipment density only. This is not individual garment size or a check of carton fit, stacking or payload.',
+        [['Measured shipment volume',show(cbm)+' m³'],['Shipment pieces',this.n(pcs)+' pcs'],['Measured shipment volume per piece',show(litres)+' L/pc']]);
+    }
+    /** Time summed across operators at supplied efficiency; elapsed shift is not inferred. */
+    static attendedTime(v){
+      const pieces=this.number(v.goalQty,'target pieces',{whole:true}),smv=this.number(v.goalSmv,'garment SMV',{max:600});
+      const eff=this.number(v.goalEfficiency,'expected line efficiency',{max:300});
+      const earned=pieces*smv,required=earned/(eff/100);
+      if(!Number.isFinite(required)||required>Number.MAX_SAFE_INTEGER)throw new RangeError('Attended time is outside the supported range.');
+      return this.answer('Required attended operator time',this.n(required)+' min',
+        'Time summed across operators. It is not elapsed shift length or a production guarantee.',
+        [['Attended operator hours',this.n(required/60)+' h'],['Earned standard minutes',this.n(earned)+' min'],['Entered efficiency',this.n(eff)+'%']]);
+    }
+    /** Determine required PPI using the already known dry warp contribution. */
+    static ppiFromWarp(v){
+      const target=this.number(v.goalGsm,'target dry fabric GSM'),warp=this.number(v.goalWarp,'known warp contribution',{zero:true});
+      const tex=this.number(v.goalTex,'weft yarn tex',{max:10000}),crimp=this.number(v.goalCrimp,'measured weft crimp',{zero:true,max:300});
+      if(warp>=target)throw new RangeError('Warp alone meets or exceeds the target; no positive weft density solves it.');
+      const rate=tex*(1+crimp/100)/25.4,exact=(target-warp)/rate,whole=Math.max(1,Math.ceil(this.nearInteger(exact)));
+      if(!Number.isFinite(exact)||whole<1||whole>10000)throw new RangeError('Required weft density is outside the supported range.');
+      return this.answer('Minimum whole weft density',this.n(whole)+' PPI',
+        'Dry estimate for meeting or exceeding the target. Verify this construction on the loom.',
+        [['Algebraic PPI',this.n(exact)],['Projected GSM at whole PPI',this.n(warp+whole*rate)+' GSM']]);
+    }
   }
   const f=(key,label,unit,type='num')=>Object.freeze({key,label,unit,type});
   const mode=(label,fields,example,solve)=>Object.freeze({key:'goal',label,fields:Object.freeze(fields),example:Object.freeze(example),solve});
@@ -70,7 +149,16 @@
     dye:mode('Dry fabric kg from bath',[f('goalBath','Known bath volume','L'),f('goalRatio','Approved liquor ratio','L/kg')],{goalBath:800,goalRatio:8},v=>WorkflowGoalMath.dye(v)),
     thread:mode('Pieces from thread stock',[f('goalStock','Usable stock in one colour/spec','m'),f('goalRate','Thread use per garment','m/pc')],{goalStock:3000,goalRate:3},v=>WorkflowGoalMath.capacity(v,false))
   });
-  const api=Object.freeze({goals});
+  const rowMode=(key,label,hint,rowName,fields,example,rowFields,rowSamples,solve)=>Object.freeze({key,label,hint,rowName,fields:Object.freeze(fields),example:Object.freeze(example),rowFields:Object.freeze(rowFields),rowSamples:Object.freeze(rowSamples.map(Object.freeze)),solve});
+  const moreGoals=Object.freeze({
+    cartons:Object.freeze([rowMode('shipment-density','Pieces per measured CBM','Use one shipment’s measured CBM and actual piece count.','Shipment',[f('goalQty','Shipment pieces','pcs','whole'),f('goalCbm','Measured shipment volume','m³')],{goalQty:40000,goalCbm:64},[],[],v=>WorkflowGoalMath.measuredShipment(v))]),
+    sewing:Object.freeze([rowMode('attended-time','Operator time for output target','Use the line efficiency you can plan for. No roster or shift length is required.','Shift',[f('goalQty','Target output','pcs','whole'),f('goalSmv','Garment SMV','min/pc'),f('goalEfficiency','Expected line efficiency','%')],{goalQty:300,goalSmv:12,goalEfficiency:75},[],[],v=>WorkflowGoalMath.attendedTime(v))]),
+    woven:Object.freeze([rowMode('ppi-from-warp','PPI from known warp GSM','Enter the already known warp weight and the weft yarn details.','Construction',[f('goalGsm','Target dry fabric weight','GSM'),f('goalWarp','Known warp contribution','GSM'),f('goalTex','Weft yarn count','tex'),f('goalCrimp','Measured weft crimp','%')],{goalGsm:150,goalWarp:70,goalTex:25,goalCrimp:5},[],[],v=>WorkflowGoalMath.ppiFromWarp(v))]),
+    fabric:Object.freeze([rowMode('stock-materials','Pieces from multiple fabrics','Add every fabric the garment needs. Use stock after reservations and gross use after cutting loss.','Material',[],{},[f('goalName','Material name','','text'),f('goalStock','Usable stock','kg'),f('goalRate','Gross use per garment','g/pc')],[{goalName:'Body',goalStock:1600,goalRate:160},{goalName:'Rib',goalStock:190,goalRate:20}],(_v,rows)=>WorkflowGoalMath.fabricFromStock(rows))]),
+    dye:Object.freeze([rowMode('dose-bath','Grams from known bath litres','Use measured working bath volume and the recipe dose in g/L. No liquor ratio is needed.','Addition',[f('goalBath','Working bath volume','L')],{goalBath:800},[f('goalName','Addition name','','text'),f('goalDose','Recipe dose','g/L')],[{goalName:'Auxiliary',goalDose:2}],(v,rows)=>WorkflowGoalMath.dyeFromBath(v,rows))]),
+    thread:Object.freeze([rowMode('length-per-garment','Thread metres per garment','Measure each seam, count repeats and enter the measured or approved thread factor.','Seam',[],{},[f('goalName','Colour / thread spec','','text'),f('goalSeam','Length per seam','cm'),f('goalRepeats','Repeats per garment','','whole'),f('goalFactor','Thread factor','×')],[{goalName:'Navy · Tex 27',goalSeam:55,goalRepeats:2,goalFactor:5},{goalName:'Navy · Tex 27',goalSeam:45,goalRepeats:1,goalFactor:7}],(_v,rows)=>WorkflowGoalMath.threadPerGarment(rows))])
+  });
+  const api=Object.freeze({goals,moreGoals});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.VesaWorkflowGoalModes=api;
 })(globalThis);

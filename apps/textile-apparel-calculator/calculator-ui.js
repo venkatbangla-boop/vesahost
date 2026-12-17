@@ -137,6 +137,8 @@
     required: ['Fill in each required field with a valid value.','প্রতিটি প্রয়োজনীয় ঘরে বৈধ মান দিন।','हर आवश्यक फ़ील्ड में सही मान भरें।','ஒவ்வொரு கட்டாயப் புலத்திலும் செல்லுபடியாகும் மதிப்பை உள்ளிடுங்கள்.','Completa cada campo obligatorio con un valor válido.'],
     invalid: ['Check the values and formula notes.','মান ও সূত্রের নোট পরীক্ষা করুন।','मान और सूत्र की टिप्पणियाँ जाँचें।','மதிப்புகளையும் சூத்திரக் குறிப்புகளையும் சரிபாருங்கள்.','Revisa los valores y las notas de la fórmula.'],
     goalChoose: ['What do you want to find?','আপনি কী জানতে চান?','आप क्या निकालना चाहते हैं?','என்ன கண்டுபிடிக்கணும்?','¿Qué quieres calcular?'],
+    knownChoices: ['Start with what you know','আপনার কাছে যে তথ্য আছে তা দিয়ে শুরু করুন','जो जानकारी है, उससे शुरू करें','தெரிந்த அளவுகளிலிருந்து தொடங்குங்கள்','Empieza con los datos que tienes'],
+    knownNeeds: ['Inputs: {fields}','ইনপুট: {fields}','इनपुट: {fields}','தேவையான அளவுகள்: {fields}','Datos: {fields}'],
     result: ['Result','ফল','परिणाम','முடிவு','Resultado'],
     value: ['Value','মান','मान','மதிப்பு','Valor'],
     method: ['Formula and assumptions','সূত্র ও অনুমান','सूत्र और मान्यताएँ','சூத்திரமும் அனுமானங்களும்','Fórmula y supuestos'],
@@ -470,6 +472,8 @@
       }
       select.value = previous;
       for (const option of this.#dom.formulaInputs.querySelectorAll('[data-empty-option]')) option.textContent = this.#copy('choose');
+      for (const item of this.#dom.formulaGoalControl.querySelectorAll('[data-known-fields]'))
+        item.textContent=this.#copy('knownNeeds',{fields:item.dataset.knownFields});
       this.#renderSelectionLabel();
       this.#renderDirectory();
       this.#renderFeedback();
@@ -633,6 +637,7 @@
       d.formulaGoal.replaceChildren(this.#option('',profile?.forward||model.title),
         ...choices.map(item=>this.#option(item.key,item.label)));
       d.formulaGoal.value=goal?.key||'';
+      this.#renderKnownChoices(model,profile,choices);
       d.formulaIntent.textContent=goal?'Enter what you know':GOALS[model.id-1]||model.title;
       d.formulaIntent.hidden=!d.formulaIntent.textContent;
       const note=goal?.note||(goal||!choices.length?profile?.note:'');
@@ -651,6 +656,42 @@
       d.formulaExample.hidden=Boolean(goal&&!goal.sample);
       d.formulaExample.disabled=goal?!goal.sample:!model.sample?.inputs;
       this.#clearFeedback();
+    }
+
+    /** Show authored minimum inputs alongside each result choice, without changing
+     * field values. Schema labels are English; the surrounding prompts follow the
+     * current locale. A conditional forward input remains inside the actual form.
+     * Activating a card delegates to the existing mode and draft lifecycle. */
+    #renderKnownChoices(model,profile,choices) {
+      const d=this.#dom, doc=this.#document;
+      d.formulaGoalControl.querySelector('.formula-known')?.remove();
+      if(!choices.length)return;
+      const details=doc.createElement('details'), summary=doc.createElement('summary'), list=doc.createElement('div');
+      details.className='formula-known';
+      summary.dataset.copy='knownChoices';
+      summary.textContent=this.#copy('knownChoices');
+      list.className='formula-known-list';
+      const refinements=new Set(this.#engine.refinements(model.id).flatMap(group=>group.keys));
+      const forward={key:'',label:profile?.forward||model.title,fields:model.fields.filter(f=>!f.visibleWhen&&!refinements.has(f.key))};
+      for(const option of [forward,...choices]){
+        const button=doc.createElement('button'), caption=doc.createElement('strong'), basis=doc.createElement('small');
+        button.type='button';
+        button.dataset.knownGoal=option.key;
+        button.setAttribute('aria-pressed',String(d.formulaGoal.value===option.key));
+        caption.lang='en';
+        caption.textContent=option.label;
+        basis.dataset.knownFields=option.fields.filter(f=>!f.optional).map(f=>f.label).join(' · ');
+        basis.textContent=this.#copy('knownNeeds',{fields:basis.dataset.knownFields});
+        button.append(caption,basis);
+        button.addEventListener('click',()=>{
+          if(d.formulaGoal.value!==option.key)this.#chooseGoal(option.key);
+          else d.formulaGoal.focus({preventScroll:true});
+          details.open=false;
+        });
+        list.append(button);
+      }
+      details.append(summary,list);
+      d.formulaGoalControl.append(details);
     }
 
     /** Normalize an authored alternate mode's form fields. Missing optional

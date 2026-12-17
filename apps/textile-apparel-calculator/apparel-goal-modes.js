@@ -137,6 +137,13 @@
           ],v=>{
             const per=v.length+v.allow, count=W(v.stock/per,'floor');
             return [O('Maximum complete plies',count),O('Unallocated fabric',Math.max(0,v.stock-count*per),'m')];
+          }),
+          M('marker-length-from-stock','Find maximum marker length for a required lay',[
+            P('stock','Usable fabric available','m'),N('plies','Required complete plies'),F('allow','Total end plus splice allowance per ply','m')
+          ],v=>{
+            const reserved=v.plies*v.allow, marker=(v.stock-reserved)/v.plies;
+            B(marker>0,'The known allowances leave no positive marker length for this lay.');
+            return [O('Maximum marker length per ply',marker,'m'),O('Fabric reserved for allowances',reserved,'m')];
           })),
         56:R('Choose the same true-loss or net-buffer basis used for the booking. A budget lower than net need does not imply negative loss.',
           M('net-from-gross','Find net fabric covered by a gross booking',[
@@ -159,10 +166,13 @@
     static sewing() {
       const {F,P,N,O,R,M,B,W}=this.common();
       return {
-        57:R('Enter a verified factor for exactly the same stitch setup. A thread budget does not identify stitch construction or establish a reference factor.',
+        57:R('Use the same stitch construction, density, fabric and machine settings. To calibrate one thread spec, measure thread used in the sewn stitches only; do not include tails, rejects or extra booking waste.',
           M('seam-from-thread','Find allowable seam length from thread budget',[
             F('budget','Thread available per garment','m/pc'),P('factor','Verified thread factor','m/m',1000),F('extra','Thread wastage allowance','%',0,999)
-          ],v=>[O('Maximum sewn seam length',v.budget/(v.factor*(1+v.extra/100)),'m/pc')])),
+          ],v=>[O('Maximum sewn seam length',v.budget/(v.factor*(1+v.extra/100)),'m/pc')]),
+          M('factor-from-sample','Find a thread factor from a sewn sample',[
+            P('seam','Total sewn sample seam length','m'),P('thread','Thread used from the selected thread spec','m')
+          ],v=>[O('Measured thread factor for this setup',v.thread/v.seam,'m/m')])),
         58:R('A whole cone count corresponds to a range, not one original thread requirement. Treat each colour, thread and machine allocation separately.',
           M('length-from-cones','Find usable thread or the cone count range',[
             N('count','Whole cones on the same basis',0),P('usable','Usable thread per cone','m')
@@ -200,6 +210,16 @@
             B(batches>0,'Not enough time for one complete batch, regardless of the number of heads.');
             const heads=W(v.pieces/batches,'ceil');
             return [O('Minimum synchronized heads',heads,'heads'),O('Whole batches required',W(v.pieces/heads,'ceil')),O('Minutes per batch',per,'min')];
+          }),
+          M('speed-for-deadline','Find the stitch speed needed to meet a deadline',[
+            N('pieces','Pieces to embroider'),N('heads','Active synchronized heads'),N('stitches','Stitches per design'),
+            P('available','Available run time','min'),F('handling','Known handling per batch','min')
+          ],v=>{
+            const batches=W(v.pieces/v.heads,'ceil'), stitching=v.available-batches*v.handling;
+            B(stitching>0,'The available time does not cover all handling and leave time for stitching.');
+            const speed=batches*v.stitches/stitching;
+            return [O('Minimum effective speed at a whole stitches/min setting',W(speed,'ceil'),'stitches/min'),
+              O('Batches required',batches),O('Time left for stitching',stitching,'min')];
           })),
         64:R('Enter measured wet deposit and actual covered area for one ink/layer. The result excludes process reserves unless already left out of available paste.',
           M('repeats-from-paste','Find whole print repeats from usable wet paste',[
@@ -223,6 +243,16 @@
             B(v.basis!=='standard'||v.allow<100,'A standard-time allowance must be below 100%.');
             const basic=v.basis==='basic'?v.standard/(1+v.allow/100):v.standard*(1-v.allow/100);
             return [O('Basic time implied by target',basic,'min'),O('Observed time implied by target',100*basic/v.rating,'min')];
+          }),
+          M('allowance-from-study','Find the allowance implied by a standard time',[
+            P('observed','Average observed operation time','min'),P('rating','Verified performance rating','%',300),
+            P('standard','Stated standard time','min'),allowanceBasis
+          ],v=>{
+            const basic=v.observed*(v.rating/100), extra=v.standard-basic;
+            B(extra>=-4*Number.EPSILON*Math.max(basic,v.standard),'The standard time is below basic time; no non-negative allowance fits.');
+            const basis=v.basis==='basic'?basic:v.standard;
+            return [O(v.basis==='basic'?'Implied allowance on basic time':'Implied allowance on standard time',100*Math.max(0,extra)/basis,'%'),
+              O('Basic time',basic,'min')];
           })),
         66:R('Accepted pieces and SMV can calculate earned minutes only for one style here. A mixed-style line requires the sum of accepted pieces × SMV for each style.',
           M('efficiency-from-pieces','Find line efficiency from accepted pieces and SMV',[
@@ -234,7 +264,14 @@
           ],v=>[O('Required operator time',100*v.pieces*v.smv/v.eff,'operator-min')]),
           M('smv-ceiling','Find the largest SMV compatible with your target',[
             N('pieces','Target acceptable garments'),P('minutes','Available operator minutes','operator-min'),P('eff','Planned line efficiency','%',300)
-          ],v=>[O('Maximum garment SMV at target',v.minutes*v.eff/(100*v.pieces),'min/pc')])),
+          ],v=>[O('Maximum garment SMV at target',v.minutes*v.eff/(100*v.pieces),'min/pc')]),
+          M('efficiency-for-target','Find the line efficiency needed for a shift target',[
+            N('pieces','Target acceptable garments'),P('smv','Garment SMV','min/pc'),P('minutes','Available minutes summed across operators','operator-min')
+          ],v=>{
+            const earned=v.pieces*v.smv, efficiency=100*(earned/v.minutes);
+            return [O(efficiency>100+1e-9?'Required efficiency (above 100%; review inputs)':'Required line efficiency',efficiency,'%'),
+              O('Earned standard minutes required',earned,'min')];
+          })),
         68:R('Minimum station count is for one operation, within identical parallel stations and excluding downtime. Passing one operation cannot clear the entire line.',
           M('stations-for-rate','Find parallel stations needed at one operation',[
             P('cycle','Observed cycle per station','min/pc'),P('rate','Required steady output','pcs/h')
@@ -274,7 +311,13 @@
           ],v=>[O('Maximum whole defect findings at target',W(v.inspected*v.limit/100,'floor'))]),
           M('max-affected-pieces','Find the maximum affected garments at a rate target',[
             N('inspected','Units inspected'),F('limit','Specified defective-rate limit','%',0,100)
-          ],v=>[O('Maximum whole affected garments',W(v.inspected*v.limit/100,'floor'),'pcs')])),
+          ],v=>[O('Maximum whole affected garments',W(v.inspected*v.limit/100,'floor'),'pcs')]),
+          M('rate-from-affected','Find defective rate without a total defect count',[
+            N('inspected','Garments inspected'),N('affected','Affected garments counted once each',0)
+          ],v=>{
+            B(v.affected<=v.inspected,'Affected garments cannot exceed inspected garments.');
+            return [O('Defective garment rate',100*v.affected/v.inspected,'%')];
+          })),
         74:R('Use one processed/inspected denominator and count only first-pass passes before rework. A rate alone cannot recover original counts.',
           M('first-pass-target','Find the minimum first-pass pieces for a target',[
             N('processed','Units processed'),F('target','Minimum first-pass rate','%',0,100)
@@ -302,6 +345,15 @@
             const low=v.low+margin, high=v.high-margin;
             B(low<=high,'This Cpk target is impossible at the stated sigma, even with perfect centering.');
             return [O('Lowest process mean meeting target',low),O('Highest process mean meeting target',high),O('Best Cpk possible at this sigma',(v.high-v.low)/(6*v.sigma),'index')];
+          }),
+          M('sigma-for-cpk','Find maximum sigma at a known mean and Cpk target',[
+            ...limitFields,F('mean','Measured stable process mean','',-1e7,1e7),P('target','Required positive Cpk','index')
+          ],v=>{
+            B(v.high>v.low,'Upper specification must exceed lower specification.');
+            const margin=Math.min(v.high-v.mean,v.mean-v.low);
+            B(margin>0,'A positive Cpk is impossible while the process mean is at or outside specification.');
+            return [O('Maximum within-process sigma for target Cpk',margin/(3*v.target)),
+              O('Distance to nearer specification limit',margin)];
           })),
         77:R('A total fabric cost does not identify several component prices. Hold other components’ total cost fixed to solve one fabric’s price ceiling; keep currency and weight basis consistent.',
           M('component-price-ceiling','Find one fabric’s maximum price within a garment budget',[

@@ -73,6 +73,7 @@
 
   // These entries affect a later result only. Core numeric inputs stay required.
   const GOALS=global.VesaWorkflowGoalModes?.goals||{};
+  const MORE_GOALS=global.VesaWorkflowGoalModes?.moreGoals||{};
   const PRIMARY=Object.freeze({fabric:'Book fabric from order',dye:'Dose and stock by recipe',thread:'Thread or cones from order'});
   const OPTIONAL=Object.freeze({
     fabric:['loss','stock'],sewing:['breaks','efficiency'],woven:['warpCrimp','weftCrimp'],
@@ -166,18 +167,21 @@
       return `<label><span>${label}${optional?' (optional)':''}</span><span class="decision-field${unit?' has-unit':''}">${control}${unit?`<span aria-hidden="true">${unit}</span>`:''}</span></label>`;
     }
 
+    /** Resolve an authored alternate without changing the current mode or draft. */
+    #goal(mode=this.#mode){return mode==='goal'?GOALS[this.#key]:MORE_GOALS[this.#key]?.find(entry=>entry.key===mode);}
+
     #render(){
       clearTimeout(this.#liveTimer);
       const tool=TOOLS[this.#key];
       this.#mode=this.#mode||tool.modes?.[0]?.[0]||'forward';
-      const goal=this.#mode==='goal'?GOALS[this.#key]:null;
-      const targets=[...(tool.modes||[['forward',PRIMARY[this.#key]||tool.label]]),...(GOALS[this.#key]?[['goal',GOALS[this.#key].label]]:[])];
+      const goal=this.#goal(), choices=[GOALS[this.#key],...(MORE_GOALS[this.#key]||[])].filter(Boolean);
+      const targets=[...(tool.modes||[['forward',PRIMARY[this.#key]||tool.label]]),...choices.map(entry=>[entry.key,entry.label])];
       const volume=this.#key==='cartons'&&this.#mode==='volume';
-      this.#schema=goal||this.#key==='cartons'&&this.#mode==='limit'?[]:volume?tool.alternateRows:(tool.rows||[]);
+      this.#schema=goal?(goal.rowFields||[]):this.#key==='cartons'&&this.#mode==='limit'?[]:volume?tool.alternateRows:(tool.rows||[]);
       this.#host.style.setProperty('--desk-color',tool.color);
       this.#dialog.querySelector('#quickDialogTitle').textContent=tool.label;
       const carton=this.#key==='cartons';
-      const title=goal?'Enter what you know':volume?'How much volume will the shipment use?':carton&&this.#mode==='limit'?'How many cartons fit by volume?':carton?'How many full assortment cartons can ship?':DECISIONS[this.#key]?.[this.#mode]||tool.why;
+      const title=goal?(goal.hint?goal.label:'Enter what you know'):volume?'How much volume will the shipment use?':carton&&this.#mode==='limit'?'How many cartons fit by volume?':carton?'How many full assortment cartons can ship?':DECISIONS[this.#key]?.[this.#mode]||tool.why;
       const description=goal?'Only these inputs are used for this answer.':volume?'Use outside carton dimensions.':carton&&this.#mode==='limit'?'Volume only; physical fit is not checked.':tool.desc;
       this.#dialog.querySelector('[data-decision="example"]').textContent=this.#preview?'Back to my inputs':'Try example';
       const top=this.#fieldSections(goal?.fields||[...(volume?[]:tool.fields),...(tool.extra?.[this.#mode]||[])],'top');
@@ -185,8 +189,9 @@
         ${this.#preview?'<p class="decision-preview">Example only. Your inputs have not changed.</p>':''}
         ${targets.length>1?`<p class="decision-goal-hint"><strong>What do you want to find?</strong></p><div class="decision-modes" role="group" aria-label="What do you want to find?">${targets.map(([m,label])=>`<button type="button" data-decision-mode="${m}" aria-pressed="${m===this.#mode}">${label}</button>`).join('')}</div>`:''}
         <div class="decision-title${volume?' decision-title--carton':''}"><div><h3>${title}</h3>${volume?`<span>${description}</span>`:''}</div>${volume?this.#cartonDiagram():''}</div>
+        ${goal?.hint?`<p class="decision-goal-hint">${goal.hint}</p>`:''}
         ${top.core}
-        ${this.#schema.length?`<div class="decision-rowset"></div><button type="button" class="decision-secondary" data-decision="add">+ Add ${volume?'carton size':tool.rowName.toLowerCase()}</button>`:''}
+        ${this.#schema.length?`<div class="decision-rowset"></div><button type="button" class="decision-secondary" data-decision="add">+ Add ${volume?'carton size':(goal?.rowName||tool.rowName).toLowerCase()}</button>`:''}
         ${top.next}
         <div class="decision-actions"><button type="submit">Calculate</button><button type="button" data-decision="clear">Clear</button></div>
         <p class="decision-error" role="alert" hidden></p><details class="decision-method"><summary>Calculation basis</summary><p>${description}</p><p>${goal?'Output assumptions are shown with the answer.':tool.note}</p>${goal||carton?'':`<ol class="decision-flow">${tool.flow.map((step,i)=>`<li><b>${i+1}</b> ${step}</li>`).join('')}</ol>`}</details>
@@ -234,7 +239,7 @@
       const index=++this.#rows;
       const group=document.createElement('fieldset');
       const fields=this.#fieldSections(this.#schema,'row');
-      group.innerHTML=`<legend>${this.#mode==='volume'?'Carton size':TOOLS[this.#key].rowName} ${index}</legend>${fields.core}${fields.next}
+      group.innerHTML=`<legend>${this.#mode==='volume'?'Carton size':this.#goal()?.rowName||TOOLS[this.#key].rowName} ${index}</legend>${fields.core}${fields.next}
         ${index===1?'':'<button type="button" class="decision-secondary" data-decision="remove">Remove row</button>'}`;
       wrapper.append(group);
       this.#materialFields(group);
@@ -245,7 +250,9 @@
     /** Only the chosen material-consumption basis participates in native validation. */
     #materialFields(group){
       if(!group||this.#key!=='fabric')return;
-      const area=group.querySelector('[name="basis"]').value==='area';
+      const basis=group.querySelector('[name="basis"]');
+      if(!basis)return;
+      const area=basis.value==='area';
       for(const key of ['grams','area','gsm']){
         const input=group.querySelector('[name="'+key+'"]');
         const active=key==='grams'?!area:area;
@@ -335,7 +342,7 @@
     /** Copy only physically interchangeable inputs. Never pick dimensions from multiple carton rows,
      * overwrite an established carton draft or treat carton count as CBM allowance. */
     #switchDraft(existing,fromMode,from){
-      if(!from||fromMode==='goal'||this.#mode==='goal')return existing;
+      if(!from||this.#goal(fromMode)||this.#goal())return existing;
       if(this.#key!=='cartons'){
         const top={...existing?.top};
         for(const key of SHARED[this.#key]||[]) if(Object.hasOwn(from.top,key))top[key]=from.top[key];
@@ -359,9 +366,10 @@
       this.#render();
       const t=TOOLS[this.#key];
       const alt=this.#key==='cartons'&&this.#mode==='volume';
-      const goal=this.#mode==='goal'?GOALS[this.#key]:null;
+      const goal=this.#goal();
       if(!alt)this.#fill(this.#form,goal?.example||t.example,true);
-      for(const [i,sample] of (this.#schema.length?(alt?t.alternateSamples:t.samples||[]):[]).entries()){
+      const samples=goal?(goal.rowSamples||[]):alt?t.alternateSamples:(t.samples||[]);
+      for(const [i,sample] of (this.#schema.length?samples:[]).entries()){
         const group=i===0?this.#form.querySelector('fieldset'):this.#add();
         this.#fill(group,sample);this.#materialFields(group);
       }
@@ -406,7 +414,8 @@
 
     /** Transform validated model values into display units, decision metrics and drill-down rows. */
     #model(v,rows){
-      if(this.#mode==='goal')return GOALS[this.#key].solve(v);
+      const goal=this.#goal();
+      if(goal)return goal.solve(v,rows);
       const e=this.#engine,n=x=>this.#n(x),vol=x=>this.#cbm(x);
       if(this.#key==='fabric'){
         const r=e.fabric(v,rows);
