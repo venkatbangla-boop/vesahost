@@ -246,6 +246,33 @@ class BuyerCartonMath {
   }
 }
 
+/** Transparent volume/geometry bounds for identical cartons. No packing,
+ * payload, structural stack, door handling, or shipment approval is inferred. */
+class CartonBudgetMath {
+  static value(raw,name,min,max,whole=false){
+    const value=Number(raw);
+    if(String(raw??'').trim()==='')throw Error('Enter '+name+'.');
+    if(!Number.isFinite(value)||value<min||value>max||whole&&!Number.isSafeInteger(value))throw Error('Check '+name+' ('+min+' to '+max+').');
+    return value;
+  }
+  static downward(value){
+    return Math.max(0,Math.floor(value*10)/10);
+  }
+  /** Each trial counts a partially filled last carton at its full outside volume. */
+  static row(qty,cbm,l,w,count,eq){
+    const cartons=Math.ceil(qty/count), exact=cbm*1e6/(l*w*cartons);
+    let volumeHeight=this.downward(exact);
+    if(volumeHeight*l*w*cartons/1e6>cbm)volumeHeight=Math.max(0,volumeHeight-.1);
+    if(!eq)return {count,cartons,volumeHeight,layoutHeight:null,layers:null};
+    const along=Number(eq.l)-Number(eq.cl),across=Number(eq.w)-Number(eq.cw),height=Number(eq.h)-Number(eq.ch);
+    const doorWidth=Number(eq.dw),doorHeight=Number(eq.dh);
+    if(![along,across,height,doorWidth,doorHeight].every(v=>Number.isFinite(v)&&v>0))throw Error('Check container and clearance measurements.');
+    const perLayer=Math.min(l,w)>doorWidth?0:LoadMath.uprightLayer(along,across,l,w);
+    const layers=perLayer?Math.ceil(cartons/perLayer):null;
+    return {count,cartons,volumeHeight,layoutHeight:layers?Math.min(volumeHeight,this.downward(Math.min(height/layers,doorHeight))):0,layers};
+  }
+}
+
 /** Owns transient form and display state, not specifications or packing approval. */
 class Planner {
   #mode='garment';
@@ -531,7 +558,7 @@ class Planner {
       const input=event.target;
       if(input.closest('#blisterCount'))this.#host.querySelector('#blisterStatus').textContent='';
       this.#sampleInputs.delete(input);
-      if(this.#example&&(input.closest('#buyerPanel')||input.closest('.box')&&['l','w','h','pcs'].includes(input.name)))this.#restoreDraft();
+      if(this.#example&&(input.closest('#budgetPanel')||input.closest('#buyerPanel')||input.closest('.box')&&['l','w','h','pcs'].includes(input.name)))this.#restoreDraft();
       this.#refreshLive();
     });
     this.#form.addEventListener('submit',e=>{e.preventDefault();clearTimeout(this.#liveTimer);this.#calc();this.#showResult();});
@@ -588,9 +615,11 @@ class Planner {
     this.#syncBlister();this.#syncSizeUnit();
     // A nested carton check still belongs to the parent measured-carton path.
     for(const b of this.#host.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===this.#mode));
-    const sizing=this.#mode==='size',buyer=this.#mode==='buyer';
+    const sizing=this.#mode==='size',buyer=this.#mode==='buyer',budget=this.#mode==='budget';
+    this.#host.querySelector('#budgetPanel').hidden=!budget;
+    this.#host.querySelector('#packingProfile').hidden=budget;
     this.#host.querySelector('#buyerHeading').textContent=this.#buyerVariant==='compare'?'Compare two pack counts':this.#buyerVariant==='check'?'Check pieces against carton space':'Find pieces per carton';
-    this.#host.querySelector('#planner-intent-note').textContent = sizing?'Enter your target and measure one folded pack.':buyer
+    this.#host.querySelector('#planner-intent-note').textContent = budget?'Start with the order and the shipment volume. No pack measurements are needed for a CBM-only answer.':sizing?'Enter your target and measure one folded pack.':buyer
       ?'Use actual measurements, not the carton’s label size.'
       :'Already packed and counted? Estimate container space from your sealed carton.';
     this.#host.querySelector('#buyerPanel').hidden=!buyer;
@@ -601,10 +630,12 @@ class Planner {
     for(const b of this.#host.querySelectorAll('[data-buyer-variant]'))b.setAttribute('aria-pressed',String(b.dataset.buyerVariant===this.#buyerVariant));
     this.#selectGarment(this.#garment);
     this.#host.querySelector('#sizingFields').hidden=!sizing;
-    this.#host.querySelector('#equipmentPanel').hidden=sizing;
-    this.#host.querySelector('#scenarios').hidden=sizing||buyer;
+    this.#host.querySelector('#equipmentPanel').hidden=sizing||budget&&!this.#host.querySelector('#budgetLayout').checked;
+    this.#host.querySelector('#planningCapPanel').classList.toggle('budget-cap-suppressed',budget);
+    this.#host.querySelector('#scenarios').hidden=sizing||buyer||budget;
     this.#host.querySelector('#orderField').hidden=!['order','garment','buyer'].includes(this.#mode);
-    if(buyer){this.#empty();return;}
+    if(budget){this.#host.querySelector('#sample').textContent='Try 40,000 pcs at 64 CBM';}
+    if(buyer||budget){this.#empty();return;}
     const count=this.#mode==='compare'?2:1;
     const basic=this.#mode==='garment';
     const checks='<div class="fields space">'+this.#field('gross',basic?'Packed carton weight (kg)':'Gross kg / carton',basic)+
@@ -620,6 +651,10 @@ class Planner {
     this.#restoreDraft();
     clearTimeout(this.#liveTimer);
     this.#example=true;
+    if(this.#mode==='budget'){
+      this.#seed(this.#host.querySelector('#budgetPanel'),{budgetQty:40000,budgetCbm:64,budgetLength:60,budgetWidth:40,budgetPieces:''});
+      this.#calc(true);return;
+    }
     if(this.#mode==='buyer'){
       this.#seed(this.#host.querySelector('#buyerPanel'),{oL:60,oW:40,oH:32,iL:58,iW:38,iH:30,uL:28,uW:18,uH:2,
         unitPieces:1,net:240,wrap:10,tare:600,limit:15,checkCount:60,checkGross:'',countA:40,heightA:22,grossA:'',countB:60,heightB:32,grossB:'',wall:2,stack:''});
@@ -726,9 +761,59 @@ class Planner {
     details.append(this.#table(['Check','Result'],checks));
     this.#out.append(details,this.#el('p','Same carton size throughout, including the partly filled final carton. Confirm the loading plan with your packer.'));
   }
+  /** Give a density immediately and only then calculate trial bounds from a
+   * visible reference base. Measured CBM is never presented as a budget. */
+  #budgetResult(){
+    const panel=this.#host.querySelector('#budgetPanel'),v=this.#values(panel),measured=this.#host.querySelector('#budgetMeasured').checked;
+    const layout=!measured&&this.#host.querySelector('#budgetLayout').checked;
+    this.#host.querySelector('#budgetLayoutLabel').hidden=measured;
+    this.#host.querySelector('#budgetOptions').hidden=measured;
+    this.#host.querySelector('#equipmentPanel').hidden=!layout;
+    const read=CartonBudgetMath.value;
+    const qty=read(v.budgetQty,'order quantity',1,1e8,true),cbm=read(v.budgetCbm,'total CBM',.001,8000);
+    const density=qty/cbm,litres=1000*cbm/qty;
+    this.#out.replaceChildren(this.#el('div',measured?'MEASURED SHIPMENT VOLUME':'VOLUME BUDGET ONLY','eyebrow'),
+      this.#el('strong',this.#n(density,3)+' pcs per CBM','hero-number'),
+      this.#el('p',this.#n(litres,6)+' L of shipment volume per ordered piece. This is not the size of one garment.'));
+    if(measured){this.#out.append(this.#el('p','Measured total '+this.#n(cbm,6)+' CBM. Enter carton dimensions or a measured packed carton in the other modes to check fit.'));return;}
+    let l,w,counts;
+    try{
+      l=read(v.budgetLength,'reference outside carton length',5,2000);
+      w=read(v.budgetWidth,'reference outside carton width',5,2000);
+      counts=v.budgetPieces?[read(v.budgetPieces,'trial pieces per carton',1,10000,true)]:[40,50,60];
+    }catch(error){
+      this.#out.append(this.#el('p',error.message+' Only the carton height estimate needs this.'));
+      return;
+    }
+    let eq=layout?this.#values(this.#host.querySelector('#equipFields')):null;
+    let rows;
+    try{rows=counts.map(n=>CartonBudgetMath.row(qty,cbm,l,w,n,eq));}
+    catch(error){
+      eq=null;
+      rows=counts.map(n=>CartonBudgetMath.row(qty,cbm,l,w,n,null));
+      this.#out.append(this.#el('p',error.message+' CBM-only heights remain below.'));
+    }
+    // Put one explicit trial count beside its limit rather than suggesting that a
+    // span of heights fits every count. The remaining alternatives stay in the table.
+    if(eq)this.#out.querySelector('.eyebrow').textContent='CBM BUDGET + MODEL LAYOUT';
+    const first=rows[0], limit=eq?first.layoutHeight:first.volumeHeight;
+    this.#out.querySelector('.hero-number').textContent=this.#n(first.count)+' pcs/carton: '+
+      (limit>0?'up to '+this.#n(limit,1)+' cm '+(eq?'in model':'by CBM'):(eq?'no modeled fit':'below 0.1 cm by CBM'));
+    const show=n=>n>0?this.#n(n,1)+' cm':'No fit at 0.1 cm';
+    this.#out.append(this.#el('h3','Trial outside base: '+this.#n(l,2)+' × '+this.#n(w,2)+' cm'),
+      this.#table(['Pcs / carton','Cartons','CBM-only height',...(eq?['With model layout']:[])],
+        rows.map(r=>[this.#n(r.count),this.#n(r.cartons),show(r.volumeHeight),
+          ...(eq?[r.layers?show(r.layoutHeight)+' · '+r.layers+' layers':'No upright layer in model']:[])])),
+      this.#el('p','Maximum outside heights are rounded down. Even a partial last carton uses a full box.'));
+    if(eq)this.#out.append(this.#el('p','Illustrative geometry only: selected container preset, entered allowances, door and same carton base. Actual pack fit, safe stacking, payload and securing remain unchecked.'));
+    else this.#out.append(this.#el('p','Choose the layout comparison to see a separate geometric bound. Check actual fold, weight and loading before quoting.'));
+    if(this.#example)this.#out.append(this.#el('p','Illustrative order, not your packing measurements.'));
+  }
+
   #calc(sample=false,live=false){
     this.#empty();
     try{
+      if(this.#mode==='budget'){this.#budgetResult();return;}
       if(this.#mode==='size'){
         const sizing=this.#values(this.#host.querySelector('#sizingFields'));
         const flat=this.#host.querySelector('[data-pack="flat"][aria-pressed="true"]')!==null;
@@ -790,7 +875,7 @@ class Planner {
     }catch(error){if(live&&/^(Enter |Check .*\(.*\)\.$)/.test(error.message)){this.#out.append(this.#el('p',error.message));return;}this.#out.classList.add('bad');this.#out.replaceChildren(this.#el('div','CHECK INPUT','eyebrow'),this.#el('p',error.message));}finally{this.#updatePreview();}
   }
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={LoadMath,BuyerCartonMath,EQUIPMENT};
+if(typeof module!=='undefined'&&module.exports)module.exports={LoadMath,BuyerCartonMath,CartonBudgetMath,EQUIPMENT};
 else {
   const host=document.getElementById('containerPlanner');
   if(host)new Planner(host).mount();

@@ -8,7 +8,7 @@
   <title>Calculator | VESA</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
-  <link rel="stylesheet" href="./styles.css?v=screen-first-1">
+  <link rel="stylesheet" href="./styles.css?v=knowns-1">
   <script src="/js/preferences.js?v=20261216-calculator-directory"></script>
   <script src="/js/auth.js?v=textile-apparel-calculator-v1" data-auth-guard="app"></script>
   <script src="/js/vesa-workspace-shell.js?v=20261013-platform-g09"></script>
@@ -17,9 +17,13 @@
   <script src="./apparel-formulas.js?v=screen-first-1" defer></script>
   <script src="/apps/packing-container/carton-math.js?v=1" defer></script>
   <script src="./decision-engines.js?v=decision-first-1" defer></script>
-  <script src="./quick-desk.js?v=screen-first-1" defer></script>
-  <script src="./container-planner.js?v=screen-first-2" defer></script>
-  <script src="./calculator-ui.js?v=screen-first-1" defer></script>
+
+  <script src="./container-planner.js?v=knowns-1" defer></script>
+  <script src="./textile-goal-modes.js?v=knowns-1" defer></script>
+  <script src="./apparel-goal-modes.js?v=knowns-1" defer></script>
+  <script src="./workflow-goal-modes.js?v=knowns-1" defer></script>
+  <script src="./quick-desk.js?v=knowns-1" defer></script>
+  <script src="./calculator-ui.js?v=knowns-1" defer></script>
 </head>
 <body class="formula-page">
   <main id="formulaMain" tabindex="-1" class="formula-main">
@@ -38,6 +42,7 @@
 <form class="card" id="calc" novalidate autocomplete="off">
 <p class="planner-intent">What do you know now?</p>
 <div class="choices buyer-entry" role="group" aria-label="Carton planning method">
+<button type="button" data-mode="budget" aria-pressed="false">I know order quantity and CBM</button>
 <button type="button" data-mode="buyer" aria-pressed="false">I have a carton</button>
 <button type="button" data-mode="size" aria-pressed="false">I know how many pieces</button>
 </div><p class="muted" id="planner-intent-note">Enter the measurements for your decision.</p>
@@ -69,7 +74,25 @@
 </details>
 <div class="choices"><button type="button" data-mode="garment">I already packed and counted it</button></div>
 </section>
-<div id="sizingFields" hidden></div><details id="packingProfile"><summary>Garment style and packing method (optional)</summary><section aria-labelledby="garmentHeading">
+<div id="sizingFields" hidden></div>
+<section id="budgetPanel" aria-labelledby="budgetHeading" hidden>
+  <h3 id="budgetHeading">What carton height stays within my CBM?</h3>
+  <div class="fields space">
+    <label>Order quantity (pcs)<input name="budgetQty" type="number" min="1" max="100000000" step="1" inputmode="numeric"></label>
+    <label>Total CBM<input name="budgetCbm" type="number" min="0.001" max="8000" step="any" inputmode="decimal"></label>
+  </div>
+  <label class="budget-toggle"><input id="budgetMeasured" type="checkbox"> This is measured shipment CBM, not a limit</label>
+  <details id="budgetOptions"><summary>Change trial carton base or pieces per carton</summary>
+    <p class="muted">The reference outside base is 60 × 40 cm. Change it to compare another carton. The trial counts are not recommendations.</p>
+    <div class="fields dimensions">
+      <label>Outside length (cm)<input name="budgetLength" type="number" min="5" max="2000" step="any" inputmode="decimal" value="60"></label>
+      <label>Outside width (cm)<input name="budgetWidth" type="number" min="5" max="2000" step="any" inputmode="decimal" value="40"></label>
+      <label>Trial pieces/carton<input name="budgetPieces" type="number" min="1" max="10000" step="1" inputmode="numeric"></label>
+    </div>
+  </details>
+  <label class="budget-toggle" id="budgetLayoutLabel"><input id="budgetLayout" type="checkbox"> Also compare the selected container layout</label>
+  <p class="muted">CBM alone cannot confirm carton fit or a one-container load.</p>
+</section><details id="packingProfile"><summary>Garment style and packing method (optional)</summary><section aria-labelledby="garmentHeading">
 <h3 id="garmentHeading">Garment type</h3>
 <div id="garmentChoices" class="choices" role="group" aria-labelledby="garmentHeading"></div>
 <p class="muted" id="garmentNote"></p>
@@ -136,7 +159,12 @@
             <strong id="formulaJumpValue"></strong>
           </button><button id="formulaClose" type="button" data-copy="close">Close</button></div>
         <h2 id="formulaTitle" tabindex="-1" lang="en"></h2>
+        <div id="formulaGoalControl" class="formula-goal-control" hidden>
+          <label for="formulaGoal" data-copy="goalChoose">What do you want to find?</label>
+          <select id="formulaGoal" lang="en"></select>
+        </div>
         <p id="formulaIntent" class="formula-intent" lang="en"></p>
+        <p id="formulaGoalHelp" class="formula-goal-help" lang="en" hidden></p>
 
         <form id="formulaForm" autocomplete="off" method="dialog" novalidate>
           <div id="formulaInputs" class="formula-inputs" lang="en"></div>

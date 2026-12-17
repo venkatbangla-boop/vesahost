@@ -136,6 +136,7 @@
     choose: ['Select an option','একটি বিকল্প বেছে নিন','कोई विकल्प चुनें','ஒரு தேர்வை எடுங்கள்','Selecciona una opción'],
     required: ['Fill in each required field with a valid value.','প্রতিটি প্রয়োজনীয় ঘরে বৈধ মান দিন।','हर आवश्यक फ़ील्ड में सही मान भरें।','ஒவ்வொரு கட்டாயப் புலத்திலும் செல்லுபடியாகும் மதிப்பை உள்ளிடுங்கள்.','Completa cada campo obligatorio con un valor válido.'],
     invalid: ['Check the values and formula notes.','মান ও সূত্রের নোট পরীক্ষা করুন।','मान और सूत्र की टिप्पणियाँ जाँचें।','மதிப்புகளையும் சூத்திரக் குறிப்புகளையும் சரிபாருங்கள்.','Revisa los valores y las notas de la fórmula.'],
+    goalChoose: ['What do you want to find?','আপনি কী জানতে চান?','आप क्या निकालना चाहते हैं?','என்ன கண்டுபிடிக்கணும்?','¿Qué quieres calcular?'],
     result: ['Result','ফল','परिणाम','முடிவு','Resultado'],
     value: ['Value','মান','मान','மதிப்பு','Valor'],
     method: ['Formula and assumptions','সূত্র ও অনুমান','सूत्र और मान्यताएँ','சூத்திரமும் அனுமானங்களும்','Fórmula y supuestos'],
@@ -328,6 +329,9 @@
     #launcher;
     #liveTimer;
     #refinements = [];
+    #alternate = null;
+    #drafts = new Map();
+    #goals = Object.freeze({...global.VesaTextileGoalModes?.goals,...global.VesaApparelGoalModes?.goals});
 
     /** Accept only the injected calculator engine and this page document. */
     constructor(engine, document) {
@@ -337,7 +341,7 @@
       this.#dom = {};
       for (const id of ['formulaLoad','formulaWorkspace','formulaSearch','formulaGroup','formulaCount','formulaList',
         'formulaDetails','formulaClose','formulaMeta','formulaTitle',
-        'formulaDescription','formulaIntent','formulaForm','formulaInputs','formulaExample','formulaReset','formulaError','formulaNotice',
+        'formulaDescription','formulaIntent','formulaGoal','formulaGoalHelp','formulaGoalControl','formulaForm','formulaInputs','formulaExample','formulaReset','formulaError','formulaNotice',
         'formulaResults','formulaResultValues','formulaJump','formulaJumpLabel','formulaJumpValue','formulaMethod','formulaExpression','formulaAssumptions','formulaSource','formulaGuide']) {
         const element = document.getElementById(id);
         if (!element) throw new Error('Calculator markup incomplete.');
@@ -407,13 +411,13 @@
         d.formulaResults.scrollIntoView({block:'start'});
         d.formulaResults.focus({preventScroll:true});
       });
+      d.formulaGoal.addEventListener('change',()=>this.#chooseGoal(d.formulaGoal.value));
       d.formulaClose.addEventListener('click', () => d.formulaDetails.close());
       d.formulaDetails.addEventListener('close', () => {
         clearTimeout(this.#liveTimer);
-        d.formulaForm.reset();
-        this.#resetRefinements();
-        this.#syncConditionalFields();
-        this.#clearFeedback();
+        this.#drafts.clear();
+        this.#alternate=null;
+        this.#renderGoal(this.#engine.get(this.#selected));
         (this.#launcher?.isConnected?this.#launcher:d.formulaSearch).focus({preventScroll:true});
       });
       d.formulaForm.addEventListener('submit', event => { event.preventDefault(); this.#calculate(); });
@@ -433,6 +437,7 @@
         d.formulaForm.reset();
         this.#resetRefinements();
         this.#syncConditionalFields();
+        this.#drafts.delete(this.#alternate?.key||'');
         this.#clearFeedback('resetDone');
         this.#firstField()?.focus();
       });
@@ -498,7 +503,7 @@
         if(!term)return true;
         if(/^#?0*\d+$/.test(term))return Number(term.replace('#',''))===item.id;
         const goal=item.key?WORKFLOW_GOALS[item.key]:GOALS[item.id-1];
-        const names=[item.title,item.group,this.#group(item.group),item.description,item.formula,goal,...(TAMIL_TASKS[item.key]||[])].map(value=>String(value||'').toLowerCase());
+        const names=[item.title,item.group,this.#group(item.group),item.description,item.formula,goal,global.VesaWorkflowGoalModes?.goals[item.key]?.label,...(this.#goals[item.id]?.modes||[]).map(mode=>mode.label),...(TAMIL_TASKS[item.key]||[])].map(value=>String(value||'').toLowerCase());
         if(names.some(value=>value.includes(term)))return true;
         const words=term.match(/[\p{L}\p{M}\p{N}]+/gu)||[];
         const useful=words.filter(word=>!['how','many','much','do','i','a','the','my','this','is','does','what','will','can','to','of','in','per','for','on','should','are'].includes(word));
@@ -571,6 +576,8 @@
       const d = this.#dom;
       clearTimeout(this.#liveTimer);
       this.#selected = id;
+      this.#alternate=null;
+      this.#drafts.clear();
       d.formulaTitle.textContent = model.title;
       d.formulaIntent.textContent = GOALS[id-1]||model.title;
       d.formulaDescription.textContent = model.id===57?'Enter total seam length and choose a stitch. Apply the named reference or enter a measured factor; the reference is an indicative minimum at 7 stitches/cm.':model.description;
@@ -587,12 +594,80 @@
           d.formulaSource.hidden = false;
         }
       } catch { /* An absent or non-HTTPS reference remains hidden. */ }
-      this.#renderFields(model);
-      this.#syncConditionalFields();
-      d.formulaExample.disabled = !model.sample?.inputs;
-      this.#clearFeedback();
+      this.#renderGoal(model);
       this.#renderSelectionLabel();
       if (focus) d.formulaTitle.focus();
+    }
+
+    /** A goal switch retains only this window's working values and refinements.
+     * Does not copy values across bases, recalculate hidden fields, or persist drafts. */
+    #chooseGoal(key) {
+      const d=this.#dom, model=this.#engine.get(this.#selected);
+      const choices=this.#goals[model.id]?.modes||[];
+      const next=choices.find(mode=>mode.key===key)||null;
+      if(next===this.#alternate)return;
+      const values=Object.fromEntries([...d.formulaInputs.querySelectorAll('input,select')].map(e=>[e.name,e.value]));
+      const open=[...d.formulaInputs.querySelectorAll('.formula-refinement')].map(e=>e.open);
+      this.#drafts.set(this.#alternate?.key||'',{values,open});
+      this.#alternate=next;
+      this.#renderGoal(model);
+      const draft=this.#drafts.get(next?.key||'');
+      if(draft){
+        for(const [key,value] of Object.entries(draft.values)){
+          const input=d.formulaForm.elements.namedItem(key);
+          if(input)input.value=value;
+        }
+        this.#syncConditionalFields();
+        [...d.formulaInputs.querySelectorAll('.formula-refinement')].forEach((el,i)=>{el.open=Boolean(draft.open[i]);});
+        this.#queueCalculation();
+      }
+      d.formulaGoal.focus({preventScroll:true});
+    }
+
+    /** Present exactly the known inputs for a goal; original engine schema is untouched. */
+    #renderGoal(model) {
+      const d=this.#dom, profile=this.#goals[model.id], goal=this.#alternate;
+      const choices=profile?.modes||[];
+      clearTimeout(this.#liveTimer);
+      d.formulaGoalControl.hidden=!choices.length;
+      d.formulaGoal.replaceChildren(this.#option('',profile?.forward||model.title),
+        ...choices.map(item=>this.#option(item.key,item.label)));
+      d.formulaGoal.value=goal?.key||'';
+      d.formulaIntent.textContent=goal?'Enter what you know':GOALS[model.id-1]||model.title;
+      d.formulaIntent.hidden=!d.formulaIntent.textContent;
+      const note=goal?.note||(goal||!choices.length?profile?.note:'');
+      d.formulaGoalHelp.hidden=!note;
+      d.formulaGoalHelp.textContent=note||'';
+      d.formulaDescription.textContent=goal?(note||'This answer uses only the values entered above.'):model.id===57?'Enter total seam length and choose a stitch. Apply the named reference or enter a measured factor; the reference is an indicative minimum at 7 stitches/cm.':model.description;
+      d.formulaExpression.textContent=goal?(goal.expression||''):model.formula;
+      d.formulaExpression.hidden=!d.formulaExpression.textContent;
+      d.formulaAssumptions.hidden=Boolean(goal)||!d.formulaAssumptions.textContent;
+      d.formulaMethod.open=false;
+      if(goal){
+        this.#refinements=[];
+        d.formulaInputs.replaceChildren(...goal.fields.map(field=>this.#field(field,Boolean(field.optional))));
+      }else this.#renderFields(model);
+      this.#syncConditionalFields();
+      d.formulaExample.hidden=Boolean(goal&&!goal.sample);
+      d.formulaExample.disabled=goal?!goal.sample:!model.sample?.inputs;
+      this.#clearFeedback();
+    }
+
+    /** Normalize an authored alternate mode's form fields. Missing optional
+     * inputs remain absent; no browser field can supply executable expressions. */
+    #solveGoal(raw) {
+      const goal=this.#alternate, inputs={};
+      for(const field of goal.fields){
+        const value=raw[field.key];
+        if(field.optional&&!value)continue;
+        if(field.options){inputs[field.key]=value;continue;}
+        const n=Number(value);
+        if(!Number.isFinite(n)||field.integer&&!Number.isSafeInteger(n))throw new RangeError('Enter a valid '+field.label.toLowerCase()+'.');
+        inputs[field.key]=n;
+      }
+      const output=goal.solve(inputs);
+      if(!Array.isArray(output)||output.some(r=>!Number.isFinite(r.value)))throw new RangeError('These inputs do not give a finite answer.');
+      return output;
     }
 
     /** Keep category and Quick/Advanced labels in sync with the selected definition. */
@@ -674,7 +749,7 @@
         empty.disabled = true;
         empty.defaultSelected = true;
         empty.dataset.emptyOption = '';
-        control.append(empty, ...field.options.map(option => this.#option(option.value, option.label)));
+        control.append(empty, ...field.options.map(option => this.#option(option.value??option[0], option.label??option[1])));
       } else {
         control.type = 'number';
         control.inputMode = field.integer ? 'numeric' : 'decimal';
@@ -693,6 +768,7 @@
      * clear inactive values so tab order, validation, and engine input agree.
      */
     #syncConditionalFields() {
+      if(this.#alternate)return;
       const model = this.#engine.get(this.#selected);
       const form = this.#dom.formulaForm;
       const basis=BASIS_LABELS[model?.id];
@@ -731,10 +807,10 @@
 
     /** Populate the fixture and show its result without simulating a manual submit. */
     #fillExample() {
-      const sample = this.#engine.get(this.#selected)?.sample?.inputs;
+      const sample = this.#alternate?this.#alternate.sample?.inputs||this.#alternate.sample:this.#engine.get(this.#selected)?.sample?.inputs;
       if (!sample) return;
       this.#dom.formulaForm.reset();
-      const choice=BASIS_LABELS[this.#selected]?.key;
+      const choice=!this.#alternate&&BASIS_LABELS[this.#selected]?.key;
       if(choice)this.#dom.formulaForm.elements.namedItem(choice).dataset.lastBasis='';
       for (const [key, value] of Object.entries(sample)) {
         const control = this.#dom.formulaForm.elements.namedItem(key);
@@ -765,7 +841,7 @@
       this.#clearFeedback();
       this.#notice = notice;
       const partial=this.#refinements.length>0;
-      const invalid = controls.filter(control => partial ? (control.validity.badInput||control.value!==''&&!control.validity.valid) : !control.value||!control.validity.valid);
+      const invalid = controls.filter(control => partial ? (control.validity.badInput||control.value!==''&&!control.validity.valid) : (control.required&&!control.value)||!control.validity.valid);
       const optionalBad=partial?invalid.filter(control=>!control.required):[];
       const blockers=invalid.filter(control=>!optionalBad.includes(control));
       if (blockers.length) {
@@ -778,7 +854,7 @@
       }
       try {
         const raw=Object.fromEntries(controls.map(control=>[control.name,optionalBad.includes(control)?'':control.value]));
-        this.#results=partial?this.#engine.evaluateAvailable(this.#selected,raw):this.#engine.evaluate(this.#selected,raw);
+        this.#results=this.#alternate?this.#solveGoal(raw):partial?this.#engine.evaluateAvailable(this.#selected,raw):this.#engine.evaluate(this.#selected,raw);
         if(partial&&(optionalBad.length||controls.some(control=>control.value===''))){
           if(this.#results.length)this.#notice='partialReady';
           else if(!live){
@@ -811,6 +887,7 @@
      * intermediate result. Keeps engine result ordering and values untouched. */
     #primaryResult() {
       if (!this.#results?.length) return null;
+      if(this.#alternate)return this.#results[0];
       const model=this.#selected;
       if(model===32){
         const quoted=this.#dom.formulaForm.elements.namedItem('from')?.value;

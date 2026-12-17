@@ -395,3 +395,20 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 #containerPlanner #packingProfile,#containerPlanner #buyerShipping {margin-block:.35rem;}
 #containerPlanner #buyerPanel fieldset {margin-block:.35rem .45rem;}
 #containerPlanner #buyerPanel legend {font-size:.85rem;}
+
+/* Desired-output controls are scoped to the active tool, not global shortcuts. */
+.formula-goal-control:not([hidden]) {display:grid;gap:.32rem;margin:.55rem 0 .7rem;min-width:0;}
+.formula-goal-control label {font-weight:720;font-size:.85rem;}
+.formula-goal-control select {
+  font:inherit;font-size:1rem;min-height:44px;min-width:0;width:100%;padding:.35rem .5rem;
+  border:1px solid var(--vesa-border);border-radius:8px;background:var(--vesa-field);color:var(--vesa-text);
+}
+.formula-goal-help:not([hidden]) {margin:.15rem 0 .45rem;color:var(--vesa-muted);font-size:.86rem;line-height:1.35;}
+.decision-goal-hint {margin:.38rem 0;font-size:.84rem;}
+#containerPlanner #planningCapPanel.budget-cap-suppressed {display:none;}
+#containerPlanner .budget-toggle {display:flex;align-items:center;gap:.55rem;min-height:44px;font-size:.85rem;line-height:1.3;}
+#containerPlanner .budget-toggle[hidden] {display:none;}
+#containerPlanner .budget-toggle input {inline-size:22px;block-size:22px;min-height:22px;flex:none;}
+#containerPlanner #budgetOptions {margin:.32rem 0;}
+#containerPlanner #budgetHeading {margin-bottom:.38rem;}
+#containerPlanner #budgetPanel>.muted {margin-top:.35rem;}
