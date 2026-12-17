@@ -14,17 +14,32 @@
    */
   class PartialFormulaRules {
     static #groups = Object.freeze({
+      2:[['Add a second yarn type',['countB','unitB','pliesB']]],
       4:[['Add cotton count for twist multiplier',['ne']]],
+      10:[['Add shift time and running efficiency',['minutes','efficiency']]],
+      12:[['Add measured winding efficiency',['efficiency']]],
+      17:[['Add measured warp/weft crimp',['warpCrimp','weftCrimp']]],
+      19:[['Add extra selvedge ends',['selvedge']]],
+      23:[['Add shift time and loom efficiency',['minutes','efficiency']]],
+      28:[['Add measured knitting efficiency',['efficiency']]],
+      32:[['Add GSM and width for price by weight',['gsm','width','widthBasis']]],
       41:[['Add width measurements',['wb','wa']]],
+      43:[['Add test load for a stated-load result',['load']]],
       44:[['Add stretched length for recovery',['peak']]],
+      46:[['Add test pressure for comparison',['pressure']]],
       52:[['Add price for cost savings',['price']]],
+      55:[['Add lay end and splice allowances',['ends','splice']]],
       57:[['Add measured factor or wastage',['factor','extra']]],
       60:[['Add attachment length for ratio',['attachment']]],
+      61:[['Add measured binding yield',['yield']]],
+      62:[['Add fusible lay efficiency',['eff']]],
       63:[['Add stitch count and speed',['stitches','spm']],['Add handling time',['handling']]],
       65:[['Add allowance for standard time',['allow','basis']]],
       68:[['Add operation B',['bTime','bCount']],['Add operation C',['cTime','cCount']]],
       73:[['Add affected garment count',['defective']]],
+      76:[['Add process mean to calculate Cpk',['mean']]],
       77:[['Add rib',['rib','priceRib']],['Add contrast',['contrast','priceContrast']],['Add lining',['lining','priceLining']]],
+      78:[['Add actual usage for variance',['actual']]],
       79:[['Add reused water',['reused']]],
       80:[['Add non-overlapping thermal energy',['thermal']]]
     });
@@ -35,26 +50,77 @@
     }
 
     /** Emit only rows whose own prerequisites exist. Zero is a real input. */
-    static rows(entry,v){
+    static rows(entry,v,lookup){
       const has=(...keys)=>keys.every(k=>Object.hasOwn(v,k));
       const rows=[];
       const add=(label,value,unit)=>rows.push({label,value,unit});
       switch(entry.id){
+        case 2:
+          if(has('countA','unitA','pliesA')){
+            const count=lookup(1).calculate({count:v.countA,unit:v.unitA}).find(row=>row.unit==='tex').value*v.pliesA;
+            const ne=lookup(1).calculate({count,unit:'tex'}).find(row=>row.unit==='Ne').value;
+            add('Yarn A only',count,'tex');add('Yarn A only · cotton equivalent',ne,'Ne');
+          }
+          break;
         case 4:
           if(has('twist','unit')){
             const tpi=v.unit==='TPM'?v.twist*.0254:v.twist;
             add('Turns per inch',tpi,'TPI');add('Turns per metre',tpi/.0254,'TPM');
           }
           break;
+        case 10:
+          if(has('rpm','tpm','spindles','tex')){
+            add('Theoretical rate · no losses',entry.calculate({...v,minutes:60,efficiency:100}).value,'kg/h');
+            if(has('minutes'))add('Theoretical shift output · no losses',entry.calculate({...v,efficiency:100}).value,'kg/shift');
+          }
+          break;
+        case 12:
+        case 28:
+          if(entry.fields.filter(f=>f.key!=='efficiency').every(f=>has(f.key)))
+            add('Theoretical output · no losses',entry.calculate({...v,efficiency:100}).value,'kg/h');
+          break;
+        case 17:
+          if(has('epi','warp','ppi','weft')){
+            const noCrimp=entry.calculate({...v,warpCrimp:0,weftCrimp:0}).value;
+            add('Straight yarn · no crimp included',noCrimp,'g/m²');
+          }
+          break;
+        case 19:
+          if(has('width','epi'))add('Body ends · selvedges excluded',entry.calculate({...v,selvedge:0}).value,'ends');
+          break;
+        case 23:
+          if(has('speed','ppi')){
+            add('Theoretical rate · no losses',entry.calculate({...v,minutes:60,efficiency:100}).value,'m/h');
+            if(has('minutes'))add('Theoretical shift output · no losses',entry.calculate({...v,efficiency:100}).value,'m/shift');
+          }
+          break;
+        case 32:
+          if(has('price','from')&&v.from!=='kg'){
+            const perMetre=v.from==='yd'?v.price/.9144:v.price;
+            add('Price per metre',perMetre,'/m');add('Price per yard',perMetre*.9144,'/yd');
+          }
+          break;
         case 41:
           if(has('lb','la'))add('Length change',100*(v.la-v.lb)/v.lb,'%');
           if(has('wb','wa'))add('Width change',100*(v.wa-v.wb)/v.wb,'%');
           break;
+        case 43:
+          if(has('base','loaded')){
+            if(v.loaded<v.base)throw new RangeError('Loaded length must be at least the original length.');
+            add('Arithmetic stretch · test load not stated',100*(v.loaded-v.base)/v.base,'%');
+          }
+          break;
         case 44:
           if(has('base','relaxed'))add('Growth',100*(v.relaxed-v.base)/v.base,'%');
           break;
+        case 46:
+          if(has('flow','area'))add('Normalized airflow · test pressure not stated',v.flow*1e4/(60*v.area),'L/(s·m²)');
+          break;
         case 52:
           if(has('aLen','aSets','bLen','bSets'))add('Fabric saved',v.aLen/v.aSets-v.bLen/v.bSets,'m/pc');
+          break;
+        case 55:
+          if(has('length','plies'))add('Marker only · allowances excluded',v.length*v.plies,'m');
           break;
         case 57:
           if(has('stitch','length','factor')&&(v.stitch!=='other'||v.factor>0)){
@@ -68,6 +134,12 @@
         case 60:
           if(has('relaxed','overlap'))add('Cut length',v.relaxed+v.overlap,'cm');
           if(has('relaxed','attachment'))add('Attachment ratio',v.attachment/v.relaxed,'×');
+          break;
+        case 61:
+          if(has('area','strip'))add('Theoretical upper length · no layout losses',v.area/(v.strip/100),'m');
+          break;
+        case 62:
+          if(has('area','width'))add('Theoretical minimum · no lay losses',v.area/v.width,'m/pc');
           break;
         case 63:
           if(has('pcs','heads')){
@@ -95,6 +167,12 @@
             add('Defective rate',100*v.defective/v.inspected,'%');
           }
           break;
+        case 76:
+          if(has('low','high','sigma')){
+            if(v.high<=v.low)throw new RangeError('Upper specification limit must exceed the lower limit.');
+            add('Cp · stable process assumed', (v.high-v.low)/(6*v.sigma),'index');
+          }
+          break;
         case 77: {
           let subtotal=0,count=0;
           for(const [name,key,price] of [['Body','body','priceBody'],['Rib','rib','priceRib'],['Contrast','contrast','priceContrast'],['Lining','lining','priceLining']]){
@@ -103,6 +181,9 @@
           if(count)add('Subtotal · completed components only',subtotal,'currency/pc');
           break;
         }
+        case 78:
+          if(has('standard','output'))add('Allowed usage',v.standard*v.output,'kg');
+          break;
         case 79:
           if(has('output','fresh'))add('Freshwater',v.fresh/v.output,'L/kg');
           if(has('output','reused'))add('Reuse',v.reused/v.output,'L/kg');
@@ -193,7 +274,7 @@
         values[field.key]=this.#input(field,raw);
       }
       if(entry.fields.every(f=>Object.hasOwn(values,f.key)))return this.evaluate(id,raw);
-      const rows=PartialFormulaRules.rows(entry,Object.freeze(values));
+      const rows=PartialFormulaRules.rows(entry,Object.freeze(values),id=>this.get(id));
       return rows.length?this.#normalize(rows):Object.freeze([]);
     }
 

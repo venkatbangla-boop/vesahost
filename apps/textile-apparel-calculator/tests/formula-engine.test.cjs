@@ -441,3 +441,49 @@ test('13 scoped calculators preserve full sample output and expose only usable p
   }
   assert.throws(()=>engine.evaluate(65,{observed:10,rating:90}),/Allowance is required/);
 });
+
+test('measured 40-piece carton rejects 60 and reports spare space without shrinking CBM',()=>{
+  const data={oL:60,oW:40,oH:22,iL:56,iW:36,iH:20,uL:28,uW:18,uH:2,unitPieces:1,net:230,wrap:10,tare:600,limit:15,wall:2};
+  const fixed=BuyerCartonMath.read(data);
+  assert.equal(BuyerCartonMath.capacity(fixed).pcs,40);
+  assert.equal(BuyerCartonMath.check(fixed,{checkCount:40}).space.status,'fits');
+  const unsafe=BuyerCartonMath.check(fixed,{checkCount:60});
+  assert.equal(unsafe.over,false,'15 kg passes, so geometry must reject');
+  assert.deepEqual(unsafe.space,{status:'exceeds',maxUnits:40,requiredOuter:32});
+  const [a,b]=BuyerCartonMath.comparison(BuyerCartonMath.read({...data,variant:'compare'}),{countA:40,heightA:22,countB:60,heightB:22});
+  assert.equal(a.space.status,'fits');assert.equal(b.space.status,'exceeds');
+  const roomy=BuyerCartonMath.check(BuyerCartonMath.read({...data,iH:30,oH:32}),{checkCount:40});
+  assert.equal(roomy.space.status,'spare');assert.equal(roomy.cbm,.0768);
+  const unknown=BuyerCartonMath.check(BuyerCartonMath.read({...data,iH:'',wall:'',uH:''}),{checkCount:60});
+  assert.equal(unknown.space.status,'unchecked');
+  const [knownTooTall]=BuyerCartonMath.comparison(BuyerCartonMath.read({...data,wall:'',variant:'compare'}),{countA:60,heightA:22});
+  assert.equal(knownTooTall.space.status,'exceeds','minimum stack is taller than the outer carton');
+});
+test('first answers follow material decisions; source-dependent outputs are not guessed',()=>{
+  const available=(n,raw)=>engine.evaluateAvailable(n,raw);
+  const ply=available(2,{countA:30,unitA:'Ne',pliesA:2});
+  assert.ok(Math.abs(ply[0].value-39.36941649654904)<1e-10);assert.ok(Math.abs(ply[1].value-15)<1e-10);
+  assert.deepEqual(available(32,{price:3,from:'m'}).map(x=>x.value),[3,2.7432]);
+  assert.equal(available(32,{price:3,from:'kg'}).length,0);
+  assert.equal(engine.evaluate(19,{width:20.01,epi:100,selvedge:0})[0].value,2001);
+  assert.equal(engine.evaluate(19,{width:20.010000000000005,epi:100,selvedge:0})[0].value,2002);
+  assert.equal(available(19,{width:60,epi:80})[0].value,4800);
+  assert.ok(Math.abs(engine.evaluate(28,{rpm:30,needles:2000.5,feeds:60,loop:3,efficiency:80,tex:25})[0].value-12.96324)<1e-9);
+  assert.ok(Math.abs(available(23,{speed:500,ppi:50,minutes:480})[1].value-121.92)<1e-9);
+  assert.equal(available(55,{length:5,plies:20})[0].value,100);
+  assert.equal(available(61,{area:2,strip:4})[0].value,50);
+  assert.equal(available(78,{standard:.2,output:1000})[0].value,200);
+  assert.ok(Math.abs(available(76,{low:48,high:52,sigma:.5})[0].value-4/3)<1e-9);
+  const ids=[2,10,12,17,19,23,28,32,43,46,55,61,62,76,78];
+  for(const id of ids){const sample=engine.get(id).sample.inputs;assert.deepEqual(available(id,sample),engine.evaluate(id,sample),String(id));}
+});
+
+test('target count drafts inside dimensions until allowance is known, and never splits blisters',()=>{
+  const d={l:28,w:18,h:2,qty:40};
+  const inside=LoadMath.size(d);
+  assert.ok(inside.length&&inside.every(box=>box.outerKnown===false&&box.packUnits===40&&box.a*box.b*box.c>=40));
+  const outside=LoadMath.size({...d,wall:2});
+  assert.ok(outside.length&&outside.every(box=>box.outerKnown));
+  assert.throws(()=>LoadMath.size({...d,qty:41,packPieces:2}),/whole packs/);
+  assert.ok(LoadMath.size({...d,packPieces:2}).every(box=>box.packUnits===20&&box.qty===40));
+});

@@ -77,6 +77,16 @@
     dye:['liquor','stock'],thread:['waste','cone','usable']
   });
 
+  // These keys measure the same thing in both directions; mode-specific inputs never merge.
+  const SHARED=Object.freeze({
+    sewing:['shift','breaks','smv','efficiency'],
+    woven:['epi','warp','warpUnit','warpCrimp','weft','weftUnit','weftCrimp']
+  });
+  const DECISIONS=Object.freeze({
+    sewing:{output:'How many pieces can this line make per shift?',staff:'How many operators does the target need?'},
+    woven:{gsm:'What GSM will this construction produce?',ppi:'What is the minimum PPI to reach the target GSM?'}
+  });
+
   class DecisionDesk {
     #host;
     #key='cartons';
@@ -87,25 +97,38 @@
     #engine;
     #dialog;
     #liveTimer;
+    #drafts=new Map();
+    #lastModes=new Map();
+    #preview=false;
     constructor(host,engine){this.#host=host;this.#engine=engine;}
 
     /** Mount only after independently loaded math and build the static shell once. */
     mount(){
       this.#host.innerHTML=`<h2 class="decision-sr" id="quickDeskTitle">Workflow calculator windows</h2>
-        <dialog id="quickWorkflowDialog" class="decision-dialog calc-dialog" aria-labelledby="quickDialogTitle"><div class="calc-dialog-toolbar"><strong id="quickDialogTitle">Calculator</strong><button type="button" data-decision="close">Close</button></div><div class="decision-room"></div></dialog>`;
+        <dialog id="quickWorkflowDialog" class="decision-dialog calc-dialog" aria-labelledby="quickDialogTitle"><div class="calc-dialog-toolbar"><strong id="quickDialogTitle">Calculator</strong><button type="button" data-decision="result" disabled>Result ↓</button><button type="button" data-decision="close">Close</button></div><div class="decision-room"></div></dialog>`;
       this.#dialog=this.#host.querySelector('.decision-dialog');
       this.#host.addEventListener('vesa-open-workflow', event=>{
         const tool=event.detail;
         if(!Object.hasOwn(TOOLS,tool))return;
-        if(tool!==this.#key){this.#key=tool;this.#mode=undefined;this.#render();}
+        if(tool!==this.#key){
+          this.#remember();
+          this.#key=tool;this.#mode=this.#lastModes.get(tool);this.#preview=false;
+          this.#render();this.#restore(this.#drafts.get(this.#draftKey()));
+        }
         if(!this.#dialog.open)this.#dialog.showModal();
         this.#queueCalculation();
         this.#dialog.scrollTop=0;
       });
       this.#host.addEventListener('click', e=>this.#click(e));
-      this.#dialog.addEventListener('close',()=>clearTimeout(this.#liveTimer));
+      this.#dialog.addEventListener('close',()=>{
+        clearTimeout(this.#liveTimer);
+        if(this.#preview){this.#endPreview();}
+        else this.#remember();
+      });
       this.#host.addEventListener('input',()=>this.#queueCalculation());
       this.#host.addEventListener('change',event=>{
+        // Numeric input queues on input, not its blur-time change before a button click.
+        if(!event.target.matches('select'))return;
         if(event.target.name==='basis'&&this.#key==='fabric') this.#materialFields(event.target.closest('fieldset'));
         this.#queueCalculation();
       });
@@ -135,15 +158,16 @@
       this.#host.style.setProperty('--desk-color',tool.color);
       this.#dialog.querySelector('#quickDialogTitle').textContent=tool.label;
       const carton=this.#key==='cartons';
-      const title=volume?'Carton CBM':carton&&this.#mode==='limit'?'Carton limit':carton?'Size assortment':tool.why;
+      const title=volume?'How much volume will the shipment use?':carton&&this.#mode==='limit'?'How many cartons fit by volume?':carton?'How many full assortment cartons can ship?':DECISIONS[this.#key]?.[this.#mode]||tool.why;
       const description=volume?'Enter outside dimensions for one carton. Add quantity to get shipment volume.':carton&&this.#mode==='limit'?'Find how many cartons fit a volume allowance.':tool.desc;
       this.#host.querySelector('.decision-room').innerHTML=`<form class="decision-form" autocomplete="off" novalidate>
         <div class="decision-title${carton?' decision-title--carton':''}"><div><p>${tool.tag}</p><h3>${title}</h3><span>${description}</span></div>${carton?this.#cartonDiagram():''}</div>
         ${carton?'':`<ol class="decision-flow">${tool.flow.map((step,i)=>`<li><b>${i+1}</b> ${step}</li>`).join('')}</ol>`}
         ${tool.modes?`<div class="decision-modes" role="group" aria-label="Calculation direction">${tool.modes.map(([m,label])=>`<button type="button" data-decision-mode="${m}" aria-pressed="${m===this.#mode}">${label}</button>`).join('')}</div>`:''}
+        ${this.#preview?'<p class="decision-preview">Example only. Your job data is held for this visit. Choose Back to my inputs to continue.</p>':''}
         <div class="decision-fields">${[...(volume?[]:tool.fields),...(tool.extra?.[this.#mode]||[])].map(f=>this.#field(f)).join('')}</div>
         ${this.#schema.length?`<div class="decision-rowset"></div><button type="button" class="decision-secondary" data-decision="add">+ Add ${volume?'carton size':tool.rowName.toLowerCase()}</button>`:''}
-        <div class="decision-actions"><button type="submit">Calculate</button><button type="button" data-decision="example">Try example</button><button type="button" data-decision="clear">Clear</button></div>
+        <div class="decision-actions"><button type="submit">Calculate</button><button type="button" data-decision="example">${this.#preview?'Back to my inputs':'Try example'}</button><button type="button" data-decision="clear">Clear</button></div>
         <p class="decision-error" role="alert" hidden></p><details class="decision-method"><summary>Calculation basis</summary><p>${tool.note}</p></details>
         </form><aside class="decision-result" role="status" aria-live="polite" aria-atomic="true"></aside>`;
       this.#form=this.#host.querySelector('form');
@@ -189,8 +213,9 @@
 
     /** Same document only. Never send carton dimensions in a query string or persist them. */
     #openPlanner(detail){
+      const carton={...detail,illustrative:this.#preview};
       if(this.#dialog.open)this.#dialog.close();
-      document.getElementById('containerPlanner')?.dispatchEvent(new CustomEvent('vesa-open-load-planner',{detail}));
+      document.getElementById('containerPlanner')?.dispatchEvent(new CustomEvent('vesa-open-load-planner',{detail:carton}));
     }
 
     #syncRows(){
@@ -203,18 +228,35 @@
       if(!b||b.type==='submit')return;
       const mode=b.dataset.decisionMode;
       if(mode&&mode!==this.#mode){
-        const stay=this.#values(this.#form,true);
-        this.#mode=mode;this.#render();this.#fill(this.#form,stay,true);
+        this.#remember();
+        const fromMode=this.#mode, from=this.#drafts.get(this.#draftKey());
+        this.#mode=mode;this.#preview=false;
+        const existing=this.#drafts.get(this.#draftKey());
+        const transfer=this.#switchDraft(existing,fromMode,from);
+        this.#lastModes.set(this.#key,mode);
+        this.#render();this.#restore(transfer);
         this.#queueCalculation();
         this.#form.querySelector('[data-decision-mode="'+mode+'"]')?.focus();
         return;
       }
       switch(b.dataset.decision){
         case 'close':this.#dialog.close();break;
+        case 'result':{
+          const result=this.#host.querySelector('.decision-result');
+          result.focus({preventScroll:true});
+          result.scrollIntoView({block:'nearest',behavior:'instant'});
+          break;
+        }
         case 'add':this.#add()?.querySelector('input')?.focus();this.#queueCalculation();break;
         case 'remove':b.closest('fieldset').remove();this.#syncRows();this.#queueCalculation();this.#host.querySelector('[data-decision="add"]').focus();break;
-        case 'example':this.#example();break;
-        case 'clear':this.#render();this.#form.querySelector('input')?.focus();break;
+        case 'example':
+          if(this.#preview){this.#endPreview();this.#form.querySelector('[data-decision="example"]').focus({preventScroll:true});}
+          else this.#example();
+          break;
+        case 'clear':
+          if(this.#preview){this.#endPreview();}
+          else {this.#render();this.#remember();}
+          this.#form.querySelector('input')?.focus();break;
       }
     }
 
@@ -224,7 +266,52 @@
     #fill(container,values,top=false){
       for(const el of container.querySelectorAll('[name]')) if((!top||!el.closest('fieldset'))&&Object.hasOwn(values,el.name)) el.value=values[el.name];
     }
+    #draftKey(){return this.#key+':'+(this.#mode||'');}
+
+    /** Capture only real job data. Strings preserve zero, blanks and precision; rows retain their order. */
+    #remember(){
+      if(this.#preview)return;
+      this.#lastModes.set(this.#key,this.#mode);
+      this.#drafts.set(this.#draftKey(),{
+        top:this.#values(this.#form,true),
+        rows:[...this.#form.querySelectorAll('fieldset')].map(group=>this.#values(group))
+      });
+    }
+
+    /** Restore a mode's own rows first. Hidden fabric alternatives stay available when reselected. */
+    #restore(draft){
+      if(!draft)return;
+      this.#fill(this.#form,draft.top,true);
+      for(const [i,values] of draft.rows.entries()){
+        const group=i===0?this.#form.querySelector('fieldset'):this.#add();
+        if(group){this.#fill(group,values);this.#materialFields(group);}
+      }
+    }
+
+    /** Copy only physically interchangeable inputs. Never pick dimensions from multiple carton rows,
+     * overwrite an established carton draft or treat carton count as CBM allowance. */
+    #switchDraft(existing,fromMode,from){
+      if(!from)return existing;
+      if(this.#key!=='cartons'){
+        const top={...existing?.top};
+        for(const key of SHARED[this.#key]||[]) if(Object.hasOwn(from.top,key))top[key]=from.top[key];
+        return {top,rows:existing?.rows||[]};
+      }
+      if(existing||fromMode==='volume'&&from.rows.length!==1)return existing;
+      const source=fromMode==='volume'?from.rows[0]:from.top;
+      const dimensions=Object.fromEntries(dims.filter(f=>Object.hasOwn(source,f.key)).map(f=>[f.key,source[f.key]]));
+      return this.#mode==='volume'?{top:{},rows:[dimensions]}:{top:dimensions,rows:[]};
+    }
+
+    /** Exit the fixture without letting it replace or leak into any real mode. */
+    #endPreview(){
+      this.#preview=false;
+      this.#render();this.#restore(this.#drafts.get(this.#draftKey()));
+      if(this.#dialog.open)this.#queueCalculation();
+    }
+
     #example(){
+      this.#remember();this.#preview=true;
       this.#render();
       const t=TOOLS[this.#key];
       const alt=this.#key==='cartons'&&this.#mode==='volume';
@@ -248,6 +335,7 @@
       if(!error||!result)return;
       error.hidden=true;error.textContent='';
       for(const el of this.#form.querySelectorAll('[aria-invalid]'))el.removeAttribute('aria-invalid');
+      this.#host.querySelector('[data-decision="result"]').disabled=true;
       result.replaceChildren(this.#el('span','DECISION OUTPUT'),this.#el('p','Enter your job data or tap Try example.'));
     }
     #n(v,precision=2){return new Intl.NumberFormat('en',{maximumFractionDigits:precision}).format(v);}
@@ -321,8 +409,8 @@
       this.#liveTimer=setTimeout(()=>{if(this.#dialog.open)this.#calculate({live:true});},120);
     }
 
-    /** Recompute against existing engines; only explicit calculation can
-     * move focus or scroll to a result on a compact screen. */
+    /** Recompute against the existing engines. Only an explicit jump moves to output;
+     * automatic results and example previews must not displace a user editing a field. */
     #calculate({live=false}={}){
       clearTimeout(this.#liveTimer);
       this.#clear();
@@ -334,6 +422,8 @@
         const rows=[...this.#form.querySelectorAll('fieldset')].map(group=>this.#values(group));
         const result=this.#model(v,rows);
         const aside=this.#host.querySelector('.decision-result');
+        aside.tabIndex=-1;
+        this.#host.querySelector('[data-decision="result"]').disabled=false;
         aside.replaceChildren(this.#el('span',result.label),this.#el('strong',result.value),this.#el('p',result.note));
         if(Number.isFinite(result.split)){
           const meter=this.#el('progress','', 'decision-meter');
@@ -369,10 +459,6 @@
             catch{copy.textContent='Copy unavailable; select the result text';}
           });
           aside.append(copy);
-        }
-        // On a compact screen reveal completed output without transferring focus.
-        if(!live&&global.matchMedia('(max-width: 680px)').matches&&aside.getBoundingClientRect().top>global.innerHeight*.78){
-          aside.scrollIntoView({block:'nearest',behavior:global.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
         }
       }catch(e){error.textContent=e instanceof Error?e.message:'Check inputs and try again.';error.hidden=false;}
     }

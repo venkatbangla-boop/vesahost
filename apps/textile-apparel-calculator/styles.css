@@ -326,3 +326,9 @@ body:has(.calc-dialog[open]) { overflow:hidden; }
 .formula-refinement > summary { cursor: pointer; display: list-item; min-height: 36px; line-height: 1.4; align-content: center; font-weight: 675; }
 .formula-refinement > .formula-inputs { margin-top: .55rem; }
 .formula-reference-btn { justify-self: start; min-height: 44px; grid-column: 1 / -1; }
+
+/* Lead with the task, before technical measurements or notes. */
+.formula-intent { color: var(--vesa-ink, #16392d); font-weight: 750; margin: .3rem 0; }
+#containerPlanner .planner-intent { font-weight: 800; margin: 0; }
+#containerPlanner .buyer-entry { margin-bottom: .3rem; }
+#containerPlanner #planner-intent-note { margin: .15rem 0 .75rem; }

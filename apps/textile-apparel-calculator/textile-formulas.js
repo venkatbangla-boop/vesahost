@@ -78,6 +78,38 @@
       if (part > total) throw new Error(message);
     }
 
+    /**
+     * Represent a validated positive input as exact decimal digits × 10^exponent.
+     * Use the number's shortest decimal representation, not its binary expansion.
+     */
+    static decimalParts(value) {
+      const [coefficient, exponent] = value.toExponential().split('e');
+      const [integer, fraction = ''] = coefficient.split('.');
+      return { digits: BigInt(integer + fraction), exponent: Number(exponent) - fraction.length };
+    }
+
+    /**
+     * Ceiling of the exact decimal width × EPI, plus whole selvedge ends.
+     * Rounding with a tolerance would incorrectly erase real small fractions.
+     * Reject totals the public numeric result cannot represent as safe integers.
+     */
+    static warpEnds(width, epi, selvedge) {
+      const w = this.decimalParts(width);
+      const density = this.decimalParts(epi);
+      const digits = w.digits * density.digits;
+      const exponent = w.exponent + density.exponent;
+      let body;
+      if (exponent >= 0) {
+        body = digits * (10n ** BigInt(exponent));
+      } else {
+        const divisor = 10n ** BigInt(-exponent);
+        body = (digits + divisor - 1n) / divisor;
+      }
+      const total = body + BigInt(selvedge);
+      if (total > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Warp ends exceed the supported exact whole-number range.');
+      return Number(total);
+    }
+
     /** Linear mass of yarn (kg) given length m and count tex (g per 1,000 m). */
     static yarnKg(lengthM, tex) {
       return lengthM * tex / 1e6;
@@ -213,7 +245,7 @@
         C(19, 'Warp ends required', 'quick', 'Use loom-state body width excluding selvedges. Add total extra selvedge ends for both sides once.',
           'Ends = round up(body width in inches × EPI) + extra selvedge ends.', refs.weave,
           [positive('width','Body width at loom','in'),positive('epi','Ends per inch','ends/in'),whole('selvedge','Extra selvedge ends, both sides','ends',0)],
-          v => result(Math.ceil(v.width*v.epi)+v.selvedge,'ends'), {width:60,epi:80,selvedge:32}, 4832),
+          v => result(TextileMath.warpEnds(v.width,v.epi,v.selvedge),'ends'), {width:60,epi:80,selvedge:32}, 4832),
         C(20, 'Reed count at loom', 'quick', 'Estimate dents per inch from uniform denting. Match to an available reed and verify stretch and shrinkage separately.',
           'Dents/in = required ends/in at reed ÷ ends/dent.', refs.weave,
           [positive('epi','Target density at reed','ends/in'),whole('denting','Ends per dent','ends')],
@@ -250,7 +282,7 @@
           v => result(Math.sqrt(v.tex)/(v.loop/10),'√tex/cm'), {tex:25,loop:4}, 12.5),
         C(28, 'Circular knitting output', 'advanced', 'Estimate for one loop per active needle/feed/revolution. Active needles per feed are an average; use separate runs for different yarns.',
           'kg/h = RPM × needles × feeds × loop mm × 60 × (efficiency ÷ 100) × tex ÷ 1,000,000,000.', refs.course,
-          [positive('rpm','Cylinder speed','RPM'),whole('needles','Active needles per feed','needles'),whole('feeds','Active feeds','feeds'),positive('loop','Mean loop length','mm'),use(),tex()],
+          [positive('rpm','Cylinder speed','RPM'),positive('needles','Average active needles per feed','needles'),whole('feeds','Active feeds','feeds'),positive('loop','Mean loop length','mm'),use(),tex()],
           v => result(TextileMath.yarnKg(v.rpm*v.needles*v.feeds*v.loop/1000*60*v.efficiency/100,v.tex),'kg/h'),
           {rpm:30,needles:2000,feeds:60,loop:3,efficiency:80,tex:25}, 12.96),
         C(29, 'Loop length from unravelled yarn', 'quick', 'Count the actual stitches in the unravelled length. Use comparable measuring tension.',

@@ -9,6 +9,99 @@
 
   const LANGUAGES = Object.freeze(['en', 'bn', 'hi', 'ta', 'es']);
   const INTL = Object.freeze({en:'en',bn:'bn',hi:'hi',ta:'ta',es:'es'});
+  /** Use job language as a search and dialog aid without changing formula identifiers. */
+  const GOALS = Object.freeze([
+    "What is this yarn count in Ne, Nm or tex?",
+    "What count will these plied yarns give me?",
+    "How many metres of yarn are on this cone?",
+    "What is this twist in the other unit?",
+    "How strong is this yarn for its count?",
+    "How much did the yarn stretch before breaking?",
+    "How much variation is there in these readings?",
+    "What weight should I invoice at the agreed moisture regain?",
+    "How much is the fibre stream drafted?",
+    "How much yarn can this ring frame make in a shift?",
+    "How much did the yarn shorten after twisting?",
+    "How many kilos can these winding heads run per hour?",
+    "How much raw fibre do I need to buy?",
+    "How many yarn imperfections are there per kilometre?",
+    "How uniform is this cotton fibre length?",
+    "What is the fibre percentage after blending two feeds?",
+    "What GSM will this warp and weft construction give?",
+    "How much extra yarn does crimp put into this fabric?",
+    "How many warp ends do I need for this width?",
+    "What reed count matches this end density?",
+    "How many kilos of warp yarn go onto this beam?",
+    "How many kilos of weft yarn should I prepare?",
+    "How many metres can this loom produce?",
+    "How much dry size did the warp pick up?",
+    "What GSM will this knitted construction give?",
+    "How many stitches are there per square centimetre?",
+    "How tight is this knit relative to its yarn and loop length?",
+    "How many kilos per hour can this knitting machine run?",
+    "What is the average length of one stitch loop?",
+    "What does this swatch weigh in GSM?",
+    "How many metres are on this roll, or what will it weigh?",
+    "What does the same fabric cost per metre, yard or kilo?",
+    "How much dye bath do I need for this load?",
+    "How many grams of dye or chemical should I weigh?",
+    "How much stock solution goes into this dilution?",
+    "How much liquid did the fabric pick up?",
+    "How much dry finish could this bath leave behind?",
+    "How much dye left the bath for the fabric?",
+    "What did this process yield, and how much was lost?",
+    "What GSM could I get after finishing and shrinkage?",
+    "How much did the length or width change after washing?",
+    "How much did the fabric twist or skew?",
+    "How far did the fabric stretch under load?",
+    "How much stretch recovered and how much growth remains?",
+    "How close is this sample shade to the reference?",
+    "How much air passes through this fabric per area?",
+    "What is the burst strength after diaphragm correction?",
+    "How strong is this seam compared with the fabric?",
+    "What should I cut to reach the target size after washing?",
+    "What is this measurement in another garment size?",
+    "How much of this marker area is actually used?",
+    "How much fabric does the new marker save per garment?",
+    "How many metres of woven fabric does each garment use?",
+    "How many grams of knit fabric go into each garment?",
+    "How many metres should I spread for this lay?",
+    "How much fabric should I book after loss or buffer?",
+    "How much sewing thread does this garment need?",
+    "How many whole cones should I order?",
+    "What is this stitch density per inch or per centimetre?",
+    "How long should I cut this elastic loop?",
+    "How many metres of binding can I cut from this fabric?",
+    "How much fusible interlining is needed per garment?",
+    "How long will this embroidery order run?",
+    "How much wet print paste does this order need?",
+    "What is the basic or standard time for this operation?",
+    "What efficiency did this sewing line actually achieve?",
+    "How many garments can this shift produce?",
+    "Which of these operations limits output?",
+    "How evenly is work spread across the line?",
+    "How often must the line finish one garment to hit demand?",
+    "How long is work waiting in this process?",
+    "What is the direct labour cost per garment?",
+    "How many defects or defective garments did we find?",
+    "How many garments passed first time without rework?",
+    "What is the four-point score for this fabric area?",
+    "Can this stable process hold the measurement limits?",
+    "What is the fabric cost per garment by material?",
+    "How much more or less fabric did we use than allowed?",
+    "How many litres of fresh or reused water per kilo?",
+    "How much energy did this process use per kilo?",
+  ]);
+  const WORKFLOW_GOALS = Object.freeze({
+    container:'How many garments fit my carton or container?',
+    cartons:'How much space will these cartons take, or how many fit?',
+    fabric:'How much fabric do I need to book?',
+    sewing:'How many people or pieces should I plan for this shift?',
+    woven:'What GSM can I reach with this warp and weft?',
+    dye:'How much dye and working bath should I prepare?',
+    thread:'How many metres of thread or cones should I book?'
+  });
+
   const COPY = Object.freeze({
     title: ['Calculator','ক্যালকুলেটর','कैलकुलेटर','கணிப்பான்','Calculadora'],
     close: ['Close','বন্ধ করুন','बंद करें','மூடு','Cerrar'],
@@ -37,6 +130,7 @@
     example: ['Fill example','উদাহরণ পূরণ করুন','उदाहरण भरें','எடுத்துக்காட்டை நிரப்புங்கள்','Cargar ejemplo'],
     reset: ['Clear values','মান মুছুন','मान साफ़ करें','மதிப்புகளை அழியுங்கள்','Borrar valores'],
     exampleLoaded: ['Example loaded.','উদাহরণ ভরা হয়েছে।','उदाहरण भर गया।','எடுத்துக்காட்டு நிரப்பப்பட்டது.','Ejemplo cargado.'],
+    optionalInvalid: ['Check the highlighted optional input. Its result is not included.','ঐচ্ছিক ইনপুটটি যাচাই করুন। এর ফল অন্তর্ভুক্ত করা হয়নি।','हाइलाइट किया गया वैकल्पिक इनपुट जाँचें। उसका नतीजा शामिल नहीं है।','குறித்துக் காட்டிய optional input-ஐ சரிபார்க்கவும். அதற்கான முடிவு சேர்க்கப்படவில்லை.','Revisa el campo opcional marcado. Su resultado no está incluido.'],
     partialReady: ['Showing results for the inputs entered.','দেওয়া ইনপুটের ফল দেখানো হচ্ছে।','दिए गए इनपुट के नतीजे दिखाए जा रहे हैं।','நீங்கள் கொடுத்த அளவுகளுக்கான முடிவுகள் மட்டும் காட்டப்படுகின்றன.','Se muestran los resultados de los datos introducidos.'],
     resetDone: ['Input values cleared.','ইনপুটের মান মুছে ফেলা হয়েছে।','भरे हुए मान साफ़ हो गए।','உள்ளீட்டு மதிப்புகள் அழிக்கப்பட்டன.','Valores borrados.'],
     choose: ['Select an option','একটি বিকল্প বেছে নিন','कोई विकल्प चुनें','ஒரு தேர்வை எடுங்கள்','Selecciona una opción'],
@@ -213,7 +307,7 @@
       this.#dom = {};
       for (const id of ['formulaLoad','formulaWorkspace','formulaSearch','formulaGroup','formulaCount','formulaList',
         'formulaDetails','formulaClose','formulaMeta','formulaTitle',
-        'formulaDescription','formulaForm','formulaInputs','formulaExample','formulaReset','formulaError','formulaNotice',
+        'formulaDescription','formulaIntent','formulaForm','formulaInputs','formulaExample','formulaReset','formulaError','formulaNotice',
         'formulaResults','formulaResultValues','formulaExpression','formulaAssumptions','formulaSource','formulaGuide']) {
         const element = document.getElementById(id);
         if (!element) throw new Error('Calculator markup incomplete.');
@@ -366,8 +460,12 @@
         if(group&&item.group!==group)return false;
         if(!term)return true;
         if(/^#?0*\d+$/.test(term))return Number(term.replace('#',''))===item.id;
-        return [item.title,item.group,this.#group(item.group),item.description,item.formula]
-          .some(value=>String(value||'').toLowerCase().includes(term));
+        const goal=item.key?WORKFLOW_GOALS[item.key]:GOALS[item.id-1];
+        const names=[item.title,item.group,this.#group(item.group),item.description,item.formula,goal].map(value=>String(value||'').toLowerCase());
+        if(names.some(value=>value.includes(term)))return true;
+        const words=term.match(/[a-z0-9]+/g)||[];
+        const useful=words.filter(word=>!['how','many','much','do','i','a','the','my','this','is','does','what','will','can','to','of','in','per','for','on','should','are'].includes(word));
+        return useful.length>1&&useful.every(word=>names.some(value=>value.includes(word)));
       });
     }
 
@@ -437,6 +535,7 @@
       clearTimeout(this.#liveTimer);
       this.#selected = id;
       d.formulaTitle.textContent = model.title;
+      d.formulaIntent.textContent = GOALS[id-1]||model.title;
       d.formulaDescription.textContent = model.id===57?'Enter total seam length and choose a stitch. Apply the named reference or enter a measured factor; the reference is an indicative minimum at 7 stitches/cm.':model.description;
       d.formulaExpression.textContent = model.formula;
       const assumptions = Array.isArray(model.assumptions) ? model.assumptions.join(' ') : (model.assumptions || model.note || '');
@@ -599,18 +698,20 @@
       this.#notice = notice;
       const partial=this.#refinements.length>0;
       const invalid = controls.filter(control => partial ? (control.validity.badInput||control.value!==''&&!control.validity.valid) : !control.value||!control.validity.valid);
-      if (invalid.length) {
+      const optionalBad=partial?invalid.filter(control=>!control.required):[];
+      const blockers=invalid.filter(control=>!optionalBad.includes(control));
+      if (blockers.length) {
         if (live) return;
-        for (const control of invalid) control.setAttribute('aria-invalid', 'true');
+        for (const control of blockers) control.setAttribute('aria-invalid', 'true');
         this.#error = 'required';
         this.#renderFeedback();
-        invalid[0].focus();
+        blockers[0].focus();
         return;
       }
       try {
-        const raw=Object.fromEntries(controls.map(control=>[control.name,control.value]));
+        const raw=Object.fromEntries(controls.map(control=>[control.name,optionalBad.includes(control)?'':control.value]));
         this.#results=partial?this.#engine.evaluateAvailable(this.#selected,raw):this.#engine.evaluate(this.#selected,raw);
-        if(partial&&controls.some(control=>control.value==='')){
+        if(partial&&(optionalBad.length||controls.some(control=>control.value===''))){
           if(this.#results.length)this.#notice='partialReady';
           else if(!live){
             this.#error='required';
@@ -622,6 +723,7 @@
         this.#error = 'invalid';
         this.#notice = error instanceof Error ? error.message : '';
       }
+      if(optionalBad.length&&!this.#error){this.#notice='optionalInvalid';for(const control of optionalBad)control.setAttribute('aria-invalid','true');}
       this.#renderFeedback();
     }
 

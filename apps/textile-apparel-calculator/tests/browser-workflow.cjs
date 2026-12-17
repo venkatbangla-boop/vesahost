@@ -212,6 +212,15 @@ class BrowserProof {
     await f('thermal').fill('');
     await page.locator('#formulaResults [data-result-value="1.5"]').waitFor();
     assert.equal(await page.getByText('Total',{exact:true}).count(),0);await close();
+    await this.select(page,registry.find(row=>row.id===32));
+    await f('from').selectOption('m');await f('price').fill('3');
+    await page.locator('#formulaResults [data-result-value="2.7432"]').waitFor();
+    assert.equal(await f('gsm').isVisible(),false);
+    await page.getByText('Add GSM and width for price by weight',{exact:true}).click();
+    await f('gsm').fill('0');
+    await page.locator('#formulaResults [data-result-value="2.7432"]').waitFor();
+    assert.match(await page.locator('#formulaNotice').textContent(),/optional input|ঐচ্ছিক|वैकल्पिक|optional|opcional/i);
+    await close();
     await this.select(page,registry.find(row=>row.id===57));
     await f('stitch').selectOption('301');await f('length').fill('4');
     assert.equal(await rows.count(),0);
@@ -383,6 +392,16 @@ class BrowserProof {
     assert.equal(await result.count(),0);
     assert.match(await desk.locator('.decision-error').innerText(),/exceed/);
     await act('clear');assert.equal(await field('fabric').inputValue(),'');
+    await open('cartons');await mode('volume');await act('clear');
+    for(const [k,v] of Object.entries({length:50,width:40,height:30,qty:101}))await field(k).fill(String(v));
+    await result.waitFor();assert.equal(await result.textContent(),'6.06 m³');
+    await mode('limit');await mode('volume');
+    assert.equal(await field('length').inputValue(),'50');assert.equal(await field('qty').inputValue(),'101');
+    await act('example');assert.equal(await result.textContent(),'7.2 m³');
+    await desk.getByRole('button',{name:'Back to my inputs',exact:true}).click();
+    await result.waitFor();assert.equal(await field('qty').inputValue(),'101');assert.equal(await result.textContent(),'6.06 m³');
+    await open('sewing');await open('cartons');
+    assert.equal(await field('qty').inputValue(),'101');
     await act('close');
   }
 
@@ -591,6 +610,27 @@ class BrowserProof {
       assert.ok(await planner.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
       await planner.getByRole('button',{name:'Back to tools',exact:true}).click();
     }
+    await page.setViewportSize({width:390,height:860});
+    await page.reload();await page.locator('[data-workflow-id="container"]').click();
+    await planner.getByRole('button',{name:'Check my carton count',exact:true}).click();
+    const f=name=>planner.locator('#buyerPanel [name="'+name+'"]');
+    for(const [key,value] of Object.entries({oL:60,oW:40,oH:22,iL:56,iW:36,iH:20,uL:28,uW:18,uH:2,net:230,wrap:10,tare:600,limit:15,checkCount:60}))await f(key).fill(String(value));
+    await planner.getByText('Does not fit the carton',{exact:true}).waitFor();
+    assert.equal(await planner.getByText('Estimated pieces / container',{exact:true}).count(),0);
+    await f('checkCount').fill('40');
+    await planner.getByText('Fits by size',{exact:true}).waitFor();
+    await f('iH').fill('30');await f('oH').fill('32');
+    await planner.getByText('Fits by size, space left',{exact:true}).waitFor();
+    await f('uH').fill('');
+    await planner.getByText(/Not checked: measure one folded pack/).waitFor();
+    await planner.getByRole('button',{name:'Find carton dimensions',exact:true}).click();
+    for(const [k,v] of Object.entries({qty:40,l:28,w:18,h:2}))await planner.locator('#sizingFields [name="'+k+'"]').fill(String(v));
+    await planner.getByText(/Minimum inside size/).waitFor();
+    assert.equal(await planner.locator('[data-size-result]').count(),0);
+    await planner.getByText('Add carton allowance or outside limits',{exact:true}).click();
+    await planner.locator('#sizingFields [name="wall"]').fill('2');
+    await planner.locator('[data-size-result]').first().waitFor();
+    await planner.getByRole('button',{name:'Back to tools',exact:true}).click();
     await page.setViewportSize({width:320,height:860});
     await page.locator('[data-workflow-id="fabric"]').click();
     await desk.locator('[data-decision="example"]').click();
