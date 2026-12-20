@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="VESA garment customization test preview with original Blender models, local design drafts and specifications."><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f8f4ed"><title>VESA Garment Studio — Blender Edition</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/css/vesa-workspace.css?v=20261013-platform-g09">
+<link rel="stylesheet" href="./style.css?v=20261220-preview-1">
+<script defer src="/js/preferences.js?v=20261216-calculator-directory"></script>
+<script defer src="/js/auth.js"></script>
+<script defer src="/js/vesa-workspace-shell.js?v=20261013-platform-g09&amp;release=20261208-directory"></script>
+<script defer src="./shell-adapter.js?v=20261220-preview-1"></script>
+<script defer src="./model-manifest.js?v=20261220-preview-1"></script>
+<script defer src="./blender-loader.js?v=20261220-preview-1"></script>
+<script defer src="./app.js?v=20261220-preview-1"></script>
+</head>
+<body>
+<div class="preview-notice" role="note"><span><strong>Garment Studio · Test preview</strong> — Use sample data only. Designs and artwork stay on this device; no orders or requests are sent. </span><button id="aboutPreview" class="secondary">How to use</button></div>
+<nav class="studio-jump" aria-label="Studio sections"><a href="#styleLibrary">Style</a><a href="#viewerCard">3D view</a><a href="#customizePanel">Customize</a><a href="#patternCard">Artwork</a></nav>
+<main id="studioMain" class="studio-main">
+<aside class="catalog" id="styleLibrary">
+  <div class="aside-inner">
+    <div class="section-kicker">PRODUCT LIBRARY</div>
+    <h1>Choose a style</h1>
+    <div class="search"><span>⌕</span><input id="search" placeholder="Search garment types" aria-label="Search garment types"></div>
+    <div class="filter" id="familyFilter"></div>
+    <div class="catalog-caption"><span id="styleCount"></span><button class="link" id="clearFilter">All types</button></div>
+    <div class="style-list" id="styleList"></div>
+  </div>
+  <div class="aside-foot">VESA • Apparel product development</div>
+</aside>
+<section class="workspace">
+  <div class="workspace-top">
+    <div><div class="section-kicker">CURRENT PRODUCT</div><h2 id="styleTitle">Pullover Hoodie</h2><p id="styleInfo"></p></div>
+    <div class="studio-actions"><button id="exportBtn" class="primary">File / export</button><div class="viewmode"><button class="seg active" id="splitMode">3D + pattern</button><button class="seg" id="singleMode">3D only</button></div></div>
+  </div>
+  <div id="viewerCard" class="viewer-card">
+    <div class="viewer-head"><span><span class="live-dot"></span> Live 3D garment</span><div class="viewer-meta"><span id="modelSource"></span><button id="resetView" class="tool-button">Reset view</button></div></div>
+    <canvas id="preview" title="Drag to rotate; scroll or use + / − to zoom" tabindex="0" aria-label="Interactive three-dimensional garment preview. Drag to rotate and use the mouse wheel to zoom."></canvas>
+    <div class="viewhelp" id="renderInfo">Drag to rotate · Scroll or use + / − to zoom</div>
+    <div class="viewer-bottom"><div class="angle-buttons"><button data-angle="0" class="active">Front</button><button data-angle="90">Side</button><button data-angle="180">Back</button><button id="spinBtn">360°</button></div><div class="zoombox"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button></div></div>
+  </div>
+  <section id="patternCard" class="pattern-card">
+    <div class="pattern-head"><div><h3>Panel / UV artwork editor</h3><p>Select a panel, add artwork, then drag or use the placement controls.</p></div><button id="toggleGuide" class="secondary">Guides on</button></div>
+    <div class="panel-tabs" id="panelTabs"></div>
+    <div class="pattern-main"><canvas id="pattern" tabindex="0" aria-label="Editable artwork placement on garment pattern"></canvas><div id="patternHelp" class="pattern-help"></div></div>
+  </section>
+<details class="model-facts"><summary>Model &amp; product details</summary><dl id="modelFacts"></dl><p>Mesh and UV zones come from Blender. Fabric targets and fit direction are indicative. Artwork outlines are not cutting CAD.</p></details>
+</section>
+<aside class="properties" id="customizePanel">
+  <div class="prop-head"><div><h2>Customize</h2><p id="editPanelLabel">Editing Front</p></div><button id="undoBtn" class="tool-button" aria-label="Undo">↶</button></div>
+  <div class="property-tabs" id="propertyTabs"><button data-tab="design" class="active">Design</button><button data-tab="spec">Specs</button><button data-tab="order">RFQ</button></div>
+  <section id="design" class="tab-content">
+    <div class="prop-section">
+      <div class="heading-row"><h3>Panel colour</h3><button class="link" id="applyAll">Apply to all</button></div>
+      <div class="colour-row"><input type="color" id="colorPicker" aria-label="Panel colour"><input id="hexColor" aria-label="Hex colour" maxlength="7"></div>
+      <div class="swatches" id="swatches"></div>
+      <label for="fabric">Fabric finish</label><select id="fabric"><option>Cotton jersey</option><option>French terry</option><option>Brushback fleece</option><option>Piqué</option><option>Interlock</option><option>Denim</option><option>Twill</option><option>Polyester mesh</option><option>Poplin</option><option>Rib knit</option><option>Viscose</option><option>Polyester twill</option><option>Performance interlock</option><option>Cotton interlock</option><option>Custom</option></select>
+      <div class="heading-row slider-heading"><label for="texture">Texture intensity</label><output id="textureVal">35%</output></div><input type="range" id="texture" min="0" max="100" value="35">
+    </div>
+    <div class="prop-section">
+      <div class="heading-row"><h3>Artwork layers</h3><span class="counter" id="layerCount"></span></div>
+      <div class="add-buttons"><button id="uploadBtn" class="secondary">↑ Upload artwork</button><button id="textBtn" class="secondary">T Add text</button></div>
+      <input type="file" id="artUpload" accept="image/*" hidden>
+      <div class="graphic-presets"><button data-graphic="mountains" title="Add mountain artwork">▲</button><button data-graphic="stripes" title="Add stripes">▥</button><button data-graphic="circle" title="Add circle">●</button><button data-graphic="waves" title="Add waves">≈</button></div>
+      <div class="layers" id="layers"></div>
+      <div class="layer-properties" id="layerProperties" hidden>
+        <label id="textLabel" for="layerText">Text</label><input id="layerText" maxlength="100">
+        <div id="fontRow"><label for="artFont">Font</label><select id="artFont"><option value="sans">Sans serif</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
+        <div class="heading-row"><label for="positionX">Horizontal position</label><output id="positionXVal"></output></div><input type="range" id="positionX" min="0" max="100" step="1">
+        <div class="heading-row"><label for="positionY">Vertical position</label><output id="positionYVal"></output></div><input type="range" id="positionY" min="0" max="100" step="1">
+        <p class="muted compact">Placement is relative to the UV zone, not centimetres.</p>
+        <div class="heading-row"><label for="artColor">Artwork colour</label><input type="color" id="artColor" aria-label="Artwork colour"></div>
+        <div class="heading-row"><label for="artScale">Scale</label><output id="artScaleVal"></output></div><input type="range" id="artScale" min="5" max="180">
+        <div class="heading-row"><label for="artRotate">Rotation</label><output id="artRotateVal"></output></div><input type="range" id="artRotate" min="-180" max="180">
+        <div class="heading-row"><label for="artOpacity">Opacity</label><output id="artOpacityVal"></output></div><input type="range" id="artOpacity" min="0" max="100">
+        <div class="add-buttons"><button id="duplicateLayer" class="secondary">Duplicate</button><button id="deleteLayer" class="danger">Delete</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="spec" class="tab-content" hidden>
+    <div class="prop-section"><h3>Product specification</h3><p class="muted">Starting fabric/GSM are editable suggestions. Confirm measurements and composition with an actual sample before production.</p>
+      <label for="projectName">Style / project reference</label><input id="projectName" placeholder="Buyer style number">
+      <label for="gender">Department</label><select id="gender"><option>Unisex</option><option>Men</option><option>Women</option><option>Kids</option><option>Baby</option></select>
+      <label for="fit">Fit</label><select id="fit"><option>Regular</option><option>Oversized</option><option>Slim</option><option>Relaxed</option></select>
+      <div class="heading-row"><label for="gsm">Fabric weight (GSM)</label><span class="counter">Target</span></div><input id="gsm" type="number" min="50" max="1000">
+      <label for="composition">Fabric composition</label><input id="composition" placeholder="e.g. 100% cotton">
+      <label for="printType">Artwork technique</label><select id="printType"><option>To be confirmed</option><option>Screen print</option><option>DTF</option><option>DTG</option><option>Embroidery</option><option>Sublimation</option><option>Heat transfer</option><option>All-over print</option></select>
+      <label for="sizeRange">Size range</label><input id="sizeRange" placeholder="XS–XXL">
+      <div class="heading-row"><label for="bodyLength">Sample length (cm)</label></div><input type="number" id="bodyLength" min="1" max="200">
+      <label for="bodyWidth">Sample width (cm)</label><input type="number" id="bodyWidth" min="1" max="200">
+      <label for="specNotes">Construction / trim notes</label><textarea id="specNotes" rows="4" placeholder="Seams, rib, zips, label, special finishes..."></textarea>
+    </div>
+  </section>
+  <section id="order" class="tab-content" hidden>
+    <div class="prop-section"><h3>Buyer RFQ details</h3><p class="muted">Prepare a local sample requirement package for review. Nothing is submitted automatically; no prices or order commitments are confirmed.</p>
+      <label for="buyer">Buyer / company</label><input id="buyer" placeholder="Company name">
+      <label for="qty">Order quantity (pcs)</label><input type="number" id="qty" min="1" placeholder="Quantity">
+      <label for="fob">Target FOB (USD / pc)</label><input type="number" id="fob" min="0" step="0.01" placeholder="Optional">
+      <label for="country">Sourcing preference</label><select id="country"><option>Best fit – VESA to advise</option><option>Bangladesh</option><option>India</option></select>
+      <label for="ship">Target shipment month</label><input type="month" id="ship">
+      <label for="packing">Packing method</label><select id="packing"><option>To be confirmed</option><option>Flat pack</option><option>Hanger pack</option><option>Assorted cartons</option><option>Individual polybag</option></select>
+      <label for="rfqNotes">Additional requirements</label><textarea id="rfqNotes" rows="4"></textarea>
+    </div>
+    <div class="prop-section"><button id="rfqExport" class="primary wide">Download RFQ package</button><p class="muted">Includes style, fabric, colours, artwork layers, size details and order requirements.</p></div>
+  </section>
+</aside>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="exportDialog" class="studio-dialog" aria-labelledby="exportTitle"><form method="dialog"><div class="dialog-top"><h2 id="exportTitle">File &amp; export</h2><button value="cancel" class="tool-button" aria-label="Close">×</button></div></form><div class="file-actions"><button id="newProject" class="secondary" type="button">New project</button><button id="loadBtn" class="secondary" type="button">Open saved copy</button><input id="importInput" type="file" accept=".json,application/json" hidden></div>
+<p>Download a saved copy before switching devices or clearing the browser. Choose an output for design review.</p><button data-export="png" class="export-option"><b>Garment preview</b><span>PNG image</span></button><button data-export="pattern" class="export-option"><b>Selected panel artwork</b><span>PNG image</span></button><button data-export="project" class="export-option"><b>Editable saved copy</b><span>Project file</span></button><button data-export="techpack" class="export-option"><b>Design specification</b><span>Printable HTML sheet</span></button><button data-export="rfq" class="export-option"><b>Sample RFQ package</b><span>Structured file</span></button></dialog>
+<dialog id="menuDialog" class="studio-dialog" aria-labelledby="menuTitle"><form method="dialog"><div class="dialog-top"><h2 id="menuTitle">Studio tools</h2><button value="cancel" class="tool-button" aria-label="Close">×</button></div></form><div id="menuItems"></div></dialog>
+<dialog id="helpDialog" class="studio-dialog" aria-labelledby="helpTitle"><form method="dialog"><div class="dialog-top"><h2 id="helpTitle">Using Garment Studio</h2><button value="cancel" class="tool-button" aria-label="Close">×</button></div></form>
+  <div class="help-content"><ol><li><b>Choose a style:</b> browse the 30 Blender garment templates in eight apparel families.</li><li><b>Design:</b> select a UV panel, change colour and fabric finish, add a logo or text. Drag artwork or adjust its position, scale, rotation and opacity.</li><li><b>Review:</b> rotate, zoom and inspect front/back/side; edit your specifications and enter only synthetic RFQ values in this test.</li><li><b>Keep your work:</b> Switching styles starts a fresh draft. File → Editable saved copy before switching; use Open saved copy to resume. Also download garment PNG, panel artwork, a printable spec or sample RFQ.</li></ol><h3>What to confirm with the factory</h3><p>Actual fabric composition and GSM, garment measurements and size range, sewing construction, seam allowance, print dimensions, trims, wash and test requirements. The models do not simulate physical drape or provide graded cutting patterns.</p><h3>Privacy &amp; preview scope</h3><p>This is a public, non-commercial testing preview. Use sample values only. No data is sent to VESA; local drafts may be lost on browser cleanup. A saved copy is the portable backup. The editor is currently in English.</p></div>
+</dialog>
+</body></html>

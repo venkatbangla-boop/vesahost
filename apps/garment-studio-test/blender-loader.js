@@ -1,0 +1,25 @@
+/* Native, dependency-free glTF 2.0 loader for VESA Blender assets.
+   Local models only. No CDN or third-party service. */
+'use strict';
+(function(){
+const cache=new Map(), TYPES={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},N={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+const eye=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function mul(a,b){let c=Array(16).fill(0);for(let col=0;col<4;col++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)c[col*4+i]+=a[k*4+i]*b[col*4+k];return c}
+function matrix(n){if(n.matrix)return n.matrix;let [x,y,z,w]=n.rotation||[0,0,0,1], [sx,sy,sz]=n.scale||[1,1,1], [tx,ty,tz]=n.translation||[0,0,0];return [(1-2*(y*y+z*z))*sx,2*(x*y+z*w)*sx,2*(x*z-y*w)*sx,0,2*(x*y-z*w)*sy,(1-2*(x*x+z*z))*sy,2*(y*z+x*w)*sy,0,2*(x*z+y*w)*sz,2*(y*z-x*w)*sz,(1-2*(x*x+y*y))*sz,0,tx,ty,tz,1]}
+function norm(x,y,z){let d=Math.hypot(x,y,z)||1;return[x/d,y/d,z/d]}
+function transformNormal(M,x,y,z){let a=M[0],b=M[4],c=M[8],d=M[1],e=M[5],f=M[9],g=M[2],h=M[6],i=M[10];let det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);if(!det)return norm(x,y,z);return norm(((e*i-f*h)*x+(f*g-d*i)*y+(d*h-e*g)*z)/det,((c*h-b*i)*x+(a*i-c*g)*y+(b*g-a*h)*z)/det,((b*f-c*e)*x+(c*d-a*f)*y+(a*e-b*d)*z)/det)}
+function srgb(x){return Math.round(255*Math.min(1,Math.max(0,x<=.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055)))}
+function color(m){let c=m?.pbrMetallicRoughness?.baseColorFactor||[.5,.5,.5,1];return '#'+c.slice(0,3).map(x=>srgb(x).toString(16).padStart(2,'0')).join('')}
+function parse(ab){
+ const d=new DataView(ab);if(d.byteLength<20||d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2)throw Error('Invalid Blender GLB asset');
+ let p=12,j=null,bin=null;while(p+8<=ab.byteLength){const size=d.getUint32(p,true),type=d.getUint32(p+4,true);p+=8;if(p+size>ab.byteLength)throw Error('Truncated GLB data');if(type===0x4e4f534a)j=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,p,size)));else if(type===0x004e4942)bin=ab.slice(p,p+size);p+=size}if(!j||!bin)throw Error('Missing GLB chunks');
+ function read(id){let a=j.accessors[id],v=j.bufferViews[a.bufferView],T=TYPES[a.componentType],nc=N[a.type],n=a.count,sz=T.BYTES_PER_ELEMENT,offset=(v.byteOffset||0)+(a.byteOffset||0),stride=v.byteStride||sz*nc;if(stride===sz*nc&&offset%sz===0)return new T(bin,offset,n*nc);let dv=new DataView(bin),out=new T(n*nc);let get=a.componentType===5126?'getFloat32':a.componentType===5125?'getUint32':a.componentType===5123?'getUint16':a.componentType===5122?'getInt16':a.componentType===5121?'getUint8':'getInt8';for(let i=0;i<n;i++)for(let c=0;c<nc;c++)out[i*nc+c]=dv[get](offset+i*stride+c*sz,true);return out}
+ const meshes=[],min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity],details={},panelNames=new Set();
+ function walk(ni,parent){let n=j.nodes[ni],M=mul(parent,matrix(n));if(n.mesh!==undefined){for(let prim of j.meshes[n.mesh].primitives){if(prim.mode!==undefined&&prim.mode!==4)continue;let a=prim.attributes,ps=read(a.POSITION),ns=a.NORMAL!==undefined?read(a.NORMAL):null,uv=a.TEXCOORD_0!==undefined?read(a.TEXCOORD_0):null,num=ps.length/3,arr=new Float32Array(num*8);for(let i=0;i<num;i++){let x=ps[i*3],y=ps[i*3+1],z=ps[i*3+2],X=M[0]*x+M[4]*y+M[8]*z+M[12],Y=M[1]*x+M[5]*y+M[9]*z+M[13],Z=M[2]*x+M[6]*y+M[10]*z+M[14],Nn=ns?transformNormal(M,ns[i*3],ns[i*3+1],ns[i*3+2]):[0,1,0];arr.set([X,Y,Z,...Nn,uv?uv[i*2]:.5,uv?1-uv[i*2+1]:.5],i*8);min[0]=Math.min(min[0],X);min[1]=Math.min(min[1],Y);min[2]=Math.min(min[2],Z);max[0]=Math.max(max[0],X);max[1]=Math.max(max[1],Y);max[2]=Math.max(max[2],Z)}
+ let raw=prim.indices!==undefined?read(prim.indices):Uint32Array.from({length:num},(_,i)=>i),idx=num<=65535?new Uint16Array(raw):new Uint32Array(raw),mat=j.materials?.[prim.material]||{},key=(mat.name||'Panel__front').split('__').slice(1).join('__')||'front';let panel=key;if((mat.name||'').startsWith('Detail__')){panel='@'+key;details[panel]=color(mat)}else panelNames.add(panel);meshes.push({panel,a:arr,i:idx,hasUV:!!uv,object:n.name||''})}}
+ for(let c of n.children||[])walk(c,M)}
+ for(let r of j.scenes[j.scene||0].nodes)walk(r,eye());if(!meshes.length||!min.every(Number.isFinite))throw Error('No valid Blender model meshes');return{meshes,min,max,details,panels:[...panelNames],vertexCount:meshes.reduce((s,m)=>s+m.a.length/8,0),triangleCount:meshes.reduce((s,m)=>s+m.i.length/3,0)}
+}
+async function get(id){if(cache.has(id)){let a=cache.get(id);cache.delete(id);cache.set(id,a);return a}const promise=(async()=>{let ab;let embedded=window.VESA_EMBEDDED_MODELS?.[id];if(embedded){let binary=atob(embedded);let u=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)u[i]=binary.charCodeAt(i);ab=u.buffer}else{let r=await fetch('models/'+encodeURIComponent(id)+'.glb');if(!r.ok)throw Error('Model not available ('+r.status+')');ab=await r.arrayBuffer()}return parse(ab)})();cache.set(id,promise);if(cache.size>6)cache.delete(cache.keys().next().value);try{return await promise}catch(e){cache.delete(id);throw e}}
+window.VESA_BLENDER={get,parse};
+})();

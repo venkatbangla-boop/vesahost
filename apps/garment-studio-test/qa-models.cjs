@@ -1,0 +1,4 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+process.chdir(__dirname);global.window={};require('./model-manifest.js');require('./blender-loader.js');let count=0,panels=0,triangles=0;
+for(let [id,meta] of Object.entries(window.VESA_MODEL_MANIFEST)){const data=fs.readFileSync(path.join('models',id+'.glb'));let m=window.VESA_BLENDER.parse(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength));assert.equal(m.triangleCount,meta.triangles,id);assert.deepEqual(m.panels.sort(),meta.panelOrder.slice().sort(),id);assert(m.min.every(Number.isFinite));assert(m.max.every(Number.isFinite));assert(fs.statSync(path.join('previews',id+'_front.png')).size>1000);count++;panels+=m.panels.length;triangles+=m.triangleCount;}
+assert.equal(count,30);assert.equal(panels,206);assert.equal(triangles,983072);console.log('PASS', {count,panels,triangles});
